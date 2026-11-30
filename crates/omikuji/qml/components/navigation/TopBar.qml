@@ -32,11 +32,17 @@ Item {
     signal cardPlayButtonToggled(bool value)
     signal consoleModeClicked()
     signal drawClicked()
+    signal searchDismissed()
 
     height: 54
 
     function defocusSearch() {
         searchInput.focus = false
+    }
+
+    function focusSearch() {
+        searchInput.forceActiveFocus()
+        searchInput.selectAll()
     }
 
     // opaque fill becuase witout it lower-z dropdown popups bleed through the empty bar areas
@@ -94,6 +100,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 selectionColor: Theme.accent
                 selectedTextColor: Theme.accentText
+                Keys.onEscapePressed: {
+                    text = ""
+                    root.searchDismissed()
+                }
 
                 Text {
                     anchors.fill: parent

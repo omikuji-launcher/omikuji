@@ -563,6 +563,11 @@ property real cardZoom: appSettings.cardZoom
         sequence: "Ctrl+0"
         onActivated: appSettings.applyUiScale(1.0)
     }
+    Shortcut {
+        sequence: StandardKey.Find
+        enabled: OverlayStack.top === null
+        onActivated: topBar.focusSearch()
+    }
 
     Item {
         id: scaledRoot
@@ -699,6 +704,10 @@ property real cardZoom: appSettings.cardZoom
         anchors.left: navTabs.right
         anchors.right: parent.right
         z: 100
+        onSearchDismissed: {
+            defocusSearch()
+            root._focusContent()
+        }
 
         currentTabLabel: root.currentViewLabel
         showTitle: appSettings.navCollapsed || navTabs.iconOnly
