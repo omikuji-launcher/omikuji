@@ -18,6 +18,8 @@ use std::process::{Command, Output};
 use tokio::process::Command as AsyncCommand;
 
 const STORE: &str = "epic";
+const MARKETPLACE_CATEGORIES: [&str; 5] =
+    ["assets", "plugins", "asset-format", "projects", "engines"];
 
 pub fn find_legendary() -> Option<PathBuf> {
     components::path_for(SettingsKey::Legendary)
@@ -165,16 +167,7 @@ impl EpicStore {
 
         let mut games = Vec::new();
         for entry in arr {
-            if let Some(cats) = entry
-                .pointer("/metadata/categories")
-                .and_then(|c| c.as_array())
-                && cats.iter().any(|c| {
-                    c.get("path")
-                        .and_then(|p| p.as_str())
-                        .map(|p| p == "assets" || p == "plugins")
-                        .unwrap_or(false)
-                })
-            {
+            if is_marketplace_item(entry) {
                 continue;
             }
 
@@ -241,6 +234,18 @@ impl EpicStore {
         save_cached_library(&games);
         Ok(games)
     }
+}
+
+fn is_marketplace_item(entry: &serde_json::Value) -> bool {
+    entry
+        .pointer("/metadata/categories")
+        .and_then(|c| c.as_array())
+        .is_some_and(|cats| {
+            cats.iter()
+                .filter_map(|c| c.get("path")?.as_str())
+                .filter_map(|path| path.split('/').next())
+                .any(|root| MARKETPLACE_CATEGORIES.contains(&root))
+        })
 }
 
 pub fn logged_in() -> bool {
