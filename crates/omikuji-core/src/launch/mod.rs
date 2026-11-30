@@ -136,8 +136,15 @@ pub fn validate_exe(game: &Game) -> Result<()> {
             }
             Ok(())
         }
+        RunnerType::Wine if game.is_epic() => Ok(()),
         RunnerType::Wine => {
-            if !game.is_epic() && !exe.as_os_str().is_empty() && !exe.exists() {
+            if exe.as_os_str().is_empty() {
+                if game.launch.args.is_empty() {
+                    anyhow::bail!("No executable set");
+                }
+                return Ok(());
+            }
+            if !exe.exists() {
                 anyhow::bail!("Game executable not found at `{}`", exe.display());
             }
             Ok(())
