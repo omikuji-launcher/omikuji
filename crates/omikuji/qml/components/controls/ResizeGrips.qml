@@ -30,6 +30,7 @@ Item {
 
     property real snapIn: 0.995
     property real snapOut: 0.96
+    property bool resizableHeight: true
     property bool hugging: false
     property real hugT: hugging ? 1 : 0
     Behavior on hugT { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
@@ -44,7 +45,7 @@ Item {
 
     function _updateHug() {
         if (hugging) hugging = fracW >= snapOut && fracH >= snapOut
-        else if (fracW >= snapIn && fracH >= snapIn) hugging = true
+        else if (resizableHeight && fracW >= snapIn && fracH >= snapIn) hugging = true
     }
 
     function widthFor(fallback) {
@@ -57,7 +58,7 @@ Item {
 
     function heightFor(fallback) {
         let avail = frame ? frame.height - frameMargin : fallback
-        let base = fracH > 0
+        let base = fracH > 0 && resizableHeight
             ? Math.min(Math.max(minHeight, Math.round(fracH * avail), demandH), avail)
             : Math.min(fallback, avail)
         return hugT > 0 && frame ? Math.round(base + (frame.height - base) * hugT) : base
@@ -94,6 +95,7 @@ Item {
         property real _startW: 0
         property real _startH: 0
         property point _startPos: Qt.point(0, 0)
+        visible: edgeY === 0 || grips.resizableHeight
         preventStealing: true
         cursorShape: edgeX !== 0 && edgeY !== 0
             ? (edgeX === edgeY ? Qt.SizeFDiagCursor : Qt.SizeBDiagCursor)

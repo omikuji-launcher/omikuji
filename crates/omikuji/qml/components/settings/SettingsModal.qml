@@ -73,8 +73,15 @@ Item {
         property bool isDropdownHost: true
         x: Math.round((parent.width - width) / 2)
         y: Math.round((parent.height - height) / 2)
-        width: Math.round(resizer.widthFor(parent.width * 0.95))
-        height: Math.round(resizer.heightFor(parent.height * 0.95))
+        width: sizeMorph.width
+        height: sizeMorph.height
+
+        SizeMorph {
+            id: sizeMorph
+            targetWidth: Math.round(resizer.widthFor(root.width * 0.95))
+            targetHeight: Math.round(resizer.heightFor(root.height * 0.95))
+            animated: root.shown && resizer.settled
+        }
         opacity: root.shown ? 1 : 0
         scale: root.shown ? 1 : 0.97
         visible: opacity > 0.01
@@ -91,9 +98,7 @@ Item {
         }
 
         Behavior on opacity { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
-        Behavior on scale { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.emphasized; easing.overshoot: Theme.ease.overshoot } }
-        Behavior on width { enabled: root.shown && resizer.settled; NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
-        Behavior on height { enabled: root.shown && resizer.settled; NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
+        Behavior on scale { BounceAnimation {} }
 
         RectangularShadow {
             anchors.fill: card

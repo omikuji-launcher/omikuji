@@ -10,6 +10,7 @@ Item {
     property real borderWidth: 0
     property real radius: 16
     property real smoothing: SquircleShape.DEFAULT_SMOOTHING
+    property bool squareTopLeft: false
 
     Shape {
         anchors.fill: parent
@@ -21,7 +22,7 @@ Item {
             strokeColor: root.borderWidth > 0 ? root.borderColor : "transparent"
             strokeWidth: root.borderWidth
             joinStyle: ShapePath.RoundJoin
-            PathPolyline { path: SquircleShape.outline(root.width, root.height, root.radius, root.smoothing) }
+            PathPolyline { path: SquircleShape.outline(root.width, root.height, root.radius, root.smoothing, root.squareTopLeft) }
         }
     }
 }

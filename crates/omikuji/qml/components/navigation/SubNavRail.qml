@@ -146,9 +146,7 @@ Item {
         y: root._rowY(root.currentIndex, root.topRows, root.bottomRows, root.height) + inset
         visible: root.currentIndex >= 0 && root.currentIndex < root.items.length
 
-        Behavior on y {
-            NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.emphasized; easing.overshoot: Theme.ease.overshoot }
-        }
+        Behavior on y { BounceAnimation {} }
     }
 
     RailSection {

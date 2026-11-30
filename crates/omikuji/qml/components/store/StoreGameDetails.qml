@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import omikuji 1.0
 import QtQuick.Layouts
@@ -11,113 +13,126 @@ ColumnLayout {
 
     readonly property var reqs: details && details.reqs ? details.reqs : []
     readonly property string description: details && details.description ? details.description : ""
-    readonly property bool hasRec: {
-        for (let i = 0; i < reqs.length; i++) {
-            if (reqs[i].recommended && reqs[i].recommended !== "") return true
-        }
-        return false
-    }
+    readonly property bool hasRec: reqs.some(r => r.recommended && r.recommended !== "")
+    readonly property bool empty: kind === "about" && description === ""
 
     spacing: Theme.space.md
 
-    CapsLabel {
-        text: root.kind === "about" ? qsTr("About") : qsTr("System requirements")
+    component InfoCard: Squircle {
+        id: infoCard
+        default property alias content: infoColumn.data
+        property string heading: ""
+        property int padY: Theme.space.lg
+
+        Layout.fillWidth: true
+        implicitHeight: infoColumn.implicitHeight + padY * 2
+        radius: Theme.radius.md
+        fillColor: Theme.alpha(Theme.text, 0.04)
+
+        ColumnLayout {
+            id: infoColumn
+            x: Theme.space.lg
+            y: infoCard.padY
+            width: infoCard.width - Theme.space.lg * 2
+            spacing: Theme.space.md
+
+            Text {
+                visible: infoCard.heading !== ""
+                text: infoCard.heading
+                color: Theme.text
+                font.pixelSize: Theme.type.subtitle.size
+                font.weight: Theme.type.subtitle.weight
+            }
+        }
     }
 
-    NoteChip {
-        visible: root.kind === "about" && root.title !== ""
-        Layout.fillWidth: true
-        icon: "orbit"
-        tone: protonDbHover.containsMouse ? Theme.accent : Theme.textMuted
-        text: qsTr("Look it up on ProtonDB")
+    component ReqCard: InfoCard {
+        id: reqCard
+        property string field
 
-        PressArea {
-            id: protonDbHover
-            anchors.fill: parent
-            hoverEnabled: true
-            onActivated: Qt.openUrlExternally(
-                "https://www.protondb.com/search?q=" + encodeURIComponent(root.title))
+        Repeater {
+            model: root.reqs.filter(r => r[reqCard.field] && r[reqCard.field] !== "")
+
+            ColumnLayout {
+                required property var modelData
+                Layout.fillWidth: true
+                spacing: 2
+
+                Text {
+                    text: parent.modelData.title
+                    color: Theme.textSubtle
+                    font.pixelSize: Theme.type.caption.size
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: parent.modelData[reqCard.field]
+                    color: Theme.text
+                    font.pixelSize: Theme.type.body.size
+                    wrapMode: Text.WordWrap
+                }
+            }
+        }
+    }
+
+    InfoCard {
+        visible: root.kind === "about" && root.title !== ""
+        padY: Theme.space.md
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.space.md
+
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Look it up on ProtonDB")
+                color: Theme.text
+                font.pixelSize: Theme.type.body.size
+                elide: Text.ElideRight
+            }
+
+            IconButton {
+                size: 36
+                icon: "open_in_new"
+                squircle: true
+                tonal: true
+                onClicked: Qt.openUrlExternally(
+                    "https://www.protondb.com/search?q=" + encodeURIComponent(root.title))
+            }
         }
     }
 
     Text {
-        visible: root.kind === "about"
+        visible: root.empty
         Layout.fillWidth: true
-        text: root.description
-        color: Theme.textMuted
-        font.pixelSize: Theme.type.label.size
-        wrapMode: Text.WordWrap
-        textFormat: Text.PlainText
+        text: root.details === null ? qsTr("Loading…") : qsTr("No description")
+        color: Theme.textSubtle
+        font.pixelSize: Theme.type.body.size
     }
 
-    GridLayout {
+    InfoCard {
+        visible: root.kind === "about" && !root.empty
+        heading: qsTr("Description")
+
+        Text {
+            Layout.fillWidth: true
+            text: root.description
+            color: Theme.text
+            font.pixelSize: Theme.type.body.size
+            lineHeight: 1.2
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+        }
+    }
+
+    ReqCard {
         visible: root.kind === "reqs"
-        Layout.fillWidth: true
-        flow: GridLayout.TopToBottom
-        rows: root.reqs.length + 1
-        columnSpacing: Theme.space.lg
-        rowSpacing: Theme.space.sm
-
-        Item { Layout.preferredWidth: 1; Layout.preferredHeight: 1 }
-
-        Repeater {
-            model: root.kind === "reqs" ? root.reqs : []
-
-            Text {
-                required property var modelData
-                Layout.alignment: Qt.AlignTop
-                text: modelData.title
-                color: Theme.textSubtle
-                font.pixelSize: Theme.type.caption.size
-            }
-        }
-
-        Text {
-            Layout.alignment: Qt.AlignTop
-            text: qsTr("Minimum")
-            color: Theme.text
-            font.pixelSize: Theme.type.caption.size
-            font.weight: Font.Medium
-        }
-
-        Repeater {
-            model: root.kind === "reqs" ? root.reqs : []
-
-            Text {
-                required property var modelData
-                Layout.fillWidth: true
-                Layout.preferredWidth: 10
-                Layout.alignment: Qt.AlignTop
-                text: modelData.minimum
-                color: Theme.textMuted
-                font.pixelSize: Theme.type.caption.size
-                wrapMode: Text.WordWrap
-            }
-        }
-
-        Text {
-            visible: root.hasRec
-            Layout.alignment: Qt.AlignTop
-            text: qsTr("Recommended")
-            color: Theme.text
-            font.pixelSize: Theme.type.caption.size
-            font.weight: Font.Medium
-        }
-
-        Repeater {
-            model: (root.kind === "reqs" && root.hasRec) ? root.reqs : []
-
-            Text {
-                required property var modelData
-                Layout.fillWidth: true
-                Layout.preferredWidth: 10
-                Layout.alignment: Qt.AlignTop
-                text: modelData.recommended
-                color: Theme.textMuted
-                font.pixelSize: Theme.type.caption.size
-                wrapMode: Text.WordWrap
-            }
-        }
+        heading: qsTr("Minimum")
+        field: "minimum"
     }
 
+    ReqCard {
+        visible: root.kind === "reqs" && root.hasRec
+        heading: qsTr("Recommended")
+        field: "recommended"
+    }
 }

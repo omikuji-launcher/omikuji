@@ -78,7 +78,7 @@ Item {
     visible: opacity > 0.01
 
     Behavior on opacity { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
-    Behavior on scale { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.emphasized; easing.overshoot: Theme.ease.overshoot } }
+    Behavior on scale { BounceAnimation {} }
     Behavior on x { enabled: root.visible; NumberAnimation { duration: Theme.dur.xxl; easing.type: Easing.InOutCubic } }
     Behavior on y { enabled: root.visible; NumberAnimation { duration: Theme.dur.xxl; easing.type: Easing.InOutCubic } }
 

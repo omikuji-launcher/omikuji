@@ -2,7 +2,7 @@
 
 var DEFAULT_SMOOTHING = 0.75
 
-function outline(w, h, r, s) {
+function outline(w, h, r, s, squareTopLeft) {
     if (w <= 0 || h <= 0)
         return [Qt.point(0, 0)]
     var minSide = Math.min(w, h)
@@ -26,7 +26,8 @@ function outline(w, h, r, s) {
                 u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y))
         }
     }
-    cubic(Qt.point(0, reach),     Qt.point(0, m),     Qt.point(m, 0),     Qt.point(reach, 0))
+    if (squareTopLeft) pts.push(Qt.point(0, 0))
+    else cubic(Qt.point(0, reach), Qt.point(0, m), Qt.point(m, 0), Qt.point(reach, 0))
     cubic(Qt.point(w - reach, 0), Qt.point(w - m, 0), Qt.point(w, m),     Qt.point(w, reach))
     cubic(Qt.point(w, h - reach), Qt.point(w, h - m), Qt.point(w - m, h), Qt.point(w - reach, h))
     cubic(Qt.point(reach, h),     Qt.point(m, h),     Qt.point(0, h - m), Qt.point(0, h - reach))

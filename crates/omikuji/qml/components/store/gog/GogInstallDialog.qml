@@ -42,9 +42,6 @@ DialogCard {
 
     property var gameDetails: null
     property string _detailsRequestId: ""
-    property bool detailsExpanded: false
-    readonly property bool _hasDesc: gameDetails !== null && !!gameDetails.description
-    readonly property bool _hasReqs: gameDetails !== null && !!gameDetails.reqs && gameDetails.reqs.length > 0
 
     property real existingInstallBytes: 0
     property bool hasResumeState: false
@@ -63,9 +60,11 @@ DialogCard {
     readonly property string resolvedInstallPath: _directUntracked ? (installPath || "").trim() : effectiveInstallPath
 
     maxWidth: 480
-    panelsShown: detailsExpanded
-    leftPanel: _hasDesc ? detailsAboutPanel : null
-    rightPanel: _hasReqs ? detailsReqsPanel : null
+    readonly property bool hasReqs: (gameDetails?.reqs ?? []).length > 0
+    tabs: [
+        { icon: "download", label: qsTr("Install"), body: root.body },
+        { icon: "info", label: qsTr("About"), body: detailsAboutPanel, demandWidth: root.wideDemandWidth }
+    ].concat(hasReqs ? [{ icon: "monitor", label: qsTr("Requirements"), body: detailsReqsPanel, demandWidth: root.wideDemandWidth }] : [])
 
     function hasEnoughSpace() {
         return Paths.hasSpace(freeSpaceBytes, installBytes, existingInstallBytes > 0 || hasResumeState)
@@ -163,7 +162,6 @@ DialogCard {
         lockedDlcs = []
         gameDetails = null
         _detailsRequestId = ""
-        detailsExpanded = false
     }
 
     function show() {
@@ -383,13 +381,6 @@ DialogCard {
     Component {
         id: detailsReqsPanel
         StoreGameDetails { kind: "reqs"; details: root.gameDetails }
-    }
-
-    footerLeft: M3Button {
-        visible: root._hasDesc || root._hasReqs
-        variant: "text"
-        text: root.detailsExpanded ? qsTr("Hide details") : qsTr("Show details")
-        onClicked: root.detailsExpanded = !root.detailsExpanded
     }
 
     actions: Row {
