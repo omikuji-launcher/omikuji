@@ -239,7 +239,7 @@ impl qobject::OfudaBridge {
         let qt = self.as_mut().qt_thread();
         std::thread::spawn(move || {
             for path in paths {
-                let bytes = fs_util::dir_size(std::path::Path::new(&path)) as f64;
+                let bytes = fs_util::disk_usage(std::path::Path::new(&path)) as f64;
                 let _ = qt.queue(move |mut obj: Pin<&mut qobject::OfudaBridge>| {
                     obj.as_mut().size_ready(QString::from(&path), bytes);
                 });

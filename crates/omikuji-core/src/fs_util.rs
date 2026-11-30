@@ -1,7 +1,9 @@
 use fs_err::{DirEntry, ReadDir};
 use nix::sys::statfs::{TMPFS_MAGIC, statfs};
 use nix::sys::statvfs::statvfs;
+use std::collections::HashSet;
 use std::iter;
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 
 #[cfg(unix)]
@@ -155,6 +157,15 @@ pub fn dir_size(path: &Path) -> u64 {
         .sum()
 }
 
+pub fn disk_usage(path: &Path) -> u64 {
+    let mut seen = HashSet::new();
+    walk(path)
+        .filter_map(|e| e.metadata().ok())
+        .filter(|meta| meta.nlink() < 2 || seen.insert((meta.dev(), meta.ino())))
+        .map(|meta| meta.blocks() * 512)
+        .sum()
+}
+
 pub fn move_file(src: &Path, dst: &Path) -> std::io::Result<()> {
     if let Some(parent) = dst.parent() {
         fs_err::create_dir_all(parent)?;
@@ -198,4 +209,24 @@ pub fn copy_dir_all(src: &Path, dst: &Path) -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn disk_usage_skips_holes_and_counts_hardlinks_once() {
+        let dir = tempfile::tempdir().unwrap();
+        let sparse = fs_err::File::create(dir.path().join("sparse")).unwrap();
+        sparse.set_len(4 << 20).unwrap();
+        fs_err::write(dir.path().join("data"), vec![1u8; 64 << 10]).unwrap();
+        fs_err::hard_link(dir.path().join("data"), dir.path().join("link")).unwrap();
+
+        let apparent = dir_size(dir.path());
+        let used = disk_usage(dir.path());
+        assert_eq!(apparent, (4 << 20) + 2 * (64 << 10));
+        assert!(used >= 64 << 10);
+        assert!(used < 2 * (64 << 10) + (64 << 10));
+    }
 }
