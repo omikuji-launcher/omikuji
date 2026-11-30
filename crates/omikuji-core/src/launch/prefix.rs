@@ -6,9 +6,11 @@ use std::process::Stdio;
 use super::wine::{ProtonVerb, WineVariant};
 use super::wine_command;
 use crate::library::{Game, RunnerType};
-use crate::prefixes::windows_dir;
+use crate::prefixes::{registry, windows_dir};
 use crate::store::steam::local::find_steam_prefix;
 use crate::template_vars::TemplateVars;
+
+const EPIC_PROTOCOL: &str = "com.epicgames.launcher";
 
 pub fn prefix_path_for(game: &Game) -> PathBuf {
     if !game.wine.prefix.is_empty() {
@@ -89,23 +91,25 @@ pub fn prepare_epic_prefix(
     let prefix = resolve_prefix(game);
 
     // spoof the epic launcher registry key so games that check for it dont bail early
-    let mut cmd = wine_command(
-        wine_exe,
-        env,
-        WineVariant::from_version(&game.wine.version),
-        Some(ProtonVerb::WaitForExitAndRun),
-        [
-            "reg",
-            "add",
-            "HKEY_CLASSES_ROOT\\com.epicgames.launcher",
-            "/f",
-        ],
-    );
-    cmd.stdout(Stdio::null());
-    cmd.stderr(Stdio::null());
+    if !registry::key_exists(&prefix, &format!("Software\\Classes\\{EPIC_PROTOCOL}")) {
+        let mut cmd = wine_command(
+            wine_exe,
+            env,
+            WineVariant::from_version(&game.wine.version),
+            Some(ProtonVerb::WaitForExitAndRun),
+            [
+                "reg",
+                "add",
+                &format!("HKEY_CLASSES_ROOT\\{EPIC_PROTOCOL}"),
+                "/f",
+            ],
+        );
+        cmd.stdout(Stdio::null());
+        cmd.stderr(Stdio::null());
 
-    if let Err(e) = cmd.status() {
-        tracing::error!("epic registry spoof failed: {}", e);
+        if let Err(e) = cmd.status() {
+            tracing::error!("epic registry spoof failed: {}", e);
+        }
     }
 
     let dummy_src = crate::runtime_dir().join("EpicGamesLauncher.exe");

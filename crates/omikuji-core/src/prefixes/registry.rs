@@ -6,18 +6,24 @@ pub type Values = BTreeMap<String, String>;
 const HIVES: [&str; 2] = ["system.reg", "user.reg"];
 
 pub fn read_key(prefix: &Path, key: &str) -> Option<Values> {
-    for candidate in key_views(key) {
-        for hive in HIVES {
-            let Ok(body) = fs_err::read_to_string(prefix.join(hive)) else {
-                continue;
-            };
-            match find_key(&body, &candidate) {
-                Some(values) if !values.is_empty() => return Some(values),
-                _ => {}
-            }
-        }
-    }
-    None
+    matching_keys(prefix, key)
+        .into_iter()
+        .find(|values| !values.is_empty())
+}
+
+pub fn key_exists(prefix: &Path, key: &str) -> bool {
+    !matching_keys(prefix, key).is_empty()
+}
+
+fn matching_keys(prefix: &Path, key: &str) -> Vec<Values> {
+    let hives: Vec<String> = HIVES
+        .iter()
+        .filter_map(|hive| fs_err::read_to_string(prefix.join(hive)).ok())
+        .collect();
+    key_views(key)
+        .iter()
+        .flat_map(|view| hives.iter().filter_map(|body| find_key(body, view)))
+        .collect()
 }
 
 fn key_views(key: &str) -> Vec<String> {
