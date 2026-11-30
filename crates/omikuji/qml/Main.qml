@@ -997,7 +997,7 @@ property real cardZoom: appSettings.cardZoom
         }
         canMove: libraryView.reorderActive
         onMoveRequested: (idx) => libraryView.liftCard(idx)
-        onCategoriesRequested: (idx) => categoriesController.showForGame(idx)
+        onCategoriesRequested: (ids) => categoriesController.showForGames(ids)
         onRemoveRequested: (idx) => {
             if (gameActions.selectedIndex === idx) gameActions.selectedIndex = -1
         }

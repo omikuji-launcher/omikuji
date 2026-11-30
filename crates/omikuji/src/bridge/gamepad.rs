@@ -90,17 +90,25 @@ fn key_for(name: &str) -> Option<(i32, i32)> {
     }
 }
 
-fn inject_tap(name: &str, auto_repeat: bool) {
+fn tap_button(name: &str, auto_repeat: bool, extra_mods: i32) {
     if let Some((key, mods)) = key_for(name) {
         unsafe {
-            omikuji_inject_key(key, mods, true, auto_repeat);
-            omikuji_inject_key(key, mods, false, auto_repeat);
+            omikuji_inject_key(key, mods | extra_mods, true, auto_repeat);
+            omikuji_inject_key(key, mods | extra_mods, false, auto_repeat);
         }
     }
 }
 
 fn is_direction(name: &str) -> bool {
     matches!(name, "dpad_up" | "dpad_down" | "dpad_left" | "dpad_right")
+}
+
+fn range_mods(select_held: bool, name: &str) -> i32 {
+    if select_held && is_direction(name) {
+        qt_key::SHIFT_MODIFIER
+    } else {
+        0
+    }
 }
 
 const REPEAT_DELAY: Duration = Duration::from_millis(300);
@@ -233,10 +241,11 @@ impl qobject::GamepadBridge {
             let stick_deadzone = 0.5_f32;
             let mut stick_held: Option<&'static str> = None;
             let mut repeat: Option<Repeat> = None;
+            let mut select_held = false;
 
-            let press = |name: &'static str, auto_repeat: bool| {
+            let press = |name: &'static str, auto_repeat: bool, mods: i32| {
                 if synthesize {
-                    inject_tap(name, auto_repeat);
+                    tap_button(name, auto_repeat, mods);
                 }
                 let _ = qt_thread.queue(move |mut obj: Pin<&mut qobject::GamepadBridge>| {
                     obj.as_mut().button_pressed(&QString::from(name));
@@ -248,7 +257,10 @@ impl qobject::GamepadBridge {
                     match event.event {
                         EventType::ButtonPressed(button, _) => {
                             if let Some(name) = button_name(button) {
-                                press(name, false);
+                                if name == "select" {
+                                    select_held = true;
+                                }
+                                press(name, false, range_mods(select_held, name));
                                 if is_direction(name) {
                                     repeat = Some(Repeat::new(name, false));
                                 }
@@ -256,6 +268,9 @@ impl qobject::GamepadBridge {
                         }
                         EventType::ButtonReleased(button, _) => {
                             if let Some(name) = button_name(button) {
+                                if name == "select" {
+                                    select_held = false;
+                                }
                                 if repeat
                                     .as_ref()
                                     .is_some_and(|r| !r.from_stick && r.name == name)
@@ -280,7 +295,7 @@ impl qobject::GamepadBridge {
                                 stick_held = new_dir;
                                 match new_dir {
                                     Some(dir) => {
-                                        press(dir, false);
+                                        press(dir, false, range_mods(select_held, dir));
                                         repeat = Some(Repeat::new(dir, true));
                                     }
                                     None if repeat.as_ref().is_some_and(|r| r.from_stick) => {
@@ -311,7 +326,7 @@ impl qobject::GamepadBridge {
                 if let Some(r) = &mut repeat
                     && r.due()
                 {
-                    press(r.name, true);
+                    press(r.name, true, range_mods(select_held, r.name));
                 }
 
                 thread::sleep(Duration::from_millis(8));

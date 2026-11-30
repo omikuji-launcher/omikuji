@@ -11,7 +11,7 @@ Item {
     property var appSettings: null
     property var gameModel: null
 
-    property int _pendingGameIdx: -1
+    property var _pendingGameIds: []
 
     function showAdd() { editDialog.showAdd() }
     function showEdit(index, entry) { editDialog.showEdit(index, entry) }
@@ -22,7 +22,7 @@ Item {
         deleteConfirm.show()
     }
 
-    function showForGame(gameIndex) { gameDialog.show(gameIndex) }
+    function showForGames(ids) { gameDialog.show(ids) }
 
     function setEnabled(index, value) {
         let entries = ctrl._readEntries()
@@ -51,10 +51,10 @@ Item {
             ctrl._applyEntries(entries)
         }
         onClosed: {
-            if (ctrl._pendingGameIdx >= 0) {
-                let idx = ctrl._pendingGameIdx
-                ctrl._pendingGameIdx = -1
-                gameDialog.show(idx)
+            if (ctrl._pendingGameIds.length > 0) {
+                const ids = ctrl._pendingGameIds
+                ctrl._pendingGameIds = []
+                gameDialog.show(ids)
             }
         }
     }
@@ -65,7 +65,7 @@ Item {
         gameModel: ctrl.gameModel
         appSettings: ctrl.appSettings
         onRequestNewCategory: {
-            ctrl._pendingGameIdx = gameDialog.gameIndex
+            ctrl._pendingGameIds = gameDialog.gameIds
             gameDialog.hide()
             editDialog.showAdd()
         }

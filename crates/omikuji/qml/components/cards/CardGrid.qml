@@ -30,12 +30,13 @@ Item {
     property int keyIndex: -1
     readonly property bool navFocused: gridFlick.activeFocus
     readonly property int columns: grid.colsToUse
+    readonly property bool reorderLifted: keyReorder.lifted
 
     // the first layout after a reveal places cards built while hidden
     property bool _laidOutVisible: false
     onVisibleChanged: if (!visible) _laidOutVisible = false
 
-    signal keyNavMoved(int index)
+    signal keyNavMoved(int index, int modifiers)
     signal keyNavActivated(int index)
 
     property bool reorderEnabled: false
@@ -92,10 +93,10 @@ Item {
         return top + card.height > 0 && top < gridFlick.height
     }
 
-    function _moveTo(i) {
+    function _moveTo(i, modifiers = Qt.NoModifier) {
         keyIndex = i
         Nav.ensureVisible(gridFlick, repeater.itemAt(i), 20)
-        keyNavMoved(i)
+        keyNavMoved(i, modifiers)
     }
 
     function _step(pos, count, key) {
@@ -127,7 +128,7 @@ Item {
         }
         const next = pos === -1 ? 0 : _step(pos, vis.length, event.key)
         event.accepted = next >= 0
-        if (event.accepted) _moveTo(vis[next])
+        if (event.accepted) _moveTo(vis[next], event.modifiers)
     }
 
     Loader {

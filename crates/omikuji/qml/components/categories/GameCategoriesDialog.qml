@@ -10,10 +10,11 @@ DialogCard {
 
     property var gameModel: null
     property var appSettings: null
-    property int gameIndex: -1
+    property var gameIds: []
     property string gameName: ""
 
     property var tagCategories: []
+    property var sharedTags: []
     property var selectedTags: []
 
     signal requestNewCategory()
@@ -21,14 +22,21 @@ DialogCard {
     maxWidth: 440
     title: qsTr("Categories")
 
-    function show(index) {
-        if (!gameModel || index < 0) return
-        let g = gameModel.get_game(index)
-        if (!g) return
-        root.gameIndex = index
-        root.gameName = g.name || ""
-        try { root.selectedTags = JSON.parse(g.categories || "[]") }
-        catch (e) { root.selectedTags = [] }
+    function _tagsOf(id) {
+        const g = gameModel.get_game(gameModel.indexOfGame(id))
+        try { return JSON.parse((g && g.categories) || "[]") }
+        catch (e) { return [] }
+    }
+
+    function show(ids) {
+        if (!gameModel || ids.length === 0) return
+        const tagLists = ids.map(id => root._tagsOf(id))
+        root.gameIds = ids
+        root.gameName = ids.length === 1
+            ? (gameModel.get_game(gameModel.indexOfGame(ids[0])).name || "")
+            : qsTr("%n game(s)", "", ids.length)
+        root.sharedTags = tagLists[0].filter(tag => tagLists.every(tags => tags.indexOf(tag) >= 0))
+        root.selectedTags = root.sharedTags.slice()
         _loadCategories()
         open()
     }
@@ -55,11 +63,17 @@ DialogCard {
     }
 
     function _save() {
-        if (!gameModel || gameIndex < 0) return
-        let json = JSON.stringify(root.selectedTags)
-        gameModel.update_game_field(gameIndex, "meta.categories", json)
-        let g = gameModel.get_game(gameIndex)
-        if (g) gameModel.save_game(g.gameId)
+        if (!gameModel) return
+        const added = root.selectedTags.filter(tag => root.sharedTags.indexOf(tag) < 0)
+        const removed = root.sharedTags.filter(tag => root.selectedTags.indexOf(tag) < 0)
+        for (const id of root.gameIds) {
+            const tags = root._tagsOf(id).filter(tag => removed.indexOf(tag) < 0)
+            for (const tag of added) {
+                if (tags.indexOf(tag) < 0) tags.push(tag)
+            }
+            gameModel.update_game_field(gameModel.indexOfGame(id), "meta.categories", JSON.stringify(tags))
+            gameModel.save_game(id)
+        }
         close()
     }
 

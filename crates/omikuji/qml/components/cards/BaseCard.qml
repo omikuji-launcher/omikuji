@@ -93,7 +93,7 @@ Item {
         ? root.height - nameRow.y
         : root.height - (bannerClip.y + bannerClip.height)
 
-    signal clicked()
+    signal clicked(int modifiers)
     signal doubleClicked()
     signal rightClicked(real winX, real winY)
     signal reorderStarted(real grabX, real grabY)
@@ -339,7 +339,7 @@ Item {
                 let winPos = root.mapToItem(null, mouse.x, mouse.y)
                 root.rightClicked(winPos.x, winPos.y)
             } else {
-                root.clicked()
+                root.clicked(mouse.modifiers)
             }
         }
 

@@ -14,6 +14,9 @@ QtObject {
     property int selectedIndex: -1
     property var selectedGame: null
     property string selectedGameId: ""
+    property var selectedIds: ({})
+    readonly property int selectionCount: Object.keys(root.selectedIds).length
+    readonly property bool multiSelection: root.selectionCount > 1
     property bool isRunning: false
     property bool isLaunching: false
     property var downloadActivity: null
@@ -33,6 +36,55 @@ QtObject {
     signal launchOptionRequired(int index, bool skipUpdateCheck)
     signal forceLaunched(int index)
 
+    function idAt(index) {
+        const game = root.gameModel ? root.gameModel.get_game(index) : null
+        return game ? (game["gameId"] || "") : ""
+    }
+
+    function select(index) {
+        const id = root.idAt(index)
+        root.selectedIds = id !== "" ? { [id]: true } : {}
+        root.selectedIndex = index
+    }
+
+    function toggleSelect(index) {
+        const id = root.idAt(index)
+        if (id === "") return
+        let ids = Object.assign({}, root.selectedIds)
+        if (ids[id]) {
+            delete ids[id]
+            root.selectedIds = ids
+            if (index === root.selectedIndex) root.resyncPrimary()
+            return
+        }
+        ids[id] = true
+        root.selectedIds = ids
+        root.selectedIndex = index
+    }
+
+    function selectRange(indices) {
+        let ids = {}
+        for (const i of indices) {
+            const id = root.idAt(i)
+            if (id !== "") ids[id] = true
+        }
+        root.selectedIds = ids
+    }
+
+    function selectedIdsInOrder() {
+        return Object.keys(root.selectedIds)
+            .map(id => ({ id: id, at: root.gameModel.indexOfGame(id) }))
+            .filter(entry => entry.at >= 0)
+            .sort((a, b) => a.at - b.at)
+            .map(entry => entry.id)
+    }
+
+    function resyncPrimary() {
+        const order = root.selectedIdsInOrder()
+        root.selectedGameId = order.length > 0 ? order[0] : ""
+        root.resyncSelection()
+    }
+
     function selectionValid() {
         return root.gameModel !== null
             && root.selectedIndex >= 0
@@ -51,15 +103,8 @@ QtObject {
     }
 
     function resyncSelection() {
-        if (root.selectedGameId === "") return
-        for (let i = 0; i < root.gameModel.count; i++) {
-            let game = root.gameModel.get_game(i)
-            if (game && game["gameId"] === root.selectedGameId) {
-                root.selectedIndex = i
-                return
-            }
-        }
-        root.selectedIndex = -1
+        root._pruneSelectedIds()
+        root.selectedIndex = root.selectedGameId === "" ? -1 : root.gameModel.indexOfGame(root.selectedGameId)
     }
 
     function updateSelection() {
@@ -153,9 +198,19 @@ QtObject {
         return false
     }
 
+    function _pruneSelectedIds() {
+        const present = root.selectedIdsInOrder()
+        if (present.length === root.selectionCount) return
+        let ids = {}
+        for (const id of present) ids[id] = true
+        root.selectedIds = ids
+    }
+
     onSelectedIndexChanged: {
         let game = root.selectionValid() ? root.gameModel.get_game(root.selectedIndex) : null
         root.selectedGameId = (game && game["gameId"]) ? game["gameId"] : ""
+        if (root.selectedGameId === "") root.selectedIds = {}
+        else if (!root.selectedIds[root.selectedGameId]) root.selectedIds = { [root.selectedGameId]: true }
         root.refreshRunState()
         root.updateSelection()
     }

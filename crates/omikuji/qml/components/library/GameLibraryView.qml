@@ -42,17 +42,19 @@ FadePanel {
     signal wineToolsRequested()
 
     function handleActionKey(event) {
-        if (!root.active || !root.selectionVisible || event.modifiers !== Qt.NoModifier) return false
+        if (!root.active || event.modifiers !== Qt.NoModifier) return false
         switch (event.key) {
         case Qt.Key_E:
+            if (!root.selectionVisible) return false
             root.settingsRequested(root.actions.selectedIndex)
             return true
         case Qt.Key_Q:
-            if (!floatingBar.wineToolsAnchor.visible) return false
+            if (!root.selectionVisible || !floatingBar.wineToolsAnchor.visible) return false
             root.wineToolsRequested()
             return true
         case Qt.Key_F:
         case Qt.Key_Menu:
+            if (!root.actions || !root.actions.hasSelection || !root._passingGame(root.actions.selectedIndex)) return false
             return root._openCardMenu(root.actions.selectedIndex)
         }
         return false
@@ -93,7 +95,23 @@ FadePanel {
         root.modelRevision
         return root.actions !== null
             && root.actions.hasSelection
+            && !root.actions.multiSelection
             && root._passingGame(root.actions.selectedIndex) !== null
+    }
+
+    function _visibleBetween(a, b) {
+        let out = []
+        for (let i = Math.min(a, b); i <= Math.max(a, b); i++) {
+            if (root._passingGame(i)) out.push(i)
+        }
+        return out
+    }
+
+    function _selectWith(index, modifiers) {
+        if (modifiers & Qt.ControlModifier) root.actions.toggleSelect(index)
+        else if (modifiers & Qt.ShiftModifier && root.actions.selectedIndex >= 0)
+            root.actions.selectRange(root._visibleBetween(root.actions.selectedIndex, index))
+        else root.actions.select(index)
     }
 
     Connections {
@@ -191,8 +209,8 @@ FadePanel {
         dimHidden: root.dimHidden
         searchText: root.searchText
         filterKind: root.filterKind
-        onGameClicked: (index) => {
-            if (root.actions) root.actions.selectedIndex = index
+        onGameClicked: (index, modifiers) => {
+            if (root.actions) root._selectWith(index, modifiers)
             root.selectionChanged()
         }
         onGameDoubleClicked: (index) => {
@@ -201,7 +219,7 @@ FadePanel {
         onGameRightClicked: (index, winX, winY) => root.gameRightClicked(index, winX, winY)
         onPlayRequested: (index) => { if (root.actions) root.actions.toggle(index) }
         onBackgroundClicked: {
-            if (root.actions) root.actions.selectedIndex = -1
+            if (root.actions) root.actions.select(-1)
             root.selectionChanged()
         }
     }

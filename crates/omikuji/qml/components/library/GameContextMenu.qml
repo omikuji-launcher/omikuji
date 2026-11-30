@@ -14,7 +14,7 @@ Item {
     // emitted for actions that need cross-cutting state changes in Main
     signal logsRequested(string gameId, string gameName)
     signal configureRequested(int index)
-    signal categoriesRequested(int index)
+    signal categoriesRequested(var gameIds)
     signal removeRequested(int index)
     signal moveRequested(int index)
 
@@ -22,6 +22,10 @@ Item {
         ctrl._pendingIndex = index
         ctrl._pendingX = x
         ctrl._pendingY = y
+        if (InputMode.keyboard && !menu.opened) {
+            menu.setPosition(index, x, y)
+            return
+        }
         menu.close()
         delayTimer.start()
     }
@@ -38,6 +42,152 @@ Item {
         }
     }
 
+    function _shortcutKinds() {
+        return [
+            { action: "desktop_shortcut", has: "has_desktop_shortcut", create: "create_desktop_shortcut", remove: "remove_desktop_shortcut",
+              one: [qsTr("Create desktop shortcut"), qsTr("Remove desktop shortcut")],
+              many: [qsTr("Create desktop shortcuts"), qsTr("Remove desktop shortcuts")] },
+            { action: "menu_shortcut", has: "has_menu_shortcut", create: "create_menu_shortcut", remove: "remove_menu_shortcut",
+              one: [qsTr("Create application menu shortcut"), qsTr("Remove application menu shortcut")],
+              many: [qsTr("Create application menu shortcuts"), qsTr("Remove application menu shortcuts")] },
+            { action: "steam_shortcut", has: "has_steam_shortcut", create: "create_steam_shortcut", remove: "remove_steam_shortcut",
+              available: "steam_shortcut_available",
+              one: [qsTr("Create Steam shortcut"), qsTr("Remove Steam shortcut")],
+              many: [qsTr("Create Steam shortcuts"), qsTr("Remove Steam shortcuts")] }
+        ]
+    }
+
+    function _targets() {
+        return menu.targetIds
+            .map(id => ({ id: id, index: ctrl.gameModel.indexOfGame(id) }))
+            .filter(t => t.index >= 0)
+            .map(t => ({ id: t.id, index: t.index, game: ctrl.gameModel.get_game(t.index) }))
+    }
+
+    function _shortcutTargets(kind) {
+        return ctrl._targets().filter(t => !kind.available || ctrl.gameModel[kind.available](t.index))
+    }
+
+    function _shortcutItem(kind, many) {
+        const targets = ctrl._shortcutTargets(kind)
+        if (targets.length === 0) return null
+        const lacking = targets.some(t => !ctrl.gameModel[kind.has](t.index))
+        const texts = many ? kind.many : kind.one
+        return { text: lacking ? texts[0] : texts[1], action: kind.action }
+    }
+
+    function _applyShortcut(kind) {
+        const targets = ctrl._shortcutTargets(kind)
+        const lacking = targets.filter(t => !ctrl.gameModel[kind.has](t.index))
+        if (lacking.length > 0) lacking.forEach(t => ctrl.gameModel[kind.create](t.index))
+        else targets.forEach(t => ctrl.gameModel[kind.remove](t.index))
+    }
+
+    function _setFlag(field, key) {
+        const targets = ctrl._targets()
+        const value = targets.some(t => !t.game[key])
+        for (const t of targets) {
+            ctrl.gameModel.update_game_field(t.index, field, value ? "true" : "false")
+            ctrl.gameModel.save_game(t.id)
+        }
+    }
+
+    function _sharedItems(many) {
+        const targets = ctrl._targets()
+        const anyUnfav = targets.some(t => !t.game.favourite)
+        const anyShown = targets.some(t => !t.game.hidden)
+        return {
+            categories: { text: qsTr("Categories"), action: "categories" },
+            favorite: { text: anyUnfav ? qsTr("Add to favorites") : qsTr("Remove from favorites"), action: "favorite" },
+            hide: { text: anyShown ? qsTr("Hide") : qsTr("Unhide"), action: "hide" },
+            shortcuts: { text: qsTr("Shortcuts"), submenu: ctrl._shortcutKinds().map(kind => ctrl._shortcutItem(kind, many)).filter(item => item !== null) }
+        }
+    }
+
+    function _removeItem(text) {
+        let item = { text: text, action: "remove", danger: true }
+        if (menu.prefixes.length > 0) {
+            item.shiftText = menu.targetIds.length === 1 ? qsTr("Remove + prefix") : qsTr("Remove + prefixes")
+            item.shiftAction = "remove_prefix"
+        }
+        return item
+    }
+
+    function _singleItems(index, game) {
+        const shared = ctrl._sharedItems(false)
+        const isEpic = game.sourceKind === "epic" && game.sourceAppId && game.sourceAppId.length > 0
+        const isGog = game.sourceKind === "gog" && game.sourceAppId && game.sourceAppId.length > 0
+        const isNile = game.sourceKind === "nile" && game.sourceAppId && game.sourceAppId.length > 0
+        const isGacha = game.sourceKind === "gacha" && game.sourceAppId && game.sourceAppId.length > 0
+        const hasLogs = ctrl.gameModel.has_logs_folder(index)
+        const logs = [
+            { text: qsTr("Show window"), action: "logs" },
+            { text: qsTr("Open folder"), action: "logs_folder", disabled: !hasLogs, tooltip: hasLogs ? "" : qsTr("No logs on disk for this game yet") }
+        ]
+
+        let built = [
+            ctrl.playItem(ctrl.actions ? ctrl.actions.playStateAt(index) : PlayState.Play),
+            { text: qsTr("Logs"), submenu: logs },
+            { text: qsTr("Configure"), action: "configure" },
+            shared.categories,
+            { text: qsTr("Browse files"), action: "browse" },
+            shared.favorite,
+            shared.hide,
+            shared.shortcuts,
+            { text: qsTr("Duplicate"), action: "duplicate" }
+        ]
+        if (InputMode.keyboard && ctrl.canMove) {
+            built.push({ text: qsTr("Move"), action: "move" })
+        }
+        if (isEpic || isGog || isNile || isGacha) {
+            built.push({ text: qsTr("Check for updates"), action: "check_update", accent: true })
+        }
+        if (ctrl.gameModel.game_supports_repair(game.gameId)) {
+            built.push({ text: qsTr("Repair"), action: "repair", accent: true })
+        }
+        if (isEpic) {
+            built.push({ text: qsTr("Uninstall (Epic Games)"), action: "uninstall_store", danger: true })
+        } else if (isGog) {
+            built.push({ text: qsTr("Uninstall (GOG)"), action: "uninstall_store", danger: true })
+        } else if (isNile) {
+            built.push({ text: qsTr("Uninstall (Amazon)"), action: "uninstall_store", danger: true })
+        }
+        built.push(ctrl._removeItem(qsTr("Remove")))
+        return built
+    }
+
+    function _bulkItems() {
+        const shared = ctrl._sharedItems(true)
+        let built = [shared.favorite, shared.hide, shared.categories, shared.shortcuts]
+        if (InputMode.keyboard && ctrl.canMove) {
+            built.push({ text: qsTr("Move"), action: "move" })
+        }
+        built.push(ctrl._removeItem(qsTr("Remove %n game(s)", "", menu.targetIds.length)))
+        return built
+    }
+
+    function _confirmRemoveWithPrefixes() {
+        const count = menu.targetIds.length
+        const outside = menu.prefixes.reduce((sum, p) => sum + p.outside, 0)
+        if (count === 1) {
+            const g = ctrl._targets()[0].game
+            const nm = (g && g.name) ? g.name : qsTr("this game")
+            removeWithPrefixConfirm.title = qsTr("Remove %1 + prefix?").arg(nm)
+            removeWithPrefixConfirm.message = outside > 0
+                ? qsTr("This removes %1 and deletes its prefix. %n other game(s) use this prefix and will lose it too. It won't be recoverable.", "", outside).arg(nm)
+                : qsTr("This removes %1 and deletes its prefix. It won't be recoverable.").arg(nm)
+        } else {
+            removeWithPrefixConfirm.title = qsTr("Remove %n game(s) + prefixes?", "", count)
+            removeWithPrefixConfirm.message = [
+                qsTr("This removes %n game(s) and deletes their prefixes.", "", count),
+                outside > 0 ? qsTr("%n other game(s) use them and will lose them too.", "", outside) : "",
+                qsTr("It won't be recoverable.")
+            ].filter(part => part !== "").join(" ")
+        }
+        removeWithPrefixConfirm.detail = menu.prefixes.map(p => p.path).join("\n")
+        removeWithPrefixConfirm.show({ ids: menu.targetIds.join(","), idx: menu.currentGameIndex })
+    }
+
     Timer {
         id: delayTimer
         interval: 100
@@ -47,76 +197,22 @@ Item {
     ContextMenu {
         id: menu
         property int currentGameIndex: -1
-        property var currentPrefixInfo: ({})
+        property var targetIds: []
+        property var prefixes: []
 
         function setPosition(index, mouseX, mouseY) {
             if (!ctrl.gameModel) return
             let game = ctrl.gameModel.get_game(index)
             if (!game) return
 
-            let pinfo = {}
-            try { pinfo = JSON.parse(ctrl.gameModel.game_prefix_info(index) || "{}") } catch (e) { pinfo = {} }
-            currentPrefixInfo = pinfo
+            const acts = ctrl.actions
+            const bulk = acts !== null && acts.multiSelection && acts.selectedIds[game.gameId] === true
+            if (acts !== null && acts.multiSelection && !bulk) acts.select(index)
+            targetIds = bulk ? acts.selectedIdsInOrder() : [game.gameId]
+            try { prefixes = JSON.parse(ctrl.gameModel.prefixesFor(targetIds.join(",")) || "[]") }
+            catch (e) { prefixes = [] }
 
-            let isFav = game.favourite || false
-            let isHidden = game.hidden || false
-            let isEpic = game.sourceKind === "epic" && game.sourceAppId && game.sourceAppId.length > 0
-            let isGog = game.sourceKind === "gog" && game.sourceAppId && game.sourceAppId.length > 0
-            let isNile = game.sourceKind === "nile" && game.sourceAppId && game.sourceAppId.length > 0
-            let isGacha = game.sourceKind === "gacha" && game.sourceAppId && game.sourceAppId.length > 0
-            let hasDesktopShortcut = ctrl.gameModel.has_desktop_shortcut(index)
-            let hasMenuShortcut = ctrl.gameModel.has_menu_shortcut(index)
-
-            let shortcuts = [
-                { text: hasDesktopShortcut ? qsTr("Remove desktop shortcut") : qsTr("Create desktop shortcut"), action: "desktop_shortcut" },
-                { text: hasMenuShortcut ? qsTr("Remove application menu shortcut") : qsTr("Create application menu shortcut"), action: "menu_shortcut" }
-            ]
-            if (ctrl.gameModel.steam_shortcut_available(index)) {
-                let hasSteamShortcut = ctrl.gameModel.has_steam_shortcut(index)
-                shortcuts.push({ text: hasSteamShortcut ? qsTr("Remove Steam shortcut") : qsTr("Create Steam shortcut"), action: "steam_shortcut" })
-            }
-
-            let hasLogs = ctrl.gameModel.has_logs_folder(index)
-            let logs = [
-                { text: qsTr("Show window"), action: "logs" },
-                { text: qsTr("Open folder"), action: "logs_folder", disabled: !hasLogs, tooltip: hasLogs ? "" : qsTr("No logs on disk for this game yet") }
-            ]
-
-            let built = [
-                ctrl.playItem(ctrl.actions ? ctrl.actions.playStateAt(index) : PlayState.Play),
-                { text: qsTr("Logs"), submenu: logs },
-                { text: qsTr("Configure"), action: "configure" },
-                { text: qsTr("Categories"), action: "categories" },
-                { text: qsTr("Browse files"), action: "browse" },
-                { text: isFav ? qsTr("Remove from favorites") : qsTr("Add to favorites"), action: "favorite" },
-                { text: isHidden ? qsTr("Unhide") : qsTr("Hide"), action: "hide" },
-                { text: qsTr("Shortcuts"), submenu: shortcuts },
-                { text: qsTr("Duplicate"), action: "duplicate" }
-            ]
-            if (InputMode.keyboard && ctrl.canMove) {
-                built.push({ text: qsTr("Move"), action: "move" })
-            }
-            if (isEpic || isGog || isNile || isGacha) {
-                built.push({ text: qsTr("Check for updates"), action: "check_update", accent: true })
-            }
-            if (ctrl.gameModel.game_supports_repair(game.gameId)) {
-                built.push({ text: qsTr("Repair"), action: "repair", accent: true })
-            }
-            if (isEpic) {
-                built.push({ text: qsTr("Uninstall (Epic Games)"), action: "uninstall_store", danger: true })
-            } else if (isGog) {
-                built.push({ text: qsTr("Uninstall (GOG)"), action: "uninstall_store", danger: true })
-            } else if (isNile) {
-                built.push({ text: qsTr("Uninstall (Amazon)"), action: "uninstall_store", danger: true })
-            }
-            let removeItem = { text: qsTr("Remove"), action: "remove", danger: true }
-            if (pinfo.hasPrefix) {
-                removeItem.shiftText = qsTr("Remove + prefix")
-                removeItem.shiftAction = "remove_prefix"
-            }
-            built.push(removeItem)
-            items = built
-
+            items = bulk ? ctrl._bulkItems() : ctrl._singleItems(index, game)
             currentGameIndex = index
             openAtCursor(mouseX, mouseY)
         }
@@ -124,6 +220,12 @@ Item {
         onItemClicked: (action) => {
             let idx = menu.currentGameIndex
             if (idx < 0 || !ctrl.gameModel) return
+
+            const shortcut = ctrl._shortcutKinds().find(kind => kind.action === action)
+            if (shortcut) {
+                ctrl._applyShortcut(shortcut)
+                return
+            }
 
             switch (action) {
                 case "play":
@@ -149,57 +251,27 @@ Item {
                     ctrl.configureRequested(idx)
                     break
                 case "categories":
-                    ctrl.categoriesRequested(idx)
+                    ctrl.categoriesRequested(menu.targetIds)
                     break
                 case "browse":
                     ctrl.gameModel.browse_files(idx)
                     break
-                case "favorite": {
-                    let game = ctrl.gameModel.get_game(idx)
-                    let newFav = !(game.favourite || false)
-                    ctrl.gameModel.update_game_field(idx, "meta.favourite", newFav ? "true" : "false")
-                    ctrl.gameModel.save_game(game.gameId)
+                case "favorite":
+                    ctrl._setFlag("meta.favourite", "favourite")
                     break
-                }
-                case "hide": {
-                    let game = ctrl.gameModel.get_game(idx)
-                    let newHidden = !(game.hidden || false)
-                    ctrl.gameModel.update_game_field(idx, "meta.hidden", newHidden ? "true" : "false")
-                    ctrl.gameModel.save_game(game.gameId)
-                    break
-                }
-                case "desktop_shortcut":
-                    if (ctrl.gameModel.has_desktop_shortcut(idx)) ctrl.gameModel.remove_desktop_shortcut(idx)
-                    else ctrl.gameModel.create_desktop_shortcut(idx)
-                    break
-                case "menu_shortcut":
-                    if (ctrl.gameModel.has_menu_shortcut(idx)) ctrl.gameModel.remove_menu_shortcut(idx)
-                    else ctrl.gameModel.create_menu_shortcut(idx)
-                    break
-                case "steam_shortcut":
-                    if (ctrl.gameModel.has_steam_shortcut(idx)) ctrl.gameModel.remove_steam_shortcut(idx)
-                    else ctrl.gameModel.create_steam_shortcut(idx)
+                case "hide":
+                    ctrl._setFlag("meta.hidden", "hidden")
                     break
                 case "duplicate":
                     ctrl.gameModel.duplicate_game(idx)
                     break
                 case "remove":
-                    ctrl.gameModel.remove_game(idx)
+                    ctrl.gameModel.removeGames(menu.targetIds.join(","), false)
                     ctrl.removeRequested(idx)
                     break
-                case "remove_prefix": {
-                    let g = ctrl.gameModel.get_game(idx)
-                    let info = menu.currentPrefixInfo || {}
-                    let nm = (g && g.name) ? g.name : qsTr("this game")
-                    let others = (info.gameCount || 1) - 1
-                    removeWithPrefixConfirm.title = qsTr("Remove %1 + prefix?").arg(nm)
-                    removeWithPrefixConfirm.message = others > 0
-                        ? qsTr("This removes %1 and deletes its prefix. %n other game(s) use this prefix and will lose it too. It won't be recoverable.", "", others).arg(nm)
-                        : qsTr("This removes %1 and deletes its prefix. It won't be recoverable.").arg(nm)
-                    removeWithPrefixConfirm.detail = info.path || (g && g.prefixPath) || ""
-                    removeWithPrefixConfirm.show({ idx: idx })
+                case "remove_prefix":
+                    ctrl._confirmRemoveWithPrefixes()
                     break
-                }
                 case "uninstall_store": {
                     let g = ctrl.gameModel.get_game(idx)
                     if (g && g.gameId) {
@@ -244,7 +316,7 @@ Item {
         destructive: true
         onConfirmed: (payload) => {
             if (payload && ctrl.gameModel) {
-                ctrl.gameModel.remove_game_with_prefix(payload.idx)
+                ctrl.gameModel.removeGames(payload.ids, true)
                 ctrl.removeRequested(payload.idx)
             }
         }

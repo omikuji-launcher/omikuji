@@ -189,6 +189,10 @@ pub mod qobject {
         fn move_game(self: Pin<&mut GameModel>, from: i32, to: i32);
 
         #[qinvokable]
+        #[cxx_name = "moveGames"]
+        fn move_games(self: Pin<&mut GameModel>, ids: &QString, to: i32);
+
+        #[qinvokable]
         #[cxx_name = "commitOrder"]
         fn commit_order(self: Pin<&mut GameModel>);
 
@@ -205,7 +209,16 @@ pub mod qobject {
         fn remove_game_with_prefix(self: Pin<&mut GameModel>, index: i32);
 
         #[qinvokable]
-        fn game_prefix_info(self: &GameModel, index: i32) -> QString;
+        #[cxx_name = "removeGames"]
+        fn remove_games(self: Pin<&mut GameModel>, ids: &QString, with_prefix: bool);
+
+        #[qinvokable]
+        #[cxx_name = "prefixesFor"]
+        fn prefixes_for(self: &GameModel, ids: &QString) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "indexOfGame"]
+        fn index_of_game(self: &GameModel, id: &QString) -> i32;
 
         #[qinvokable]
         fn refresh(self: Pin<&mut GameModel>, selected_index: i32) -> QString;
@@ -848,7 +861,7 @@ use omikuji_core::{
     desktop, dll_packs, fs_util, notifications, packaging, prefixes, runners, shell_args, store,
 };
 
-use super::expand_path;
+use super::{csv_ids, expand_path};
 use crate::app_log;
 
 const ROLE_ID: i32 = 0x0100;
@@ -1491,26 +1504,72 @@ impl qobject::GameModel {
         {
             return;
         }
+        self.as_mut().move_row(from as usize, to as usize);
+        self.as_mut().renumber_custom_order();
+    }
+
+    fn move_games(mut self: Pin<&mut Self>, ids: &QString, to: i32) {
+        if self.sort_mode != SortMode::Custom {
+            return;
+        }
+        let ids = csv_ids(ids);
+        let order: Vec<String> = self
+            .library
+            .game
+            .iter()
+            .map(|g| g.metadata.id.clone())
+            .collect();
+        let (block, rest): (Vec<&String>, Vec<&String>) =
+            order.iter().partition(|id| ids.contains(id));
+        let Some(first) = order.iter().position(|id| ids.contains(id)) else {
+            return;
+        };
+        let at = (to.max(0) as usize).min(rest.len());
+        let mut target: Vec<&String> = rest;
+        target.splice(at..at, block);
+        let slots: Vec<usize> = if first < at {
+            (0..order.len()).rev().collect()
+        } else {
+            (0..order.len()).collect()
+        };
+        for slot in slots {
+            let current = self
+                .library
+                .game
+                .iter()
+                .position(|g| g.metadata.id == *target[slot]);
+            if let Some(from) = current.filter(|&from| from != slot) {
+                self.as_mut().move_row(from, slot);
+            }
+        }
+        self.as_mut().renumber_custom_order();
+    }
+
+    fn move_row(mut self: Pin<&mut Self>, from: usize, to: usize) {
         let dest = if to > from { to + 1 } else { to };
         if !self.as_mut().begin_move_rows(
             &QModelIndex::default(),
-            from,
-            from,
+            from as i32,
+            from as i32,
             &QModelIndex::default(),
-            dest,
+            dest as i32,
         ) {
             return;
         }
+        let games = &mut self.as_mut().rust_mut().get_mut().library.game;
+        let game = games.remove(from);
+        games.insert(to, game);
+        self.as_mut().end_move_rows();
+    }
+
+    fn renumber_custom_order(mut self: Pin<&mut Self>) {
         let rust = self.as_mut().rust_mut().get_mut();
-        let game = rust.library.game.remove(from as usize);
-        rust.library.game.insert(to as usize, game);
         for (i, g) in rust.library.game.iter_mut().enumerate() {
             if g.metadata.custom_pos != Some(i as u32) {
                 g.metadata.custom_pos = Some(i as u32);
                 rust.dirty_order.insert(g.metadata.id.clone());
             }
         }
-        self.as_mut().end_move_rows();
     }
 
     fn commit_order(mut self: Pin<&mut Self>) {
@@ -1687,6 +1746,59 @@ impl qobject::GameModel {
         self.as_mut().remove_game(index);
     }
 
+    fn remove_games(mut self: Pin<&mut Self>, ids: &QString, with_prefix: bool) {
+        for id in csv_ids(ids) {
+            let index = self.index_of(&id);
+            if with_prefix {
+                self.as_mut().remove_game_with_prefix(index);
+            } else {
+                self.as_mut().remove_game(index);
+            }
+        }
+    }
+
+    fn prefixes_for(&self, ids: &QString) -> QString {
+        let ids = csv_ids(ids);
+        let mut paths: Vec<PathBuf> = Vec::new();
+        for game in self
+            .library
+            .game
+            .iter()
+            .filter(|g| ids.contains(&g.metadata.id))
+        {
+            let path = prefix_path_for(game);
+            if game.uses_wine_prefix() && path.is_dir() && !paths.contains(&path) {
+                paths.push(path);
+            }
+        }
+        let entries: Vec<serde_json::Value> = paths
+            .iter()
+            .map(|path| {
+                let outside = self
+                    .library
+                    .game
+                    .iter()
+                    .filter(|g| !ids.contains(&g.metadata.id))
+                    .filter(|g| g.uses_wine_prefix() && prefix_path_for(g) == *path)
+                    .count();
+                serde_json::json!({ "path": path.to_string_lossy(), "outside": outside })
+            })
+            .collect();
+        QString::from(&serde_json::Value::from(entries).to_string())
+    }
+
+    fn index_of_game(&self, id: &QString) -> i32 {
+        self.index_of(&id.to_string())
+    }
+
+    fn index_of(&self, id: &str) -> i32 {
+        self.library
+            .game
+            .iter()
+            .position(|g| g.metadata.id == id)
+            .map_or(-1, |i| i as i32)
+    }
+
     fn installed_dlcs(&self, game_id: &QString) -> QString {
         let gid = game_id.to_string();
         let Some(game) = self.library.game(&gid) else {
@@ -1749,32 +1861,6 @@ impl qobject::GameModel {
             }
         });
         true
-    }
-
-    fn game_prefix_info(&self, index: i32) -> QString {
-        let idx = index as usize;
-        let Some(game) = self.library.game.get(idx) else {
-            return QString::default();
-        };
-        let path = prefix_path_for(game);
-        let has_prefix = game.uses_wine_prefix() && path.is_dir();
-        let games: Vec<String> = if has_prefix {
-            self.library
-                .game
-                .iter()
-                .filter(|g| g.uses_wine_prefix() && prefix_path_for(g) == path)
-                .map(|g| g.metadata.name.clone())
-                .collect()
-        } else {
-            Vec::new()
-        };
-        let v = serde_json::json!({
-            "hasPrefix": has_prefix,
-            "path": path.to_string_lossy(),
-            "gameCount": games.len(),
-            "games": games,
-        });
-        QString::from(&v.to_string())
     }
 
     fn missing_component(&self, index: i32) -> QString {
