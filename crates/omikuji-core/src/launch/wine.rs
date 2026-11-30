@@ -8,6 +8,8 @@ use crate::library::Game;
 use crate::runners;
 use crate::store::steam::local as steam_local;
 
+pub(super) const PROTONFIXES_DISABLE: &str = "PROTONFIXES_DISABLE";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WineVariant {
     System,
