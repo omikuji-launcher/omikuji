@@ -28,6 +28,14 @@ impl ArchiveSource {
             ..self
         }
     }
+
+    fn requiring_asset(self, pattern: &str) -> Self {
+        Self {
+            asset_priority: vec![pattern.into()],
+            require_asset_match: true,
+            ..self
+        }
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -79,7 +87,8 @@ pub fn default_runners() -> Vec<ArchiveSource> {
             "Proton-Cachyos",
             "proton",
             "https://api.github.com/repos/CachyOS/proton-cachyos/releases",
-        ),
+        )
+        .requiring_asset("slr-x86_64.tar"),
         src(
             "Wine-Spritz",
             "wine",
