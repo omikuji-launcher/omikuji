@@ -24,6 +24,8 @@ Item {
     property bool isProtonWine: isProtonVersion(config["wine.version"] || "")
 
     readonly property string protonPatchState: gameModel && isProtonWine ? gameModel.proton_patch_state(config["wine.version"] || "") : "not_proton"
+    readonly property bool dxvkOn: config["wine.dxvk"] === true
+    readonly property bool vkd3dOn: dxvkOn && config["wine.vkd3d"] === true
 
 
     function isProtonVersion(version) {
@@ -199,13 +201,14 @@ Item {
 
                     LabeledSwitch {
                         label: "DXVK"
-                        checked: root.config["wine.dxvk"] === true
+                        checked: root.dxvkOn
                         onToggled: (val) => root.updateField("wine.dxvk", val)
                     }
 
                     LabeledSwitch {
                         label: "VKD3D"
-                        checked: root.config["wine.vkd3d"] === true
+                        enabled: root.dxvkOn
+                        checked: root.vkd3dOn
                         onToggled: (val) => root.updateField("wine.vkd3d", val)
                     }
 
@@ -224,7 +227,7 @@ Item {
                     gameModel: root.gameModel
                     config: root.config
                     apply: root.updateField
-                    visible: root.config["wine.dxvk"] === true
+                    visible: root.dxvkOn
                 }
 
                 DllVersionPicker {
@@ -235,7 +238,7 @@ Item {
                     gameModel: root.gameModel
                     config: root.config
                     apply: root.updateField
-                    visible: root.config["wine.vkd3d"] === true
+                    visible: root.vkd3dOn
                 }
 
                 DllVersionPicker {

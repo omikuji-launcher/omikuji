@@ -100,7 +100,10 @@ pub enum Layer {
 fn game_layer(game: &Game, kind: DllKind) -> (bool, &str) {
     match kind {
         DllKind::Dxvk => (game.wine.dxvk, game.wine.dxvk_version.as_str()),
-        DllKind::Vkd3d => (game.wine.vkd3d, game.wine.vkd3d_version.as_str()),
+        DllKind::Vkd3d => (
+            game.wine.vkd3d && game.wine.dxvk,
+            game.wine.vkd3d_version.as_str(),
+        ),
         DllKind::Nvapi => (game.wine.dxvk_nvapi, game.wine.dxvk_nvapi_version.as_str()),
     }
 }
