@@ -220,7 +220,7 @@ mhhhhhhhh).
 
 \- **Wine / Proton**: auto-detects Steam-installed Protons, plus you can add your own fetcher for your preferred version in the settings in order to download them directly from the app.
 
-\- **Translation layers**: DXVK, VKD3D, DXVK-NVAPI. Auto-fetched from upstream releases (or you can build them from master with the [build-components scripts](scripts/build-component.sh) as re-usable versions in app).
+\- **Translation layers**: DXVK, VKD3D, DXVK-NVAPI releases (or you can build them from master with the [build-components scripts](scripts/build-component.sh) as re-usable versions in app).
 
 \- **Wine Prefix Manager (Ofuda)**: create, prep and manages prefixes from the settings page. (cmon ofuda is such a cool name)
 

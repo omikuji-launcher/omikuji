@@ -213,7 +213,7 @@ Item {
                 NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard }
             }
 
-            onPositioningComplete: root._laidOutVisible = root.visible
+            onPositioningComplete: root._laidOutVisible = root.visible && avail > 0
 
             move: Transition {
                 enabled: root._laidOutVisible
