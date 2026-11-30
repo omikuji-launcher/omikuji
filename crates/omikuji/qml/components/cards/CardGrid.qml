@@ -21,6 +21,7 @@ Item {
     property int cardSpacing: 16
     property int cardBaseWidth: 180
     property int cardBaseHeight: 240
+    readonly property int cardWidth: Math.round(cardBaseWidth * cardZoom)
     property string cardFlow
 
     // library uses this to clear selection, stores ignore it
@@ -195,13 +196,12 @@ Item {
             z: 1
 
             // width shrinks to exactly N full cards so the last partial row sits left-aligned
-            property int cardW: Math.round(root.cardBaseWidth * root.cardZoom)
             readonly property int sidePad: 12
             property int avail: Math.max(0, parent.width - sidePad * 2)
-            property int maxCols: Math.max(1, Math.floor((avail + root.cardSpacing) / (cardW + root.cardSpacing)))
+            property int maxCols: Math.max(1, Math.floor((avail + root.cardSpacing) / (root.cardWidth + root.cardSpacing)))
             property int colsToUse: Math.max(1, Math.min(maxCols, visibleChildren.filter(c => c !== repeater).length))
             // a Flow never reflows children hidden while it was, the spare pixel forces it on show
-            width: colsToUse * cardW + (colsToUse - 1) * root.cardSpacing + (root.visible ? 0 : 1)
+            width: colsToUse * root.cardWidth + (colsToUse - 1) * root.cardSpacing + (root.visible ? 0 : 1)
             x: {
                 if (root.cardFlow === "center") return Math.max(sidePad, (parent.width - width) / 2)
                 if (root.cardFlow === "right") return Math.max(sidePad, parent.width - width - sidePad)
