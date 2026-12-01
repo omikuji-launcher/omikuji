@@ -220,7 +220,7 @@ Toggling a layer on shows a version dropdown under it. `Built-in` leaves the dll
 
 Off sets the layer's dlls to `Wine`'s builtin ones (`=b`), so the layer's own dlls never load even if they are in the prefix. The game gets wined3d instead of DXVK and Wine's own `d3d12` (built on Wine's `vkd3d`) instead of `VKD3D-Proton`. `DXVK-NVAPI` off leaves no nvapi at all, since Wine has no builtin nvapi. On `Proton` the same overrides are held in place through the runner, explained further down.
 
-`VKD3D-Proton` uses `DXVK`'s `DXGI`, so `VKD3D` on with `DXVK` off does not work.
+`VKD3D-Proton` uses `DXVK`'s `DXGI`, so `VKD3D` needs `DXVK` on. With `DXVK` off the `VKD3D` toggle is greyed out and the game launches as if it was off. Turning `DXVK` back on brings back whatever `VKD3D` was set to.
 
 > take these infos a bit careful, I'm pretty confident of all of this but I might be a stupid
 
@@ -382,9 +382,9 @@ Here's a little explanation of the settings tabs.
 
 ![Template Literals](ss/template_literals.png)
 
-\- **Components**: Here you can manage your layers (`dxvk`, `vkd3d`), runners (`Wine-Spritz`, `Proton-GE`, `Proton-Cachyos`, etc.) and runtime (`umu-run`, `legendary`, `gogdl`, `nile`, etc.) components. You can add sources for layers and runners from the `Add Source` button. Manage the already existing ones from the `Manage` button on each item (changing values, installing from Git releases, etc.). Runtime has a 'Check for Updates' button that checks if there's an update available for any of the runtime components. Also you can reinstall them or delete them with the `x` button on the right. The `Add Source` dialog is explained in [Adding a component source](#adding-a-component-source) below.
+\- **Components**: Here you can manage your layers (`dxvk`, `vkd3d`), runners (`Wine-Spritz`, `Proton-GE`, `Proton-Cachyos`, etc.) and runtime (`umu-run`, `legendary`, `gogdl`, `nile`, `noisette`, etc.) components. You can add sources for layers and runners from the `Add Source` button. Manage the already existing ones from the `Manage` button on each item (changing values, installing from Git releases, etc.). Runtime has a 'Check for Updates' button that checks if there's an update available for any of the runtime components. Also you can reinstall them or delete them with the `x` button on the right. The `Add Source` dialog is explained in [Adding a component source](#adding-a-component-source) below.
 
-\- **Ofuda**: Essentially a prefix manager. Here it shows all your prefixes (in omikuji's `prefixes_path` *and* any prefix used by a game in the library). You can check their sizes, how many games use each prefix (`orphan` if no game uses it anymore). You can also manage them with the `Manage` button. It will open a dialog with some information about the prefix and some actions, such as `delete prefix` and basic `winetools` commands (`winecfg`, `winetricks`, `run wine command`, `kill wineserver`, etc.). It will also tell you precisely which games use the prefix. There's also a `new prefix` button on the top right of the page. It'll open a dialog to create a new prefix with a `Name` field, `Runner` and `Set` dropdowns. The `Set` is essentially `Game` or `Application` (they just install a bunch of stuff in the prefix)
+\- **Ofuda**: Essentially a prefix manager. Here it shows all your prefixes (in omikuji's `prefixes_path` *and* any prefix used by a game in the library). You can check their sizes, how many games use each prefix (`orphan` if no game uses it anymore). You can also manage them with the `Manage` button. It will open a dialog with some information about the prefix and some actions, such as `delete prefix` and basic `winetools` commands (`winecfg`, `winetricks`, `run wine command`, `kill wineserver`, etc.). It will also tell you precisely which games use the prefix. There's also a `new prefix` button on the top right of the page. It'll open a dialog to create a new prefix with a `Name` field, `Runner` and `Set` dropdowns. The `Set` is essentially `Game` or `Application` (they just install a bunch of stuff in the prefix). The `Manage` dialog also has a `Saves` action, and once `noisette` is installed a `Native` section shows up at the top of the page with a `Home` row for the saves of native Linux games. Both are explained in [Save backups](#save-backups).
 
 \- **Theme**: Here you can change the theme of the application. There's a `follow system` toggle for colors, if enabled it will use `KDEPlasmaPlatformTheme6.so` to follow the system theme. If off, you can change the `Window background`, `content surface`, `accent`, `accent text`, `text`, `error`, `success`, `warning` colors. Also a Font section, same follow system toggle, a font family picker (needs restart) and font sizes dialog that has `display`, `headline`, `title`, `subtitle`, `body`, `label`, `caption`, and `micro` spinboxes (also a `reset all` button). At the bottom there's a `Corner radius` section that lets you manage various rounding spinboxes.
 
@@ -412,6 +412,16 @@ If you want, you can move an installed runner that is in the runners dir to the 
 
 It changes a bit for the `-Latest` type of runners. In that case, it won't copy nor move, it'll symlink the folder to the `compatibilitytools.d` directory of each selected path. Why? Primarily because this way `-Latest` runners won't be duplicated in the runner selection dropdowns, and then because we have to manage the update of the runner on new releases. Also, only when we symlink, omikuji will overwrite the `compatibilitytool.vdf` file in the runner's folder to a generic `<runnername>-Latest`, with this when updating the runner, Steam won't deselect it for games that use it. (yes, Steam reads that file, if the display or internal name of the runner changes, Steam will deselect it from the games you're using it on, this prevents that.). Also, if you re-open the dialog, and there's a symlink already, you will be able to uncheck the path and remove the symlink (once you apply the edits ofc).
 
+### Save backups
+
+Save backups are done by [noisette](https://github.com/reakjra/noisette) which omikuji installs as a runtime component. If missing, the saves dialog shows an `Install noisette` button or you can install it from `Settings -> Components`.
+
+The saves dialog opens from the `Saves` action in a prefix's `Manage` dialog in Ofuda. For native Linux games it opens from the `Home` row in the `Native` section at the top of the Ofuda page. It has two tabs:
+
+\- **Back up**: lists the games with saves found in that prefix (or in your home for `Home`) with how many files they have and their size. Check the ones you want and press `Back up`. Each backup is a new snapshot and only the newest ones are kept per game (`Settings -> App -> Saves -> Snapshots kept per game`, 10 by default and up to 20). Backing up a save that is equal to an already existing snapshots doesn't create a new one.
+
+\- **Restore**: lists the games you have backups of. Check the ones to restore, pick the snapshot from the dropdown on each row (newest first) and press `Restore`. The saves are written into the prefix (or home) the dialog was opened from so a backup made from one prefix can be restored into another one. The trash button next to the dropdown deletes that snapshot and with two or more games checked a `Delete selected` button deletes all of their backups.
+
 ## Library Overview
 
 ![library_overview](ss/library_overview.png)
@@ -420,13 +430,17 @@ Just some things about the main library. On the left there's the navbar with the
 
 At the top of the library view there's a search bar. On the far right on the same row (top right edge of the window) there are three buttons. In order: `Console Mode` (opens console mode), `Quick settings` (opens quick settings popup for the library), `+` (opens a popup with `Add Game` and `Install Script` entries). 
 
-Also, if in the settings (or quick settings) you enable the custom order for the cards sorting, you can hold with your left click a card for ~2 seconds and then drag it to a new position.
+You can select more than one game at once. `Ctrl` + click adds or removes a card from the selection, `Shift` + click selects every visible card between the selected one and the one you clicked. With the keyboard `Shift` + arrows grows the selection and on a controller you can hold `Select` (`View` / `Create`) while moving with the d-pad.
+
+Right clicking a card that is part of the selection opens the context menu for all the selected games, with: `Add to favorites` / `Remove from favorites`, `Hide` / `Unhide`, `Categories`, `Shortcuts` and `Remove N games` (hold `shift` for `Remove + prefixes`).
+
+If `Sort by` is set to `Custom`, you can hold a card with left click and drag it to a new position. While dragging, a line in the accent color shows where the card will land. Dragging a card that is part of the selection moves all the selected games together in their current order.
 
 Right clicking on a game card will open a context menu. Its entries are: 
 
 \- **Play**: starts the game.
 
-\- **Show Logs**: opens the game logs in a separate window.
+\- **Logs**: opens the game logs subdialog. `Show window`, opens a seperate Omikuji window with the game's logs. `Open folder`, opens the folder with the game's store log files.
 
 \- **Configure**: opens the game settings dialog.
 
@@ -462,7 +476,7 @@ Right clicking on a game card will open a context menu. Its entries are:
 
 \- **Card spacing**: slider for the card spacing.
 
-\- **Sort by**: dropdown for sorting the cards. `Custom` allows to hold a card with the left-click and drag it to reorder. `Date added`, `Name A-Z`, `Name Z-A`
+\- **Sort by**: dropdown for sorting the cards. `Custom` allows to hold a card (or a selection of cards) with the left-click and drag it to reorder. `Date added`, `Name A-Z`, `Name Z-A`
 
 \- **Card style**: dropdown for the card style. `Normal`, `Fit`, `Frameless`, `Vignette` (default), `Poster`.
 
@@ -507,9 +521,13 @@ The whole app can be used without a mouse (hi steam deck user). Pressing an arro
 
 \- **Enter / Space**: press the focused button, toggle the focused switch or open the focused dropdown. On a library card it plays the game, or stops it if it's running. On a store card it opens the install dialog, etc. Actions, whatever you want to call them.
 
-\- **Esc**: closes the open dialog or popup. In the library it deselects the game.
+\- **Esc**: closes the open dialog or popup. In the library it clears the selection.
 
-\- **Ctrl+Tab / Ctrl+Shift+Tab**: next / previous sidebar entry (library tabs, stores, downloads, settings, game settings, etc.).
+\- **Shift+Arrow keys**: in the library, grows the selection to more games.
+
+\- **Ctrl+F**: focuses the library search bar. In the game logs window it focuses the logs search instead.
+
+\- **Ctrl+Tab / Ctrl+Shift+Tab**: next / previous sidebar entry (library tabs, stores, downloads, settings, game settings, etc.). In a dialog with tabs (like the store install dialogs) it switches tab instead.
 
 \- **Left / Right** on a slider, number field or segmented control: changes its value.
 
@@ -525,13 +543,15 @@ The whole app can be used without a mouse (hi steam deck user). Pressing an arro
 
 \- **Ctrl+Plus / Ctrl+Minus / Ctrl+0**: UI scale up / down / reset. `Ctrl+ Arrow Up` and `Ctrl+Arrow Down` too.
 
-`E`, `Q` and `F` only work in the library with a game selected.
+`E` and `Q` only work in the library with exactly one game selected. `F` works with any selection and opens the menu for all the selected games.
 
 ### Controller
 
 Buttons are named after the Xbox layout, the position is the same on other controllers of course.
 
 \- **D-pad / Left stick**: same as the arrow keys.
+
+\- **Hold Select (View / Create) + D-pad**: same as `Shift+Arrow keys`.
 
 \- **A** (bottom button): same as `Enter`.
 
@@ -574,6 +594,8 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 \- `gachas/`: gacha manifests fetched from the registry and versions storing.
 
 \- `scripts/`: installed community scripts.
+
+\- `saves/`: save backups made through `noisette`.
 
 \- `runtime/`: the runtime components (`umu`, `hpatchz`, `legendary`, `gogdl`, `nile`, the dummy `EpicGamesLauncher.exe`, etc.) and store state like `gogdl` and `nile`'s config, auth, installed games, etc.
 
