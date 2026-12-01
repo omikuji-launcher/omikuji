@@ -54,6 +54,7 @@ repo/
 tools/
 omikuji-appdir
 AppDir/
+packaging/io.github.reakjra.omikuji-256.png
 linuxdeploy*
 *.AppImage
 

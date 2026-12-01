@@ -45,7 +45,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm archlinux-keyring
           source packaging/PKGBUILD-git
-          pacman -Syu --noconfirm --needed base-devel wget patchelf qt6ct kvantum lxqt-qtplugin \
+          pacman -Syu --noconfirm --needed base-devel wget patchelf imagemagick qt6ct kvantum lxqt-qtplugin \
             "${depends[@]}" "${makedepends[@]}"
 
       - name: Build

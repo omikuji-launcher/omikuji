@@ -13,11 +13,14 @@ export ARCH VERSION
 export OUTPATH=./dist
 export ADD_HOOKS="self-updater.hook"
 export UPINFO="gh-releases-zsync|${GITHUB_REPOSITORY%/*}|${GITHUB_REPOSITORY#*/}|latest|*$ARCH.AppImage.zsync"
-export ICON=/usr/share/icons/hicolor/512x512/apps/io.github.reakjra.omikuji.png
+export ICON="$PWD/io.github.reakjra.omikuji-256.png"
 export DESKTOP=/usr/share/applications/io.github.reakjra.omikuji.desktop
 
 #Remove leftovers
 rm -rf AppDir dist
+
+# appimagetool caps the icon and desktop metadata at 128 KiB so the 512px icon no longer fits
+magick /usr/share/icons/hicolor/512x512/apps/io.github.reakjra.omikuji.png -resize 256x256 -strip "$ICON"
 
 # ADD LIBRARIES
 wget --retry-connrefused --tries=30 "$DEBLOATED_PKGS" -O ./get-debloated-pkgs
