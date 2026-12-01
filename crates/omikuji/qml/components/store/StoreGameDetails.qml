@@ -18,30 +18,35 @@ ColumnLayout {
 
     spacing: Theme.space.md
 
-    component InfoCard: Squircle {
+    component InfoCard: ColumnLayout {
         id: infoCard
         default property alias content: infoColumn.data
         property string heading: ""
         property int padY: Theme.space.lg
 
         Layout.fillWidth: true
-        implicitHeight: infoColumn.implicitHeight + padY * 2
-        radius: Theme.radius.md
-        fillColor: Theme.alpha(Theme.text, 0.04)
+        spacing: Theme.space.sm
 
-        ColumnLayout {
-            id: infoColumn
-            x: Theme.space.lg
-            y: infoCard.padY
-            width: infoCard.width - Theme.space.lg * 2
-            spacing: Theme.space.md
+        CheckAllHeader {
+            Layout.fillWidth: true
+            visible: infoCard.heading !== ""
+            title: infoCard.heading
+            checkAllVisible: false
+        }
 
-            Text {
-                visible: infoCard.heading !== ""
-                text: infoCard.heading
-                color: Theme.text
-                font.pixelSize: Theme.type.subtitle.size
-                font.weight: Theme.type.subtitle.weight
+        Squircle {
+            id: surface
+            Layout.fillWidth: true
+            implicitHeight: infoColumn.implicitHeight + infoCard.padY * 2
+            radius: Theme.radius.md
+            fillColor: Theme.alpha(Theme.text, 0.04)
+
+            ColumnLayout {
+                id: infoColumn
+                x: Theme.space.lg
+                y: infoCard.padY
+                width: surface.width - Theme.space.lg * 2
+                spacing: Theme.space.md
             }
         }
     }

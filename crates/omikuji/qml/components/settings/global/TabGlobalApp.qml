@@ -121,6 +121,24 @@ Item {
         }
 
         SettingsSection {
+            label: qsTr("Saves")
+            width: parent.width
+
+            SettingsRow {
+                label: qsTr("Snapshots kept per game")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+                M3SpinBox {
+                    from: 1
+                    to: 20
+                    value: appSettings ? appSettings.snapshotsKept : 10
+                    onMoved: (val) => appSettings.applySnapshotsKept(val)
+                }
+            }
+        }
+
+        SettingsSection {
             label: qsTr("Updates")
             width: parent.width
 

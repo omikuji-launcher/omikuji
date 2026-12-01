@@ -9,6 +9,7 @@ Item {
     property var componentsBridge: null
     property var archiveManager: null
     property var ofudaBridge: null
+    property var savesBridge: null
     property var defaults: null
     property var gameModel: null
     property var activeInstalls: ({})
@@ -30,6 +31,7 @@ Item {
     signal colorPickRequested(color initial, var onPicked)
 
     signal prefixOpenRequested(var prefix)
+    signal prefixSavesRequested(var prefix)
     signal prefixCreateRequested()
     signal tourRequested()
 
@@ -86,8 +88,10 @@ Item {
             visible: active
             sourceComponent: TabGlobalOfuda {
                 ofudaBridge: root.ofudaBridge
+                savesBridge: root.savesBridge
                 appSettings: root.appSettings
                 onOpenRequested: (prefix) => root.prefixOpenRequested(prefix)
+                onSavesRequested: (prefix) => root.prefixSavesRequested(prefix)
                 onCreateRequested: root.prefixCreateRequested()
             }
         }

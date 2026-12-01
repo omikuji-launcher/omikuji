@@ -15,6 +15,7 @@ DialogCard {
 
     signal deleteRequested(var prefix)
     signal runCommandRequested(var prefix)
+    signal savesRequested(var prefix)
 
     maxWidth: 540
     title: prefix.name || ""
@@ -33,6 +34,8 @@ DialogCard {
             if (ofudaBridge) ofudaBridge.openFolder(prefix.path || "")
         } else if (act === "run_command") {
             runCommandRequested(prefix)
+        } else if (act === "saves") {
+            savesRequested(prefix)
         } else {
             runTool(act)
         }
@@ -44,6 +47,7 @@ DialogCard {
         { icon: "terminal",        label: qsTr("Run wine command"), hint: qsTr("Any command inside the prefix"),           act: "run_command" },
         { icon: "desktop_windows", label: qsTr("Console"),          hint: qsTr("Opens wineconsole"),                       act: "cmd" },
         { icon: "folder",          label: qsTr("Open folder"),      hint: qsTr("Browse the prefix files"),                 act: "open" },
+        { icon: "save",            label: qsTr("Saves"),            hint: qsTr("Back up and restore game saves"),          act: "saves" },
         { icon: "skull",           label: qsTr("Kill wineserver"),  hint: qsTr("Stops everything running in this prefix"), act: "kill", danger: true }
     ]
 

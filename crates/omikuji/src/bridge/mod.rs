@@ -28,6 +28,7 @@ pub mod log_highlighter;
 pub mod migration;
 pub mod nile_model;
 pub mod ofuda;
+pub mod saves;
 pub mod scripts;
 pub mod store_model;
 #[allow(clippy::absolute_paths)]

@@ -41,6 +41,7 @@ Item {
     property bool escEnabled: true
 
     property bool resizable: true
+    property bool resizableHeight: true
     property string sizeKey: ""
     property real minWidth: 320
     property real minHeight: 220
@@ -81,28 +82,15 @@ Item {
         currentTab = (currentTab + step + tabs.length) % tabs.length
     }
 
-    property real _pinnedTop: -1
-
-    function _centeredTop() {
-        return Math.round((height - cardWrap.height) / 2 + (tabbed ? folderTabs.height / 2 : 0))
-    }
-
-    function _pinTop() {
-        if (shown && tabbed) _pinnedTop = _centeredTop()
-    }
-
-    onHeightChanged: if (_pinnedTop >= 0) _pinTop()
-
     onShownChanged: {
-        _pinnedTop = -1
+        resizer.markUnsettled()
         if (shown) {
             currentTab = 0
-            Qt.callLater(_pinTop)
+            if (sizeKey !== "") resizer.loadSize()
+            OverlayStack.push(root)
+        } else {
+            OverlayStack.pop(root)
         }
-        resizer.markUnsettled()
-        if (shown && sizeKey !== "") resizer.loadSize()
-        if (shown) OverlayStack.push(root)
-        else OverlayStack.pop(root)
     }
 
     Component.onDestruction: OverlayStack.pop(root)
@@ -144,9 +132,7 @@ Item {
         id: cardWrap
         property bool isDropdownHost: true
         x: Math.round((root.width - width) / 2)
-        y: root._pinnedTop >= 0
-            ? Math.max(folderTabs.height, Math.min(root._pinnedTop, root.height - height - Theme.space.xxl))
-            : root._centeredTop()
+        y: Math.round((root.height - height) / 2 + (root.tabbed ? folderTabs.height / 2 : 0))
         width: sizeMorph.width
         height: sizeMorph.height
 
@@ -176,6 +162,7 @@ Item {
             actionsLoader.active ? actionsLoader.implicitHeight : 0,
             footerLeftLoader.active ? footerLeftLoader.implicitHeight : 0)
         readonly property real naturalHeight: header.height + bodyLoader.implicitHeight
+            + (errorChip.visible ? errorChip.height + Theme.space.md : 0)
             + Theme.space.lg * 2 + (footerActive ? footerHeight + Theme.space.xl : 0)
 
         Behavior on opacity { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
@@ -327,7 +314,7 @@ Item {
         ResizeGrips {
             id: resizer
             visible: root.resizable
-            resizableHeight: !root.tabbed
+            resizableHeight: root.resizableHeight && !root.tabbed
             frameMargin: Theme.space.xxl * 2 + (root.tabbed ? folderTabs.height * 2 : 0)
             sizeKey: root.sizeKey
             minWidth: root.minWidth

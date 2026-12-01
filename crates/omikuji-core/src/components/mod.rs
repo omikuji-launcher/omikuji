@@ -53,53 +53,39 @@ pub fn path_for(key: SettingsKey) -> Option<PathBuf> {
     status_for(spec).into_path()
 }
 
-pub fn epic_tools() -> Vec<&'static ComponentSpec> {
+fn specs_with(keys: &[SettingsKey]) -> Vec<&'static ComponentSpec> {
     specs::all()
         .iter()
-        .filter(|s| {
-            matches!(
-                s.settings_key,
-                SettingsKey::Legendary | SettingsKey::EglDummy
-            )
-        })
+        .filter(|s| keys.contains(&s.settings_key))
         .collect()
+}
+
+pub fn epic_tools() -> Vec<&'static ComponentSpec> {
+    specs_with(&[SettingsKey::Legendary, SettingsKey::EglDummy])
 }
 
 pub fn gog_tools() -> Vec<&'static ComponentSpec> {
-    specs::all()
-        .iter()
-        .filter(|s| matches!(s.settings_key, SettingsKey::Gogdl))
-        .collect()
+    specs_with(&[SettingsKey::Gogdl])
 }
 
 pub fn comet_tools() -> Vec<&'static ComponentSpec> {
-    specs::all()
-        .iter()
-        .filter(|s| {
-            matches!(
-                s.settings_key,
-                SettingsKey::Comet | SettingsKey::GalaxyDummy
-            )
-        })
-        .collect()
+    specs_with(&[SettingsKey::Comet, SettingsKey::GalaxyDummy])
 }
 
 pub fn nile_tools() -> Vec<&'static ComponentSpec> {
-    specs::all()
-        .iter()
-        .filter(|s| matches!(s.settings_key, SettingsKey::Nile))
-        .collect()
+    specs_with(&[SettingsKey::Nile])
+}
+
+pub fn noisette_tools() -> Vec<&'static ComponentSpec> {
+    specs_with(&[SettingsKey::Noisette])
 }
 
 pub fn gacha_tools(strategy: InstallStrategy) -> Vec<&'static ComponentSpec> {
-    let needs_hpatchz = strategy.needs_hpatchz();
-    specs::all()
-        .iter()
-        .filter(|s| match s.settings_key {
-            SettingsKey::Hpatchz => needs_hpatchz,
-            _ => false,
-        })
-        .collect()
+    if strategy.needs_hpatchz() {
+        specs_with(&[SettingsKey::Hpatchz])
+    } else {
+        Vec::new()
+    }
 }
 
 pub fn updatable() -> Vec<&'static ComponentSpec> {
@@ -253,6 +239,7 @@ fn url_for(key: SettingsKey) -> Result<String> {
         SettingsKey::Nile => &s.nile,
         SettingsKey::EglDummy => &s.egl_dummy,
         SettingsKey::Comet | SettingsKey::GalaxyDummy => &s.comet,
+        SettingsKey::Noisette => &s.noisette,
     };
     if value.trim().is_empty() {
         return Err(anyhow!(

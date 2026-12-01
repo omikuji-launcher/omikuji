@@ -18,12 +18,12 @@ Item {
     Component.onCompleted: _seenCount = tabs.length
     onTabsChanged: Qt.callLater(() => _seenCount = tabs.length)
 
-    readonly property int tabHeight: 36
+    readonly property int tabHeight: 42
     readonly property int inactiveDrop: Theme.space.xs
     readonly property int foot: Theme.radius.sm
     readonly property int overlap: 20
     readonly property int pad: Theme.space.lg
-    readonly property int iconSize: 18
+    readonly property int iconSize: 20
 
     implicitWidth: row.implicitWidth
     implicitHeight: tabHeight
@@ -106,7 +106,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             name: tab.modelData.icon + (tab.active ? "_fill" : "")
                             size: root.iconSize
-                            color: tab.active ? Theme.accent : Theme.textMuted
+                            color: tab.active ? Theme.accent : Theme.icon
                         }
 
                         Text {
@@ -114,7 +114,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             text: tab.modelData.label
                             color: Theme.accent
-                            font.pixelSize: Theme.type.label.size
+                            font.pixelSize: Theme.type.body.size
                             font.weight: Font.DemiBold
                             opacity: tab.active ? 1 : 0
                             Behavior on opacity { NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard } }

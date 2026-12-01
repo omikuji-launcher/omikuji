@@ -9,14 +9,24 @@ Item {
     property bool checked: false
     property bool indeterminate: false
     property alias trailing: trailingSlot.data
+    property alias leading: leadingSlot.data
 
     signal checkAllClicked()
 
-    implicitHeight: Math.max(24, trailingSlot.childrenRect.height)
+    implicitHeight: Math.max(24, trailingSlot.childrenRect.height, leadingSlot.childrenRect.height)
+
+    Item {
+        id: leadingSlot
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        width: childrenRect.width
+        height: childrenRect.height
+    }
 
     Text {
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
+        visible: leadingSlot.children.length === 0
         text: root.title
         color: Theme.textSubtle
         font.pixelSize: Theme.type.label.size

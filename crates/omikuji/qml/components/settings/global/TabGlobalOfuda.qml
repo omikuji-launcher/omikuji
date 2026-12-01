@@ -9,15 +9,21 @@ Item {
     id: root
 
     property var ofudaBridge: null
+    property var savesBridge: null
     property var appSettings: null
     property var prefixes: []
     property var steamPrefixes: []
     property var sizes: ({})
 
     signal openRequested(var prefix)
+    signal savesRequested(var prefix)
     signal createRequested()
 
     readonly property bool showSteam: appSettings ? appSettings.showSteamPrefixes : false
+    readonly property bool savesReady: savesBridge !== null && savesBridge.toolReady
+    readonly property var nativeTarget: ({ kind: "native", name: qsTr("Home"), path: "" })
+
+    onSavesBridgeChanged: if (savesBridge) savesBridge.refreshTool()
 
     function refresh() {
         if (!ofudaBridge) return
@@ -85,16 +91,18 @@ Item {
         property var prefix: ({})
         property string detail: ""
         property real sizeBytes: -1
+        property bool showStats: true
+        readonly property bool scansHome: prefix.kind === "native"
 
         width: parent.width
         readonly property real topBlock: Math.max(iconBox.height, stats.height, nameText.height)
 
-        height: Theme.space.lg * 2 + topBlock + Theme.space.sm + pathText.height
+        height: Theme.space.lg * 2 + topBlock + (pathText.visible ? Theme.space.sm + pathText.height : 0)
 
         ChevronPress {
             id: press
             anchors.fill: parent
-            onActivated: root.openRequested(row.prefix)
+            onActivated: row.scansHome ? root.savesRequested(row.prefix) : root.openRequested(row.prefix)
         }
 
         IconTile {
@@ -104,14 +112,15 @@ Item {
             anchors.verticalCenter: stats.verticalCenter
             width: 32
             height: 32
-            icon: row.prefix.kind === "steam" ? "steam" : "ofuda"
+            icon: row.scansHome ? "" : row.prefix.kind === "steam" ? "steam" : "ofuda"
+            monogram: row.scansHome ? "合" : ""
         }
 
         Text {
             id: nameText
             anchors.left: iconBox.right
             anchors.leftMargin: Theme.space.lg
-            anchors.right: stats.left
+            anchors.right: row.showStats ? stats.left : parent.right
             anchors.rightMargin: Theme.space.md
             anchors.verticalCenter: stats.verticalCenter
             text: row.prefix.name || ""
@@ -123,6 +132,7 @@ Item {
 
         Row {
             id: stats
+            visible: row.showStats
             anchors.right: parent.right
             anchors.rightMargin: press.trailingWidth
             anchors.top: parent.top
@@ -150,6 +160,7 @@ Item {
             anchors.rightMargin: press.trailingWidth
             anchors.top: parent.top
             anchors.topMargin: Theme.space.lg + row.topBlock + Theme.space.sm
+            visible: text !== ""
             text: row.prefix.path || ""
             color: Theme.accent
             font.pixelSize: Theme.type.caption.size
@@ -162,6 +173,28 @@ Item {
         id: content
         width: parent.width
         spacing: Theme.space.xxl
+
+        SettingsSection {
+            visible: root.savesReady
+            label: qsTr("Native")
+            width: parent.width
+
+            Text {
+                text: qsTr("Save files of native Linux games in your home.")
+                color: Theme.textSubtle
+                font.pixelSize: Theme.type.caption.size
+                width: parent.width
+                wrapMode: Text.WordWrap
+                bottomPadding: 8
+            }
+
+            CardGroup {
+                PrefixRow {
+                    prefix: root.nativeTarget
+                    showStats: false
+                }
+            }
+        }
 
         SettingsSection {
             label: "Ofuda"

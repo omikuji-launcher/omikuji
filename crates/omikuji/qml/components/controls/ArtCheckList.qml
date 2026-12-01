@@ -18,9 +18,29 @@ Item {
     property bool artVisible: true
     property bool single: false
     property alias headerTrailing: header.trailing
+    property alias headerLeading: header.leading
     property int visibleRows: 3
     property bool fillHeight: false
+    property var subtitleFor: item => item.downloadBytes > 0 ? Format.formatBytesShort(item.downloadBytes) : ""
+    property Component rowTrailing: null
+    property string emptyIcon: ""
+    property string emptyText: ""
     readonly property int rowHeight: 52
+    readonly property bool showsEmpty: items.length === 0 && emptyText !== ""
+    readonly property var subtitleWidths: {
+        const widths = []
+        for (const item of items) {
+            const parts = subtitleFor(item)
+            if (!Array.isArray(parts)) continue
+            parts.forEach((part, i) => widths[i] = Math.max(widths[i] || 0, Math.ceil(captionMetrics.advanceWidth(part))))
+        }
+        return widths
+    }
+
+    FontMetrics {
+        id: captionMetrics
+        font.pixelSize: Theme.type.caption.size
+    }
 
     readonly property var selectableIds: items
         .map(i => i.id)
@@ -65,7 +85,16 @@ Item {
             width: parent.width
             height: root.fillHeight
                 ? root.height - (header.visible ? header.height + content.spacing : 0)
-                : Math.min(root.items.length, root.visibleRows) * root.rowHeight + Theme.space.sm * 2
+                : Math.min(root.showsEmpty ? 2 : root.items.length, root.visibleRows) * root.rowHeight + Theme.space.sm * 2
+
+            EmptyState {
+                anchors.fill: parent
+                visible: root.showsEmpty
+                icon: root.emptyIcon
+                artSize: 28
+                textSize: Theme.type.body.size
+                text: root.emptyText
+            }
 
             WheelSink {
                 anchors.fill: parent
@@ -89,6 +118,8 @@ Item {
                     required property var modelData
 
                     readonly property bool locked: root.lockedIds.indexOf(itemRow.modelData.id) !== -1
+                    readonly property var subtitle: root.subtitleFor(itemRow.modelData)
+                    readonly property bool columned: Array.isArray(subtitle)
                     readonly property bool selected: itemRow.locked
                         || root.checkedIds.indexOf(itemRow.modelData.id) !== -1
 
@@ -121,7 +152,7 @@ Item {
                     Column {
                         anchors.left: root.artVisible ? artBox.right : parent.left
                         anchors.leftMargin: Theme.space.md
-                        anchors.right: root.removable ? removeBtn.left : check.left
+                        anchors.right: trailing.active ? trailing.left : root.removable ? removeBtn.left : check.left
                         anchors.rightMargin: Theme.space.md
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
@@ -136,13 +167,56 @@ Item {
 
                         Text {
                             width: parent.width
-                            visible: text !== ""
-                            text: itemRow.modelData.downloadBytes > 0
-                                ? Format.formatBytesShort(itemRow.modelData.downloadBytes)
-                                : ""
+                            visible: !itemRow.columned && text !== ""
+                            text: itemRow.columned ? "" : itemRow.subtitle
                             color: Theme.textSubtle
                             font.pixelSize: Theme.type.caption.size
+                            elide: Text.ElideRight
                         }
+
+                        Row {
+                            visible: itemRow.columned
+                            spacing: Theme.space.sm
+
+                            Repeater {
+                                model: itemRow.columned ? itemRow.subtitle : []
+
+                                Row {
+                                    id: part
+                                    required property string modelData
+                                    required property int index
+                                    readonly property bool separated: index < itemRow.subtitle.length - 1
+
+                                    spacing: Theme.space.sm
+
+                                    Text {
+                                        width: root.subtitleWidths[part.index] || implicitWidth
+                                        horizontalAlignment: part.separated ? Text.AlignRight : Text.AlignLeft
+                                        text: part.modelData
+                                        color: Theme.textSubtle
+                                        font.pixelSize: Theme.type.caption.size
+                                    }
+
+                                    Text {
+                                        visible: part.separated
+                                        text: "·"
+                                        color: Theme.textSubtle
+                                        font.pixelSize: Theme.type.caption.size
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Loader {
+                        id: trailing
+                        active: root.rowTrailing !== null
+                        sourceComponent: root.rowTrailing
+                        z: 2
+                        anchors.right: check.left
+                        anchors.rightMargin: Theme.space.md
+                        anchors.verticalCenter: parent.verticalCenter
+                        onLoaded: item.entry = Qt.binding(() => itemRow.modelData)
                     }
 
                     IconButton {

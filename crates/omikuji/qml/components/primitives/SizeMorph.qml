@@ -7,6 +7,7 @@ QtObject {
     property real targetWidth: 0
     property real targetHeight: 0
     property bool animated: true
+    property real bouncePx: 8
 
     property real _t: 1
     property real _fromWidth: 0
@@ -29,7 +30,25 @@ QtObject {
         _toWidth = targetWidth
         _toHeight = targetHeight
         _t = animated ? 0 : 1
-        if (animated) _anim.start()
+        if (!animated) return
+        _anim.easing.overshoot = _overshootFor(Math.max(Math.abs(_toWidth - w), Math.abs(_toHeight - h)))
+        _anim.start()
+    }
+
+    function _overshootPeak(s) {
+        return 4 * s * s * s / (27 * (s + 1) * (s + 1))
+    }
+
+    function _overshootFor(distance) {
+        const wanted = Math.min(_overshootPeak(Theme.ease.overshoot), bouncePx / Math.max(distance, 1))
+        let low = 0
+        let high = Theme.ease.overshoot
+        for (let i = 0; i < 20; i++) {
+            const mid = (low + high) / 2
+            if (_overshootPeak(mid) < wanted) low = mid
+            else high = mid
+        }
+        return low
     }
 
     Component.onCompleted: {

@@ -158,6 +158,7 @@ ApplicationWindow {
     ArchiveManagerBridge { id: archiveManager }
 
     OfudaBridge { id: ofudaBridge }
+    SavesBridge { id: savesBridge }
 
     ScriptsBridge { id: scriptsBridge }
 
@@ -334,6 +335,7 @@ ApplicationWindow {
     readonly property var componentsBridgeRef: componentsBridge
     readonly property var archiveManagerRef: archiveManager
     readonly property var ofudaBridgeRef: ofudaBridge
+    readonly property var savesBridgeRef: savesBridge
     readonly property var scriptsBridgeRef: scriptsBridge
 
     GameModel {
@@ -1402,6 +1404,42 @@ property real cardZoom: appSettings.cardZoom
             ofudaRunCommandDialog.prefix = p
             ofudaRunCommandDialog.show("", p.path || "")
         }
+        onSavesRequested: (p) => prefixSavesDialog.show(p)
+    }
+
+    PrefixSavesDialog {
+        id: prefixSavesDialog
+        anchors.fill: parent
+        savesBridge: root.savesBridgeRef
+        onToastRequested: (level, title, message) => toastManager.show(level, title, message)
+        onForgetRequested: (game, snapshot, label) => {
+            forgetSnapshotConfirm.message = qsTr("This deletes the %1 snapshot of %2. It won't be recoverable.").arg(label).arg(game)
+            forgetSnapshotConfirm.show({ game: game, snapshot: snapshot })
+        }
+        onForgetSelectedRequested: (count) => {
+            forgetSelectedConfirm.message = qsTr("This deletes every snapshot of %n game(s). It won't be recoverable.", "", count)
+            forgetSelectedConfirm.show(null)
+        }
+    }
+
+    ConfirmDialog {
+        id: forgetSelectedConfirm
+        anchors.fill: parent
+        title: qsTr("Delete selected backups?")
+        confirmText: qsTr("Delete")
+        cancelText: qsTr("Cancel")
+        destructive: true
+        onConfirmed: prefixSavesDialog.forgetSelected()
+    }
+
+    ConfirmDialog {
+        id: forgetSnapshotConfirm
+        anchors.fill: parent
+        title: qsTr("Delete snapshot?")
+        confirmText: qsTr("Delete")
+        cancelText: qsTr("Cancel")
+        destructive: true
+        onConfirmed: (p) => prefixSavesDialog.forget(p.game, p.snapshot)
     }
 
     ConfirmDialog {
@@ -1576,6 +1614,7 @@ property real cardZoom: appSettings.cardZoom
                 componentsBridge: root.componentsBridgeRef
                 archiveManager: root.archiveManagerRef
                 ofudaBridge: root.ofudaBridgeRef
+                savesBridge: root.savesBridgeRef
                 defaults: defaultsBridge
                 gameModel: root.gameModelRef
                 activeInstalls: root.archiveActiveInstalls
@@ -1597,6 +1636,7 @@ property real cardZoom: appSettings.cardZoom
                 onCategoryDeleteRequested: (idx, entry) => categoriesController.showDelete(idx, entry)
                 onDefaultsApplyToExistingRequested: defaultsApplyDialog.show()
                 onPrefixOpenRequested: (p) => prefixDetailDialog.show(p)
+                onPrefixSavesRequested: (p) => prefixSavesDialog.show(p)
                 onPrefixCreateRequested: prefixCreateDialog.show()
                 onTourRequested: {
                     root.activeModal = ""

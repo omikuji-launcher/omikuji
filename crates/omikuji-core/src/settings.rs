@@ -70,6 +70,7 @@ pub struct PathsSettings {
     pub cache_dir: String,
     pub runtime_dir: String,
     pub scripts_dir: String,
+    pub saves_dir: String,
     pub desktop_dir: String,
 }
 
@@ -91,6 +92,7 @@ impl Default for PathsSettings {
             cache_dir: s("cache"),
             runtime_dir: s("runtime"),
             scripts_dir: s("scripts"),
+            saves_dir: s("saves"),
             desktop_dir: dirs::desktop_dir()
                 .map(|p| p.to_string_lossy().into_owned())
                 .unwrap_or_else(|| "~/Desktop".into()),
@@ -126,6 +128,7 @@ pub struct ComponentsSettings {
     pub nile: String,
     pub egl_dummy: String,
     pub comet: String,
+    pub noisette: String,
 }
 
 impl Default for ComponentsSettings {
@@ -138,6 +141,7 @@ impl Default for ComponentsSettings {
             nile: "https://api.github.com/repos/imLinguin/nile/releases/latest".into(),
             egl_dummy: "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/main/runtime/epic/EpicGamesLauncher.exe".into(),
             comet: "https://api.github.com/repos/imLinguin/comet/releases/latest".into(),
+            noisette: "https://api.github.com/repos/reakjra/noisette/releases/latest".into(),
         }
     }
 }

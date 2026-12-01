@@ -88,6 +88,19 @@ static COMPONENTS: &[ComponentSpec] = &[
         system_probe: None,
     },
     ComponentSpec {
+        name: "noisette",
+        source: Source::GithubRelease {
+            asset_matcher: |n| n == "noisette-x86_64-unknown-linux-musl.tar.gz",
+        },
+        extract: ExtractStrategy::Archive {
+            kind: ArchiveKind::TarGz,
+            inner_path: "noisette",
+        },
+        dest: "noisette",
+        settings_key: SettingsKey::Noisette,
+        system_probe: Some(|| which::which("noisette").ok()),
+    },
+    ComponentSpec {
         name: "egl-dummy",
         source: Source::DirectUrl { marker: "bundled" },
         extract: ExtractStrategy::Raw,

@@ -30,6 +30,7 @@ pub mod packaging;
 pub mod prefixes;
 pub mod process;
 pub mod runners;
+pub mod saves;
 pub mod scripts;
 pub mod settings;
 pub mod shell_args;
@@ -96,4 +97,8 @@ pub fn runtime_dir() -> PathBuf {
 
 pub fn scripts_dir() -> PathBuf {
     settings::expand(&settings::get().paths.scripts_dir)
+}
+
+pub fn saves_dir() -> PathBuf {
+    settings::expand(&settings::get().paths.saves_dir)
 }

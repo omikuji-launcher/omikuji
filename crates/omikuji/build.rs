@@ -208,6 +208,7 @@ fn main() {
         .prop_at("minimize_on_launch", kushi::Kind::Bool, "behavior.minimize_on_launch")
         .prop_at("save_game_logs", kushi::Kind::Bool, "behavior.save_game_logs")
         .prop_at("logs_kept", kushi::Kind::I32, "behavior.logs_kept")
+        .prop_at("snapshots_kept", kushi::Kind::I32, "behavior.snapshots_kept")
         .prop_at("double_click_launches", kushi::Kind::Bool, "behavior.double_click_launches")
         .prop_at("auto_check_epic_updates_on_launch", kushi::Kind::Bool, "behavior.auto_check_epic_updates_on_launch")
         .prop_at("auto_check_gog_updates_on_launch", kushi::Kind::Bool, "behavior.auto_check_gog_updates_on_launch")
@@ -340,6 +341,7 @@ fn main() {
             "src/bridge/components.rs",
             "src/bridge/migration.rs",
             "src/bridge/ofuda.rs",
+            "src/bridge/saves.rs",
             "src/bridge/scripts.rs",
             "src/bridge/archive_manager.rs",
             "src/bridge/defaults.rs",

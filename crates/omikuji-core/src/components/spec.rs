@@ -21,6 +21,7 @@ pub enum SettingsKey {
     EglDummy,
     Comet,
     GalaxyDummy,
+    Noisette,
 }
 
 #[derive(Debug, Clone, Copy)]
