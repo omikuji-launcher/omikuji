@@ -13,6 +13,28 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.22.0
+
+Added:
+- Games save files backups for prefixes and native games (noisette)
+- Multiple cards selection (and drag) in library
+- Ctrl+F keybind to focus the search bar
+- Error dialog when launching a game with an empty executable field
+- New category icons
+
+Changed:
+- Tabs for Epic and GOG install dialogs (Install, About, System Requirements)
+- Tweaked some svg icons
+- Keep VKD3D toggle dimmed on DXVK disabled
+- Skip nightlies on Proton-Cachyos Latest on default
+- Disabled Protonfixes for helpers and companions
+
+Fixes:
+- Card widths
+- Hide Epic Games marketplace items from the store
+- Proper prefixes sizes in Ofuda
+
+
 ## 0.21.0
 
 Added:

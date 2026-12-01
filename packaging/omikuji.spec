@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.21.0
+Version:        0.22.0
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -54,6 +54,21 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Tue Dec 01 2026 reakjra <reakjra@proton.me> - 0.22.0-1
+- Games save files backups for prefixes and native games (noisette)
+- Multiple cards selection (and drag) in library
+- Ctrl+F keybind to focus the search bar
+- Error dialog when launching a game with an empty executable field
+- New category icons
+- Tabs for Epic and GOG install dialogs (Install, About, System Requirements)
+- Tweaked some svg icons
+- Keep VKD3D toggle dimmed on DXVK disabled
+- Skip nightlies on Proton-Cachyos Latest on default
+- Disabled Protonfixes for helpers and companions
+- Fixed card widths
+- Fixed hiding Epic Games marketplace items from the store
+- Fixed proper prefixes sizes in Ofuda
+
 * Mon Nov 16 2026 reakjra <reakjra@proton.me> - 0.21.0-1
 - added launch options dialog for epic and gog
 - added gog install scripts (ISI) support 
