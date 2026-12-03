@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import "../../lib/RunnerGrouping.js" as RG
 import "../../lib/Format.js" as Format
 import "../../lib/Paths.js" as Paths
+import "../../lib/Dlc.js" as Dlc
 
 DialogCard {
     sizeKey: "gog_install"
@@ -39,6 +40,8 @@ DialogCard {
     property var selectedDlcs: []
     property var lockedDlcs: []
     readonly property bool addingDlcsOnly: selectedDlcs.some(d => lockedDlcs.indexOf(d) === -1)
+    readonly property real totalInstallBytes: Dlc.withSelected(installBytes, dlcs, selectedDlcs, lockedDlcs, "install_bytes")
+    readonly property real totalDownloadBytes: Dlc.withSelected(downloadBytes, dlcs, selectedDlcs, lockedDlcs, "download_bytes")
 
     property var gameDetails: null
     property string _detailsRequestId: ""
@@ -67,7 +70,7 @@ DialogCard {
     ].concat(hasReqs ? [{ icon: "monitor", label: qsTr("Requirements"), body: detailsReqsPanel, demandWidth: root.wideDemandWidth }] : [])
 
     function hasEnoughSpace() {
-        return Paths.hasSpace(freeSpaceBytes, installBytes, existingInstallBytes > 0 || hasResumeState)
+        return Paths.hasSpace(freeSpaceBytes, totalInstallBytes, existingInstallBytes > 0 || hasResumeState)
     }
 
     function refreshFreeSpace() {
@@ -308,10 +311,10 @@ DialogCard {
                             parts.push(qsTr("Size unavailable"))
                         } else if (root.installBytes === 0 && root.downloadBytes === 0) {
                             parts.push(qsTr("Size unknown"))
-                        } else if (root.installBytes >= 0) {
-                            parts.push(qsTr("%1 install").arg(Format.formatBytesShort(root.installBytes)))
-                            if (root.downloadBytes > 0) {
-                                parts.push(qsTr("%1 download").arg(Format.formatBytesShort(root.downloadBytes)))
+                        } else if (root.totalInstallBytes >= 0) {
+                            parts.push(qsTr("%1 install").arg(Format.formatBytesShort(root.totalInstallBytes)))
+                            if (root.totalDownloadBytes > 0) {
+                                parts.push(qsTr("%1 download").arg(Format.formatBytesShort(root.totalDownloadBytes)))
                             }
                         }
                     }

@@ -7,17 +7,22 @@ use crate::fs_util::find_executable_in_paths;
 use crate::launch::options::LaunchOption;
 use crate::launch::{ComponentMissing, build_launch};
 use crate::library::Game;
-use crate::store::{self, StoreGame};
+use crate::store::{self, Dlc, StoreGame};
 use crate::{downloads, fs_util, http, shell_args};
 use anyhow::{Result, anyhow};
+use fs_err::os::unix::fs::symlink;
+use futures_util::{StreamExt, stream};
 use serde::Deserialize;
 use serde::de::IgnoredAny;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::process::{Command, Output, Stdio};
+use tokio::io::AsyncWriteExt;
 use tokio::process::Command as AsyncCommand;
 
 const STORE: &str = "epic";
+const DLC_SIZE_FETCHES: usize = 4;
+const INSTALLED_LOCK: &str = "installed.json.lock";
 const MARKETPLACE_CATEGORIES: [&str; 5] =
     ["assets", "plugins", "asset-format", "projects", "engines"];
 
@@ -281,13 +286,6 @@ fn installed_record(app_name: &str) -> Option<InstalledRecord> {
     store::registry::read_as(&installed_json()).remove(app_name)
 }
 
-#[derive(Debug, Clone, serde::Serialize)]
-pub struct EpicDlc {
-    pub id: String,
-    pub title: String,
-    pub image: String,
-}
-
 fn read_metadata(app_name: &str) -> Result<serde_json::Value> {
     Ok(serde_json::from_str(&fs_err::read_to_string(
         metadata_json(app_name),
@@ -351,10 +349,10 @@ pub struct InstallSize {
     pub download_bytes: u64,
     pub install_bytes: u64,
     pub launch_exe: String,
-    pub dlcs: Vec<EpicDlc>,
+    pub dlcs: Vec<Dlc>,
 }
 
-fn extract_dlcs(v: &serde_json::Value, art: &HashMap<String, String>) -> Vec<EpicDlc> {
+fn extract_dlcs(v: &serde_json::Value, art: &HashMap<String, String>) -> Vec<Dlc> {
     let Some(list) = v.pointer("/game/owned_dlc").and_then(|d| d.as_array()) else {
         return Vec::new();
     };
@@ -372,12 +370,17 @@ fn extract_dlcs(v: &serde_json::Value, art: &HashMap<String, String>) -> Vec<Epi
                 .unwrap_or_default()
                 .to_string();
             let image = art.get(&id).cloned().unwrap_or_default();
-            Some(EpicDlc { id, title, image })
+            Some(Dlc {
+                id,
+                title,
+                image,
+                ..Dlc::default()
+            })
         })
         .collect()
 }
 
-pub async fn fetch_install_size(app_name: &str) -> Result<InstallSize> {
+async fn legendary_info(app_name: &str) -> Result<serde_json::Value> {
     let output = legendary_output_async(legendary_async()?.args([
         "info",
         app_name,
@@ -386,16 +389,98 @@ pub async fn fetch_install_size(app_name: &str) -> Result<InstallSize> {
         "Windows",
     ]))
     .await?;
-    let v: serde_json::Value = serde_json::from_slice(&output.stdout)?;
+    Ok(serde_json::from_slice(&output.stdout)?)
+}
 
-    let install_bytes = v
-        .pointer("/manifest/disk_size")
-        .and_then(|x| x.as_u64())
-        .unwrap_or(0);
-    let download_bytes = v
-        .pointer("/manifest/download_size")
-        .and_then(|x| x.as_u64())
-        .unwrap_or(0);
+fn manifest_sizes(v: &serde_json::Value) -> (u64, u64) {
+    let size = |key: &str| {
+        v.pointer(&format!("/manifest/{key}"))
+            .and_then(|x| x.as_u64())
+            .unwrap_or(0)
+    };
+    (size("disk_size"), size("download_size"))
+}
+
+fn logged_mib(log: &str, label: &str) -> Option<u64> {
+    let (_, rest) = log.lines().find_map(|l| l.split_once(label))?;
+    let mib: f64 = rest.split_whitespace().next()?.parse().ok()?;
+    Some((mib * 1024.0 * 1024.0) as u64)
+}
+
+// since legendary doesnt make it possible to check only the game base size and then recalc on dlcs, the only possible thing is this obscenity, which also allows downloads to keep working and still querying properly the game
+fn unlocked_config_view() -> Result<PathBuf> {
+    let view = store::cache::cache_dir(STORE).join("legendary_view");
+    if view.exists() {
+        fs_err::remove_dir_all(&view)?;
+    }
+    fs_err::create_dir_all(&view)?;
+    for entry in fs_err::read_dir(legendary_dir())? {
+        let entry = entry?;
+        if entry.file_name() != INSTALLED_LOCK {
+            symlink(entry.path(), view.join(entry.file_name()))?;
+        }
+    }
+    Ok(view)
+}
+
+async fn planned_sizes(app_name: &str) -> Option<(u64, u64)> {
+    if find_installed_info(app_name).is_some() {
+        return None;
+    }
+    let view = unlocked_config_view()
+        .inspect_err(|e| tracing::warn!("legendary config view failed: {e:#}"))
+        .ok()?;
+    let mut child = legendary_async()
+        .ok()?
+        .env("LEGENDARY_CONFIG_PATH", view)
+        .args([
+            "install",
+            app_name,
+            "--skip-sdl",
+            "--skip-dlcs",
+            "--ignore-free-space",
+            "--platform",
+            "Windows",
+        ])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .spawn()
+        .ok()?;
+    child.stdin.take()?.write_all(b"n\n").await.ok()?;
+    let output = child.wait_with_output().await.ok()?;
+    let log = String::from_utf8_lossy(&output.stderr);
+    Some((
+        logged_mib(&log, "Install size:")?,
+        logged_mib(&log, "Download size:")?,
+    ))
+}
+
+async fn with_sizes(mut dlc: Dlc) -> Dlc {
+    match legendary_info(&dlc.id).await {
+        Ok(v) => (dlc.install_bytes, dlc.download_bytes) = manifest_sizes(&v),
+        Err(e) => tracing::warn!("no size for dlc {}: {e:#}", dlc.id),
+    }
+    dlc
+}
+
+pub async fn fetch_install_size(app_name: &str) -> Result<InstallSize> {
+    let v = legendary_info(app_name).await?;
+    let dlcs = extract_dlcs(
+        &v,
+        &read_metadata(app_name)
+            .map(|m| dlc_art(&m))
+            .unwrap_or_default(),
+    );
+    let (planned, dlcs) = tokio::join!(
+        planned_sizes(app_name),
+        stream::iter(dlcs)
+            .map(with_sizes)
+            .buffered(DLC_SIZE_FETCHES)
+            .collect::<Vec<_>>()
+    );
+    // just in case the new one fails for some obscure reasons
+    let (install_bytes, download_bytes) = planned.unwrap_or_else(|| manifest_sizes(&v));
 
     if install_bytes == 0 && download_bytes == 0 {
         anyhow::bail!("legendary info returned no size fields");
@@ -411,12 +496,7 @@ pub async fn fetch_install_size(app_name: &str) -> Result<InstallSize> {
         download_bytes,
         install_bytes,
         launch_exe,
-        dlcs: extract_dlcs(
-            &v,
-            &read_metadata(app_name)
-                .map(|m| dlc_art(&m))
-                .unwrap_or_default(),
-        ),
+        dlcs,
     })
 }
 
@@ -430,7 +510,7 @@ pub fn inspect_existing_install(app_name: &str, install_path: &Path) -> (u64, bo
     )
 }
 
-pub fn installed_dlcs(app_name: &str) -> Vec<EpicDlc> {
+pub fn installed_dlcs(app_name: &str) -> Vec<Dlc> {
     let Ok(meta) = read_metadata(app_name) else {
         return Vec::new();
     };
@@ -441,10 +521,11 @@ pub fn installed_dlcs(app_name: &str) -> Vec<EpicDlc> {
             let id = dlc_id(e)?;
             installed.get(id)?;
             let title = e.get("title").and_then(|t| t.as_str()).unwrap_or(id);
-            Some(EpicDlc {
+            Some(Dlc {
                 id: id.to_string(),
                 title: title.to_string(),
                 image: dlc_image(e).unwrap_or_default().to_string(),
+                ..Dlc::default()
             })
         })
         .collect()

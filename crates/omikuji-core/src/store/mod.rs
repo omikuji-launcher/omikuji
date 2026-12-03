@@ -1,4 +1,5 @@
 pub mod cache;
+pub mod dlc;
 pub mod epic;
 pub mod game;
 pub mod gog;
@@ -12,6 +13,7 @@ use crate::downloads;
 use crate::library::{Game, SourceKind};
 use anyhow::Result;
 
+pub use dlc::Dlc;
 pub use game::StoreGame;
 
 pub struct UpdateInfo {

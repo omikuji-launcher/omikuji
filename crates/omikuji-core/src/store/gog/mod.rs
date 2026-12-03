@@ -8,7 +8,7 @@ use crate::components::{self, SettingsKey};
 use crate::fs_util;
 use crate::http::{self, ResponseExt};
 use crate::launch::options::LaunchOption;
-use crate::store::{self, StoreGame};
+use crate::store::{self, Dlc, StoreGame};
 use anyhow::{Result, anyhow};
 use futures_util::{StreamExt, future, stream};
 use serde::{Deserialize, Serialize};
@@ -310,15 +310,6 @@ pub fn install_wrapper_dir_name(title: &str) -> String {
     }
 }
 
-#[derive(Debug, Clone, serde::Serialize)]
-pub struct GogDlc {
-    pub id: String,
-    pub title: String,
-    pub download_bytes: u64,
-    pub install_bytes: u64,
-    pub image: String,
-}
-
 async fn fetch_dlc_art(app_name: &str) -> HashMap<String, String> {
     let mut out = HashMap::new();
     let Ok(resp) = http::client()
@@ -361,10 +352,10 @@ async fn fetch_dlc_art(app_name: &str) -> HashMap<String, String> {
 pub struct InstallSize {
     pub download_bytes: u64,
     pub install_bytes: u64,
-    pub dlcs: Vec<GogDlc>,
+    pub dlcs: Vec<Dlc>,
 }
 
-fn extract_dlcs(v: &serde_json::Value) -> Vec<GogDlc> {
+fn extract_dlcs(v: &serde_json::Value) -> Vec<Dlc> {
     let Some(list) = v.get("dlcs").and_then(|d| d.as_array()) else {
         return Vec::new();
     };
@@ -377,12 +368,12 @@ fn extract_dlcs(v: &serde_json::Value) -> Vec<GogDlc> {
                 .unwrap_or_default()
                 .to_string();
             let (install_bytes, download_bytes) = extract_sizes(d);
-            Some(GogDlc {
+            Some(Dlc {
                 id,
                 title,
                 download_bytes,
                 install_bytes,
-                image: String::new(),
+                ..Dlc::default()
             })
         })
         .collect()
@@ -687,7 +678,7 @@ fn gogdl_manifest(app_id: &str) -> Option<serde_json::Value> {
     serde_json::from_str(&fs_err::read_to_string(&path).ok()?).ok()
 }
 
-pub fn installed_dlcs(app_name: &str) -> Vec<GogDlc> {
+pub fn installed_dlcs(app_name: &str) -> Vec<Dlc> {
     let Some(v) = gogdl_manifest(app_name) else {
         return Vec::new();
     };
@@ -703,12 +694,10 @@ pub fn installed_dlcs(app_name: &str) -> Vec<GogDlc> {
                 .and_then(|n| n.as_str())
                 .unwrap_or(&id)
                 .to_string();
-            Some(GogDlc {
+            Some(Dlc {
                 id,
                 title,
-                download_bytes: 0,
-                install_bytes: 0,
-                image: String::new(),
+                ..Dlc::default()
             })
         })
         .collect()
