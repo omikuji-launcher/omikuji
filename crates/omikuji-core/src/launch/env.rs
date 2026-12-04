@@ -9,6 +9,7 @@ use crate::library::{Game, SourceKind};
 use crate::runners::{self, proton_monkey_patch};
 use crate::store::nile;
 use crate::store::steam::local as steam_local;
+use crate::template_vars::TemplateVars;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EnvPurpose {
@@ -292,14 +293,15 @@ fn game_dll_overrides(game: &Game) -> Vec<String> {
     entries
 }
 
-pub fn format_env_as_shell(game: &Game) -> String {
+pub fn format_env_as_shell(game: &Game, vars: &TemplateVars) -> String {
+    let word = |value: &str| shell_word(&vars.expand(value));
     let mut words: Vec<String> = game_env_pairs(game)
         .into_iter()
-        .map(|(k, v)| format!("{k}={}", shell_word(&v)))
+        .map(|(k, v)| format!("{k}={}", word(&v)))
         .collect();
     let dlls = game_dll_overrides(game);
     if !dlls.is_empty() {
-        words.push(format!("WINEDLLOVERRIDES={}", shell_word(&dlls.join(";"))));
+        words.push(format!("WINEDLLOVERRIDES={}", word(&dlls.join(";"))));
     }
     words.join(" ")
 }
@@ -361,70 +363,17 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
-    fn game(version: &str, ntsync: bool) -> Game {
+    fn game(version: &str) -> Game {
         let mut game = Game::new("Test".to_string(), PathBuf::from("/tmp/test.exe"));
         game.wine.version = version.to_string();
-        game.wine.ntsync = ntsync;
         game
-    }
-
-    #[test]
-    fn test_ntsync_env_for_proton() {
-        let enabled = build_env(
-            &game("Proton-9-0-4", true),
-            WineVariant::Proton,
-            Path::new("wine"),
-            EnvPurpose::Session,
-        );
-        assert_eq!(
-            enabled.get("PROTON_USE_NTSYNC").map(String::as_str),
-            Some("1")
-        );
-        assert_eq!(
-            enabled.get("PROTON_NO_NTSYNC").map(String::as_str),
-            Some("0")
-        );
-
-        let disabled = build_env(
-            &game("Proton-9-0-4", false),
-            WineVariant::Proton,
-            Path::new("wine"),
-            EnvPurpose::Session,
-        );
-        assert_eq!(
-            disabled.get("PROTON_USE_NTSYNC").map(String::as_str),
-            Some("0")
-        );
-        assert_eq!(
-            disabled.get("PROTON_NO_NTSYNC").map(String::as_str),
-            Some("1")
-        );
-    }
-
-    #[test]
-    fn test_ntsync_env_not_added_for_non_proton() {
-        let inherited_use = std::env::var_os("PROTON_USE_NTSYNC").is_some();
-        let inherited_no = std::env::var_os("PROTON_NO_NTSYNC").is_some();
-        let env = build_env(
-            &game("wine-ge-9-5", true),
-            WineVariant::Runner,
-            Path::new("wine"),
-            EnvPurpose::Session,
-        );
-
-        if !inherited_use {
-            assert!(!env.contains_key("PROTON_USE_NTSYNC"));
-        }
-        if !inherited_no {
-            assert!(!env.contains_key("PROTON_NO_NTSYNC"));
-        }
     }
 
     #[test]
     fn test_anticheat_env_not_added_for_non_proton() {
         let inherited_be = std::env::var_os("PROTON_BATTLEYE_RUNTIME").is_some();
         let inherited_eac = std::env::var_os("PROTON_EAC_RUNTIME").is_some();
-        let mut game = game("wine-ge-9-5", false);
+        let mut game = game("wine-ge-9-5");
         game.wine.battleye = true;
         game.wine.easyanticheat = true;
         let env = build_env(

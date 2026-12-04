@@ -6,11 +6,12 @@ Text {
 
     property string source: ""
     property var resolver: null
+    property int revision: 0
 
     readonly property bool active: resolver !== null && source.indexOf("${") !== -1
 
     visible: active
-    text: active ? resolver(source) : ""
+    text: active ? resolver(source, revision) : ""
     color: Theme.accent
     font.pixelSize: Theme.type.micro.size
     font.family: Theme.mono

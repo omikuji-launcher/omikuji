@@ -149,6 +149,7 @@ Item {
         anchors.leftMargin: 2
         source: inputArea.text
         resolver: root.expandWith
+        revision: root.gameModel ? root.gameModel.draftRevision : 0
     }
 
     FilePicker {

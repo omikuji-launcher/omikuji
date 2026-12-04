@@ -3,6 +3,7 @@
 use crate::fs_util::write_atomic;
 use crate::launch;
 use crate::library::{Game, GraphicsConfig, LaunchConfig, SystemConfig, WineConfig};
+use crate::template_vars::TemplateVars;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -300,7 +301,7 @@ impl Defaults {
     pub fn format_env_as_shell(&self) -> String {
         let mut game = Game::new(String::new(), PathBuf::new());
         game.seed_from_defaults(self);
-        launch::format_env_as_shell(&game)
+        launch::format_env_as_shell(&game, &TemplateVars::global())
     }
 
     pub fn load() -> Self {

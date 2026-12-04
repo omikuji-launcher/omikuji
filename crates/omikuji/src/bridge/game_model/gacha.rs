@@ -203,6 +203,7 @@ impl super::qobject::GameModel {
         }
         let id = QString::from(&draft.game.metadata.id);
         self.as_mut().draft_rebased(&id);
+        self.bump_draft_revision();
         QString::default()
     }
 

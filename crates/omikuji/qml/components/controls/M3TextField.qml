@@ -86,5 +86,6 @@ Item {
         anchors.leftMargin: 2
         source: input.text
         resolver: root.expandWith
+        revision: root.gameModel ? root.gameModel.draftRevision : 0
     }
 }

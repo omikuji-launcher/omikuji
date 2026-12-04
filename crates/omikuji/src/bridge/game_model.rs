@@ -41,6 +41,7 @@ pub mod qobject {
         #[qproperty(i32, count)]
         #[qproperty(bool, preparing)]
         #[qproperty(bool, wine_command_running, cxx_name = "wineCommandRunning")]
+        #[qproperty(i32, draft_revision, cxx_name = "draftRevision")]
         type GameModel = super::GameModelRust;
     }
 
@@ -857,6 +858,7 @@ use omikuji_core::launch::{
 use omikuji_core::library::{Game, Library, SourceKind, rfc3339_now};
 use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction, ErrorNotification};
+use omikuji_core::template_vars::TemplateVars;
 use omikuji_core::{
     desktop, dll_packs, fs_util, notifications, packaging, prefixes, runners, shell_args, store,
 };
@@ -947,6 +949,7 @@ pub struct GameModelRust {
     draft: Option<Draft>,
     preparing: bool,
     wine_command_running: bool,
+    draft_revision: i32,
     sort_mode: SortMode,
     dirty_order: HashSet<String>,
 }
@@ -965,6 +968,7 @@ impl Default for GameModelRust {
             draft: None,
             preparing: false,
             wine_command_running: false,
+            draft_revision: 0,
             sort_mode,
             dirty_order: Default::default(),
         }
@@ -1345,6 +1349,7 @@ impl qobject::GameModel {
         game.seed_from_defaults(&Defaults::load());
         let m = config_map(&game);
         self.as_mut().rust_mut().get_mut().draft = Some(Draft::new(game));
+        self.bump_draft_revision();
         m
     }
 
@@ -1369,7 +1374,10 @@ impl qobject::GameModel {
         self.rust()
             .draft
             .as_ref()
-            .map(|draft| QString::from(&format_env_as_shell(&draft.game)))
+            .map(|draft| {
+                let vars = TemplateVars::for_game(&draft.game);
+                QString::from(&format_env_as_shell(&draft.game, &vars))
+            })
             .unwrap_or_default()
     }
 
@@ -1377,7 +1385,16 @@ impl qobject::GameModel {
         let Some(draft) = self.as_mut().rust_mut().get_mut().draft.as_mut() else {
             return false;
         };
-        draft.edit(key.to_string(), value.to_string())
+        let edited = draft.edit(key.to_string(), value.to_string());
+        if edited {
+            self.bump_draft_revision();
+        }
+        edited
+    }
+
+    fn bump_draft_revision(mut self: Pin<&mut Self>) {
+        let next = self.draft_revision().wrapping_add(1);
+        self.as_mut().set_draft_revision(next);
     }
 
     fn rebase_draft(mut self: Pin<&mut Self>) {
@@ -1391,6 +1408,7 @@ impl qobject::GameModel {
         };
         draft.rebase(base);
         self.as_mut().draft_rebased(&QString::from(&id));
+        self.bump_draft_revision();
     }
 
     pub(crate) fn update_game(
@@ -1677,6 +1695,7 @@ impl qobject::GameModel {
             None => QMap::<QMapPair_QString_QVariant>::default(),
         };
         self.as_mut().rust_mut().get_mut().draft = cloned.map(Draft::new);
+        self.bump_draft_revision();
         m
     }
 
