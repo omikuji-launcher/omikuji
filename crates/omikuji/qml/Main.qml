@@ -6,7 +6,6 @@ import QtQuick.Controls
 
 import omikuji 1.0
 import "components/lib/Omikuji.js" as Omikuji
-import "components/lib/Nav.js" as Nav
 
 /*
 yes this is cursed. yes it works. we ballin
@@ -66,7 +65,12 @@ ApplicationWindow {
     property var omikujiTied: ({})
 
     function omikujiDraw() {
-        omikujiDialog.reveal(Omikuji.pick(libraryView.drawPool(root.omikujiTied)))
+        omikujiDialog.reveal(Omikuji.pick(shell.drawPool(root.omikujiTied)))
+    }
+
+    function openOmikujiDraw() {
+        omikujiDialog.open()
+        root.omikujiDraw()
     }
 
     function pushTrayRecent() {
@@ -103,30 +107,75 @@ ApplicationWindow {
         }
     }
 
+    signal libraryShown()
+
     function showLibrary() {
-        navTabs.currentStore = ""
-        navTabs.currentBottom = ""
-        navTabs.currentIndex = 0
         root.currentView = "library"
+        root.libraryShown()
     }
 
     function openStore(storeName) {
-        navTabs.currentBottom = ""
-        if (storeName === "Steam") {
-            navTabs.currentStore = "Steam"
-            root.currentView = "steam"
-        } else if (storeName === "Epic") {
-            navTabs.currentStore = "Epic"
-            root.currentView = "epic"
-        } else if (storeName === "GOG") {
-            navTabs.currentStore = "GOG"
-            root.currentView = "gog"
-        } else if (storeName === "Nile") {
-            navTabs.currentStore = "Nile"
-            root.currentView = "nile"
-        } else if (storeName === "HoYo") {
-            navTabs.currentStore = "HoYo"
-            root.currentView = "hoyo"
+        root.currentView = storeName.toLowerCase()
+    }
+
+    function openDownloads() {
+        root.currentView = "downloads"
+    }
+
+    function openGameSettings(index) {
+        root.settingsGameIndex = index
+        root.activeModal = "gameSettings"
+    }
+
+    function openGlobalSettings() {
+        root.activeModal = "globalSettings"
+    }
+
+    function openAddMenu() {
+        addDialog.open()
+    }
+
+    function confirmCancelDownload(id, displayName) {
+        cancelDownloadConfirm.message =
+            qsTr("This will stop \"%1\" and delete the partially downloaded files.").arg(displayName)
+        cancelDownloadConfirm.show(id)
+    }
+
+    function confirmPauseDownload(id, displayName, atRisk) {
+        pauseDownloadConfirm.message =
+            qsTr("Nile cannot resume a partial file. Pausing \"%1\" throws away the %2 it is currently writing.").arg(displayName).arg(atRisk)
+        pauseDownloadConfirm.show(id)
+    }
+
+    readonly property var wineTools: [
+        { text: qsTr("Configure (winecfg)"),    action: "winecfg" },
+        { text: "Winetricks",                    action: "winetricks" },
+        { text: qsTr("Registry (regedit)"),      action: "regedit" },
+        { text: qsTr("Command Prompt (cmd)"),    action: "cmd" },
+        { text: qsTr("File Explorer (explorer)"), action: "explorer" },
+        { text: qsTr("Run EXE in prefix…"),      action: "run_exe" },
+        { text: qsTr("Run wine command…"),       action: "run_command" },
+        { text: qsTr("Kill wineserver"),         action: "killwineserver", danger: true }
+    ]
+
+    function runWineTool(action) {
+        const game = gameActions.selectedGame
+        if (!game || !game.gameId) return
+        const gid = game.gameId
+        const idx = gameActions.selectedIndex
+        if (action === "run_exe") {
+            runExePicker.open()
+        } else if (action === "run_command") {
+            const name = game.name || ""
+            const prefixPath = game.prefixPath || ""
+            root.withPrefix(idx, () => {
+                gameRunCommandDialog.gameId = gid
+                gameRunCommandDialog.show(name, prefixPath)
+            })
+        } else if (action === "killwineserver") {
+            gameModel.run_wine_tool(gid, action)
+        } else {
+            root.withPrefix(idx, () => gameModel.run_wine_tool(gid, action))
         }
     }
 
@@ -337,6 +386,12 @@ ApplicationWindow {
     readonly property var ofudaBridgeRef: ofudaBridge
     readonly property var savesBridgeRef: savesBridge
     readonly property var scriptsBridgeRef: scriptsBridge
+    readonly property var gameActionsRef: gameActions
+    readonly property var epicControllerRef: epicController
+    readonly property var gogControllerRef: gogController
+    readonly property var nileControllerRef: nileController
+    readonly property var gachaControllerRef: gachaController
+    readonly property var categoriesControllerRef: categoriesController
 
     GameModel {
         id: gameModel
@@ -391,10 +446,6 @@ ApplicationWindow {
 
     Connections {
         target: gameModel
-        function onGachaManifestsReady(fetched) {
-            hoyoStorePanel.manifestsLoading = false
-            hoyoStorePanel.manifestsFetched = fetched > 0
-        }
         function onDataChanged() { root.pushTrayRecent() }
         function onRowsInserted() { root.pushTrayRecent() }
         function onRowsRemoved() { root.pushTrayRecent() }
@@ -445,7 +496,7 @@ ApplicationWindow {
         gameModel: root.gameModelRef
         downloadModel: root.downloadModelRef
         updatingRunners: root.updatingRunners
-        onDownloadInFlight: root.currentView = "downloads"
+        onDownloadInFlight: root.openDownloads()
         onComponentRequired: (index, skipUpdateCheck, missing) =>
             componentRequiredDialog.start(index, skipUpdateCheck, missing)
         onPrefixPrepRequired: (index, skipUpdateCheck) =>
@@ -460,21 +511,6 @@ ApplicationWindow {
     property string currentView: "library"
     property string activeModal: ""
 
-    readonly property string currentViewLabel: currentView === "steam" ? "Steam"
-        : currentView === "epic" ? "Epic Games"
-        : currentView === "gog" ? "GOG"
-        : currentView === "nile" ? "Amazon"
-        : currentView === "hoyo" ? "Gachas"
-        : currentView === "downloads" ? "Downloads"
-        : navTabs.tabs[navTabs.currentIndex]?.label || ""
-
-    // clear search on view switch, but not on library filter tab flips (those dont change currentView, i think)
-    onCurrentViewChanged: {
-        topBar.searchText = ""
-        topBar.defocusSearch()
-        Qt.callLater(root._focusContent)
-    }
-
     GamepadBridge {
         synthesizeKeys: true
         Component.onCompleted: start()
@@ -482,18 +518,8 @@ ApplicationWindow {
 
     FocusHalo {}
 
-    function _focusContent() {
-        if (!windowTrap.onTop) return
-        windowTrap.reset()
-        contentArea.forceActiveFocus()
-    }
-
     function minimizeForLaunch() {
-        steamStorePanel.keepAlive = false
-        epicStorePanel.keepAlive = false
-        gogStorePanel.keepAlive = false
-        nileStorePanel.keepAlive = false
-        hoyoStorePanel.keepAlive = false
+        shell.releaseForLaunch()
         root.visible = false
         root.releaseResources()
         gameModel.trim_heap()
@@ -565,370 +591,16 @@ property real cardZoom: appSettings.cardZoom
         sequence: "Ctrl+0"
         onActivated: appSettings.applyUiScale(1.0)
     }
-    Shortcut {
-        sequence: StandardKey.Find
-        enabled: OverlayStack.top === null
-        onActivated: topBar.focusSearch()
-    }
-
     Item {
         id: scaledRoot
         width: root.width / root.uiScale
         height: root.height / root.uiScale
         transform: Scale { xScale: root.uiScale; yScale: root.uiScale; origin.x: 0; origin.y: 0 }
 
-    FocusTrap {
-        id: windowTrap
-        host: null
-        scope: scaledRoot
-        active: true
-        sections: [navTabs, topBar, contentArea, libraryView.actionBar]
-    }
-
-    function _openFocusedMenu(event) {
-        if (event.key !== Qt.Key_F && event.key !== Qt.Key_Menu) return false
-        const owner = Nav.navigableOwner(root.activeFocusItem, scaledRoot)
-        return !!owner && typeof owner.navMenu === "function" && owner.navMenu() === true
-    }
-
-    Keys.onPressed: (event) => {
-        if (!windowTrap.onTop) {
-            event.accepted = false
-            return
-        }
-        const step = Nav.tabCycleStep(event)
-        if (step !== 0) navTabs.cycle(step)
-        event.accepted = step !== 0 || scaledRoot._openFocusedMenu(event) || libraryView.handleActionKey(event)
-        if (!event.accepted) windowTrap.handleKey(event)
-    }
-
-    MouseArea {
+    DesktopShell {
+        id: shell
         anchors.fill: parent
-        onClicked: forceActiveFocus()
-    }
-
-    NavTabs {
-        id: navTabs
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        // above dropdown popups (z 50) so in-panel dropdowns dont bleed over the nav
-        z: 100
-
-        width: appSettings.navCollapsed ? 0 : appSettings.navWidth
-        onWidthRequested: (v) => {
-            if (v === 0) {
-                // drag to zero = collapse, dont overwrite the remembered expanded width
-                appSettings.applyNavCollapsed(true)
-            } else {
-                if (appSettings.navCollapsed) appSettings.applyNavCollapsed(false)
-                appSettings.applyNavWidth(v)
-            }
-        }
-
-        downloadCount: downloadModel.activeCount
-        headerLabel: root.currentViewLabel
-
-        appSettings: appSettings
-
-        showSteam: appSettings.showSteam
-        showEpic: appSettings.showEpic
-        showGog: appSettings.showGog
-        showNile: appSettings.showNile
-        showGachas: appSettings.showGachas
-
-        onCategoryMenuRequested: (sourceIndex, x, y) => categoryMenu.show(sourceIndex, x, y)
-
-        onStoreSelected: (storeName) => root.openStore(storeName)
-
-        onTabSelected: (index) => {
-            navTabs.currentStore = ""
-            navTabs.currentBottom = ""
-            root.currentView = "library"
-        }
-
-        onDownloadsClicked: {
-            navTabs.currentBottom = "downloads"
-            root.currentView = "downloads"
-        }
-
-        onSettingsClicked: root.activeModal = "globalSettings"
-    }
-
-    MouseArea {
-        id: navExpander
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: 6
-        // above chrome (z 100) but below dialogs/toasts
-        z: 150
-        visible: appSettings.navCollapsed
-        enabled: visible
-        cursorShape: Qt.SizeHorCursor
-        hoverEnabled: true
-
-        property real pressStartX: 0
-        property bool didDrag: false
-
-        onPressed: (mouse) => {
-            pressStartX = mouse.x
-            didDrag = false
-        }
-        onPositionChanged: (mouse) => {
-            if (!pressed) return
-            if (!didDrag && Math.abs(mouse.x - pressStartX) > 4) didDrag = true
-            if (!didDrag) return
-            if (mouse.x < 20) return
-            appSettings.applyNavCollapsed(false)
-            const target = Math.max(navTabs.minWidth, Math.min(navTabs.maxWidth, mouse.x))
-            appSettings.applyNavWidth(target)
-        }
-        onReleased: (mouse) => {
-            // bare click restores at remebmered width
-            if (!didDrag) appSettings.applyNavCollapsed(false)
-        }
-
-        Rectangle {
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            width: 2
-            color: Theme.accent
-            opacity: navExpander.pressed ? 0.7 : (navExpander.containsMouse ? 0.35 : 0)
-            Behavior on opacity { NumberAnimation { duration: Theme.dur.sm } }
-        }
-    }
-
-    TopBar {
-        id: topBar
-        anchors.top: parent.top
-        anchors.left: navTabs.right
-        anchors.right: parent.right
-        z: 100
-        onSearchDismissed: {
-            defocusSearch()
-            root._focusContent()
-        }
-
-        currentTabLabel: root.currentViewLabel
-        showTitle: appSettings.navCollapsed || navTabs.iconOnly
-        leftInset: navTabs.width
-
-        showAddButton: root.currentView === "library"
-        showDrawButton: root.currentView === "library"
-        showSearch: root.currentView === "library"
-            || root.currentView === "steam"
-            || root.currentView === "epic"
-            || root.currentView === "gog"
-            || root.currentView === "nile"
-            || root.currentView === "hoyo"
-        showDisplayOptions: root.currentView === "library"
-            || root.currentView === "steam"
-            || root.currentView === "epic"
-            || root.currentView === "gog"
-            || root.currentView === "nile"
-            || root.currentView === "hoyo"
-        zoomValue: appSettings.cardZoom
-        spacingValue: appSettings.cardSpacing
-        sortValue: appSettings.cardSort
-        showSort: root.currentView === "library"
-        showHiddenValue: appSettings.showHidden
-        showHiddenOption: root.currentView === "library"
-        cardStyleValue: appSettings.cardStyle
-        cardPlayButtonValue: appSettings.cardPlayButton
-        showCardPlayButton: root.currentView === "library"
-
-        onAddClicked: addDialog.open()
-        onConsoleModeClicked: gameModel.launch_console_mode()
-        onDrawClicked: {
-            omikujiDialog.open()
-            root.omikujiDraw()
-        }
-        onZoomMoved: (v) => appSettings.applyCardZoom(v)
-        onSpacingMoved: (v) => appSettings.applyCardSpacing(v)
-        onSortSelected: (v) => appSettings.applyCardSort(v)
-        onShowHiddenToggled: (v) => appSettings.applyShowHidden(v)
-        onCardStyleSelected: (v) => appSettings.applyCardStyle(v)
-        onCardPlayButtonToggled: (v) => appSettings.applyCardPlayButton(v)
-    }
-
-    Item {
-        id: contentArea
-        anchors.top: topBar.bottom
-        anchors.left: navTabs.right
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        Component.onCompleted: forceActiveFocus()
-
-        GameLibraryView {
-            id: libraryView
-            gameModel: root.gameModelRef
-            actions: gameActions
-            active: root.currentView === "library"
-            searchText: topBar.searchText
-            filterKind: navTabs.tabs[navTabs.currentIndex]?.kind || "all"
-            filterValue: navTabs.tabs[navTabs.currentIndex]?.value || ""
-            showHidden: appSettings.showHidden
-            dimHidden: appSettings.dimHidden
-            cardZoom: root.cardZoom
-            cardSpacing: appSettings.cardSpacing
-            cardElevation: appSettings.cardElevation
-            cardBaseWidth: root.cardBaseWidth
-            cardBaseHeight: root.cardBaseHeight
-            cardFlow: appSettings.cardFlow
-            cardStyle: root.cardStyle
-            cardSort: appSettings.cardSort
-            cardPlayButton: appSettings.cardPlayButton
-            doubleClickLaunches: appSettings.doubleClickLaunches
-            barStyle: appSettings.floatingBarStyle
-            barHeight: appSettings.floatingBarHeight
-            barOpaque: appSettings.floatingBarOpaque
-            onSelectionChanged: topBar.defocusSearch()
-            onGameRightClicked: (index, winX, winY) => gameContextMenu.show(index, winX, winY)
-            onSettingsRequested: (index) => {
-                root.settingsGameIndex = index
-                root.activeModal = "gameSettings"
-            }
-            onDownloadActivityClicked: root.currentView = "downloads"
-            onWineToolsRequested: {
-                if (!gameActions.selectedGame || !gameActions.selectedGame.gameId) return
-                if (Date.now() - wineToolsMenu.lastClosedAt < 150) return
-                wineToolsMenu.openAbove(libraryView.wineToolsAnchor)
-            }
-        }
-
-        StorePanel {
-            id: steamStorePanel
-            viewName: "steam"
-            currentView: root.currentView
-            unloadIdle: appSettings.unloadStorePages
-            onIdleUnloaded: gameModel.trim_heap()
-            sourceComponent: SteamLibrary {
-                gameModel: root.gameModelRef
-                cardZoom: root.cardZoom
-                cardStyle: root.cardStyle
-                cardSpacing: appSettings.cardSpacing
-                cardElevation: appSettings.cardElevation
-                cardFlow: appSettings.cardFlow
-                searchText: topBar.searchText
-                onBackClicked: root.showLibrary()
-            }
-        }
-
-        StorePanel {
-            id: epicStorePanel
-            viewName: "epic"
-            currentView: root.currentView
-            unloadIdle: appSettings.unloadStorePages
-            onIdleUnloaded: gameModel.trim_heap()
-            sourceComponent: EpicLibrary {
-                storeModel: root.epicModelRef
-                cardZoom: root.cardZoom
-                cardStyle: root.cardStyle
-                cardSpacing: appSettings.cardSpacing
-                cardElevation: appSettings.cardElevation
-                cardFlow: appSettings.cardFlow
-                searchText: topBar.searchText
-                activeDownloads: epicController.activeDownloads
-                onBackClicked: root.showLibrary()
-                onInstallRequested: (index) => epicController.showInstall(index)
-                onImportRequested: (index) => epicController.showInstall(index)
-            }
-        }
-
-        StorePanel {
-            id: gogStorePanel
-            viewName: "gog"
-            currentView: root.currentView
-            unloadIdle: appSettings.unloadStorePages
-            onIdleUnloaded: gameModel.trim_heap()
-            sourceComponent: GogLibrary {
-                storeModel: root.gogModelRef
-                cardZoom: root.cardZoom
-                cardStyle: root.cardStyle
-                cardSpacing: appSettings.cardSpacing
-                cardElevation: appSettings.cardElevation
-                cardFlow: appSettings.cardFlow
-                searchText: topBar.searchText
-                activeDownloads: gogController.activeDownloads
-                onBackClicked: root.showLibrary()
-                onInstallRequested: (index) => gogController.showInstall(index)
-                onImportRequested: (index) => gogController.showInstall(index)
-            }
-        }
-
-        StorePanel {
-            id: nileStorePanel
-            viewName: "nile"
-            currentView: root.currentView
-            unloadIdle: appSettings.unloadStorePages
-            onIdleUnloaded: gameModel.trim_heap()
-            sourceComponent: NileLibrary {
-                storeModel: root.nileModelRef
-                cardZoom: root.cardZoom
-                cardStyle: root.cardStyle
-                cardSpacing: appSettings.cardSpacing
-                cardElevation: appSettings.cardElevation
-                cardFlow: appSettings.cardFlow
-                searchText: topBar.searchText
-                activeDownloads: nileController.activeDownloads
-                onBackClicked: root.showLibrary()
-                onInstallRequested: (index) => nileController.showInstall(index)
-                onImportRequested: (index) => nileController.showInstall(index)
-            }
-        }
-
-        StorePanel {
-            id: hoyoStorePanel
-            viewName: "hoyo"
-            currentView: root.currentView
-            unloadIdle: appSettings.unloadStorePages
-            onIdleUnloaded: gameModel.trim_heap()
-            property bool manifestsFetched: false
-            property bool manifestsLoading: false
-            onActivated: {
-                if (!manifestsFetched) {
-                    manifestsFetched = true
-                    manifestsLoading = true
-                    gameModel.ensureGachaManifests()
-                }
-            }
-            sourceComponent: GachaLibrary {
-                gameModel: root.gameModelRef
-                manifestsLoading: hoyoStorePanel.manifestsLoading
-                cardZoom: root.cardZoom
-                cardStyle: root.cardStyle
-                cardSpacing: appSettings.cardSpacing
-                cardElevation: appSettings.cardElevation
-                cardFlow: appSettings.cardFlow
-                searchText: topBar.searchText
-                onBackClicked: root.showLibrary()
-                onInstallRequested: (manifestId) => gachaController.showInstall(manifestId)
-            }
-        }
-
-        FadePanel {
-            id: downloadsPanel
-            shown: root.currentView === "downloads"
-
-            DownloadsPage {
-                anchors.fill: parent
-                downloadModel: downloadModel
-                pageVisible: root.currentView === "downloads"
-                onCancelRequested: (id, displayName) => {
-                    cancelDownloadConfirm.message =
-                        qsTr("This will stop \"%1\" and delete the partially downloaded files.").arg(displayName)
-                    cancelDownloadConfirm.show(id)
-                }
-                onPauseRequested: (id, displayName, atRisk) => {
-                    pauseDownloadConfirm.message =
-                        qsTr("Nile cannot resume a partial file. Pausing \"%1\" throws away the %2 it is currently writing.").arg(displayName).arg(atRisk)
-                    pauseDownloadConfirm.show(id)
-                }
-            }
-        }
-
+        app: root
     }
 
     EpicController {
@@ -938,11 +610,7 @@ property real cardZoom: appSettings.cardZoom
         downloadModel: downloadModel
         defaults: defaultsBridge
         runnersVersion: root.runnersVersion
-        onInstallEnqueued: {
-            navTabs.currentStore = ""
-            navTabs.currentBottom = "downloads"
-            root.currentView = "downloads"
-        }
+        onInstallEnqueued: root.openDownloads()
     }
 
     GogController {
@@ -952,11 +620,7 @@ property real cardZoom: appSettings.cardZoom
         downloadModel: downloadModel
         defaults: defaultsBridge
         runnersVersion: root.runnersVersion
-        onInstallEnqueued: {
-            navTabs.currentStore = ""
-            navTabs.currentBottom = "downloads"
-            root.currentView = "downloads"
-        }
+        onInstallEnqueued: root.openDownloads()
     }
 
     NileController {
@@ -966,11 +630,7 @@ property real cardZoom: appSettings.cardZoom
         downloadModel: downloadModel
         defaults: defaultsBridge
         runnersVersion: root.runnersVersion
-        onInstallEnqueued: {
-            navTabs.currentStore = ""
-            navTabs.currentBottom = "downloads"
-            root.currentView = "downloads"
-        }
+        onInstallEnqueued: root.openDownloads()
     }
 
     GachaController {
@@ -980,29 +640,7 @@ property real cardZoom: appSettings.cardZoom
         defaults: defaultsBridge
         archiveManager: root.archiveManagerRef
         runnersVersion: root.runnersVersion
-        onInstallEnqueued: {
-            navTabs.currentStore = ""
-            navTabs.currentBottom = "downloads"
-            root.currentView = "downloads"
-        }
-    }
-
-    GameContextMenu {
-        id: gameContextMenu
-        gameModel: root.gameModelRef
-        actions: gameActions
-        onLogsRequested: (gid, gname) => root.openGameLogs(gid, gname)
-        onConfigureRequested: (idx) => {
-            gameActions.selectedIndex = idx
-            root.settingsGameIndex = idx
-            root.activeModal = "gameSettings"
-        }
-        canMove: libraryView.reorderActive
-        onMoveRequested: (idx) => libraryView.liftCard(idx)
-        onCategoriesRequested: (ids) => categoriesController.showForGames(ids)
-        onRemoveRequested: (idx) => {
-            if (gameActions.selectedIndex === idx) gameActions.selectedIndex = -1
-        }
+        onInstallEnqueued: root.openDownloads()
     }
 
     // hoisted to root so the dim backdrop covers the whole window
@@ -1116,16 +754,6 @@ property real cardZoom: appSettings.cardZoom
         id: categoriesController
         appSettings: appSettings
         gameModel: gameModel
-    }
-
-    CategoryContextMenu {
-        id: categoryMenu
-        appSettings: appSettings
-        onAddRequested: categoriesController.showAdd()
-        onEditRequested: (idx, entry) => categoriesController.showEdit(idx, entry)
-        onDeleteRequested: (idx, entry) => categoriesController.showDelete(idx, entry)
-        onHideRequested: (idx) => categoriesController.setEnabled(idx, false)
-        onMoveRequested: (idx) => navTabs.liftCategory(idx)
     }
 
     ArchiveManageDialog {
@@ -1305,12 +933,9 @@ property real cardZoom: appSettings.cardZoom
         onActionRequested: (act, gid) => {
             if (act === "open_game_settings") {
                 let idx = gameModel.index_of_id(gid)
-                if (idx >= 0) {
-                    root.settingsGameIndex = idx
-                    root.activeModal = "gameSettings"
-                }
+                if (idx >= 0) root.openGameSettings(idx)
             } else if (act === "open_global_settings") {
-                root.activeModal = "globalSettings"
+                root.openGlobalSettings()
             } else if (act === "open_epic_store") {
                 root.openStore("Epic")
             }
@@ -1487,49 +1112,14 @@ property real cardZoom: appSettings.cardZoom
         }
     }
 
-    ContextMenu {
-        id: wineToolsMenu
-
-        items: [
-            { text: qsTr("Configure (winecfg)"),    action: "winecfg" },
-            { text: "Winetricks",                    action: "winetricks" },
-            { text: qsTr("Registry (regedit)"),      action: "regedit" },
-            { text: qsTr("Command Prompt (cmd)"),    action: "cmd" },
-            { text: qsTr("File Explorer (explorer)"), action: "explorer" },
-            { text: qsTr("Run EXE in prefix…"),      action: "run_exe" },
-            { text: qsTr("Run wine command…"),       action: "run_command" },
-            { text: qsTr("Kill wineserver"),         action: "killwineserver", danger: true }
-        ]
-
-        onItemClicked: (action) => {
-            if (!gameActions.selectedGame || !gameActions.selectedGame.gameId) return
-            let gid = gameActions.selectedGame.gameId
-            let idx = gameActions.selectedIndex
-            if (action === "run_exe") {
-                runExePicker.open()
-            } else if (action === "run_command") {
-                let name = gameActions.selectedGame.name || ""
-                let prefixPath = gameActions.selectedGame.prefixPath || ""
-                root.withPrefix(idx, () => {
-                    gameRunCommandDialog.gameId = gid
-                    gameRunCommandDialog.show(name, prefixPath)
-                })
-            } else if (action === "killwineserver") {
-                gameModel.run_wine_tool(gid, action)
-            } else {
-                root.withPrefix(idx, () => gameModel.run_wine_tool(gid, action))
-            }
-        }
-
-        FilePicker {
-            id: runExePicker
-            title: qsTr("Select EXE to run in prefix")
-            startFolder: "/home"
-            onPicked: (path) => {
-                if (gameActions.selectedGame && gameActions.selectedGame.gameId) {
-                    let gid = gameActions.selectedGame.gameId
-                    root.withPrefix(gameActions.selectedIndex, () => gameModel.run_wine_exe(gid, path))
-                }
+    FilePicker {
+        id: runExePicker
+        title: qsTr("Select EXE to run in prefix")
+        startFolder: "/home"
+        onPicked: (path) => {
+            if (gameActions.selectedGame && gameActions.selectedGame.gameId) {
+                let gid = gameActions.selectedGame.gameId
+                root.withPrefix(gameActions.selectedIndex, () => gameModel.run_wine_exe(gid, path))
             }
         }
     }
@@ -1666,7 +1256,7 @@ property real cardZoom: appSettings.cardZoom
         z: 1900
         active: tourRunner.demo === "epic"
         sourceComponent: DemoEpicStore {
-            pageArea: contentArea
+            pageArea: shell.pageArea
             gameModel: root.gameModelRef
             defaults: defaultsBridge
             runnersVersion: root.runnersVersion
