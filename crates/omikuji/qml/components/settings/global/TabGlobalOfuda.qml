@@ -112,8 +112,7 @@ Item {
             anchors.verticalCenter: stats.verticalCenter
             width: 32
             height: 32
-            icon: row.scansHome ? "" : row.prefix.kind === "steam" ? "steam" : "ofuda"
-            monogram: row.scansHome ? "合" : ""
+            icon: row.scansHome ? "hanzi_he" : row.prefix.kind === "steam" ? "steam" : "ofuda"
         }
 
         Text {
