@@ -6,7 +6,7 @@ use std::fmt::Display;
 
 use anyhow::Result;
 
-use crate::library::Library;
+use crate::library::Game;
 use crate::store::StoreGame;
 
 pub use api::{SteamApi, SteamGame};
@@ -82,33 +82,12 @@ pub fn fetch_playtime_data(api_key: &str) -> Result<SteamPlaytimeMap> {
         .collect())
 }
 
-pub fn apply_playtime_data(library: &mut Library, steam_data: &SteamPlaytimeMap) -> (usize, usize) {
-    let mut updated = 0;
-    let steam_game_count = library
-        .game
-        .iter()
-        .filter(|g| g.runner.runner_type.is_steam())
-        .count();
+pub fn apply_playtime(game: &mut Game, (playtime_hours, last_played_ts): (f64, u64)) {
+    game.metadata.playtime = playtime_hours;
 
-    for game in &mut library.game {
-        if !game.runner.runner_type.is_steam() {
-            continue;
-        }
-
-        let appid = &game.metadata.id;
-        if let Some((playtime_hours, last_played_ts)) = steam_data.get(appid) {
-            game.metadata.playtime = *playtime_hours;
-
-            if *last_played_ts > 0 {
-                let datetime = chrono::DateTime::from_timestamp(*last_played_ts as i64, 0)
-                    .map(|dt| dt.format("%b %d, %Y").to_string())
-                    .unwrap_or_default();
-                game.metadata.last_played = datetime;
-            }
-
-            updated += 1;
-        }
+    if last_played_ts > 0 {
+        game.metadata.last_played = chrono::DateTime::from_timestamp(last_played_ts as i64, 0)
+            .map(|dt| dt.format("%b %d, %Y").to_string())
+            .unwrap_or_default();
     }
-
-    (updated, steam_game_count)
 }

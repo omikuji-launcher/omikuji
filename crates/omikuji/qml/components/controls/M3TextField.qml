@@ -27,17 +27,11 @@ Item {
     readonly property bool navigable: !readOnly
     readonly property Item navFocusTarget: input
 
-    Text {
+    FieldLabel {
         id: labelText
         text: root.label
-        color: input.activeFocus ? Theme.accent : Theme.textMuted
-        font.pixelSize: Theme.type.body.size
-        font.weight: Font.Medium
+        active: input.activeFocus
         visible: root.label !== ""
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.dur.xs }
-        }
     }
 
     FieldSurface {

@@ -85,6 +85,36 @@ Item {
                 tone: Theme.warning
                 text: qsTr("It seems you're using a flatpak build, cutie. Make sure Omikuji has the proper extra permissions set to run native or flatpak applications.")
             }
+
+            Column {
+                width: parent.width
+                spacing: 4
+
+                FieldLabel {
+                    text: qsTr("Playtime")
+                    active: playtimeField.focused
+                }
+
+                Item {
+                    implicitWidth: playtimeField.implicitWidth
+                    implicitHeight: playtimeField.implicitHeight
+
+                    HoverHandler { id: playtimeHover }
+
+                    DurationField {
+                        id: playtimeField
+                        enabled: !(root.config["runner.type"] === "steam"
+                            && root.gameModel !== null && root.gameModel.hasSteamApiKey())
+                        hours: root.config["meta.playtime"] || 0
+                        onMoved: (val) => root.updateField("meta.playtime", val)
+                    }
+
+                    Tooltip {
+                        text: qsTr("Playtime synced with Steam")
+                        tipVisible: !playtimeField.enabled && playtimeHover.hovered
+                    }
+                }
+            }
         }
 
         SettingsSection {

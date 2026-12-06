@@ -28,17 +28,11 @@ Item {
     implicitHeight: (label ? labelText.height + 4 : 0) + fieldRow.height
                     + (expansion.visible ? expansion.implicitHeight + 3 : 0)
 
-    Text {
+    FieldLabel {
         id: labelText
         text: root.label
-        color: inputArea.activeFocus ? Theme.accent : Theme.textMuted
-        font.pixelSize: Theme.type.body.size
-        font.weight: Font.Medium
+        active: inputArea.activeFocus
         visible: root.label !== ""
-
-        Behavior on color {
-            ColorAnimation { duration: Theme.dur.xs }
-        }
     }
 
     Row {

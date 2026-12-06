@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::pin::Pin;
 
-use cxx_qt::{CxxQtType, Threading};
+use cxx_qt::Threading;
 use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
@@ -81,6 +81,10 @@ impl super::qobject::GameModel {
         true
     }
 
+    pub fn has_steam_api_key(&self) -> bool {
+        !settings::get().steam.api_key.is_empty()
+    }
+
     pub fn steam_sync_playtime(mut self: Pin<&mut Self>) {
         let api_key = settings::get().steam.api_key.clone();
         if api_key.is_empty() {
@@ -103,24 +107,23 @@ impl super::qobject::GameModel {
                     }
                 };
 
-                let library = &mut obj.as_mut().rust_mut().get_mut().library;
-                let (updated, total) = steam::apply_playtime_data(library, &steam_data);
-                tracing::info!("updated {}/{} steam games", updated, total);
+                let steam_ids: Vec<String> = obj
+                    .library
+                    .game
+                    .iter()
+                    .filter(|g| g.runner.runner_type.is_steam())
+                    .map(|g| g.metadata.id.clone())
+                    .collect();
 
-                let mut saved = 0;
-                for game in &library.game {
-                    if game.runner.runner_type.is_steam() {
-                        if let Err(e) = Library::save_game(game) {
-                            tracing::error!("failed to save {}: {}", game.metadata.id, e);
-                        } else {
-                            saved += 1;
-                        }
+                let mut updated = 0;
+                for id in &steam_ids {
+                    if let Some(&entry) = steam_data.get(id) {
+                        obj.as_mut()
+                            .update_game(id, |g| steam::apply_playtime(g, entry));
+                        updated += 1;
                     }
                 }
-                tracing::info!("saved {} games to disk", saved);
-
-                obj.as_mut().begin_reset_model();
-                obj.as_mut().end_reset_model();
+                tracing::info!("updated {}/{} steam games", updated, steam_ids.len());
             });
         });
     }

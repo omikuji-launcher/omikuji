@@ -13,13 +13,16 @@ Item {
     property int decimals: 0
     property string zeroPlaceholder: ""
     property string suffix: ""
+    property bool highlighted: false
+    property bool navigable: true
 
     signal moved(real value)
 
     implicitWidth: boxRow.implicitWidth
     implicitHeight: 36
+    opacity: enabled ? 1 : 0.45
 
-    readonly property bool navigable: true
+    readonly property real suffixWidth: suffixChip.width
     readonly property Item navFocusTarget: valueInput
 
     readonly property bool _showingPlaceholder: zeroPlaceholder !== "" && value === 0
@@ -29,7 +32,7 @@ Item {
     function _commit(next) {
         if (next !== root.value) root.moved(next)
     }
-    function _bump(delta) {
+    function bump(delta) {
         _commit(_clamp(root.value + delta * root.stepSize))
     }
 
@@ -68,7 +71,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: btn.canStep ? Qt.PointingHandCursor : Qt.ArrowCursor
-            onClicked: root._bump(btn.direction)
+            onClicked: root.bump(btn.direction)
             onPressAndHold: holdTimer.startWith(btn.direction)
             onReleased: holdTimer.stop()
             onExited: holdTimer.stop()
@@ -77,7 +80,7 @@ Item {
 
     FieldSurface {
         anchors.fill: parent
-        focused: valueInput.activeFocus
+        focused: valueInput.activeFocus || root.highlighted
         squareRight: suffixChip.visible
     }
 
@@ -111,8 +114,8 @@ Item {
                     root._commit(root._clamp(parsed))
                     text = Qt.binding(() => root._displayText)
                 }
-                Keys.onLeftPressed: root._bump(-1)
-                Keys.onRightPressed: root._bump(1)
+                Keys.onLeftPressed: root.bump(-1)
+                Keys.onRightPressed: root.bump(1)
             }
         }
 
@@ -151,7 +154,7 @@ Item {
         property int direction: 0
         interval: 80
         repeat: true
-        onTriggered: root._bump(direction)
+        onTriggered: root.bump(direction)
         function startWith(d) { direction = d; start() }
     }
 }

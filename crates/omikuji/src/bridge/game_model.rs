@@ -522,6 +522,10 @@ pub mod qobject {
         fn steam_sync_playtime(self: Pin<&mut GameModel>);
 
         #[qinvokable]
+        #[cxx_name = "hasSteamApiKey"]
+        fn has_steam_api_key(self: &GameModel) -> bool;
+
+        #[qinvokable]
         fn disk_free_space(self: &GameModel, path: &QString) -> QString;
 
         #[qinvokable]
@@ -975,6 +979,9 @@ macro_rules! field_get {
     (int, $m:ident, $key:literal, $v:expr) => {
         $m.insert(QString::from($key), QVariant::from(&($v as i32)));
     };
+    (float, $m:ident, $key:literal, $v:expr) => {
+        $m.insert(QString::from($key), QVariant::from(&$v));
+    };
     (json, $m:ident, $key:literal, $v:expr) => {
         if let Ok(json) = serde_json::to_string(&$v) {
             $m.insert(QString::from($key), QVariant::from(&QString::from(&*json)));
@@ -1017,6 +1024,12 @@ macro_rules! field_set {
     (int, $game:ident, $key:ident, $value:ident, $lit:literal, $($path:ident).+) => {
         if $key == $lit {
             $game.$($path).+ = $value.parse().unwrap_or(0);
+            return true;
+        }
+    };
+    (float, $game:ident, $key:ident, $value:ident, $lit:literal, $($path:ident).+) => {
+        if $key == $lit {
+            $game.$($path).+ = $value.parse().unwrap_or(0.0);
             return true;
         }
     };
@@ -1069,6 +1082,7 @@ game_fields! {
     "meta.favourite" => bool, metadata.favourite,
     "meta.hidden" => bool, metadata.hidden,
     "meta.categories" => json, metadata.categories,
+    "meta.playtime" => float, metadata.playtime,
 
     "source.kind" => choice readonly, source.kind,
     "source.app_id" => str, source.app_id,
