@@ -255,6 +255,7 @@ pub fn duplicate_game(game: &Game) -> Result<Game> {
     new_game.metadata.added = rfc3339_now();
 
     Library::save_game(&new_game)?;
+    media::copy_cached_media(&game.metadata.id, &new_game.metadata.id);
 
     Ok(new_game)
 }

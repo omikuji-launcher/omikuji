@@ -12,7 +12,7 @@ use crate::launch;
 use crate::library::{Game, SourceKind};
 use crate::media::{self, MediaType};
 use crate::process::{UpdateKind, UpdateNotification};
-use crate::store::{UpdateInfo, epic, gog, nile};
+use crate::store::{self, UpdateInfo, epic, gog, nile};
 
 #[derive(Default)]
 pub struct ScanCounts {
@@ -137,12 +137,13 @@ fn download_source(game: &Game) -> Option<(String, Option<String>)> {
     match game.source.kind {
         SourceKind::Gacha => gacha_source(&game.source.app_id),
         SourceKind::Epic | SourceKind::Gog | SourceKind::Nile => {
+            let source = game.source.kind.as_str();
             let banner =
                 media::resolve_image(&game.metadata.id, &game.metadata.banner, &MediaType::Banner);
-            Some((
-                game.source.kind.as_str().to_string(),
-                (!banner.is_empty()).then_some(banner),
-            ))
+            let banner = (!banner.is_empty())
+                .then_some(banner)
+                .or_else(|| store::full_banner(source, &game.source.app_id));
+            Some((source.to_string(), banner))
         }
         kind => {
             tracing::error!(

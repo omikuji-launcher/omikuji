@@ -1,3 +1,4 @@
+use crate::background;
 use crate::fs_util::write_atomic;
 use crate::http::{self, ResponseExt};
 use crate::settings;
@@ -489,6 +490,17 @@ pub fn remove_cached_media(game_id: &str) {
     }
 }
 
+pub fn copy_cached_media(from_id: &str, to_id: &str) {
+    for media_type in ALL_TYPES {
+        let src = media_path(from_id, &media_type);
+        if src.exists()
+            && let Err(e) = fs::copy(&src, media_path(to_id, &media_type))
+        {
+            tracing::warn!("failed to copy cached {}: {e}", media_type.suffix());
+        }
+    }
+}
+
 // in-flight guard: store apis can hand the same image to multiple siblings
 // during a refresh, so only one outstanding fetch per key
 pub fn fetch_cached_image(cache_path: &std::path::Path, url: &str, key: String) -> Option<String> {
@@ -507,7 +519,7 @@ pub fn fetch_cached_image(cache_path: &std::path::Path, url: &str, key: String) 
 
     let path = cache_path.to_path_buf();
     let fetch_url = url.to_string();
-    tokio::spawn(async move {
+    background::detach(async move {
         match http::client().get(&fetch_url).send().await {
             Ok(resp) if resp.status().is_success() => {
                 if let Ok(bytes) = resp.bytes().await

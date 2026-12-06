@@ -15,6 +15,20 @@ where
     });
 }
 
+pub fn detach<Fut>(task: Fut)
+where
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
+    if let Ok(rt) = tokio::runtime::Handle::try_current() {
+        rt.spawn(task);
+        return;
+    }
+    std::thread::spawn(move || match tokio::runtime::Runtime::new() {
+        Ok(rt) => rt.block_on(task),
+        Err(e) => tracing::error!("tokio runtime: {e}"),
+    });
+}
+
 pub fn block_on<F, Fut, T>(fetch: F) -> Result<T, String>
 where
     F: FnOnce() -> Fut + Send + 'static,

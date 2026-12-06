@@ -24,8 +24,17 @@ pub struct UpdateInfo {
 pub fn full_banner(source: &str, app_id: &str) -> Option<String> {
     match source {
         "epic" => epic::full_banner(app_id),
+        "gog" => cached_banner(gog::load_cached_library(), app_id),
+        "nile" => cached_banner(nile::load_cached_library(), app_id),
         _ => None,
     }
+}
+
+fn cached_banner(games: Vec<StoreGame>, app_id: &str) -> Option<String> {
+    games
+        .into_iter()
+        .find(|g| g.app_name == app_id)
+        .and_then(|g| g.banner)
 }
 
 pub fn uninstall(game: &Game) -> Result<()> {
