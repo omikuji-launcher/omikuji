@@ -433,7 +433,7 @@ async fn planned_sizes(app_name: &str) -> Option<(u64, u64)> {
         .ok()?;
     let mut child = legendary_async()
         .ok()?
-        .env("LEGENDARY_CONFIG_PATH", view)
+        .env("LEGENDARY_CONFIG_PATH", &view)
         .args([
             "install",
             app_name,
@@ -442,7 +442,9 @@ async fn planned_sizes(app_name: &str) -> Option<(u64, u64)> {
             "--ignore-free-space",
             "--platform",
             "Windows",
+            "--base-path",
         ])
+        .arg(&view)
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
