@@ -55,7 +55,6 @@ async fn main() {
     let qml_rel = match &action {
         cli::CliAction::Exit(code) => std::process::exit(*code),
         cli::CliAction::Gui => "qml/Main.qml",
-        cli::CliAction::Console => "qml/ConsoleMode.qml",
         cli::CliAction::RunExe(exe) => {
             unsafe { std::env::set_var("OMIKUJI_RUN_EXE", exe) };
             "qml/RunExe.qml"

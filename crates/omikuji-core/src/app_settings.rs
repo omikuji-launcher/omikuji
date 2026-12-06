@@ -384,14 +384,18 @@ impl Default for ThemeSettings {
 #[serde(default)]
 pub struct ConsoleModeSettings {
     pub background: String,
+    pub shader_backgrounds: bool,
     pub active: bool,
+    pub zoom: f64,
 }
 
 impl Default for ConsoleModeSettings {
     fn default() -> Self {
         Self {
             background: "wave".into(),
+            shader_backgrounds: true,
             active: false,
+            zoom: 1.0,
         }
     }
 }

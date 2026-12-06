@@ -6,6 +6,8 @@ import QtQuick.Controls
 
 import omikuji 1.0
 import "components/lib/Omikuji.js" as Omikuji
+import "components/lib/Format.js" as Format
+import "components/lib/Nav.js" as Nav
 
 /*
 yes this is cursed. yes it works. we ballin
@@ -65,7 +67,7 @@ ApplicationWindow {
     property var omikujiTied: ({})
 
     function omikujiDraw() {
-        omikujiDialog.reveal(Omikuji.pick(shell.drawPool(root.omikujiTied)))
+        omikujiDialog.reveal(Omikuji.pick(root.shell.drawPool(root.omikujiTied)))
     }
 
     function openOmikujiDraw() {
@@ -131,6 +133,14 @@ ApplicationWindow {
         root.activeModal = "globalSettings"
     }
 
+    function openGameMenu(index, winX, winY, onMove) {
+        gameMenu.show(index, winX, winY, onMove)
+    }
+
+    function openGameSheet(index, onMove) {
+        gameMenu.showSheet(index, onMove)
+    }
+
     function openAddMenu() {
         addDialog.open()
     }
@@ -141,10 +151,50 @@ ApplicationWindow {
         cancelDownloadConfirm.show(id)
     }
 
-    function confirmPauseDownload(id, displayName, atRisk) {
+    function pauseDownload(id, displayName) {
+        const atRisk = parseInt(downloadModel.partialBytes(id)) || 0
+        if (atRisk === 0) {
+            downloadModel.pause(id)
+            return
+        }
         pauseDownloadConfirm.message =
-            qsTr("Nile cannot resume a partial file. Pausing \"%1\" throws away the %2 it is currently writing.").arg(displayName).arg(atRisk)
+            qsTr("Nile cannot resume a partial file. Pausing \"%1\" throws away the %2 it is currently writing.").arg(displayName).arg(Format.formatBytesShort(atRisk))
         pauseDownloadConfirm.show(id)
+    }
+
+    readonly property var stores: [
+        { name: "Steam", label: "Steam", icon: "steam", shown: appSettings.showSteam, model: steamModel, controller: steamController },
+        { name: "Epic", label: "Epic Games", icon: "shield_moon", shown: appSettings.showEpic, model: epicModel, controller: epicController,
+          login: {
+              title: qsTr("Login to Epic Games"),
+              description: qsTr("To sync your Epic library, you need to provide an authorization code from Epic's website."),
+              tool: "Legendary",
+              url: () => "https://legendary.gl/epiclogin"
+          } },
+        { name: "GOG", label: "GOG", icon: "gog", shown: appSettings.showGog, model: gogModel, controller: gogController,
+          login: {
+              title: qsTr("Login to GOG"),
+              description: qsTr("To sync your GOG library, sign in on gog.com and paste the authorization code from the redirect URL."),
+              tool: "gogdl",
+              url: () => gogModel.get_login_url()
+          } },
+        { name: "Nile", label: qsTr("Amazon"), icon: "amazon", shown: appSettings.showNile, model: nileModel, controller: nileController,
+          login: {
+              title: qsTr("Login to Amazon Games"),
+              description: qsTr("To sync your Amazon Games library, sign in on amazon.com. When the page finishes redirecting, paste the whole address bar contents here."),
+              tool: "nile",
+              url: () => nileModel.loginUrl
+          } },
+        { name: "HoYo", label: qsTr("Gachas"), icon: "local_activity", shown: appSettings.showGachas, model: gachaModel, controller: gachaController }
+    ]
+    readonly property var shownStores: stores.filter(s => s.shown)
+
+    function storeFor(view) {
+        return stores.find(s => s.name.toLowerCase() === view) || null
+    }
+
+    function openFirstStore() {
+        if (shownStores.length > 0) openStore(shownStores[0].name)
     }
 
     readonly property var wineTools: [
@@ -374,9 +424,6 @@ ApplicationWindow {
     // qualified refs so delegate Components don't self-reference their own null proprty
     readonly property var gameModelRef: gameModel
     readonly property var downloadModelRef: downloadModel
-    readonly property var epicModelRef: epicModel
-    readonly property var gogModelRef: gogModel
-    readonly property var nileModelRef: nileModel
     readonly property var appSettingsRef: appSettings
     readonly property var envSetsDialogRef: envSetsDialog
     readonly property var dllSetsDialogRef: dllSetsDialog
@@ -386,11 +433,8 @@ ApplicationWindow {
     readonly property var ofudaBridgeRef: ofudaBridge
     readonly property var savesBridgeRef: savesBridge
     readonly property var scriptsBridgeRef: scriptsBridge
+    readonly property var gamepadRef: gamepad
     readonly property var gameActionsRef: gameActions
-    readonly property var epicControllerRef: epicController
-    readonly property var gogControllerRef: gogController
-    readonly property var nileControllerRef: nileController
-    readonly property var gachaControllerRef: gachaController
     readonly property var categoriesControllerRef: categoriesController
 
     GameModel {
@@ -457,6 +501,16 @@ ApplicationWindow {
 
     NileModel { id: nileModel }
 
+    GachaModel { id: gachaModel }
+
+    SteamModel { id: steamModel }
+
+    SteamController {
+        id: steamController
+        gameModel: gameModel
+        steamModel: steamModel
+    }
+
     DownloadModel {
         id: downloadModel
         onDownload_failed: (id, error) => console.warn("[downloads] failed:", id, error)
@@ -512,14 +566,41 @@ ApplicationWindow {
     property string activeModal: ""
 
     GamepadBridge {
+        id: gamepad
         synthesizeKeys: true
         Component.onCompleted: start()
     }
 
     FocusHalo {}
 
+    readonly property bool consoleActive: appSettings.consoleActive
+    readonly property Item shell: shellLoader.item
+    readonly property bool consoleOverlayShown: osk.shown || gameMenu.sheetShown
+
+    function editText(item) {
+        osk.open(item)
+    }
+
+    property var _offEditRequested: null
+    Component.onDestruction: if (_offEditRequested) _offEditRequested()
+
+    function _applyWindowMode() {
+        if (root.consoleActive) root.showFullScreen()
+        else root.showNormal()
+    }
+
+    onConsoleActiveChanged: root._applyWindowMode()
+    Component.onCompleted: {
+        root._applyWindowMode()
+        root._offEditRequested = Nav.onEditRequested(item => {
+            if (!root.consoleActive) return false
+            root.editText(item)
+            return true
+        })
+    }
+
     function minimizeForLaunch() {
-        shell.releaseForLaunch()
+        root.shell.releaseForLaunch()
         root.visible = false
         root.releaseResources()
         gameModel.trim_heap()
@@ -577,19 +658,27 @@ property real cardZoom: appSettings.cardZoom
     readonly property int cardBaseWidth: 180
     readonly property int cardBaseHeight: 240
 
-    property real uiScale: appSettings.uiScale > 0 ? appSettings.uiScale : 1.0
+    readonly property real consoleFit: Math.max(0.5, Math.min(width / 1920, height / 1080, 2.0))
+    readonly property real zoom: consoleActive ? appSettings.consoleZoom
+        : appSettings.uiScale > 0 ? appSettings.uiScale : 1.0
+    property real uiScale: consoleActive ? consoleFit * zoom : zoom
+
+    function applyZoom(value) {
+        if (root.consoleActive) appSettings.applyConsoleZoom(value)
+        else appSettings.applyUiScale(value)
+    }
 
     Shortcut {
         sequences: ["Ctrl+Plus", "Ctrl+Shift+=", "Ctrl+=", "Ctrl+Up"]
-        onActivated: appSettings.applyUiScale(root.uiScale + 0.1)
+        onActivated: root.applyZoom(root.zoom + 0.1)
     }
     Shortcut {
         sequences: ["Ctrl+-", "Ctrl+Shift+-", "Ctrl+Down"]
-        onActivated: appSettings.applyUiScale(root.uiScale - 0.1)
+        onActivated: root.applyZoom(root.zoom - 0.1)
     }
     Shortcut {
         sequence: "Ctrl+0"
-        onActivated: appSettings.applyUiScale(1.0)
+        onActivated: root.applyZoom(1.0)
     }
     Item {
         id: scaledRoot
@@ -597,10 +686,21 @@ property real cardZoom: appSettings.cardZoom
         height: root.height / root.uiScale
         transform: Scale { xScale: root.uiScale; yScale: root.uiScale; origin.x: 0; origin.y: 0 }
 
-    DesktopShell {
-        id: shell
+    Loader {
+        id: shellLoader
         anchors.fill: parent
-        app: root
+        focus: true
+        sourceComponent: root.consoleActive ? consoleShell : desktopShell
+    }
+
+    Component {
+        id: desktopShell
+        DesktopShell { app: root }
+    }
+
+    Component {
+        id: consoleShell
+        ConsoleShell { app: root }
     }
 
     EpicController {
@@ -636,6 +736,7 @@ property real cardZoom: appSettings.cardZoom
     GachaController {
         id: gachaController
         gameModel: root.gameModelRef
+        gachaModel: gachaModel
         downloadModel: downloadModel
         defaults: defaultsBridge
         archiveManager: root.archiveManagerRef
@@ -754,6 +855,24 @@ property real cardZoom: appSettings.cardZoom
         id: categoriesController
         appSettings: appSettings
         gameModel: gameModel
+    }
+
+    GameContextMenu {
+        id: gameMenu
+        gameModel: root.gameModelRef
+        actions: root.gameActionsRef
+        wineTools: root.wineTools
+        controllerKind: gamepad.controllerKind
+        onLogsRequested: (gid, gname) => root.openGameLogs(gid, gname)
+        onConfigureRequested: (idx) => {
+            gameActions.selectedIndex = idx
+            root.openGameSettings(idx)
+        }
+        onCategoriesRequested: (ids) => categoriesController.showForGames(ids)
+        onRemoveRequested: (idx) => {
+            if (gameActions.selectedIndex === idx) gameActions.selectedIndex = -1
+        }
+        onWineToolRequested: (action) => root.runWineTool(action)
     }
 
     ArchiveManageDialog {
@@ -1256,7 +1375,7 @@ property real cardZoom: appSettings.cardZoom
         z: 1900
         active: tourRunner.demo === "epic"
         sourceComponent: DemoEpicStore {
-            pageArea: shell.pageArea
+            pageArea: root.shell.pageArea
             gameModel: root.gameModelRef
             defaults: defaultsBridge
             runnersVersion: root.runnersVersion
@@ -1265,6 +1384,20 @@ property real cardZoom: appSettings.cardZoom
             cardSpacing: appSettings.cardSpacing
             cardFlow: appSettings.cardFlow
         }
+    }
+
+    ConsoleOsk {
+        id: osk
+        controllerKind: gamepad.controllerKind
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 32
+        z: 99000
+        opacity: shown ? 1 : 0
+        visible: opacity > 0.01
+        scale: shown ? 1 : 0.92
+        Behavior on opacity { NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard } }
+        Behavior on scale { NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard } }
     }
 
     // z:1000 so it overlays all panels, dropdowns, and dialogs

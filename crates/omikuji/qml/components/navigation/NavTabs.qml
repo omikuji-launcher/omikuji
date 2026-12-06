@@ -21,12 +21,7 @@ Item {
     property int downloadCount: 0
 
     property var appSettings: null
-
-    property bool showSteam: true
-    property bool showEpic: true
-    property bool showGog: true
-    property bool showNile: true
-    property bool showGachas: true
+    property var storeDefs: []
 
     signal tabSelected(int index)
     signal categoryMenuRequested(int sourceIndex, real x, real y)
@@ -36,14 +31,6 @@ Item {
     signal widthRequested(int value)
 
     property var tabs: []
-
-    readonly property var storeDefs: [
-        { name: "Steam", label: "Steam", icon: "steam", shown: root.showSteam },
-        { name: "Epic", label: "Epic Games", icon: "shield_moon", shown: root.showEpic },
-        { name: "GOG", label: "GOG", icon: "gog", shown: root.showGog },
-        { name: "Nile", label: qsTr("Amazon"), icon: "amazon", shown: root.showNile },
-        { name: "HoYo", label: qsTr("Gachas"), icon: "local_activity", shown: root.showGachas }
-    ]
 
     function _storeOffset(name) {
         let y = 0
@@ -481,7 +468,7 @@ Item {
                 color: Theme.textMuted
                 font.pixelSize: Theme.type.micro.size
                 font.weight: Font.Medium
-                visible: (root.showSteam || root.showEpic || root.showGog || root.showNile || root.showGachas) && !root.iconOnly
+                visible: root.storeDefs.some(s => s.shown) && !root.iconOnly
                 height: visible ? implicitHeight : 0
             }
 

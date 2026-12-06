@@ -2,11 +2,11 @@ use cxx_qt_lib::{
     QByteArray, QHash, QHashPair_i32_QByteArray, QMap, QMapPair_QString_QVariant, QString, QVariant,
 };
 use omikuji_core::downloads::{self, DownloadKind, DownloadRequest};
-use omikuji_core::store::StoreGame;
+use omikuji_core::store::{self, StoreGame};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-enum Role {
+pub enum Role {
     AppName = 0,
     Title = 1,
     Banner = 2,
@@ -15,6 +15,17 @@ enum Role {
     IsInstalled = 5,
     HasLibraryEntry = 6,
     InstallPath = 7,
+    CardState = 8,
+    DownloadKey = 9,
+}
+
+pub const FIRST_EXTRA_ROLE: i32 = 64;
+
+fn card_state(game: &StoreGame, library_ids: &HashMap<String, String>) -> QString {
+    QString::from(
+        game.card_state(library_ids.contains_key(&game.app_name))
+            .as_str(),
+    )
 }
 
 fn install_path_string(game: &StoreGame) -> String {
@@ -35,6 +46,8 @@ pub fn role_names() -> QHash<QHashPair_i32_QByteArray> {
         (Role::IsInstalled, "isInstalled"),
         (Role::HasLibraryEntry, "hasLibraryEntry"),
         (Role::InstallPath, "installPath"),
+        (Role::CardState, "cardState"),
+        (Role::DownloadKey, "downloadKey"),
     ] {
         roles.insert_clone(&(role as i32), &QByteArray::from(name));
     }
@@ -52,7 +65,9 @@ pub fn role_data(
     };
 
     match role {
-        r if r == Role::AppName as i32 => QVariant::from(&QString::from(&game.app_name)),
+        r if r == Role::AppName as i32 || r == Role::DownloadKey as i32 => {
+            QVariant::from(&QString::from(&game.app_name))
+        }
         r if r == Role::Title as i32 => QVariant::from(&QString::from(&game.title)),
         r if r == Role::Banner as i32 => {
             QVariant::from(&QString::from(game.banner.as_deref().unwrap_or("")))
@@ -70,6 +85,7 @@ pub fn role_data(
         r if r == Role::InstallPath as i32 => {
             QVariant::from(&QString::from(&install_path_string(game)))
         }
+        r if r == Role::CardState as i32 => QVariant::from(&card_state(game, library_ids)),
         _ => QVariant::default(),
     }
 }
@@ -108,6 +124,7 @@ pub fn game_map(
             "installPath",
             QVariant::from(&QString::from(&install_path_string(g))),
         ),
+        ("cardState", QVariant::from(&card_state(g, library_ids))),
     ] {
         m.insert(QString::from(key), value);
     }
@@ -132,7 +149,9 @@ pub fn enqueue_install(source: &str, game: &StoreGame, opts: &InstallOptions) ->
         app_id: game.app_name.clone(),
         game_id: opts.game_id.to_string(),
         display_name: game.title.clone(),
-        banner_url: game.coverart.clone().or(game.banner.clone()),
+        banner_url: store::full_banner(source, &game.app_name)
+            .or_else(|| game.banner.clone())
+            .or_else(|| game.coverart.clone()),
         install_path: PathBuf::from(opts.install_path.to_string()),
         prefix_path: if prefix.is_empty() {
             None

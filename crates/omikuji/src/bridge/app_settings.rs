@@ -20,6 +20,9 @@ include!(concat!(env!("OUT_DIR"), "/app_settings_bridge.rs"));
 
 include!(concat!(env!("OUT_DIR"), "/icon_names.rs"));
 
+const ZOOM_MIN: f64 = 0.7;
+const ZOOM_MAX: f64 = 2.0;
+
 impl qobject::AppSettingsBridge {
     fn persist(mut self: Pin<&mut Self>) {
         // 600ms covers the 150ms debounce plus qt_thread hop slack
@@ -31,8 +34,13 @@ impl qobject::AppSettingsBridge {
     }
 
     fn apply_ui_scale(mut self: Pin<&mut Self>, value: f64) {
-        let clamped = value.clamp(0.7, 2.0);
-        self.as_mut().set_ui_scale(clamped);
+        self.as_mut().set_ui_scale(value.clamp(ZOOM_MIN, ZOOM_MAX));
+        self.persist();
+    }
+
+    fn apply_console_zoom(mut self: Pin<&mut Self>, value: f64) {
+        self.as_mut()
+            .set_console_zoom(value.clamp(ZOOM_MIN, ZOOM_MAX));
         self.persist();
     }
 

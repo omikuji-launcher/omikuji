@@ -19,27 +19,19 @@ Item {
 
     readonly property string currentViewLabel: {
         if (app.currentView === "downloads") return "Downloads"
-        const store = _storeFor(app.currentView)
+        const store = app.storeFor(app.currentView)
         if (store) return store.label
         return navTabs.tabs[navTabs.currentIndex]?.label || ""
     }
 
-    readonly property bool storeView: _storeFor(app.currentView) !== null
-
-    function _storeFor(view) {
-        return navTabs.storeDefs.find(s => s.name.toLowerCase() === view) || null
-    }
+    readonly property bool storeView: app.storeFor(app.currentView) !== null
 
     function drawPool(tied) {
         return libraryView.drawPool(tied)
     }
 
     function releaseForLaunch() {
-        steamStorePanel.keepAlive = false
-        epicStorePanel.keepAlive = false
-        gogStorePanel.keepAlive = false
-        nileStorePanel.keepAlive = false
-        hoyoStorePanel.keepAlive = false
+        for (let i = 0; i < storePanels.count; i++) storePanels.itemAt(i).keepAlive = false
     }
 
     function _focusContent() {
@@ -49,7 +41,7 @@ Item {
     }
 
     function _syncNav() {
-        const store = _storeFor(app.currentView)
+        const store = app.storeFor(app.currentView)
         navTabs.currentStore = store ? store.name : ""
         navTabs.currentBottom = app.currentView === "downloads" ? "downloads" : ""
     }
@@ -65,13 +57,6 @@ Item {
         function onLibraryShown() { navTabs.currentIndex = 0 }
     }
 
-    Connections {
-        target: root.gameModel
-        function onGachaManifestsReady(fetched) {
-            hoyoStorePanel.manifestsLoading = false
-            hoyoStorePanel.manifestsFetched = fetched > 0
-        }
-    }
 
     Shortcut {
         sequence: StandardKey.Find
@@ -132,11 +117,7 @@ Item {
 
         appSettings: root.appSettings
 
-        showSteam: root.appSettings.showSteam
-        showEpic: root.appSettings.showEpic
-        showGog: root.appSettings.showGog
-        showNile: root.appSettings.showNile
-        showGachas: root.appSettings.showGachas
+        storeDefs: root.app.stores
 
         onCategoryMenuRequested: (sourceIndex, x, y) => categoryMenu.show(sourceIndex, x, y)
         onStoreSelected: (storeName) => root.app.openStore(storeName)
@@ -220,7 +201,7 @@ Item {
         showCardPlayButton: inLibrary
 
         onAddClicked: root.app.openAddMenu()
-        onConsoleModeClicked: root.gameModel.launch_console_mode()
+        onConsoleModeClicked: root.appSettings.applyConsoleActive(true)
         onDrawClicked: root.app.openOmikujiDraw()
         onZoomMoved: (v) => root.appSettings.applyCardZoom(v)
         onSpacingMoved: (v) => root.appSettings.applyCardSpacing(v)
@@ -262,7 +243,8 @@ Item {
             barHeight: root.appSettings.floatingBarHeight
             barOpaque: root.appSettings.floatingBarOpaque
             onSelectionChanged: topBar.defocusSearch()
-            onGameRightClicked: (index, winX, winY) => gameContextMenu.show(index, winX, winY)
+            onGameRightClicked: (index, winX, winY) => root.app.openGameMenu(index, winX, winY,
+                libraryView.reorderActive ? idx => libraryView.liftCard(idx) : null)
             onSettingsRequested: (index) => root.app.openGameSettings(index)
             onDownloadActivityClicked: root.app.openDownloads()
             onWineToolsRequested: {
@@ -272,113 +254,22 @@ Item {
             }
         }
 
-        StorePanel {
-            id: steamStorePanel
-            viewName: "steam"
-            currentView: root.app.currentView
-            unloadIdle: root.appSettings.unloadStorePages
-            onIdleUnloaded: root.gameModel.trim_heap()
-            sourceComponent: SteamLibrary {
-                gameModel: root.gameModel
-                cardZoom: root.app.cardZoom
-                cardStyle: root.app.cardStyle
-                cardSpacing: root.appSettings.cardSpacing
-                cardElevation: root.appSettings.cardElevation
-                cardFlow: root.appSettings.cardFlow
-                searchText: topBar.searchText
-                onBackClicked: root.app.showLibrary()
-            }
-        }
+        Repeater {
+            id: storePanels
+            model: root.app.stores.length
 
-        StorePanel {
-            id: epicStorePanel
-            viewName: "epic"
-            currentView: root.app.currentView
-            unloadIdle: root.appSettings.unloadStorePages
-            onIdleUnloaded: root.gameModel.trim_heap()
-            sourceComponent: EpicLibrary {
-                storeModel: root.app.epicModelRef
-                cardZoom: root.app.cardZoom
-                cardStyle: root.app.cardStyle
-                cardSpacing: root.appSettings.cardSpacing
-                cardElevation: root.appSettings.cardElevation
-                cardFlow: root.appSettings.cardFlow
-                searchText: topBar.searchText
-                activeDownloads: root.app.epicControllerRef.activeDownloads
-                onBackClicked: root.app.showLibrary()
-                onInstallRequested: (index) => root.app.epicControllerRef.showInstall(index)
-                onImportRequested: (index) => root.app.epicControllerRef.showInstall(index)
-            }
-        }
-
-        StorePanel {
-            id: gogStorePanel
-            viewName: "gog"
-            currentView: root.app.currentView
-            unloadIdle: root.appSettings.unloadStorePages
-            onIdleUnloaded: root.gameModel.trim_heap()
-            sourceComponent: GogLibrary {
-                storeModel: root.app.gogModelRef
-                cardZoom: root.app.cardZoom
-                cardStyle: root.app.cardStyle
-                cardSpacing: root.appSettings.cardSpacing
-                cardElevation: root.appSettings.cardElevation
-                cardFlow: root.appSettings.cardFlow
-                searchText: topBar.searchText
-                activeDownloads: root.app.gogControllerRef.activeDownloads
-                onBackClicked: root.app.showLibrary()
-                onInstallRequested: (index) => root.app.gogControllerRef.showInstall(index)
-                onImportRequested: (index) => root.app.gogControllerRef.showInstall(index)
-            }
-        }
-
-        StorePanel {
-            id: nileStorePanel
-            viewName: "nile"
-            currentView: root.app.currentView
-            unloadIdle: root.appSettings.unloadStorePages
-            onIdleUnloaded: root.gameModel.trim_heap()
-            sourceComponent: NileLibrary {
-                storeModel: root.app.nileModelRef
-                cardZoom: root.app.cardZoom
-                cardStyle: root.app.cardStyle
-                cardSpacing: root.appSettings.cardSpacing
-                cardElevation: root.appSettings.cardElevation
-                cardFlow: root.appSettings.cardFlow
-                searchText: topBar.searchText
-                activeDownloads: root.app.nileControllerRef.activeDownloads
-                onBackClicked: root.app.showLibrary()
-                onInstallRequested: (index) => root.app.nileControllerRef.showInstall(index)
-                onImportRequested: (index) => root.app.nileControllerRef.showInstall(index)
-            }
-        }
-
-        StorePanel {
-            id: hoyoStorePanel
-            viewName: "hoyo"
-            currentView: root.app.currentView
-            unloadIdle: root.appSettings.unloadStorePages
-            onIdleUnloaded: root.gameModel.trim_heap()
-            property bool manifestsFetched: false
-            property bool manifestsLoading: false
-            onActivated: {
-                if (!manifestsFetched) {
-                    manifestsFetched = true
-                    manifestsLoading = true
-                    root.gameModel.ensureGachaManifests()
+            StorePanel {
+                id: storePanel
+                required property int index
+                viewName: root.app.stores[index].name.toLowerCase()
+                currentView: root.app.currentView
+                unloadIdle: root.appSettings.unloadStorePages
+                onIdleUnloaded: root.gameModel.trim_heap()
+                sourceComponent: StoreView {
+                    app: root.app
+                    store: storePanel.viewName
+                    searchText: topBar.searchText
                 }
-            }
-            sourceComponent: GachaLibrary {
-                gameModel: root.gameModel
-                manifestsLoading: hoyoStorePanel.manifestsLoading
-                cardZoom: root.app.cardZoom
-                cardStyle: root.app.cardStyle
-                cardSpacing: root.appSettings.cardSpacing
-                cardElevation: root.appSettings.cardElevation
-                cardFlow: root.appSettings.cardFlow
-                searchText: topBar.searchText
-                onBackClicked: root.app.showLibrary()
-                onInstallRequested: (manifestId) => root.app.gachaControllerRef.showInstall(manifestId)
             }
         }
 
@@ -391,25 +282,8 @@ Item {
                 downloadModel: root.app.downloadModelRef
                 pageVisible: root.app.currentView === "downloads"
                 onCancelRequested: (id, displayName) => root.app.confirmCancelDownload(id, displayName)
-                onPauseRequested: (id, displayName, atRisk) => root.app.confirmPauseDownload(id, displayName, atRisk)
+                onPauseRequested: (id, displayName) => root.app.pauseDownload(id, displayName)
             }
-        }
-    }
-
-    GameContextMenu {
-        id: gameContextMenu
-        gameModel: root.gameModel
-        actions: root.gameActions
-        onLogsRequested: (gid, gname) => root.app.openGameLogs(gid, gname)
-        onConfigureRequested: (idx) => {
-            root.gameActions.selectedIndex = idx
-            root.app.openGameSettings(idx)
-        }
-        canMove: libraryView.reorderActive
-        onMoveRequested: (idx) => libraryView.liftCard(idx)
-        onCategoriesRequested: (ids) => root.app.categoriesControllerRef.showForGames(ids)
-        onRemoveRequested: (idx) => {
-            if (root.gameActions.selectedIndex === idx) root.gameActions.selectedIndex = -1
         }
     }
 

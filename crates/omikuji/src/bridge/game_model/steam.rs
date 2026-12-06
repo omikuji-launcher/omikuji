@@ -10,25 +10,6 @@ use omikuji_core::store::steam;
 use omikuji_core::{media, settings};
 
 impl super::qobject::GameModel {
-    pub fn steam_get_installed_games(&self) -> QString {
-        let games = steam::get_installed_games();
-        let json_games: Vec<serde_json::Value> = games
-            .iter()
-            .map(|g| {
-                serde_json::json!({
-                    "appid": g.appid,
-                    "name": g.name,
-                    "is_installed": g.is_installed()
-                })
-            })
-            .collect();
-
-        match serde_json::to_string(&json_games) {
-            Ok(json) => QString::from(&json),
-            Err(_) => QString::from("[]"),
-        }
-    }
-
     pub fn steam_local_library_image(&self, appid: &QString) -> QString {
         let appid_str = appid.to_string();
         match steam::local::find_local_library_image(&appid_str) {

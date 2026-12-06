@@ -7,80 +7,50 @@ Item {
     id: card
 
     property bool focused: false
+    property bool lit: false
     property string title: ""
     property url bannerSource: ""
     property url coverartSource: ""
     property color tint: Theme.accent
-    property real uiScale: 1.0
+    property real restingWidth: 0
+    property real grownWidth: 0
+    property real radius: Theme.radius.lg
+    property real bleed: 28
+    property real brightness: 1
+    Behavior on brightness { NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard } }
 
     signal focusRequested()
     signal launchRequested()
 
-    readonly property int unfocusedWidth: 220 * uiScale
-    readonly property int focusedWidth: 660 * uiScale
-    readonly property int cardHeight: 370 * uiScale
-    readonly property int cardRadius: 14 * uiScale
+    property bool _settled: false
 
-    width: focused ? focusedWidth : unfocusedWidth
-    height: cardHeight
+    width: widthSpring.value
+    z: art.ring
 
-    Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    Component.onCompleted: Qt.callLater(() => card._settled = true)
 
-    Item {
-        id: frame
+    Spring {
+        id: widthSpring
+        animated: card._settled
+        target: card.focused ? card.grownWidth : card.restingWidth
+    }
+
+    ConsoleCardArt {
+        id: art
         anchors.fill: parent
-
-        layer.enabled: true
-        layer.smooth: true
-        layer.textureSize: Qt.size(width * 2, height * 2)
-
-        Rectangle {
-            anchors.fill: parent
-            color: Qt.darker(card.tint, 2.8)
-            radius: card.cardRadius
-        }
-
-        Image {
-            id: coverartImg
-            anchors.fill: parent
-            source: card.coverartSource
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            visible: status === Image.Ready
-            opacity: card.focused ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-        }
-
-        Image {
-            id: bannerImg
-            anchors.fill: parent
-            source: card.bannerSource
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            visible: status === Image.Ready
-            opacity: card.focused ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
-        }
-
-        Text {
-            anchors.centerIn: parent
-            text: card.title.length > 0 ? card.title.charAt(0) : "?"
-            color: Theme.textFaint
-            font.pixelSize: 64 * card.uiScale
-            font.weight: Font.Bold
-            visible: !coverartImg.visible && !bannerImg.visible
-        }
-
-        layer.effect: RoundedRectMask {
-            radius: card.cardRadius
-        }
+        lit: card.lit
+        title: card.title
+        bannerSource: card.bannerSource
+        coverartSource: card.coverartSource
+        expand: (card.width - card.restingWidth) / Math.max(card.grownWidth - card.restingWidth, 1)
+        tint: card.tint
+        radius: card.radius
+        bleed: card.bleed
+        brightness: card.brightness
     }
 
     MouseArea {
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: card.focusRequested()
         onDoubleClicked: card.launchRequested()

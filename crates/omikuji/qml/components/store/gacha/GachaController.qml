@@ -7,16 +7,25 @@ Item {
     z: 900
 
     property var gameModel: null
+    property var gachaModel: null
     property var downloadModel: null
     property var defaults: null
     property var archiveManager: null
     property int runnersVersion: 0
 
+    property var activeDownloads: ({})
+    readonly property bool repairable: false
+
     signal installEnqueued()
 
-    function showInstall(manifestId) {
-        dialog.manifestId = manifestId
+    function activate(index, game) {
+        dialog.manifestId = game.appName
         dialog.show()
+    }
+
+    function refresh() {
+        ctrl.gachaModel.refresh()
+        ctrl.gachaModel.ensure()
     }
 
     GachaInstallDialog {

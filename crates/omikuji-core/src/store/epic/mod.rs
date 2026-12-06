@@ -191,30 +191,11 @@ impl EpicStore {
                 .unwrap_or(&app_name)
                 .to_string();
 
-            let mut banner = None;
-            let mut coverart = None;
-            let mut icon = None;
-            if let Some(images) = entry
-                .pointer("/metadata/keyImages")
-                .and_then(|v| v.as_array())
-            {
-                for img in images {
-                    let url = img.get("url").and_then(|v| v.as_str()).unwrap_or("");
-                    let ty = img.get("type").and_then(|v| v.as_str()).unwrap_or("");
-                    match ty {
-                        "DieselGameBox" | "OfferImageWide" => banner = Some(url.to_string()),
-                        "DieselGameBoxTall" | "OfferImageTall" | "DieselStoreFrontTall" => {
-                            coverart = Some(url.to_string())
-                        }
-                        "DieselGameBoxLogo" => icon = Some(url.to_string()),
-                        _ => {}
-                    }
-                }
-            }
-
-            let banner = resolve_epic_image(&app_name, "banner", banner.as_deref());
-            let coverart = resolve_epic_image(&app_name, "coverart", coverart.as_deref());
-            let icon = resolve_epic_image(&app_name, "icon", icon.as_deref());
+            let images = key_images(entry);
+            let banner = resolve_epic_image(&app_name, "banner", key_image(images, WIDE_IMAGES));
+            let coverart =
+                resolve_epic_image(&app_name, "coverart", key_image(images, TALL_IMAGES));
+            let icon = resolve_epic_image(&app_name, "icon", key_image(images, LOGO_IMAGES));
 
             let legendary_path = installed.get(&app_name).cloned();
             let really_installed = legendary_path.as_ref().map(|p| p.exists()).unwrap_or(false);
@@ -322,19 +303,39 @@ fn dlc_id(item: &serde_json::Value) -> Option<&str> {
     item.pointer("/releaseInfo/0/appId")?.as_str()
 }
 
-fn dlc_image(item: &serde_json::Value) -> Option<&str> {
-    let images = item.get("keyImages")?.as_array()?;
-    let pick = |want: &str| {
+const WIDE_IMAGES: &[&str] = &["DieselGameBox", "OfferImageWide"];
+const TALL_IMAGES: &[&str] = &[
+    "DieselGameBoxTall",
+    "OfferImageTall",
+    "DieselStoreFrontTall",
+];
+const LOGO_IMAGES: &[&str] = &["DieselGameBoxLogo"];
+
+fn key_images(meta: &serde_json::Value) -> &[serde_json::Value] {
+    meta.pointer("/metadata/keyImages")
+        .and_then(|v| v.as_array())
+        .map_or(&[], Vec::as_slice)
+}
+
+fn key_image<'a>(images: &'a [serde_json::Value], types: &[&str]) -> Option<&'a str> {
+    types.iter().find_map(|want| {
         images
             .iter()
-            .find(|i| i.get("type").and_then(|t| t.as_str()) == Some(want))
+            .find(|i| i.get("type").and_then(|t| t.as_str()) == Some(*want))
             .and_then(|i| i.get("url"))
             .and_then(|u| u.as_str())
-    };
-    pick("DieselGameBox")
-        .or_else(|| pick("OfferImageWide"))
-        .or_else(|| pick("DieselGameBoxTall"))
-        .or_else(|| pick("OfferImageTall"))
+    })
+}
+
+fn dlc_image(item: &serde_json::Value) -> Option<&str> {
+    let images = item.get("keyImages")?.as_array()?;
+    key_image(images, WIDE_IMAGES).or_else(|| key_image(images, TALL_IMAGES))
+}
+
+pub fn full_banner(app_name: &str) -> Option<String> {
+    let meta = read_metadata(app_name).ok()?;
+    let url = key_image(key_images(&meta), WIDE_IMAGES)?;
+    store::cache::resolve_image(STORE, app_name, "full_banner", Some(url), str::to_string)
 }
 
 fn dlc_art(meta: &serde_json::Value) -> HashMap<String, String> {

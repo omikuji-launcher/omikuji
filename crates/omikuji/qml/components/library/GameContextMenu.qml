@@ -1,6 +1,7 @@
 import QtQuick
 import omikuji 1.0
 import "../lib/PlayState.js" as PlayState
+import "../lib/RunnerGrouping.js" as RG
 
 Item {
     id: ctrl
@@ -9,30 +10,73 @@ Item {
 
     property var gameModel: null
     property var actions: null
-    property bool canMove: false
+    property var wineTools: []
+    property string controllerKind: "xbox"
 
-    // emitted for actions that need cross-cutting state changes in Main
+    readonly property bool sheetShown: sheet.shown
+
     signal logsRequested(string gameId, string gameName)
     signal configureRequested(int index)
     signal categoriesRequested(var gameIds)
     signal removeRequested(int index)
-    signal moveRequested(int index)
+    signal wineToolRequested(string action)
 
-    function show(index, x, y) {
+    property int currentGameIndex: -1
+    property var targetIds: []
+    property var prefixes: []
+
+    property var _onMove: null
+    property int _pendingIndex: -1
+    property real _pendingX: 0
+    property real _pendingY: 0
+
+    function show(index, x, y, onMove) {
+        ctrl._onMove = onMove || null
         ctrl._pendingIndex = index
         ctrl._pendingX = x
         ctrl._pendingY = y
         if (InputMode.keyboard && !menu.opened) {
-            menu.setPosition(index, x, y)
+            menu.openFor(index, x, y)
             return
         }
         menu.close()
         delayTimer.start()
     }
 
-    property int _pendingIndex: -1
-    property real _pendingX: 0
-    property real _pendingY: 0
+    function showSheet(index, onMove) {
+        ctrl._onMove = onMove || null
+        const game = ctrl._prepare(index)
+        if (!game) return
+        const items = ctrl._withWineTools(ctrl._itemsFor(index, game), game)
+        sheet.open(() => items)
+    }
+
+    function _prepare(index) {
+        if (!ctrl.gameModel) return null
+        const game = ctrl.gameModel.get_game(index)
+        if (!game) return null
+
+        const acts = ctrl.actions
+        const bulk = acts !== null && acts.multiSelection && acts.selectedIds[game.gameId] === true
+        if (acts !== null && acts.multiSelection && !bulk) acts.select(index)
+        ctrl.targetIds = bulk ? acts.selectedIdsInOrder() : [game.gameId]
+        try { ctrl.prefixes = JSON.parse(ctrl.gameModel.prefixesFor(ctrl.targetIds.join(",")) || "[]") }
+        catch (e) { ctrl.prefixes = [] }
+        ctrl.currentGameIndex = index
+        return game
+    }
+
+    function _itemsFor(index, game) {
+        return ctrl.targetIds.length > 1 ? ctrl._bulkItems() : ctrl._singleItems(index, game)
+    }
+
+    function _withWineTools(items, game) {
+        if (ctrl.targetIds.length > 1 || !RG.usesPrefix(game.runnerType)) return items
+        const at = items.findIndex(item => item.action === "configure") + 1
+        return items.slice(0, at)
+            .concat([{ text: qsTr("Wine tools"), submenu: ctrl.wineTools }])
+            .concat(items.slice(at))
+    }
 
     function playItem(state) {
         switch (state) {
@@ -58,8 +102,8 @@ Item {
     }
 
     function _targets() {
-        return menu.targetIds
-            .map(id => ({ id: id, index: ctrl.gameModel.indexOfGame(id) }))
+        return ctrl.targetIds
+            .map(id => ({ id: id, index: ctrl.gameModel.index_of_id(id) }))
             .filter(t => t.index >= 0)
             .map(t => ({ id: t.id, index: t.index, game: ctrl.gameModel.get_game(t.index) }))
     }
@@ -106,8 +150,8 @@ Item {
 
     function _removeItem(text) {
         let item = { text: text, action: "remove", danger: true }
-        if (menu.prefixes.length > 0) {
-            item.shiftText = menu.targetIds.length === 1 ? qsTr("Remove + prefix") : qsTr("Remove + prefixes")
+        if (ctrl.prefixes.length > 0) {
+            item.shiftText = ctrl.targetIds.length === 1 ? qsTr("Remove + prefix") : qsTr("Remove + prefixes")
             item.shiftAction = "remove_prefix"
         }
         return item
@@ -136,7 +180,7 @@ Item {
             shared.shortcuts,
             { text: qsTr("Duplicate"), action: "duplicate" }
         ]
-        if (InputMode.keyboard && ctrl.canMove) {
+        if (InputMode.keyboard && ctrl._onMove) {
             built.push({ text: qsTr("Move"), action: "move" })
         }
         if (isEpic || isGog || isNile || isGacha) {
@@ -159,16 +203,16 @@ Item {
     function _bulkItems() {
         const shared = ctrl._sharedItems(true)
         let built = [shared.favorite, shared.hide, shared.categories, shared.shortcuts]
-        if (InputMode.keyboard && ctrl.canMove) {
+        if (InputMode.keyboard && ctrl._onMove) {
             built.push({ text: qsTr("Move"), action: "move" })
         }
-        built.push(ctrl._removeItem(qsTr("Remove %n game(s)", "", menu.targetIds.length)))
+        built.push(ctrl._removeItem(qsTr("Remove %n game(s)", "", ctrl.targetIds.length)))
         return built
     }
 
     function _confirmRemoveWithPrefixes() {
-        const count = menu.targetIds.length
-        const outside = menu.prefixes.reduce((sum, p) => sum + p.outside, 0)
+        const count = ctrl.targetIds.length
+        const outside = ctrl.prefixes.reduce((sum, p) => sum + p.outside, 0)
         if (count === 1) {
             const g = ctrl._targets()[0].game
             const nm = (g && g.name) ? g.name : qsTr("this game")
@@ -184,116 +228,109 @@ Item {
                 qsTr("It won't be recoverable.")
             ].filter(part => part !== "").join(" ")
         }
-        removeWithPrefixConfirm.detail = menu.prefixes.map(p => p.path).join("\n")
-        removeWithPrefixConfirm.show({ ids: menu.targetIds.join(","), idx: menu.currentGameIndex })
+        removeWithPrefixConfirm.detail = ctrl.prefixes.map(p => p.path).join("\n")
+        removeWithPrefixConfirm.show({ ids: ctrl.targetIds.join(","), idx: ctrl.currentGameIndex })
     }
 
     Timer {
         id: delayTimer
         interval: 100
-        onTriggered: menu.setPosition(ctrl._pendingIndex, ctrl._pendingX, ctrl._pendingY)
+        onTriggered: menu.openFor(ctrl._pendingIndex, ctrl._pendingX, ctrl._pendingY)
     }
 
     ContextMenu {
         id: menu
-        property int currentGameIndex: -1
-        property var targetIds: []
-        property var prefixes: []
 
-        function setPosition(index, mouseX, mouseY) {
-            if (!ctrl.gameModel) return
-            let game = ctrl.gameModel.get_game(index)
+        function openFor(index, winX, winY) {
+            const game = ctrl._prepare(index)
             if (!game) return
-
-            const acts = ctrl.actions
-            const bulk = acts !== null && acts.multiSelection && acts.selectedIds[game.gameId] === true
-            if (acts !== null && acts.multiSelection && !bulk) acts.select(index)
-            targetIds = bulk ? acts.selectedIdsInOrder() : [game.gameId]
-            try { prefixes = JSON.parse(ctrl.gameModel.prefixesFor(targetIds.join(",")) || "[]") }
-            catch (e) { prefixes = [] }
-
-            items = bulk ? ctrl._bulkItems() : ctrl._singleItems(index, game)
-            currentGameIndex = index
-            openAtCursor(mouseX, mouseY)
+            items = ctrl._itemsFor(index, game)
+            openAtCursor(winX, winY)
         }
 
-        onItemClicked: (action) => {
-            let idx = menu.currentGameIndex
-            if (idx < 0 || !ctrl.gameModel) return
+        onItemClicked: (action) => ctrl._dispatch(action)
+    }
 
-            const shortcut = ctrl._shortcutKinds().find(kind => kind.action === action)
-            if (shortcut) {
-                ctrl._applyShortcut(shortcut)
-                return
-            }
+    ConsoleActionSheet {
+        id: sheet
+        anchors.fill: parent
+        controllerKind: ctrl.controllerKind
+        onItemClicked: (action) => ctrl._dispatch(action)
+    }
 
-            switch (action) {
-                case "play":
-                    if (ctrl.actions) ctrl.actions.play(idx)
-                    break
-                case "stop": {
-                    let g = ctrl.gameModel.get_game(idx)
-                    if (ctrl.actions && g && g.gameId) ctrl.actions.stop(g.gameId)
-                    break
-                }
-                case "logs": {
-                    let g = ctrl.gameModel.get_game(idx)
-                    if (g && g.gameId) ctrl.logsRequested(g.gameId, g.name || g.gameId)
-                    break
-                }
-                case "logs_folder":
-                    ctrl.gameModel.open_logs_folder(idx)
-                    break
-                case "move":
-                    ctrl.moveRequested(idx)
-                    break
-                case "configure":
-                    ctrl.configureRequested(idx)
-                    break
-                case "categories":
-                    ctrl.categoriesRequested(menu.targetIds)
-                    break
-                case "browse":
-                    ctrl.gameModel.browse_files(idx)
-                    break
-                case "favorite":
-                    ctrl._setFlag("meta.favourite", "favourite")
-                    break
-                case "hide":
-                    ctrl._setFlag("meta.hidden", "hidden")
-                    break
-                case "duplicate":
-                    ctrl.gameModel.duplicate_game(idx)
-                    break
-                case "remove":
-                    ctrl.gameModel.removeGames(menu.targetIds.join(","), false)
-                    ctrl.removeRequested(idx)
-                    break
-                case "remove_prefix":
-                    ctrl._confirmRemoveWithPrefixes()
-                    break
-                case "uninstall_store": {
-                    let g = ctrl.gameModel.get_game(idx)
-                    if (g && g.gameId) {
-                        uninstallConfirm.title = qsTr("Uninstall %1?").arg(g.name || qsTr("this game"))
-                        uninstallConfirm.message = g.sourceKind === "epic"
-                            ? qsTr("Legendary will delete the game files from disk. This cannot be undone.")
-                            : qsTr("The game files will be deleted from disk. This cannot be undone.")
-                        uninstallConfirm.show({ id: g.gameId })
-                    }
-                    break
-                }
-                case "check_update": {
-                    let g = ctrl.gameModel.get_game(idx)
-                    if (g && g.gameId) ctrl.gameModel.check_game_update(g.gameId)
-                    break
-                }
-                case "repair": {
-                    let g = ctrl.gameModel.get_game(idx)
-                    if (g && g.gameId) ctrl.gameModel.enqueue_game_repair(g.gameId)
-                    break
-                }
-            }
+    function _dispatch(action) {
+        const idx = ctrl.currentGameIndex
+        if (idx < 0 || !ctrl.gameModel) return
+
+        if (ctrl.wineTools.some(tool => tool.action === action)) {
+            ctrl.wineToolRequested(action)
+            return
+        }
+
+        const shortcut = ctrl._shortcutKinds().find(kind => kind.action === action)
+        if (shortcut) {
+            ctrl._applyShortcut(shortcut)
+            return
+        }
+
+        const g = ctrl.gameModel.get_game(idx)
+        const gid = g && g.gameId ? g.gameId : ""
+
+        switch (action) {
+            case "play":
+                if (ctrl.actions) ctrl.actions.play(idx)
+                break
+            case "stop":
+                if (ctrl.actions && gid) ctrl.actions.stop(gid)
+                break
+            case "logs":
+                if (gid) ctrl.logsRequested(gid, g.name || gid)
+                break
+            case "logs_folder":
+                ctrl.gameModel.open_logs_folder(idx)
+                break
+            case "move":
+                if (ctrl._onMove) ctrl._onMove(idx)
+                break
+            case "configure":
+                ctrl.configureRequested(idx)
+                break
+            case "categories":
+                ctrl.categoriesRequested(ctrl.targetIds)
+                break
+            case "browse":
+                ctrl.gameModel.browse_files(idx)
+                break
+            case "favorite":
+                ctrl._setFlag("meta.favourite", "favourite")
+                break
+            case "hide":
+                ctrl._setFlag("meta.hidden", "hidden")
+                break
+            case "duplicate":
+                ctrl.gameModel.duplicate_game(idx)
+                break
+            case "remove":
+                ctrl.gameModel.removeGames(ctrl.targetIds.join(","), false)
+                ctrl.removeRequested(idx)
+                break
+            case "remove_prefix":
+                ctrl._confirmRemoveWithPrefixes()
+                break
+            case "uninstall_store":
+                if (!gid) break
+                uninstallConfirm.title = qsTr("Uninstall %1?").arg(g.name || qsTr("this game"))
+                uninstallConfirm.message = g.sourceKind === "epic"
+                    ? qsTr("Legendary will delete the game files from disk. This cannot be undone.")
+                    : qsTr("The game files will be deleted from disk. This cannot be undone.")
+                uninstallConfirm.show({ id: gid })
+                break
+            case "check_update":
+                if (gid) ctrl.gameModel.check_game_update(gid)
+                break
+            case "repair":
+                if (gid) ctrl.gameModel.enqueue_game_repair(gid)
+                break
         }
     }
 

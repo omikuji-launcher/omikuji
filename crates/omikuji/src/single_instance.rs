@@ -103,18 +103,12 @@ impl Drop for SocketGuard {
 }
 
 pub async fn check() -> bool {
-    // whatever works right?
-    let bypass = std::env::var("OMIKUJI_BYPASS_SINGLE_INSTANCE").is_ok();
     let path = socket_path();
 
-    if !bypass {
-        if let Ok(mut stream) = UnixStream::connect(&path).await {
-            let _ = stream.write_all(&handoff_payload()).await;
-            let _ = stream.shutdown().await;
-            return false;
-        }
-    } else {
-        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    if let Ok(mut stream) = UnixStream::connect(&path).await {
+        let _ = stream.write_all(&handoff_payload()).await;
+        let _ = stream.shutdown().await;
+        return false;
     }
 
     let _ = fs_err::remove_file(&path);

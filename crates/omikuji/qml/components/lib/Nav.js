@@ -188,13 +188,26 @@ function sectionStep(sections, focusItem, forward) {
 }
 
 const _activateListeners = []
+const _editListeners = []
+
+function _subscribe(listeners, listener) {
+    listeners.push(listener)
+    return () => {
+        const i = listeners.indexOf(listener)
+        if (i >= 0) listeners.splice(i, 1)
+    }
+}
 
 function onActivate(listener) {
-    _activateListeners.push(listener)
-    return () => {
-        const i = _activateListeners.indexOf(listener)
-        if (i >= 0) _activateListeners.splice(i, 1)
-    }
+    return _subscribe(_activateListeners, listener)
+}
+
+function onEditRequested(listener) {
+    return _subscribe(_editListeners, listener)
+}
+
+function isEditable(item) {
+    return !!item && item.readOnly === false && typeof item.insert === "function"
 }
 
 function _activate(scope, focusItem) {
@@ -205,9 +218,17 @@ function _activate(scope, focusItem) {
     return true
 }
 
+function isPadKey(event) {
+    return event.text === ""
+}
+
+function _requestEdit(event, focusItem) {
+    return isPadKey(event) && isEditable(focusItem) && _editListeners.some(listener => listener(focusItem))
+}
+
 function hostKey(event, scope, sections, focusItem, origin) {
     if (event.modifiers & Qt.ControlModifier) return false
-    if (isActivate(event)) return _activate(scope, focusItem)
+    if (isActivate(event)) return _requestEdit(event, focusItem) || _activate(scope, focusItem)
     switch (event.key) {
     case Qt.Key_Tab: sectionStep(sections, focusItem, true); return true
     case Qt.Key_Backtab: sectionStep(sections, focusItem, false); return true

@@ -7,55 +7,12 @@ use omikuji_core::defaults::Defaults;
 use omikuji_core::gacha::controls;
 use omikuji_core::library::{Game, Library, SourceKind, generate_id};
 use omikuji_core::media::MediaSlot;
-use omikuji_core::{
-    anyhow, background, components, gacha, install_sizes, notifications, shell_args,
-};
+use omikuji_core::{anyhow, background, components, gacha, install_sizes, shell_args};
 
 use super::Draft;
 use crate::bridge::{csv_ids, expand_path};
 
 impl super::qobject::GameModel {
-    pub fn list_gachas(&self) -> QString {
-        let manifests = gacha::manifest::load_all();
-        match serde_json::to_string(&manifests) {
-            Ok(s) => QString::from(&s),
-            Err(e) => {
-                tracing::error!("serialize failed: {}", e);
-                QString::from("[]")
-            }
-        }
-    }
-
-    pub fn ensure_gacha_manifests(self: Pin<&mut Self>) {
-        let sender = self.as_ref().qt_thread();
-        std::thread::spawn(move || {
-            let rt = match tokio::runtime::Builder::new_current_thread()
-                .enable_all()
-                .build()
-            {
-                Ok(rt) => rt,
-                Err(e) => {
-                    tracing::error!("couldn't build runtime: {}", e);
-                    return;
-                }
-            };
-            let fetched = match rt.block_on(gacha::remote::ensure_all_fetched()) {
-                Ok(n) => n,
-                Err(e) => {
-                    tracing::error!("gacha manifest fetch failed: {}", e);
-                    notifications::warning(
-                        "Gachas",
-                        "Couldn't fetch manifests. Existing cached games still work.",
-                    );
-                    0
-                }
-            };
-            let _ = sender.queue(move |mut m: Pin<&mut super::qobject::GameModel>| {
-                m.as_mut().gacha_manifests_ready(fetched as i32);
-            });
-        });
-    }
-
     pub fn get_gacha_manifest(&self, manifest_id: &QString) -> QString {
         let id = manifest_id.to_string();
         match gacha::manifest::find(&id) {
@@ -205,16 +162,6 @@ impl super::qobject::GameModel {
         self.as_mut().draft_rebased(&id);
         self.bump_draft_revision();
         QString::default()
-    }
-
-    pub fn gacha_posters(&self) -> QString {
-        let manifests = gacha::manifest::load_all();
-        let mut map = serde_json::Map::new();
-        for m in &manifests {
-            let url = gacha::strategies::resolve_poster(m);
-            map.insert(m.id.clone(), serde_json::Value::String(url));
-        }
-        QString::from(&serde_json::Value::Object(map).to_string())
     }
 
     pub fn fetch_gacha_install_size(

@@ -27,15 +27,14 @@ Item {
         readonly property bool toolInstalling: false
         readonly property string displayName: "TheHumbleMagicalWizardWhyIsThisNameSoLongPleaseMakeItStop9000"
 
-        function refresh_tools() {}
         function refresh() {}
         function logout() {}
         function get_game_at(i) { return get(i) }
         function enqueue_install() { return "" }
 
-        ListElement { title: "Wizard Goose"; appName: "demo-goose"; isInstalled: false; hasLibraryEntry: false; coverart: ""; banner: ""; installPath: "" }
-        ListElement { title: "Honkers: Stair Chairs"; appName: "demo-honkers"; isInstalled: false; hasLibraryEntry: false; coverart: ""; banner: ""; installPath: "" }
-        ListElement { title: "Moyu Café"; appName: "demo-moyu"; isInstalled: false; hasLibraryEntry: false; coverart: ""; banner: ""; installPath: "" }
+        ListElement { title: "Wizard Goose"; appName: "demo-goose"; isInstalled: false; hasLibraryEntry: false; cardState: "uninstalled"; coverart: ""; banner: ""; installPath: "" }
+        ListElement { title: "Honkers: Stair Chairs"; appName: "demo-honkers"; isInstalled: false; hasLibraryEntry: false; cardState: "uninstalled"; coverart: ""; banner: ""; installPath: "" }
+        ListElement { title: "Moyu Café"; appName: "demo-moyu"; isInstalled: false; hasLibraryEntry: false; cardState: "uninstalled"; coverart: ""; banner: ""; installPath: "" }
     }
 
     QtObject {
@@ -89,17 +88,22 @@ Item {
 
         SpotlightTarget { key: "demo.store"; target: page }
 
-        EpicLibrary {
+        StoreLibraryBase {
             anchors.fill: parent
+            iconName: "shield_moon"
             storeModel: demoStore
             cardZoom: root.cardZoom
             cardStyle: root.cardStyle
             cardSpacing: root.cardSpacing
             cardFlow: root.cardFlow
             cardSpotlightKeys: ({ "demo-goose": "demo.store.card", "demo-moyu": "demo.store.moyu" })
-            onInstallRequested: (index) => {
-                dialog.gameIndex = index
-                dialog.show()
+            controller: QtObject {
+                property var activeDownloads: ({})
+                function refresh() {}
+                function activate(index) {
+                    dialog.gameIndex = index
+                    dialog.show()
+                }
             }
         }
     }

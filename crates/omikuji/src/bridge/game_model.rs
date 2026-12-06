@@ -84,11 +84,6 @@ pub mod qobject {
             kind: &QString,
         );
 
-        // cxx_name required: cxx-qt doesn't auto-camelCase signal names for qml handlers
-        #[qsignal]
-        #[cxx_name = "gachaManifestsReady"]
-        fn gacha_manifests_ready(self: Pin<&mut GameModel>, fetched: i32);
-
         #[qsignal]
         fn updates_queued(
             self: Pin<&mut GameModel>,
@@ -186,10 +181,6 @@ pub mod qobject {
         fn apply_sort_mode(self: Pin<&mut GameModel>, value: &QString);
 
         #[qinvokable]
-        #[cxx_name = "moveGame"]
-        fn move_game(self: Pin<&mut GameModel>, from: i32, to: i32);
-
-        #[qinvokable]
         #[cxx_name = "moveGames"]
         fn move_games(self: Pin<&mut GameModel>, ids: &QString, to: i32);
 
@@ -216,10 +207,6 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "prefixesFor"]
         fn prefixes_for(self: &GameModel, ids: &QString) -> QString;
-
-        #[qinvokable]
-        #[cxx_name = "indexOfGame"]
-        fn index_of_game(self: &GameModel, id: &QString) -> i32;
 
         #[qinvokable]
         fn refresh(self: Pin<&mut GameModel>, selected_index: i32) -> QString;
@@ -522,9 +509,6 @@ pub mod qobject {
         fn duplicate_game(self: Pin<&mut GameModel>, index: i32) -> bool;
 
         #[qinvokable]
-        fn steam_get_installed_games(self: &GameModel) -> QString;
-
-        #[qinvokable]
         fn steam_import_game(self: Pin<&mut GameModel>, appid: &QString, name: &QString) -> bool;
 
         #[qinvokable]
@@ -589,12 +573,6 @@ pub mod qobject {
         // calls glibc malloc_trim to return freed heap to the os
         #[qinvokable]
         fn trim_heap(self: &GameModel);
-
-        #[qinvokable]
-        fn launch_console_mode(self: &GameModel);
-
-        #[qinvokable]
-        fn launch_desktop_mode(self: &GameModel);
 
         #[qinvokable]
         fn register_game_json(self: Pin<&mut GameModel>, game_json: &QString) -> QString;
@@ -670,20 +648,10 @@ pub mod qobject {
         ) -> QString;
 
         #[qinvokable]
-        fn list_gachas(self: &GameModel) -> QString;
-
-        #[qinvokable]
-        #[cxx_name = "ensureGachaManifests"]
-        fn ensure_gacha_manifests(self: Pin<&mut GameModel>);
-
-        #[qinvokable]
         fn get_gacha_manifest(self: &GameModel, manifest_id: &QString) -> QString;
 
         #[qinvokable]
         fn gacha_manifest_for_app_id(self: &GameModel, app_id: &QString) -> QString;
-
-        #[qinvokable]
-        fn gacha_posters(self: &GameModel) -> QString;
 
         #[qinvokable]
         fn gacha_packs(self: &GameModel, game_id: &QString) -> QString;
@@ -984,15 +952,10 @@ fn report_load_errors(errors: &[String], already_reported: &[String]) {
 fn runner_display(game: &Game) -> String {
     use omikuji_core::library::RunnerType;
     match game.runner.runner_type {
-        RunnerType::Steam | RunnerType::Flatpak if !game.source.app_id.is_empty() => {
-            format!(
-                "{}:{}",
-                game.runner.runner_type.as_str(),
-                game.source.app_id
-            )
-        }
+        RunnerType::Steam => "Steam".to_string(),
+        RunnerType::Flatpak => "Flatpak".to_string(),
         RunnerType::Native => "Native".to_string(),
-        _ => runners::display_name(&game.wine.version),
+        RunnerType::Wine => runners::display_name(&game.wine.version),
     }
 }
 
@@ -1513,19 +1476,6 @@ impl qobject::GameModel {
         }
     }
 
-    fn move_game(mut self: Pin<&mut Self>, from: i32, to: i32) {
-        let count = self.library.game.len() as i32;
-        if self.sort_mode != SortMode::Custom
-            || from == to
-            || !(0..count).contains(&from)
-            || !(0..count).contains(&to)
-        {
-            return;
-        }
-        self.as_mut().move_row(from as usize, to as usize);
-        self.as_mut().renumber_custom_order();
-    }
-
     fn move_games(mut self: Pin<&mut Self>, ids: &QString, to: i32) {
         if self.sort_mode != SortMode::Custom {
             return;
@@ -1806,16 +1756,8 @@ impl qobject::GameModel {
         QString::from(&serde_json::Value::from(entries).to_string())
     }
 
-    fn index_of_game(&self, id: &QString) -> i32 {
-        self.index_of(&id.to_string())
-    }
-
     fn index_of(&self, id: &str) -> i32 {
-        self.library
-            .game
-            .iter()
-            .position(|g| g.metadata.id == id)
-            .map_or(-1, |i| i as i32)
+        self.library.index_of(id).map_or(-1, |i| i as i32)
     }
 
     fn installed_dlcs(&self, game_id: &QString) -> QString {
@@ -2382,11 +2324,7 @@ impl qobject::GameModel {
     }
 
     fn index_of_id(&self, game_id: &QString) -> i32 {
-        let needle = game_id.to_string();
-        self.library
-            .index_of(&needle)
-            .map(|i| i as i32)
-            .unwrap_or(-1)
+        self.index_of(&game_id.to_string())
     }
 
     fn duplicate_game(mut self: Pin<&mut Self>, index: i32) -> bool {

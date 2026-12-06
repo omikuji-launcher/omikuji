@@ -14,11 +14,18 @@ use crate::library::{Game, SourceKind};
 use anyhow::Result;
 
 pub use dlc::Dlc;
-pub use game::StoreGame;
+pub use game::{CardState, StoreGame};
 
 pub struct UpdateInfo {
     pub from_version: String,
     pub to_version: String,
+}
+
+pub fn full_banner(source: &str, app_id: &str) -> Option<String> {
+    match source {
+        "epic" => epic::full_banner(app_id),
+        _ => None,
+    }
 }
 
 pub fn uninstall(game: &Game) -> Result<()> {

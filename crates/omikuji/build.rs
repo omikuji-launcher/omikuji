@@ -2,6 +2,7 @@ use cxx_qt_build::{CxxQtBuilder, QmlFile, QmlModule};
 use fs_err as fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::SystemTime;
 
 #[path = "src/qml_tree.rs"]
 mod qml_tree;
@@ -52,7 +53,7 @@ fn compile_translations() -> Vec<String> {
     for ts in sources {
         let qm = ts.with_extension("qm");
         if let Some(lrelease) = &lrelease
-            && needs_recompile(&ts, &qm)
+            && needs_recompile(&qm, [ts.as_path()])
         {
             let status = Command::new(lrelease)
                 .arg("-silent")
@@ -103,13 +104,23 @@ fn find_qsb() -> PathBuf {
     find_qt_tool(&["qsb"]).expect("qsb not found; install qt6-shadertools")
 }
 
+fn modified(path: &Path) -> Option<SystemTime> {
+    fs::metadata(path).and_then(|m| m.modified()).ok()
+}
+
 fn compile_shaders() -> Vec<String> {
     let mut qsb: Option<PathBuf> = None;
+    let includes = walk_files(QML_ROOT, &["glsl"]);
     walk_files(QML_ROOT, &["frag", "vert"])
         .into_iter()
         .map(|src| {
             let dest = PathBuf::from(format!("{}.qsb", src.display()));
-            if needs_recompile(&src, &dest) {
+            if needs_recompile(
+                &dest,
+                [src.as_path()]
+                    .into_iter()
+                    .chain(includes.iter().map(PathBuf::as_path)),
+            ) {
                 let qsb = qsb.get_or_insert_with(find_qsb);
                 let status = Command::new(&*qsb)
                     .arg("--qt6")
@@ -127,17 +138,13 @@ fn compile_shaders() -> Vec<String> {
         .collect()
 }
 
-fn needs_recompile(source: &Path, artifact: &Path) -> bool {
-    let Ok(artifact_meta) = fs::metadata(artifact) else {
+fn needs_recompile<'a>(artifact: &Path, inputs: impl IntoIterator<Item = &'a Path>) -> bool {
+    let Some(built) = modified(artifact) else {
         return true;
     };
-    let Ok(src_meta) = fs::metadata(source) else {
-        return true;
-    };
-    match (artifact_meta.modified(), src_meta.modified()) {
-        (Ok(a), Ok(s)) => s > a,
-        _ => true,
-    }
+    inputs
+        .into_iter()
+        .any(|input| modified(input).is_none_or(|edited| edited > built))
 }
 
 fn write_icon_names(names: &[String]) {
@@ -246,6 +253,9 @@ fn main() {
         .prop_at("floating_bar_height", kushi::Kind::I32, "display.floating_bar_height")
         .prop_at("floating_bar_opaque", kushi::Kind::Bool, "display.floating_bar_opaque")
         .prop_at("console_background", kushi::Kind::QString, "console_mode.background")
+        .prop_at("console_shader_backgrounds", kushi::Kind::Bool, "console_mode.shader_backgrounds")
+        .prop_at("console_active", kushi::Kind::Bool, "console_mode.active")
+        .prop_custom_apply("console_zoom", kushi::Kind::F64, "console_mode.zoom")
         .prop_custom_apply("follow_system_colors", kushi::Kind::Bool, "theme.follow_system_colors")
         .prop_custom_apply("follow_system_font", kushi::Kind::Bool, "theme.follow_system_font")
         .prop_custom_apply("font_family", kushi::Kind::QString, "theme.font_family")
@@ -300,6 +310,7 @@ fn main() {
         .role("id", kushi::Kind::QString, "id")
         .role("source", kushi::Kind::QString, "source")
         .role("app_id", kushi::Kind::QString, "app_id")
+        .role("game_id", kushi::Kind::QString, "game_id")
         .role("display_name", kushi::Kind::QString, "display_name")
         .role_fn("banner", "role_banner")
         .role_fn("status", "role_status")
@@ -338,6 +349,8 @@ fn main() {
             "src/bridge/epic_model.rs",
             "src/bridge/gog_model.rs",
             "src/bridge/nile_model.rs",
+            "src/bridge/gacha_model.rs",
+            "src/bridge/steam_model.rs",
             "src/bridge/components.rs",
             "src/bridge/migration.rs",
             "src/bridge/ofuda.rs",

@@ -52,6 +52,7 @@ QtObject {
 
     readonly property color _cardBgDerived: Qt.lighter(surface, 1.08)
     property color cardBg: _resolve("cardBg", _cardBgDerived, _cardBgDerived)
+    readonly property color consolePanel: Qt.darker(surface, 1.45)
     property color cardBorder: "transparent"
     property color cardBorderHover: Qt.rgba(text.r, text.g, text.b, 0.12)
 
@@ -156,6 +157,11 @@ QtObject {
         readonly property real overshoot: 1.15
     }
 
+    readonly property QtObject spring: QtObject {
+        readonly property real stiffness: 210
+        readonly property real damping: 24
+    }
+
     readonly property QtObject type: QtObject {
         readonly property var display: ({ size: theme._fontPx("display"), weight: Font.DemiBold })
         readonly property var headline: ({ size: theme._fontPx("headline"), weight: Font.DemiBold })
@@ -165,6 +171,28 @@ QtObject {
         readonly property var label: ({ size: theme._fontPx("label"), weight: Font.Medium })
         readonly property var caption: ({ size: theme._fontPx("caption"), weight: Font.Normal })
         readonly property var micro: ({ size: theme._fontPx("micro"), weight: Font.Medium })
+    }
+
+    readonly property real consoleTypeFactor: 1.4
+    function _consoleRole(role) {
+        return { size: Math.round(role.size * consoleTypeFactor), weight: role.weight }
+    }
+
+    function layerTextureSize(width, height, devicePixelRatio) {
+        const scale = uiScale * devicePixelRatio
+        return Qt.size(Math.ceil(width * scale), Math.ceil(height * scale))
+    }
+
+    readonly property QtObject consoleType: QtObject {
+        readonly property var hero: theme._consoleRole({ size: theme.type.display.size * 1.5, weight: Font.Bold })
+        readonly property var display: theme._consoleRole(theme.type.display)
+        readonly property var headline: theme._consoleRole(theme.type.headline)
+        readonly property var title: theme._consoleRole(theme.type.title)
+        readonly property var subtitle: theme._consoleRole(theme.type.subtitle)
+        readonly property var body: theme._consoleRole(theme.type.body)
+        readonly property var label: theme._consoleRole(theme.type.label)
+        readonly property var caption: theme._consoleRole(theme.type.caption)
+        readonly property var micro: theme._consoleRole(theme.type.micro)
     }
 
     property QtObject _settings: null

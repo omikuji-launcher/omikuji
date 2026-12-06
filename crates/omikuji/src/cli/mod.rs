@@ -46,7 +46,6 @@ pub enum Cmd {
 pub enum CliAction {
     Exit(i32),
     Gui,
-    Console,
     RunExe(String),
 }
 
@@ -63,16 +62,14 @@ pub fn dispatch() -> CliAction {
             }
         }
         Some(Cmd::List) => CliAction::Exit(list_games()),
-        Some(Cmd::Console) => CliAction::Console,
-        None => {
-            if let Some(file) = cli.file {
-                CliAction::RunExe(file)
-            } else if AppSettings::load().console_mode.active {
-                CliAction::Console
-            } else {
-                CliAction::Gui
-            }
+        Some(Cmd::Console) => {
+            AppSettings::set_console_mode_active(true);
+            CliAction::Gui
         }
+        None => match cli.file {
+            Some(file) => CliAction::RunExe(file),
+            None => CliAction::Gui,
+        },
     }
 }
 

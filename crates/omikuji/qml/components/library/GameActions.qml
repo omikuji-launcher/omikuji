@@ -73,7 +73,7 @@ QtObject {
 
     function selectedIdsInOrder() {
         return Object.keys(root.selectedIds)
-            .map(id => ({ id: id, at: root.gameModel.indexOfGame(id) }))
+            .map(id => ({ id: id, at: root.gameModel.index_of_id(id) }))
             .filter(entry => entry.at >= 0)
             .sort((a, b) => a.at - b.at)
             .map(entry => entry.id)
@@ -104,7 +104,7 @@ QtObject {
 
     function resyncSelection() {
         root._pruneSelectedIds()
-        root.selectedIndex = root.selectedGameId === "" ? -1 : root.gameModel.indexOfGame(root.selectedGameId)
+        root.selectedIndex = root.selectedGameId === "" ? -1 : root.gameModel.index_of_id(root.selectedGameId)
     }
 
     function updateSelection() {

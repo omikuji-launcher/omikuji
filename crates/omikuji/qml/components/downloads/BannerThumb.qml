@@ -18,6 +18,7 @@ Item {
         anchors.fill: parent
         visible: root.ready
         layer.enabled: true
+        layer.textureSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
         layer.effect: RoundedRectMask {
             radius: root.cornerRadius
         }
@@ -26,6 +27,7 @@ Item {
             id: img
             anchors.fill: parent
             source: root.visible ? root.source : ""
+            sourceSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: false

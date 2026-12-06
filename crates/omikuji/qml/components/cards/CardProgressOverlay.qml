@@ -12,6 +12,9 @@ Item {
     property string status: ""
     property real progress: 0
     property bool animate: true
+    property var textRole: Theme.type.micro
+
+    readonly property alias panelHeight: panel.height
 
     readonly property bool isUninterruptible: status === "Extracting"
     readonly property bool isPaused: status === "Paused"
@@ -19,6 +22,7 @@ Item {
     readonly property real bannerInset: bannerArea ? bannerArea.x : 0
 
     Rectangle {
+        id: panel
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -43,7 +47,7 @@ Item {
                     Layout.fillWidth: true
                     text: root.status
                     color: root.isUninterruptible ? Theme.warning : Theme.textMuted
-                    font.pixelSize: Theme.type.micro.size
+                    font.pixelSize: root.textRole.size
                     font.weight: Font.Medium
                     elide: Text.ElideRight
                 }
@@ -52,7 +56,7 @@ Item {
                     text: Math.round(root.progress) + "%"
                     visible: root.progress > 0
                     color: Theme.text
-                    font.pixelSize: Theme.type.micro.size
+                    font.pixelSize: root.textRole.size
                     font.weight: Font.DemiBold
                 }
             }

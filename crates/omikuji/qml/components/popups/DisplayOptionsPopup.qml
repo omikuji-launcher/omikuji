@@ -105,12 +105,7 @@ Popup {
 
                 M3Dropdown {
                     width: parent.width
-                    options: [
-                        { label: qsTr("Date added"), value: "default" },
-                        { label: qsTr("Name A-Z"), value: "a-z" },
-                        { label: qsTr("Name Z-A"), value: "z-a" },
-                        { label: qsTr("Custom"), value: "custom" }
-                    ]
+                    options: CardSorts.options()
                     currentIndex: Math.max(0, options.findIndex(o => o.value === root.sortValue))
                     onSelected: (value) => root.sortSelected(value)
                 }

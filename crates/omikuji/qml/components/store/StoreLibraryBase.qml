@@ -4,58 +4,39 @@ import QtQuick
 import QtQuick.Layouts
 
 import omikuji 1.0
+import "../lib/CategoryFilter.js" as CF
 
 Item {
     id: root
 
     property var storeModel: null
+    property var controller: null
     property real cardZoom: 1.0
     property string cardStyle: "normal"
     property int cardSpacing: 16
     property bool cardElevation: false
     property string searchText: ""
     property string cardFlow
-    property var activeDownloads: ({})
+    readonly property var activeDownloads: controller ? controller.activeDownloads : ({})
 
     property string iconName: ""
-    property string loginTitle: ""
-    property string loginDescription: ""
-    property string loginUrl: ""
-    property string toolName: ""
+    property var login: null
     property var cardSpotlightKeys: ({})
 
     signal backClicked()
-    signal gameImported()
-    signal installRequested(int index)
-    signal importRequested(int index)
 
     function _maybeRefresh() {
-        if (!storeModel) return
-        storeModel.refresh_tools()
-        if (storeModel.isLoggedIn) {
-            storeModel.refresh()
-        }
+        if (controller) controller.refresh()
     }
-    Component.onCompleted: {
-        _maybeRefresh()
-        _syncRows()
-    }
+    Component.onCompleted: _maybeRefresh()
     onVisibleChanged: if (visible) _maybeRefresh()
 
-    property int rowCount: 0
+    readonly property int rowCount: rows.count
     readonly property bool hasRows: rowCount > 0
 
-    function _syncRows() {
-        root.rowCount = root.storeModel ? root.storeModel.rowCount() : 0
-    }
-
-    onStoreModelChanged: _syncRows()
-
-    Connections {
-        target: root.storeModel
-        function onModelReset() { root._syncRows() }
-        function onRowsInserted() { root._syncRows() }
-        function onRowsRemoved() { root._syncRows() }
+    ModelRowCount {
+        id: rows
+        model: root.storeModel
     }
 
     // the grid stays mounted so cached cards paint during live refresh; overlays sit on top (z:90)
@@ -134,10 +115,8 @@ Item {
                 elevation: root.cardElevation
 
                 property bool isInstalled: modelData.isInstalled
-                property bool hasLibraryEntry: modelData.hasLibraryEntry === true
-                property bool isDownloading: root.activeDownloads[modelData.appName] !== undefined
-                property string cardState: !isInstalled ? "uninstalled"
-                    : (hasLibraryEntry ? "imported" : "needs-import")
+                property bool isDownloading: root.activeDownloads[modelData.downloadKey] !== undefined
+                property string cardState: modelData.cardState
 
                 title: modelData.title
                 imageSource: modelData.coverart || ""
@@ -146,13 +125,10 @@ Item {
                 leftIconSize: 20
                 selected: isInstalled
                 clickable: false
-                cardVisible: root.searchText === ""
-                    || (modelData.title || "").toLowerCase().includes(root.searchText.toLowerCase())
+                cardVisible: CF.nameMatches(modelData.title, root.searchText)
 
                 function primaryAction() {
-                    if (isDownloading) return
-                    if (cardState === "needs-import") root.importRequested(index)
-                    else root.installRequested(index)
+                    if (!isDownloading) root.controller.activate(index, modelData)
                 }
 
                 actionComponent: Component {
@@ -179,7 +155,7 @@ Item {
                     id: progressOverlay
 
                     CardProgressOverlay {
-                        readonly property var download: root.activeDownloads[storeCard.modelData.appName]
+                        readonly property var download: root.activeDownloads[storeCard.modelData.downloadKey]
                         bannerArea: storeCard.bannerArea
                         bottomInset: storeCard.overlayBottomInset
                         status: download ? download.status : ""
@@ -223,12 +199,12 @@ Item {
     }
 
     StoreLoginOverlay {
-        visible: root.storeModel && !root.storeModel.isLoggedIn
+        visible: root.login !== null && root.storeModel && !root.storeModel.isLoggedIn
         iconName: root.iconName
-        title: root.loginTitle
-        description: root.loginDescription
-        loginUrl: root.loginUrl
-        toolName: root.toolName
+        title: root.login ? root.login.title : ""
+        description: root.login ? root.login.description : ""
+        loginUrl: root.login ? root.login.url() : ""
+        toolName: root.login ? root.login.tool : ""
         toolReady: root.storeModel && root.storeModel.toolReady
         toolInstalling: root.storeModel && root.storeModel.toolInstalling
         onLoginRequested: (code) => root.storeModel.login(code)

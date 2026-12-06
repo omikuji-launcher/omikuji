@@ -5,6 +5,7 @@ import omikuji 1.0
 import QtQuick.Controls
 import QtQuick.Window
 import "../lib/Nav.js" as Nav
+import "../lib/MenuItems.js" as MenuItems
 
 Popup {
     id: root
@@ -32,31 +33,18 @@ Popup {
 
     property int _keyIndex: -1
 
-    function _selectable(i) {
-        return !items[i].separator && !items[i].disabled
-    }
-
     function _moveKey(step) {
-        let i = _keyIndex !== -1 ? _keyIndex : (step > 0 ? -1 : items.length)
-        for (let c = 0; c < items.length; c++) {
-            i = ((i + step) % items.length + items.length) % items.length
-            if (_selectable(i)) {
-                _keyIndex = i
-                return
-            }
-        }
+        _keyIndex = MenuItems.step(items, _keyIndex, step)
     }
 
     function _activate(index, shiftHeld) {
-        if (index < 0 || index >= items.length || !_selectable(index)) return
+        if (index < 0 || index >= items.length || !MenuItems.selectable(items[index])) return
         const it = items[index]
         if (it.submenu) {
             _openSubmenuNow(index, itemRepeater.itemAt(index))
             return
         }
-        itemClicked(it.shiftAction && shiftHeld
-            ? it.shiftAction
-            : (it.action || it.text.toLowerCase().replace(/ /g, "_")))
+        itemClicked(MenuItems.action(it, shiftHeld || _shiftDown))
         close()
     }
 
@@ -266,6 +254,10 @@ Popup {
                 if (root._keyIndex >= 0 && root.items[root._keyIndex].submenu) root._activate(root._keyIndex, false)
                 break
             case Qt.Key_Left: root.navigateBack(); break
+            case Qt.Key_Backtab:
+                event.accepted = Nav.isPadKey(event)
+                if (event.accepted) root._shiftDown = !root._shiftDown
+                break
             default:
                 event.accepted = Nav.isActivate(event)
                 if (event.accepted) root._activate(root._keyIndex, (event.modifiers & Qt.ShiftModifier) !== 0)
@@ -291,11 +283,7 @@ Popup {
                         height: 32
                         radius: Theme.radius.sm
                         color: root._keyIndex === itemLoader.index && !itemLoader.modelData.disabled
-                            ? (itemLoader.modelData.danger
-                                ? Theme.alpha(Theme.error, 0.18)
-                                : itemLoader.modelData.accent
-                                    ? Theme.alpha(Theme.accent, 0.18)
-                                    : Theme.alpha(Theme.text, 0.14))
+                            ? MenuItems.highlightColor(itemLoader.modelData, Theme)
                             : "transparent"
 
                         Behavior on color {
@@ -307,16 +295,8 @@ Popup {
                             anchors.left: parent.left
                             anchors.leftMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            text: (itemLoader.modelData.shiftText && root._shiftDown && root._keyIndex === itemLoader.index)
-                                ? itemLoader.modelData.shiftText
-                                : itemLoader.modelData.text
-                            color: itemLoader.modelData.disabled
-                                ? Theme.textSubtle
-                                : itemLoader.modelData.danger
-                                ? Theme.error
-                                : itemLoader.modelData.accent
-                                    ? Theme.accent
-                                    : Theme.text
+                            text: MenuItems.label(itemLoader.modelData, root._shiftDown && root._keyIndex === itemLoader.index)
+                            color: MenuItems.textColor(itemLoader.modelData, Theme)
                             font.pixelSize: Theme.type.label.size
                         }
 

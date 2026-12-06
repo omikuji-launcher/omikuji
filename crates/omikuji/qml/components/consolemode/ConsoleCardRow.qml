@@ -1,63 +1,51 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQml.Models
 import omikuji 1.0
-import QtQuick.Layouts
 import "../lib/CategoryFilter.js" as CF
+import "../lib/RunnerGrouping.js" as RG
 
 Item {
     id: row
 
     property var gameModelRef
     property var appSettingsRef
-    property real uiScale: 1.0
-    property bool isFocusedRunning: false
+    property var actions
     property string searchText: ""
+    property string controllerKind: ""
 
     readonly property url focusedBanner: listView.currentItem ? listView.currentItem.bannerSource : ""
+    readonly property Item list: listView
 
-    onSearchTextChanged: _rebuildFilter()
+    readonly property real sideMargin: 64
+    readonly property real cardHeight: 370
+    readonly property real restingWidth: cardHeight * 2 / 3
+    readonly property real grownWidth: cardHeight * 920 / 430
+    readonly property real cardGap: 14
+    readonly property real cardBleed: 28
 
-    signal launchRequested(string gameId)
-    signal stopRequested(string gameId)
+    implicitHeight: cardHeight + 220
+
     signal escapePressed()
-
-    function refreshRunningState() {
-        if (!listView.currentItem || !gameModelRef) {
-            isFocusedRunning = false
-            return
-        }
-        let gameId = listView.currentItem.gameId
-        if (!gameId || gameId === "") {
-            isFocusedRunning = false
-            return
-        }
-        let idx = gameModelRef.index_of_id(gameId)
-        isFocusedRunning = idx >= 0 && gameModelRef.is_running(idx)
-    }
-
-    function markFocusedRunning() { isFocusedRunning = true }
-
-    function markGameStopped(stoppedId) {
-        if (listView.currentItem && listView.currentItem.gameId === stoppedId) {
-            isFocusedRunning = false
-        }
-    }
-
-    readonly property int sideMargin: 64 * uiScale
-    readonly property int focusedSlot: 660 * uiScale
-    readonly property int unfocusedSlot: 220 * uiScale
-    readonly property int cardSpacing: 14 * uiScale
-    readonly property int cardHeight: 370 * uiScale
-    readonly property int headerHeight: 50 * uiScale
-    readonly property int navCooldown: 90
-
-    implicitHeight: cardHeight + 220 * uiScale
+    signal optionsRequested()
 
     property var _categories: [{ kind: "all", value: "", name: qsTr("Library") }]
     property int _categoryIndex: 0
-    property var _filteredGames: []
     property var _recentIds: ({})
 
     readonly property var _currentCategory: _categories[_categoryIndex] || { kind: "all", value: "", name: qsTr("Library") }
+
+    onSearchTextChanged: _restart()
+    Component.onCompleted: {
+        _loadCategories()
+        Qt.callLater(_settleCamera)
+    }
+
+    function _selectCurrent() {
+        const id = listView.currentItem ? listView.currentItem.gameId : ""
+        actions.select(id === "" ? -1 : gameModelRef.index_of_id(id))
+    }
 
     function _loadCategories() {
         let arr = []
@@ -70,11 +58,7 @@ Item {
         }
         _categories = enabled
         if (_categoryIndex >= _categories.length) _categoryIndex = 0
-        _rebuildFilter()
-    }
-
-    function _recomputeRecent() {
-        _recentIds = CF.computeRecent(gameModelRef)
+        _refilter()
     }
 
     function _matches(g) {
@@ -83,235 +67,309 @@ Item {
 
         let cat = _currentCategory
         let kind = cat.kind || "all"
+        if (CF.hiddenSplit(kind, g.hidden === true, appSettingsRef.showHidden)) return false
         let verdict = CF.cardVerdict(kind, g.hidden === true, g.favourite === true)
         if (verdict !== null) return verdict
         return CF.gameVerdict(kind, cat.value || "", g, _recentIds)
     }
 
-    function _rebuildFilter() {
-        if (!gameModelRef) { _filteredGames = []; return }
-        if (_currentCategory.kind === "recent") _recomputeRecent()
-        let out = []
-        for (let i = 0; i < gameModelRef.count; i++) {
-            let g = gameModelRef.get_game(i)
-            if (g && _matches(g)) out.push(g)
+    function matchedIds() {
+        const out = []
+        for (let i = 0; i < matchedGroup.count; i++) out.push(matchedGroup.get(i).model.gameId)
+        return out
+    }
+
+    function _viewIndexOf(id) {
+        for (let i = 0; i < matchedGroup.count; i++) {
+            if (matchedGroup.get(i).model.gameId === id) return i
         }
-        _filteredGames = out
-        listView.currentIndex = out.length > 0 ? 0 : -1
+        return -1
+    }
+
+    function _refilter() {
+        if (!gameModelRef) return
+        if (_currentCategory.kind === "recent") _recentIds = CF.computeRecent(gameModelRef)
+        const all = filtered.items
+        for (let i = 0; i < all.count; i++) {
+            const item = all.get(i)
+            item.inMatched = _matches(item.model)
+        }
+        if (listView.currentIndex < 0 && listView.count > 0) {
+            listView.currentIndex = Math.max(0, _viewIndexOf(actions ? actions.selectedGameId : ""))
+            Qt.callLater(_settleCamera)
+        }
+    }
+
+    function _restart() {
+        _refilter()
+        listView.currentIndex = listView.count > 0 ? 0 : -1
+        Qt.callLater(_settleCamera)
     }
 
     function _selectCategory(i) {
         if (i < 0 || i >= _categories.length || i === _categoryIndex) return
         _categoryIndex = i
-        _rebuildFilter()
+        _restart()
     }
-    function nextCategory() { _selectCategory((_categoryIndex + 1) % _categories.length) }
-    function prevCategory() { _selectCategory((_categoryIndex - 1 + _categories.length) % _categories.length) }
+    function stepCategory(delta) {
+        _selectCategory((_categoryIndex + delta + _categories.length) % _categories.length)
+    }
+
+    readonly property bool reorderActive: appSettingsRef.cardSort === "custom" && searchText === "" && _currentCategory.kind === "all"
+    readonly property bool reordering: keyReorder.lifted
+    property string _liftedId: ""
+
+    function liftFocused() {
+        if (!reorderActive || !listView.currentItem) return
+        _liftedId = listView.currentItem.gameId
+        listView.forceActiveFocus()
+        keyReorder.lift()
+    }
+
+    function _commitMove() {
+        const target = listView.currentItem.gameId
+        actions.select(gameModelRef.index_of_id(_liftedId))
+        gameModelRef.moveGames(_liftedId, gameModelRef.index_of_id(target))
+        gameModelRef.commitOrder()
+    }
+
+    KeyReorder {
+        id: keyReorder
+        index: listView.currentIndex
+        count: listView.count
+        rowStep: 0
+        horizontal: true
+        onMoveRequested: (from, to) => listView.currentIndex = to
+        onCommitted: row._commitMove()
+    }
 
     function toggleFocused() {
-        if (!listView.currentItem) return
-        let gameId = listView.currentItem.gameId
-        if (!gameId || gameId === "") return
-        if (row.isFocusedRunning) {
-            row.stopRequested(gameId)
-        } else {
-            row.launchRequested(gameId)
-        }
+        if (actions.selectedIndex >= 0) actions.toggle(actions.selectedIndex)
     }
 
     function focusList() { listView.forceActiveFocus() }
 
-    property bool _navLocked: false
-    Timer {
-        id: navUnlock
-        interval: row.navCooldown
-        onTriggered: row._navLocked = false
-    }
-
-    function navLeft() {
-        if (_navLocked || listView.currentIndex <= 0) return
-        _navLocked = true
-        navUnlock.restart()
-        listView.decrementCurrentIndex()
-    }
-    function navRight() {
-        if (_navLocked || listView.currentIndex >= listView.count - 1) return
-        _navLocked = true
-        navUnlock.restart()
-        listView.incrementCurrentIndex()
-    }
-
-    Component.onCompleted: _loadCategories()
-
     Connections {
         target: row.gameModelRef
-        function onDataChanged() { row._rebuildFilter() }
-        function onRowsInserted() { row._rebuildFilter() }
-        function onRowsRemoved() { row._rebuildFilter() }
-        function onModelReset() { row._rebuildFilter() }
+        function onDataChanged() { row._refilter() }
     }
 
     Connections {
         target: row.appSettingsRef
         ignoreUnknownSignals: true
         function onChanged() { row._loadCategories() }
+        function onShowHiddenChanged() { row._refilter() }
     }
 
-    Item {
-        id: header
+    Spring {
+        id: cameraShift
+        onStepped: row._placeCamera()
+    }
+
+    function _placeCamera() {
+        const item = listView.currentItem
+        listView.contentX = (item ? item.x : 0) - sideMargin + cameraShift.value
+    }
+
+    function _holdFocusedOnScreen() {
+        const item = listView.currentItem
+        if (item) cameraShift.value = listView.contentX - item.x + sideMargin
+        Qt.callLater(_placeCamera)
+    }
+
+    function _settleCamera() {
+        cameraShift.snap()
+        _placeCamera()
+    }
+
+    Connections {
+        target: listView.currentItem
+        function onXChanged() { row._placeCamera() }
+    }
+
+    ConsoleTabRow {
+        id: categoryBar
         x: row.sideMargin
-        y: 0
-        height: row.headerHeight
-        width: parent.width - row.sideMargin * 2
-
-        Row {
-            id: catRow
-            anchors.bottom: parent.bottom
-            spacing: 26 * row.uiScale
-
-            Repeater {
-                model: row._categories
-                delegate: Item {
-                    id: catItem
-                    required property int index
-                    required property var modelData
-
-                    readonly property bool isSelected: row._categoryIndex === index
-
-                    implicitWidth: label.implicitWidth
-                    implicitHeight: row.headerHeight
-
-                    Text {
-                        id: label
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 2
-                        text: CategoryLabels.label(catItem.modelData) || qsTr("Library")
-                        color: catItem.isSelected ? Theme.text : Theme.textMuted
-                        font.pixelSize: catItem.isSelected ? 38 * row.uiScale : 22 * row.uiScale
-                        font.weight: catItem.isSelected ? Font.Bold : Font.Medium
-
-                        Behavior on color { ColorAnimation { duration: 180 } }
-                        Behavior on font.pixelSize { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-                    }
-
-                    MouseArea {
-                        anchors.fill: parent
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: row._selectCategory(catItem.index)
-                    }
-                }
-            }
-        }
+        labels: row._categories.map(c => CategoryLabels.label(c) || qsTr("Library"))
+        currentIndex: row._categoryIndex
+        controllerKind: row.controllerKind
+        onTabClicked: (index) => row._selectCategory(index)
     }
 
     ListView {
         id: listView
-        anchors.top: header.bottom
-        anchors.topMargin: 28 * row.uiScale
+        anchors.top: categoryBar.bottom
+        anchors.topMargin: 28
         anchors.left: parent.left
         anchors.right: parent.right
         height: row.cardHeight
 
+        readonly property bool navigable: visible
+        function navSecondary() { row.optionsRequested() }
+
         orientation: ListView.Horizontal
-        model: row._filteredGames
-        spacing: row.cardSpacing
-        cacheBuffer: 2000
+        model: filtered
+        spacing: row.cardGap
         clip: false
+        interactive: false
+        keyNavigationEnabled: false
+        currentIndex: -1
+        highlightFollowsCurrentItem: false
+        leftMargin: row.sideMargin
+        rightMargin: width
+        displayMarginBeginning: row.cardBleed
+        displayMarginEnd: row.cardBleed
 
         focus: true
 
-        preferredHighlightBegin: row.sideMargin
-        preferredHighlightEnd: row.sideMargin + row.focusedSlot
-        highlightRangeMode: ListView.StrictlyEnforceRange
-        highlightMoveDuration: 180
-        highlightMoveVelocity: -1
+        Keys.onShortcutOverride: (event) => keyReorder.handleShortcutOverride(event)
+        onActiveFocusChanged: if (!activeFocus) keyReorder.drop(false)
+        Keys.onPressed: (event) => {
+            if (keyReorder.lifted) {
+                keyReorder.handleKey(event)
+                return
+            }
+            event.accepted = true
+            switch (event.key) {
+            case Qt.Key_Left: listView.decrementCurrentIndex(); break
+            case Qt.Key_Right: listView.incrementCurrentIndex(); break
+            case Qt.Key_Up: row.stepCategory(-1); break
+            case Qt.Key_Down: row.stepCategory(1); break
+            case Qt.Key_Return:
+            case Qt.Key_Enter: row.toggleFocused(); break
+            case Qt.Key_Escape: row.escapePressed(); break
+            default: event.accepted = false
+            }
+        }
 
-        Keys.onLeftPressed: row.navLeft()
-        Keys.onRightPressed: row.navRight()
-        Keys.onUpPressed: row.prevCategory()
-        Keys.onDownPressed: row.nextCategory()
-        Keys.onReturnPressed: row.toggleFocused()
-        Keys.onEnterPressed: row.toggleFocused()
-        Keys.onEscapePressed: row.escapePressed()
+        onCurrentItemChanged: {
+            row._holdFocusedOnScreen()
+            row._selectCurrent()
+        }
 
-        onCurrentIndexChanged: row.refreshRunningState()
+    }
+
+    DelegateModel {
+        id: filtered
+        model: row.gameModelRef
+        groups: DelegateModelGroup {
+            id: matchedGroup
+            name: "matched"
+        }
+        filterOnGroup: "matched"
+        items.onChanged: row._refilter()
 
         delegate: ConsoleCard {
-            required property int index
-            required property var modelData
+            id: cardDelegate
+            required property var model
 
-            readonly property string gameId: modelData.gameId || ""
-            readonly property string playtimeHours: modelData.playtime !== undefined ? modelData.playtime.toFixed(1) : ""
-            readonly property string lastPlayedDate: modelData.lastPlayed !== undefined ? modelData.lastPlayed : ""
+            readonly property int viewIndex: DelegateModel.matchedIndex
+            readonly property string gameId: model.gameId
+            readonly property string playtimeHours: model.playtime.toFixed(1)
+            readonly property string lastPlayedDate: model.lastPlayed
+            readonly property string runnerType: model.runnerType
+            readonly property string runnerLabel: model.runner
 
-            title: modelData.name || ""
-            bannerSource: modelData.banner || ""
-            coverartSource: modelData.coverart || ""
-            tint: modelData.color && modelData.color.length > 0 ? modelData.color : Theme.accent
+            height: row.cardHeight
+            restingWidth: row.restingWidth
+            grownWidth: row.grownWidth
+            bleed: row.cardBleed
+            title: model.name
+            bannerSource: model.banner
+            coverartSource: model.coverart
+            tint: model.color.length > 0 ? model.color : Theme.accent
             focused: ListView.isCurrentItem
-            uiScale: row.uiScale
+            lit: focused && listView.activeFocus
+            brightness: row.reordering && row._liftedId === gameId ? 0.4 : 1
 
             onFocusRequested: {
-                listView.currentIndex = index
+                listView.currentIndex = cardDelegate.viewIndex
                 listView.forceActiveFocus()
             }
             onLaunchRequested: {
-                listView.currentIndex = index
+                listView.currentIndex = cardDelegate.viewIndex
                 listView.forceActiveFocus()
                 row.toggleFocused()
             }
         }
     }
 
+    Rectangle {
+        readonly property Item target: row.reordering && keyReorder.index !== keyReorder.liftedFrom ? listView.currentItem : null
+        readonly property real edge: !target ? 0
+            : keyReorder.index > keyReorder.liftedFrom ? target.x + target.width + row.cardGap / 2
+            : target.x - row.cardGap / 2
+
+        visible: target !== null
+        x: listView.x + edge - listView.contentX - width / 2
+        y: listView.y - row.cardBleed
+        width: 4
+        height: row.cardHeight + row.cardBleed * 2
+        radius: Theme.radius.pill
+        color: Theme.accent
+    }
+
     Column {
-        id: meta
         anchors.top: listView.bottom
-        anchors.topMargin: 36 * row.uiScale
+        anchors.topMargin: 36
         anchors.left: parent.left
         anchors.leftMargin: row.sideMargin
-        spacing: 14 * row.uiScale
+        spacing: 10
 
-        opacity: listView.currentItem ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+        opacity: listView.count > 0 ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard } }
 
-        Text {
+        ShadowedText {
             text: listView.currentItem ? listView.currentItem.title : ""
             color: Theme.accent
-            font.pixelSize: 34 * row.uiScale
-            font.weight: Font.Bold
+            font.pixelSize: Theme.consoleType.hero.size
+            font.weight: Theme.consoleType.hero.weight
         }
 
         Row {
-            spacing: 18 * row.uiScale
+            spacing: 18
 
-            Text {
+            ShadowedText {
                 text: {
                     const h = listView.currentItem ? listView.currentItem.playtimeHours : ""
                     return h !== "" ? qsTr("%1 hrs").arg(h) : ""
                 }
                 color: Theme.text
-                font.pixelSize: 16 * row.uiScale
-                font.weight: Font.Medium
+                font.pixelSize: Theme.consoleType.subtitle.size
+                font.weight: Font.DemiBold
                 visible: text.length > 0
             }
 
-            Text {
+            ShadowedText {
                 text: {
                     const d = listView.currentItem ? listView.currentItem.lastPlayedDate : ""
                     return d !== "" ? qsTr("Last played %1").arg(d) : qsTr("Never played")
                 }
                 color: Theme.textMuted
-                font.pixelSize: 16 * row.uiScale
+                font.pixelSize: Theme.consoleType.subtitle.size
                 font.weight: Font.Medium
             }
         }
 
-        ConsolePlayButton {
-            readonly property string _gameId: listView.currentItem ? listView.currentItem.gameId : ""
-            isRunning: row.isFocusedRunning
-            uiScale: row.uiScale
-            onPlayClicked: row.launchRequested(_gameId)
-            onStopClicked: row.stopRequested(_gameId)
+        Row {
+            spacing: Theme.space.sm
+            visible: runnerText.text !== ""
+
+            SvgIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                name: listView.currentItem ? RG.runnerIcon(listView.currentItem.runnerType) : ""
+                size: Theme.consoleType.subtitle.size
+                color: Theme.textMuted
+            }
+
+            ShadowedText {
+                id: runnerText
+                anchors.verticalCenter: parent.verticalCenter
+                text: listView.currentItem ? listView.currentItem.runnerLabel : ""
+                color: Theme.textMuted
+                font.pixelSize: Theme.consoleType.label.size
+                font.weight: Font.Medium
+            }
         }
     }
 }

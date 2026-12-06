@@ -2,9 +2,12 @@ pub mod api;
 pub mod local;
 pub mod shortcuts;
 
+use std::fmt::Display;
+
 use anyhow::Result;
 
 use crate::library::Library;
+use crate::store::StoreGame;
 
 pub use api::{SteamApi, SteamGame};
 pub use local::{
@@ -12,8 +15,46 @@ pub use local::{
     get_steam_users,
 };
 
+const CDN_APPS: &str = "https://cdn.akamai.steamstatic.com/steam/apps";
+
+#[derive(Clone, Copy)]
+pub enum CdnArt {
+    LibraryCover,
+    Header,
+}
+
+impl CdnArt {
+    fn file(self) -> &'static str {
+        match self {
+            Self::LibraryCover => "library_600x900.jpg",
+            Self::Header => "header.jpg",
+        }
+    }
+
+    pub fn url(self, appid: impl Display) -> String {
+        format!("{CDN_APPS}/{appid}/{}", self.file())
+    }
+}
+
 pub fn is_steam_installed() -> bool {
     find_steam_dir().is_some()
+}
+
+pub fn store_games() -> Vec<StoreGame> {
+    let mut games: Vec<StoreGame> = get_installed_games()
+        .into_iter()
+        .map(|g| StoreGame {
+            banner: Some(CdnArt::Header.url(&g.appid)),
+            coverart: Some(CdnArt::LibraryCover.url(&g.appid)),
+            icon: None,
+            is_installed: g.is_installed(),
+            install_path: None,
+            title: g.name,
+            app_name: g.appid,
+        })
+        .collect();
+    games.sort_by_cached_key(|g| g.title.to_lowercase());
+    games
 }
 
 pub type SteamPlaytimeMap = std::collections::HashMap<String, (f64, u64)>;

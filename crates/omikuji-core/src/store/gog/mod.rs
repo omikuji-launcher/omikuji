@@ -19,6 +19,7 @@ use tokio::process::Command as AsyncCommand;
 
 const STORE: &str = "gog";
 const METADATA_FETCHES: usize = 8;
+const STORE_TILE_FORMATTER: &str = "product_tile_extended_432x243_2x";
 const LANG_CODE: &str = "en-US";
 const LANG_NAME: &str = "English";
 
@@ -791,9 +792,9 @@ async fn fetch_game_metadata(client: &reqwest::Client, external_id: &str) -> Res
         .and_then(|u| u.as_str())
         .map(normalize_image_url);
     let banner = v
-        .pointer("/_links/backgroundImage/href")
+        .pointer("/_embedded/product/_links/image/href")
         .and_then(|u| u.as_str())
-        .map(normalize_image_url)
+        .map(|u| u.replace("{formatter}", STORE_TILE_FORMATTER))
         .or_else(|| coverart.clone());
     let icon = v
         .pointer("/_links/icon/href")

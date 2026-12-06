@@ -14,7 +14,7 @@ Item {
 
     // bubbled to main so the confirm dialog dims the whole window not just this pane
     signal cancelRequested(string id, string displayName)
-    signal pauseRequested(string id, string displayName, string atRisk)
+    signal pauseRequested(string id, string displayName)
 
     component SectionHeader: CapsLabel {
         color: Theme.textMuted
@@ -81,7 +81,7 @@ Item {
                     pageVisible: root.pageVisible
                     visible: root.downloadModel && heroItem.id === root.downloadModel.heroId
                     onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
-                    onPauseRequested: (id, displayName, atRisk) => root.pauseRequested(id, displayName, atRisk)
+                    onPauseRequested: (id, displayName) => root.pauseRequested(id, displayName)
                 }
             }
 

@@ -22,8 +22,12 @@ DialogCard {
     maxWidth: 440
     title: qsTr("Categories")
 
+    function _gameOf(id) {
+        return gameModel.get_game(gameModel.index_of_id(id))
+    }
+
     function _tagsOf(id) {
-        const g = gameModel.get_game(gameModel.indexOfGame(id))
+        const g = root._gameOf(id)
         try { return JSON.parse((g && g.categories) || "[]") }
         catch (e) { return [] }
     }
@@ -33,7 +37,7 @@ DialogCard {
         const tagLists = ids.map(id => root._tagsOf(id))
         root.gameIds = ids
         root.gameName = ids.length === 1
-            ? (gameModel.get_game(gameModel.indexOfGame(ids[0])).name || "")
+            ? (root._gameOf(ids[0]).name || "")
             : qsTr("%n game(s)", "", ids.length)
         root.sharedTags = tagLists[0].filter(tag => tagLists.every(tags => tags.indexOf(tag) >= 0))
         root.selectedTags = root.sharedTags.slice()
@@ -71,7 +75,7 @@ DialogCard {
             for (const tag of added) {
                 if (tags.indexOf(tag) < 0) tags.push(tag)
             }
-            gameModel.update_game_field(gameModel.indexOfGame(id), "meta.categories", JSON.stringify(tags))
+            gameModel.update_game_field(gameModel.index_of_id(id),"meta.categories", JSON.stringify(tags))
             gameModel.save_game(id)
         }
         close()

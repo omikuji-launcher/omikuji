@@ -1,6 +1,7 @@
 use crate::fs_util::write_atomic;
 use crate::http::{self, ResponseExt};
 use crate::settings;
+use crate::store::steam::CdnArt;
 use crate::template_vars::TemplateVars;
 use anyhow::{Context, Result};
 use fs_err as fs;
@@ -448,20 +449,8 @@ where
     }
 
     let tasks = vec![
-        (
-            MediaType::Coverart,
-            format!(
-                "https://cdn.akamai.steamstatic.com/steam/apps/{}/library_600x900.jpg",
-                appid
-            ),
-        ),
-        (
-            MediaType::Banner,
-            format!(
-                "https://cdn.akamai.steamstatic.com/steam/apps/{}/header.jpg",
-                appid
-            ),
-        ),
+        (MediaType::Coverart, CdnArt::LibraryCover.url(appid)),
+        (MediaType::Banner, CdnArt::Header.url(appid)),
     ];
 
     for (media_type, url) in tasks {

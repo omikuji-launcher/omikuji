@@ -120,6 +120,11 @@ function runnerBucket(runnerType) {
     return "wine"
 }
 
+function usesPrefix(runnerType) {
+    var bucket = runnerBucket(runnerType)
+    return bucket !== "native" && bucket !== "flatpak"
+}
+
 function runnerIcon(runnerType) {
     return ({ steam: "steam", flatpak: "flatpak", native: "code_xml", wine: "wine" })[runnerBucket(runnerType)]
 }

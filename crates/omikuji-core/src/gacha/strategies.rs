@@ -121,7 +121,6 @@ pub fn build_app_id(manifest: &GachaManifest, edition_id: &str) -> String {
     format!("{}:{}", manifest.app_id_prefix, edition_id)
 }
 
-// older installs carry a third ":voices" segment that split just ignores
 pub fn find_for_app_id(app_id: &str) -> Option<(GachaManifest, String)> {
     let mut parts = app_id.split(':');
     let prefix = parts.next()?;

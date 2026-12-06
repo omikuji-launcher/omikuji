@@ -6,22 +6,28 @@ import omikuji 1.0
 Row {
     id: bar
 
-    property real uiScale: 1.0
-    readonly property real _scale: Math.max(0.85, Math.min(uiScale, 1.5))
-
     property bool searchExpanded: false
+    property bool downloadsActive: false
+    property bool storesAvailable: true
+    property bool drawAvailable: true
     readonly property string searchText: searchField.text
-    property int focusIndex: -1
+    readonly property Item searchInput: searchField
 
-    spacing: 20 * _scale
+    spacing: 20
 
     signal searchSubmitted()
     signal searchClosed()
+    signal searchClicked()
+    signal storeClicked()
+    signal downloadsClicked()
+    signal quickSettingsClicked()
+    signal addClicked()
+    signal drawClicked()
     signal appIconClicked()
 
-    function focusNext()  { if (focusIndex < 1) focusIndex = focusIndex + 1 }
-    function focusPrev()  { if (focusIndex > 0) focusIndex = focusIndex - 1 }
-    function clearFocus() { focusIndex = -1 }
+    function openSearch() {
+        if (!searchExpanded) searchExpanded = true
+    }
 
     function toggleSearch() {
         if (searchExpanded) {
@@ -35,187 +41,155 @@ Row {
         }
     }
 
-    function searchAppendChar(ch) {
-        searchField.text += ch
-    }
-
-    function searchAddSpace() {
-        searchField.text += " "
-    }
-
-    function searchBackspace() {
-        if (searchField.text.length > 0) {
-            searchField.text = searchField.text.slice(0, -1)
-        }
-    }
-
-    function searchClear() {
-        searchField.text = ""
-    }
 
     function submitSearch() {
         searchSubmitted()
         searchField.focus = false
     }
 
+    ConsoleIconButton {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: bar.drawAvailable
+        icon: "casino"
+        hints: [{ button: "south", label: qsTr("Draw a fortune") }]
+        onClicked: bar.drawClicked()
+    }
+
+    ConsoleIconButton {
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "tune"
+        hints: [{ button: "south", label: qsTr("Quick settings") }]
+        onClicked: bar.quickSettingsClicked()
+    }
+
+    ConsoleIconButton {
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "download"
+        active: bar.downloadsActive
+        hints: [{ button: "south", label: qsTr("Downloads") }]
+        onClicked: bar.downloadsClicked()
+
+        Rectangle {
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 5
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: 14
+            height: 3
+            radius: height / 2
+            color: Theme.accent
+            visible: bar.downloadsActive
+        }
+    }
+
+    ConsoleIconButton {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: bar.storesAvailable
+        icon: "storefront"
+        hints: [{ button: "south", label: qsTr("Store") }]
+        onClicked: bar.storeClicked()
+    }
+
     Rectangle {
         id: searchBox
         anchors.verticalCenter: parent.verticalCenter
-        width: bar.searchExpanded ? 320 * bar._scale : 0
-        height: 40 * bar._scale
-        radius: 12 * bar._scale
-        color: Theme.surface
-        border.width: searchField.activeFocus ? Math.max(2, 2 * bar._scale) : 1
-        border.color: searchField.activeFocus
-            ? Theme.accent
-            : Theme.alpha(Theme.text, 0.15)
+        width: bar.searchExpanded ? 320 : 0
+        height: 40
+        radius: Theme.radius.md
+        color: searchField.activeFocus ? Theme.fieldBgFocus : Theme.fieldBg
         clip: true
         visible: width > 1
         opacity: bar.searchExpanded ? 1 : 0
 
-        Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-        Behavior on border.width { NumberAnimation { duration: 120 } }
-        Behavior on border.color { ColorAnimation { duration: 120 } }
+        Behavior on width { NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard } }
+        Behavior on opacity { NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard } }
+        Behavior on color { ColorAnimation { duration: Theme.dur.sm } }
 
         TextInput {
             id: searchField
             anchors.fill: parent
-            anchors.leftMargin: 16 * bar._scale
-            anchors.rightMargin: 16 * bar._scale
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
             verticalAlignment: TextInput.AlignVCenter
             color: Theme.text
             selectionColor: Theme.accent
             selectedTextColor: Theme.accentOn
-            font.pixelSize: 16 * bar._scale
+            font.pixelSize: Theme.consoleType.caption.size
             font.weight: Font.Medium
             clip: true
             selectByMouse: true
 
-            Keys.onReturnPressed: {
-                bar.searchSubmitted()
-                searchField.focus = false
-            }
-            Keys.onEnterPressed: {
-                bar.searchSubmitted()
-                searchField.focus = false
-            }
+            onAccepted: bar.submitSearch()
             Keys.onEscapePressed: bar.toggleSearch()
         }
 
         Text {
-            anchors.fill: parent
-            anchors.leftMargin: 16 * bar._scale
-            anchors.rightMargin: 16 * bar._scale
+            anchors.fill: searchField
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Search")
             color: Theme.textMuted
-            font.pixelSize: 16 * bar._scale
-            font.weight: Font.Medium
+            font: searchField.font
             visible: searchField.text.length === 0 && !searchField.activeFocus
         }
     }
 
-    Item {
-        id: searchIconWrap
-        width: 40 * bar._scale
-        height: 40 * bar._scale
+    ConsoleIconButton {
         anchors.verticalCenter: parent.verticalCenter
-        readonly property bool gamepadFocused: bar.focusIndex === 0
+        icon: "search"
+        active: bar.searchExpanded
+        hints: [{ button: "south", label: qsTr("Search") }]
+        onClicked: bar.searchClicked()
+    }
 
-        Rectangle {
-            anchors.fill: parent
-            color: Theme.surface
-            radius: 12 * bar._scale
-            border.width: searchIconWrap.gamepadFocused ? 2 : 0
-            border.color: Theme.accent
+    ConsoleIconButton {
+        anchors.verticalCenter: parent.verticalCenter
+        icon: "add"
+        hints: [{ button: "south", label: qsTr("Add to library") }]
+        onClicked: bar.addClicked()
+    }
 
-            Behavior on border.width { NumberAnimation { duration: 140 } }
-        }
+    Rectangle {
+        anchors.verticalCenter: parent.verticalCenter
+        width: clock.implicitWidth + 28
+        height: 40
+        radius: Theme.radius.md
+        color: Theme.surface
 
-        SvgIcon {
+        Text {
+            id: clock
             anchors.centerIn: parent
-            name: "search"
-            size: 22 * bar._scale
-            color: searchIconWrap.gamepadFocused || searchMouse.containsMouse || bar.searchExpanded
-                ? Theme.iconHover
-                : Theme.icon
-        }
+            text: Qt.formatTime(_now, "HH:mm")
+            color: Theme.text
+            font.pixelSize: Theme.consoleType.caption.size
+            font.weight: Font.Medium
 
-        scale: searchIconWrap.gamepadFocused ? 1.12 : (searchMouse.containsPress ? 0.94 : (searchMouse.containsMouse ? 1.05 : 1.0))
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+            property date _now: new Date()
 
-        MouseArea {
-            id: searchMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: bar.toggleSearch()
+            Timer {
+                interval: 1000
+                running: true
+                repeat: true
+                onTriggered: clock._now = new Date()
+            }
         }
     }
 
-    Text {
-        id: clock
+    ConsoleIconButton {
         anchors.verticalCenter: parent.verticalCenter
-        text: Qt.formatTime(_now, "HH:mm")
-        color: Theme.text
-        font.pixelSize: 18 * bar._scale
-        font.weight: Font.Medium
+        hints: [{ button: "south", label: qsTr("Settings") }]
+        onClicked: bar.appIconClicked()
 
-        property date _now: new Date()
-
-        Timer {
-            interval: 1000
-            running: true
-            repeat: true
-            onTriggered: clock._now = new Date()
-        }
-    }
-
-    Item {
-        id: appIcon
-        width: 40 * bar._scale
-        height: 40 * bar._scale
-        anchors.verticalCenter: parent.verticalCenter
-        readonly property bool gamepadFocused: bar.focusIndex === 1
-
-        Rectangle {
-            id: appBg
+        Image {
+            id: appImage
             anchors.fill: parent
-            color: Theme.surface
-            radius: 12 * bar._scale
-            border.width: appIcon.gamepadFocused ? 2 : 0
-            border.color: Theme.accent
-
-            Behavior on border.width { NumberAnimation { duration: 140 } }
-
+            anchors.margins: 3
+            source: "qrc:/qt/qml/omikuji/qml/icons/app.png"
+            fillMode: Image.PreserveAspectFit
+            mipmap: true
             layer.enabled: true
-            layer.smooth: true
-            layer.textureSize: Qt.size(width * 2, height * 2)
-
-            Image {
-                anchors.fill: parent
-                anchors.margins: 3 * bar._scale
-                source: "qrc:/qt/qml/omikuji/qml/icons/app.png"
-                fillMode: Image.PreserveAspectFit
-                smooth: true
-                mipmap: true
-            }
-
+            layer.textureSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
             layer.effect: RoundedRectMask {
-                radius: 12 * bar._scale
+                radius: Theme.radius.md - appImage.anchors.margins
             }
-        }
-
-        scale: appIcon.gamepadFocused ? 1.12 : (appMouse.containsPress ? 0.94 : (appMouse.containsMouse ? 1.05 : 1.0))
-        Behavior on scale { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
-
-        MouseArea {
-            id: appMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: bar.appIconClicked()
         }
     }
 }

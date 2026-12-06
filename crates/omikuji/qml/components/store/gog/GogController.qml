@@ -13,6 +13,7 @@ Item {
     property int runnersVersion: 0
 
     property var activeDownloads: ({})
+    readonly property bool repairable: true
 
     signal installEnqueued()
 
@@ -28,9 +29,14 @@ Item {
     Component.onCompleted: syncDownloads()
     onDownloadModelChanged: syncDownloads()
 
-    function showInstall(index) {
+    function activate(index) {
         dialog.gameIndex = index
         dialog.show()
+    }
+
+    function refresh() {
+        ctrl.gogModel.refresh_tools()
+        if (ctrl.gogModel.isLoggedIn) ctrl.gogModel.refresh()
     }
 
     GogInstallDialog {

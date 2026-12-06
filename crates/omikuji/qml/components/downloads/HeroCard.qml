@@ -21,7 +21,7 @@ Item {
     property bool pageVisible: true
 
     signal cancelRequested(string id, string displayName)
-    signal pauseRequested(string id, string displayName, string atRisk)
+    signal pauseRequested(string id, string displayName)
 
     readonly property real designWidth: 1000
     readonly property real shrink: width > 0 ? Math.min(1, width / designWidth) : 1
@@ -31,26 +31,12 @@ Item {
     readonly property bool isPaused: status === "Paused"
     readonly property bool isVerifying: status === "Verifying"
 
-    property var netSamples: []
-    property var diskSamples: []
-
-    readonly property real netBps: netSamples.length > 0 ? netSamples[netSamples.length - 1] : speed
-    readonly property real diskBps: diskSamples.length > 0 ? diskSamples[diskSamples.length - 1] : 0
-
-    property real progressBps: 0
-    readonly property real etaBps: progressBps > 0 ? progressBps : speed
-
-    Timer {
-        interval: 1000
-        repeat: true
-        triggeredOnStart: true
-        running: hero.visible && hero.pageVisible && hero.downloadModel !== null
-        onTriggered: {
-            let h = JSON.parse(hero.downloadModel.speedHistoryJson())
-            hero.netSamples = h.net
-            hero.diskSamples = h.disk
-            hero.progressBps = h.progress_bps
-        }
+    DownloadStats {
+        id: stats
+        downloadModel: hero.downloadModel
+        running: hero.visible && hero.pageVisible
+        fallbackSpeed: hero.speed
+        bytesLeft: hero.bytesTotal - hero.bytesDownloaded
     }
 
     component StatCell: ColumnLayout {
@@ -131,16 +117,8 @@ Item {
                             blocked: hero.isUninterruptible
                             onClicked: {
                                 if (!hero.downloadModel) return
-                                if (hero.isPaused) {
-                                    hero.downloadModel.resume(hero.id)
-                                    return
-                                }
-                                let atRisk = parseInt(hero.downloadModel.partialBytes(hero.id)) || 0
-                                if (atRisk > 0) {
-                                    hero.pauseRequested(hero.id, hero.displayName, Format.formatBytesShort(atRisk))
-                                    return
-                                }
-                                hero.downloadModel.pause(hero.id)
+                                if (hero.isPaused) hero.downloadModel.resume(hero.id)
+                                else hero.pauseRequested(hero.id, hero.displayName)
                             }
 
                             Tooltip {
@@ -176,8 +154,8 @@ Item {
                         StatCell {
                             label: qsTr("ETA")
                             minWidth: 96
-                            value: !hero.isUninterruptible && !hero.isPaused && hero.etaBps > 0 && hero.bytesTotal > hero.bytesDownloaded
-                                ? Format.formatEta((hero.bytesTotal - hero.bytesDownloaded) / hero.etaBps)
+                            value: !hero.isUninterruptible && !hero.isPaused && stats.etaSeconds >= 0
+                                ? Format.formatEta(stats.etaSeconds)
                                 : "—"
                         }
                         StatCell {
@@ -212,7 +190,7 @@ Item {
                             ColumnLayout {
                                 spacing: 0
                                 Text {
-                                    text: hero.isPaused ? "—" : Format.formatSpeed(hero.netBps)
+                                    text: hero.isPaused ? "—" : Format.formatSpeed(stats.netBps)
                                     color: Theme.text
                                     font.pixelSize: Theme.type.subtitle.size
                                     font.weight: Font.DemiBold
@@ -226,7 +204,7 @@ Item {
                                 spacing: 0
                                 Text {
                                     Layout.alignment: Qt.AlignRight
-                                    text: hero.isPaused ? "—" : Format.formatSpeed(hero.diskBps)
+                                    text: hero.isPaused ? "—" : Format.formatSpeed(stats.diskBps)
                                     color: Theme.textMuted
                                     font.pixelSize: Theme.type.subtitle.size
                                     font.weight: Font.DemiBold
@@ -242,8 +220,8 @@ Item {
                         Sparkline {
                             Layout.fillWidth: true
                             Layout.fillHeight: true
-                            samples: hero.netSamples
-                            samples2: hero.diskSamples
+                            samples: stats.netSamples
+                            samples2: stats.diskSamples
                         }
                     }
                 }

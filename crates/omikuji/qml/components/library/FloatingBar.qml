@@ -5,6 +5,7 @@ import omikuji 1.0
 import QtQuick.Effects
 import QtQuick.Shapes
 import "../lib/PlayState.js" as PlayState
+import "../lib/RunnerGrouping.js" as RG
 
 
 Item {
@@ -251,7 +252,7 @@ Item {
                 icon: "wine"
                 size: 40
                 rounded: true
-                visible: !root.displayedGame || (root.displayedGame.runnerType !== "native" && root.displayedGame.runnerType !== "flatpak")
+                visible: !root.displayedGame || RG.usesPrefix(root.displayedGame.runnerType)
                 anchors.verticalCenter: parent.verticalCenter
                 onClicked: root.wineToolsClicked()
             }

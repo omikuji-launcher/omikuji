@@ -5,9 +5,11 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
-use super::strategies::InstallStrategy;
+use super::art;
+use super::strategies::{self, InstallStrategy};
 use crate::archive_source;
 use crate::library::{CompanionWhen, LaunchConfig};
+use crate::store::StoreGame;
 
 pub const SCHEMA_VERSION: u32 = 2;
 pub const MANIFEST_FILE: &str = "manifest.toml";
@@ -92,6 +94,24 @@ impl GachaManifest {
         Value::Table(merged)
             .try_into()
             .with_context(|| format!("strategy_config of {} {}", self.id, edition.id))
+    }
+
+    pub fn primary_app_id(&self) -> String {
+        let edition = self.editions.first().map_or("global", |e| e.id.as_str());
+        strategies::build_app_id(self, edition)
+    }
+
+    pub fn store_game(&self) -> StoreGame {
+        let art = |kind| Some(art::resolve_art(self, kind)).filter(|url| !url.is_empty());
+        StoreGame {
+            app_name: self.id.clone(),
+            title: self.display_name.clone(),
+            banner: art("hero"),
+            coverart: art("grid"),
+            icon: art("icon"),
+            is_installed: false,
+            install_path: None,
+        }
     }
 
     pub fn display_name_for(&self, edition: &ManifestEdition) -> String {

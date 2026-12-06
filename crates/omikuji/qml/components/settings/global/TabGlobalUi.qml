@@ -20,6 +20,7 @@ Item {
     property bool _selfApplying: false
 
     property var _languageOptions: [{ label: qsTr("System default"), value: "system" }, { label: "English", value: "en" }]
+    readonly property var _consoleBackgrounds: ConsoleBackgrounds.options()
 
     function _buildLanguageOptions() {
         let opts = [
@@ -385,6 +386,52 @@ Item {
         }
 
         SettingsSection {
+            label: qsTr("Console mode")
+            width: parent.width
+
+            SettingsRow {
+                label: qsTr("Console zoom")
+                description: "Ctrl +, Ctrl -"
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3SpinBox {
+                    from: 70
+                    to: 200
+                    stepSize: 5
+                    value: appSettings ? Math.round(appSettings.consoleZoom * 100) : 100
+                    onMoved: (val) => appSettings.applyConsoleZoom(val / 100)
+                }
+            }
+
+            SettingsRow {
+                label: qsTr("Shader backgrounds")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.consoleShaderBackgrounds : true
+                    onToggled: (val) => appSettings.applyConsoleShaderBackgrounds(val)
+                }
+            }
+
+            SettingsRow {
+                label: qsTr("Background")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3Dropdown {
+                    width: 200
+                    enabled: appSettings ? appSettings.consoleShaderBackgrounds : true
+                    options: root._consoleBackgrounds
+                    currentIndex: Math.max(0, root._consoleBackgrounds.findIndex(o => o.value === (appSettings ? appSettings.consoleBackground : "")))
+                    onSelected: (value) => appSettings.applyConsoleBackground(value)
+                }
+            }
+        }
+
+        SettingsSection {
             label: qsTr("Interaction")
             width: parent.width
 
@@ -434,7 +481,7 @@ Item {
                     }
 
                     Item {
-                        id: content
+                        id: rowBody
                         anchors.left: parent.left
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
@@ -448,9 +495,9 @@ Item {
 
                         states: State {
                             when: dragArea.held
-                            ParentChange { target: content; parent: categoriesList }
+                            ParentChange { target: rowBody; parent: categoriesList }
                             AnchorChanges {
-                                target: content
+                                target: rowBody
                                 anchors.left: undefined
                                 anchors.right: undefined
                                 anchors.verticalCenter: undefined
@@ -564,13 +611,13 @@ Item {
                         cursorShape: held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
                         pressAndHoldInterval: 150
 
-                        drag.target: held ? content : undefined
+                        drag.target: held ? rowBody : undefined
                         drag.axis: Drag.YAxis
 
                         onPressAndHold: held = true
                         onPositionChanged: {
                             if (!held) return
-                            const slot = Math.max(0, Math.min(categoriesModel.count - 1, Math.floor((content.y + content.height / 2) / wrapper.height)))
+                            const slot = Math.max(0, Math.min(categoriesModel.count - 1, Math.floor((rowBody.y + rowBody.height / 2) / wrapper.height)))
                             if (slot !== wrapper.index) categoriesModel.move(wrapper.index, slot, 1)
                         }
                         onReleased: {

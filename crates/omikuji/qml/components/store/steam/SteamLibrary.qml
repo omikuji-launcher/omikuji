@@ -2,11 +2,14 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import omikuji 1.0
+import "../../lib/CategoryFilter.js" as CF
 
 Item {
     id: root
 
     property var gameModel: null
+    property var storeModel: null
+    property var controller: null
     property real cardZoom: 1.0
     property string cardStyle: "normal"
     property int cardSpacing: 16
@@ -15,21 +18,21 @@ Item {
     property string cardFlow
 
     signal backClicked()
-    signal gameImported()
 
-    onVisibleChanged: {
-        if (visible) {
-            loadSteamGames()
-            if (gameModel) {
-                gameModel.steam_sync_playtime()
-            }
-        }
+    readonly property bool refreshing: storeModel !== null && storeModel.isRefreshing
+
+    Component.onCompleted: if (controller) controller.refresh()
+    onVisibleChanged: if (visible && controller) controller.refresh()
+
+    ModelRowCount {
+        id: rows
+        model: root.storeModel
     }
 
     // z:10 so it sits above the CardGrid's empty Flow during load
     LoadingSpirit {
         anchors.centerIn: parent
-        visible: root.loading
+        visible: root.refreshing && rows.count === 0
         running: visible
         text: qsTr("Loading Steam games")
         z: 10
@@ -40,99 +43,56 @@ Item {
         text: qsTr("No Steam games found")
         color: Theme.textFaint
         font.pixelSize: Theme.type.label.size
-        visible: !root.loading && root.steamGames.length === 0
+        visible: !root.refreshing && rows.count === 0
         z: 10
     }
 
     CardGrid {
         id: cardGrid
         anchors.fill: parent
-        visible: !root.loading && root.steamGames.length > 0
-        model: root.steamGames
+        visible: rows.count > 0
+        model: root.storeModel
         cardZoom: root.cardZoom
         cardSpacing: root.cardSpacing
         cardFlow: root.cardFlow
-        onBackgroundClicked: root.selectedGameIndex = -1
 
         delegate: BaseCard {
             id: steamCard
             required property var modelData
             required property int index
 
+            readonly property bool imported: modelData.cardState === "imported"
+
             width: cardGrid.cardWidth
             height: styledHeight
             cardStyle: root.cardStyle
             elevation: root.cardElevation
 
-            title: modelData.name
-            imageSource: "https://cdn.akamai.steamstatic.com/steam/apps/" + modelData.appid + "/library_600x900.jpg"
+            title: modelData.title
+            imageSource: modelData.coverart
             imageFallback: {
                 if (!root.gameModel) return ""
-                let local = root.gameModel.steam_local_library_image(String(modelData.appid))
+                let local = root.gameModel.steam_local_library_image(modelData.appName)
                 return local ? "file://" + local : ""
             }
             leftIconName: "steam"
             leftIconSize: 20
-            selected: modelData.imported
+            selected: imported
             selectedBgTint: Theme.alpha(Theme.accent, 0.05)
             clickable: false
-            cardVisible: root.searchText === ""
-                || (modelData.name || "").toLowerCase().includes(root.searchText.toLowerCase())
+            cardVisible: CF.nameMatches(modelData.title, root.searchText)
 
             function primaryAction() {
-                if (!root.gameModel || modelData.imported) return
-                if (!root.gameModel.steam_import_game(modelData.appid, modelData.name)) return
-                modelData.imported = true
-                root.gameImported()
-                root.gameModel.steam_sync_playtime()
-                root.loadSteamGames()
+                root.controller.activate(index, modelData)
             }
 
             actionComponent: Component {
                 StoreCardAction {
-                    icon: steamCard.modelData.imported ? "bookmark_check" : "add"
-                    primary: !steamCard.modelData.imported
+                    icon: steamCard.imported ? "bookmark_check" : "add"
+                    primary: !steamCard.imported
                     onClicked: steamCard.primaryAction()
                 }
             }
         }
-    }
-
-    property bool loading: false
-    property var steamGames: []
-
-    Component.onCompleted: loadSteamGames()
-
-    function loadSteamGames() {
-        if (!gameModel) return
-
-        loading = true
-        let gamesJson = gameModel.steam_get_installed_games()
-
-        try {
-            let games = JSON.parse(gamesJson)
-
-            let importedIds = []
-            for (let i = 0; i < gameModel.count; i++) {
-                let game = gameModel.get_game(i)
-                if (game && game.gameId) {
-                    importedIds.push(game.gameId)
-                }
-            }
-
-            steamGames = games
-                .map(function(g) {
-                    g.imported = importedIds.includes(g.appid)
-                    return g
-                })
-                // sort for stable order, readdir is hash-ordered on ext4 and shuffles between launches
-                .sort(function(a, b) {
-                    return (a.name || "").toLowerCase().localeCompare((b.name || "").toLowerCase())
-                })
-
-        } catch (e) {
-            steamGames = []
-        }
-        loading = false
     }
 }

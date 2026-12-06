@@ -10,6 +10,7 @@ Item {
     property string name: ""
     property color color: "#ffffff"
     property int size: 20
+    property bool fillable: true
     property bool _fillMissing: false
 
     readonly property int _res: Math.max(1, Math.round(size * Theme.uiScale))
@@ -24,7 +25,7 @@ Item {
         anchors.fill: parent
         source: {
             if (!icon.name) return ""
-            let fill = Theme.filledIcons && !icon._fillMissing && !icon.name.endsWith("_fill")
+            let fill = icon.fillable && Theme.filledIcons && !icon._fillMissing && !icon.name.endsWith("_fill")
             return "qrc:/qt/qml/omikuji/qml/icons/" + icon.name + (fill ? "_fill" : "") + ".svg"
         }
         sourceSize: Qt.size(icon._res, icon._res)

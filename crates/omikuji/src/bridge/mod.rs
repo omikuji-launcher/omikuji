@@ -19,6 +19,7 @@ pub mod components;
 pub mod defaults;
 pub mod download_model;
 pub mod epic_model;
+pub mod gacha_model;
 pub mod game_model;
 pub mod gamepad;
 pub mod gog_model;
@@ -30,6 +31,7 @@ pub mod nile_model;
 pub mod ofuda;
 pub mod saves;
 pub mod scripts;
+pub mod steam_model;
 pub mod store_model;
 #[allow(clippy::absolute_paths)]
 pub mod text_edits;
