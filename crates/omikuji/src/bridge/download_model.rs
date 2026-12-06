@@ -1,5 +1,6 @@
 #![allow(clippy::too_many_arguments)]
 
+use std::cmp::Reverse;
 use std::path::PathBuf;
 
 use cxx_qt::CxxQtType;
@@ -103,7 +104,12 @@ fn recompute(entries: &[DownloadEntry], prev_hero: &str) -> Counts {
                     .iter()
                     .find(|e| e.id == prev_hero && e.status == DownloadStatus::Paused)
             })
-            .or_else(|| entries.iter().find(|e| e.status == DownloadStatus::Paused))
+            .or_else(|| {
+                entries
+                    .iter()
+                    .filter(|e| e.status == DownloadStatus::Paused)
+                    .min_by_key(|e| Reverse(e.last_started_ms))
+            })
             .map(|e| e.id.clone())
             .unwrap_or_default(),
         ..Counts::default()

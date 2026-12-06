@@ -23,6 +23,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::sync::Notify;
 
 pub use source::DownloadSource;
@@ -176,6 +177,8 @@ pub struct DownloadEntry {
     pub bytes_downloaded: u64,
     pub bytes_total: u64,
     pub speed_bps: u64,
+    #[serde(default)]
+    pub last_started_ms: u64,
 }
 
 fn default_destructive_cleanup() -> bool {
@@ -238,6 +241,11 @@ impl Inner {
 
     fn transition(&mut self, id: &str, status: DownloadStatus) {
         if let Some(e) = self.entry_mut(id) {
+            if status == DownloadStatus::Starting {
+                e.last_started_ms = SystemTime::now()
+                    .duration_since(UNIX_EPOCH)
+                    .map_or(0, |d| d.as_millis() as u64);
+            }
             e.status = status.clone();
         }
         self.events
@@ -457,6 +465,7 @@ impl DownloadManager {
             bytes_downloaded: 0,
             bytes_total: 0,
             speed_bps: 0,
+            last_started_ms: 0,
         };
 
         let need = {
