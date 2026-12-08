@@ -6,12 +6,18 @@ import omikuji 1.0
 
 DialogCard {
     id: root
-    sizeKey: "found_runners"
+    sizeKey: "found_" + category
 
     property var archiveManager: null
-    property var runners: []
+    property string category: "runners"
+    property var installs: []
 
-    signal deleteRunnerRequested(string name, string dir)
+    readonly property var copy: ({
+        runners: { title: qsTr("Found runners"), empty: qsTr("No runners found on disk.") },
+        layers: { title: qsTr("Found layers"), empty: qsTr("No layers found on disk.") }
+    })
+
+    signal deleteRequested(string category, string name, string dir)
     signal steamActionRequested(string name, string dir, string action)
 
     maxWidth: 720
@@ -19,13 +25,14 @@ DialogCard {
     fillHeight: true
     title: ""
 
-    function show() {
+    function show(category) {
+        root.category = category
         refresh()
         open()
     }
 
     function refresh() {
-        try { runners = JSON.parse(archiveManager.foundRunners()) } catch (e) { runners = [] }
+        try { installs = JSON.parse(archiveManager.foundInstalls(category)) } catch (e) { installs = [] }
     }
 
     onCloseRequested: close()
@@ -55,15 +62,15 @@ DialogCard {
                 spacing: 2
 
                 Text {
-                    text: qsTr("Found runners")
+                    text: root.copy[root.category].title
                     color: Theme.text
                     font.pixelSize: Theme.type.headline.size
                     font.weight: Font.DemiBold
                 }
 
                 Text {
-                    text: root.runners.length > 0
-                        ? qsTr("%1 installed on disk").arg(root.runners.length)
+                    text: root.installs.length > 0
+                        ? qsTr("%1 installed on disk").arg(root.installs.length)
                         : qsTr("Nothing installed yet")
                     color: Theme.textSubtle
                     font.pixelSize: Theme.type.caption.size
@@ -90,7 +97,7 @@ DialogCard {
             anchors.bottom: parent.bottom
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: root.runners
+            model: root.installs
             spacing: 0
 
             ScrollBar.vertical: ThinScrollBar {}
@@ -131,7 +138,7 @@ DialogCard {
             Text {
                 anchors.centerIn: parent
                 visible: list.count === 0
-                text: qsTr("No runners found on disk.")
+                text: root.copy[root.category].empty
                 color: Theme.textSubtle
                 font.pixelSize: Theme.type.label.size
             }
@@ -203,7 +210,7 @@ DialogCard {
                         size: 28
                         rounded: false
                         danger: true
-                        onClicked: root.deleteRunnerRequested(rr.modelData.name, rr.modelData.path)
+                        onClicked: root.deleteRequested(root.category, rr.modelData.name, rr.modelData.path)
                     }
                 }
 
@@ -214,7 +221,7 @@ DialogCard {
                     height: 1
                     color: Theme.separator
                     visible: rr.index < (list.count - 1)
-                        && root.runners[rr.index + 1].origin === rr.modelData.origin
+                        && root.installs[rr.index + 1].origin === rr.modelData.origin
                 }
             }
         }

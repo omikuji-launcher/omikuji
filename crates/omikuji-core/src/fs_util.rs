@@ -123,6 +123,27 @@ pub fn walk(root: &Path) -> impl Iterator<Item = DirEntry> {
     })
 }
 
+fn subdirs(dir: &Path) -> impl Iterator<Item = PathBuf> + use<> {
+    fs_err::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+}
+
+pub fn find_dirs_two_levels(root: &Path, matches: impl Fn(&Path) -> bool) -> Vec<PathBuf> {
+    subdirs(root)
+        .flat_map(|dir| {
+            if matches(&dir) {
+                vec![dir]
+            } else {
+                subdirs(&dir).filter(|p| matches(p)).collect()
+            }
+        })
+        .collect()
+}
+
 pub fn resolve_windows_path(root: &Path, rel: &str) -> PathBuf {
     rel.split(['/', '\\'])
         .filter(|part| !part.is_empty() && *part != ".")

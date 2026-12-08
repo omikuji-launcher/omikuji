@@ -13,7 +13,32 @@ Item {
 
     signal manageRequested(string category, string source, string kind)
     signal addSourceRequested(string category)
-    signal manageFoundRunnersRequested()
+    signal manageFoundRequested(string category)
+
+    component SourceActions: Row {
+        id: actions
+        required property string category
+        required property string foundText
+
+        spacing: Theme.space.xs
+
+        M3Button {
+            text: actions.foundText
+            variant: "text"
+            onClicked: root.manageFoundRequested(actions.category)
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "|"
+            color: Theme.textFaint
+            font.pixelSize: Theme.type.label.size
+        }
+        M3Button {
+            text: qsTr("Add source")
+            variant: "text"
+            onClicked: root.addSourceRequested(actions.category)
+        }
+    }
 
     readonly property var runtimeMeta: ({
         "umu-run":   { label: "umu-run",    desc: qsTr("Launcher wrapper needed for Proton.") },
@@ -133,10 +158,9 @@ Item {
         SettingsSection {
             label: qsTr("Translation Layers")
             width: parent.width
-            action: M3Button {
-                text: qsTr("Add source")
-                variant: "text"
-                onClicked: root.addSourceRequested("layers")
+            action: SourceActions {
+                category: "layers"
+                foundText: qsTr("Manage found layers")
             }
 
             Column {
@@ -182,24 +206,9 @@ Item {
         SettingsSection {
             label: qsTr("Runners")
             width: parent.width
-            action: Row {
-                spacing: Theme.space.xs
-                M3Button {
-                    text: qsTr("Manage found runners")
-                    variant: "text"
-                    onClicked: root.manageFoundRunnersRequested()
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: "|"
-                    color: Theme.textFaint
-                    font.pixelSize: Theme.type.label.size
-                }
-                M3Button {
-                    text: qsTr("Add source")
-                    variant: "text"
-                    onClicked: root.addSourceRequested("runners")
-                }
+            action: SourceActions {
+                category: "runners"
+                foundText: qsTr("Manage found runners")
             }
 
             Column {

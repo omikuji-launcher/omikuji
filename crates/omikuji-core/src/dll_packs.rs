@@ -1,8 +1,10 @@
 use crate::archive_source::{self, InstallChannel};
-use crate::components_config::{self, ArchiveSource};
+use crate::components_config::{self, ArchiveSource, FoundInstall};
+use crate::fs_util::find_dirs_two_levels;
 use crate::launch::{ProtonVerb, WineVariant, wine_command};
 use crate::library::Game;
 use crate::prefixes;
+use crate::runners::SteamAction;
 use anyhow::Result;
 use serde::Serialize;
 use std::collections::HashMap;
@@ -154,6 +156,35 @@ pub fn pack_arch_dirs(pack_root: &Path) -> (PathBuf, Option<PathBuf>) {
         .map(|d| pack_root.join(d))
         .find(|p| p.exists());
     (x64, x32)
+}
+
+fn is_layer_dir(path: &Path) -> bool {
+    let (x64, x32) = pack_arch_dirs(path);
+    x64.is_dir() || x32.is_some()
+}
+
+pub fn found_layers() -> Vec<FoundInstall> {
+    let root = crate::layers_dir();
+    find_dirs_two_levels(&root, is_layer_dir)
+        .iter()
+        .filter_map(|path| {
+            let origin = path
+                .parent()
+                .filter(|parent| *parent != root)
+                .and_then(Path::file_name)
+                .and_then(OsStr::to_str)
+                .unwrap_or("Omikuji");
+            FoundInstall::new(path, origin, SteamAction::None)
+        })
+        .collect()
+}
+
+pub fn delete_found_layer(path: &Path) -> Result<()> {
+    if !path.starts_with(crate::layers_dir()) || !is_layer_dir(path) {
+        anyhow::bail!("not a layer directory: {}", path.display());
+    }
+    fs_err::remove_dir_all(path)?;
+    Ok(())
 }
 
 fn install_pack(kind: &str, tag: &str, system32: &Path, syswow64: Option<&PathBuf>) -> Result<()> {

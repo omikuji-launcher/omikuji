@@ -1,7 +1,7 @@
 use crate::app_settings::AppSettings;
 use crate::archive_source::{self, InstallChannel, RepoLink};
-use crate::components_config::{self, ArchiveSource};
-use crate::fs_util::copy_dir_all;
+use crate::components_config::{self, ArchiveSource, FoundInstall};
+use crate::fs_util::{copy_dir_all, find_dirs_two_levels};
 use crate::store::steam::local as steam_local;
 use crate::system_info::gpu_select_list;
 use anyhow::{Result, anyhow};
@@ -441,28 +441,7 @@ pub fn runner_dir(version: &str) -> Option<PathBuf> {
 }
 
 fn iter_local_runner_dirs() -> Vec<PathBuf> {
-    let mut dirs = vec![];
-    if let Ok(entries) = fs_err::read_dir(runners_dir()) {
-        for entry in entries.flatten() {
-            let path = entry.path();
-            if !path.is_dir() {
-                continue;
-            }
-            if is_runner_dir(&path) {
-                dirs.push(path);
-                continue;
-            }
-            if let Ok(children) = fs_err::read_dir(&path) {
-                for child in children.flatten() {
-                    let child_path = child.path();
-                    if child_path.is_dir() && is_runner_dir(&child_path) {
-                        dirs.push(child_path);
-                    }
-                }
-            }
-        }
-    }
-    dirs
+    find_dirs_two_levels(&runners_dir(), is_runner_dir)
 }
 
 fn runner_kind(path: &Path) -> &'static str {
@@ -506,35 +485,17 @@ pub fn steam_action(path: &Path) -> SteamAction {
     }
 }
 
-#[derive(Serialize)]
-pub struct FoundRunner {
-    pub name: String,
-    pub kind: String,
-    pub origin: String,
-    pub path: String,
-    pub steam_action: SteamAction,
-}
-
-pub fn found_runners() -> Vec<FoundRunner> {
-    let mut out = vec![];
-    let mut push = |path: &Path, origin: &str| {
-        if let Some(name) = path.file_name().and_then(|n| n.to_str()) {
-            out.push(FoundRunner {
-                name: name.to_string(),
-                kind: runner_kind(path).to_string(),
-                origin: origin.to_string(),
-                path: path.to_string_lossy().into_owned(),
-                steam_action: steam_action(path),
-            });
-        }
-    };
-    for path in iter_local_runner_dirs() {
-        push(&path, "Omikuji");
-    }
-    for (_name, path) in steam_local::iter_steam_protons() {
-        push(&path, "Steam");
-    }
-    out
+pub fn found_runners() -> Vec<FoundInstall> {
+    let local = iter_local_runner_dirs()
+        .into_iter()
+        .map(|path| (path, "Omikuji"));
+    let steam = steam_local::iter_steam_protons()
+        .into_iter()
+        .map(|(_name, path)| (path, "Steam"));
+    local
+        .chain(steam)
+        .filter_map(|(path, origin)| FoundInstall::new(&path, origin, steam_action(&path)))
+        .collect()
 }
 
 pub fn list_installed_runners() -> Vec<(String, String, String)> {

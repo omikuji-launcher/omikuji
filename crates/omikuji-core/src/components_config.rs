@@ -1,8 +1,9 @@
 use crate::archive_source::{ReleaseInfo, normalize_releases_url};
 use crate::fs_util::write_atomic;
+use crate::runners::SteamAction;
 use crate::{dll_packs, runners};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Mutex;
 
@@ -174,6 +175,25 @@ pub fn save(config: &ComponentsConfig) -> anyhow::Result<()> {
     })
 }
 
+#[derive(Serialize)]
+pub struct FoundInstall {
+    pub name: String,
+    pub origin: String,
+    pub path: String,
+    pub steam_action: SteamAction,
+}
+
+impl FoundInstall {
+    pub fn new(path: &Path, origin: &str, steam_action: SteamAction) -> Option<Self> {
+        Some(Self {
+            name: path.file_name()?.to_str()?.to_string(),
+            origin: origin.to_string(),
+            path: path.to_string_lossy().into_owned(),
+            steam_action,
+        })
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SourceCategory {
     Runners,
@@ -230,6 +250,20 @@ impl SourceCategory {
         match self {
             Self::Runners => runners::delete_version(source, tag),
             Self::Layers => dll_packs::delete_version(source, tag),
+        }
+    }
+
+    pub fn found_installs(self) -> Vec<FoundInstall> {
+        match self {
+            Self::Runners => runners::found_runners(),
+            Self::Layers => dll_packs::found_layers(),
+        }
+    }
+
+    pub fn delete_found(self, path: &Path) -> anyhow::Result<()> {
+        match self {
+            Self::Runners => runners::delete_found_runner(path),
+            Self::Layers => dll_packs::delete_found_layer(path),
         }
     }
 }

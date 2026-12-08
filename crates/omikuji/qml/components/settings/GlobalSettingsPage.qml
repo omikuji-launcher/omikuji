@@ -17,7 +17,7 @@ Item {
     // bubbles to Main.qml which owns teh dialog, full-window dim needs a root-level sibling
     signal manageRequested(string category, string source, string kind)
     signal addSourceRequested(string category)
-    signal manageFoundRunnersRequested()
+    signal manageFoundRequested(string category)
 
     signal categoryAddRequested()
     signal categoryEditRequested(int index, var entry)
@@ -78,7 +78,7 @@ Item {
                 activeInstalls: root.activeInstalls
                 onManageRequested: (category, source, kind) => root.manageRequested(category, source, kind)
                 onAddSourceRequested: (category) => root.addSourceRequested(category)
-                onManageFoundRunnersRequested: root.manageFoundRunnersRequested()
+                onManageFoundRequested: (category) => root.manageFoundRequested(category)
             }
         }
 

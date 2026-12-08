@@ -918,16 +918,16 @@ property real cardZoom: appSettings.cardZoom
         onShownChanged: if (!shown) archiveManageDialog.escEnabled = true
     }
 
-    FoundRunnersDialog {
-        id: foundRunnersDialog
+    FoundInstallsDialog {
+        id: foundInstallsDialog
         anchors.fill: parent
         archiveManager: archiveManager
-        onDeleteRunnerRequested: (name, dir) => {
-            const err = archiveManager.deleteRunnerAt(dir)
-            if (err !== "") toastManager.show("error", qsTr("Couldn't delete runner"), err)
+        onDeleteRequested: (category, name, dir) => {
+            const err = archiveManager.deleteFoundAt(category, dir)
+            if (err !== "") toastManager.show("error", qsTr("Couldn't delete %1").arg(name), err)
             else toastManager.show("success", qsTr("%1 deleted").arg(name), "")
-            foundRunnersDialog.refresh()
-            root.runnersVersion++
+            foundInstallsDialog.refresh()
+            if (root.isRunnerCategory(category)) root.runnersVersion++
         }
         onSteamActionRequested: (name, dir, action) => steamMoveDialog.show(dir, name, action)
     }
@@ -941,7 +941,7 @@ property real cardZoom: appSettings.cardZoom
                 toastManager.show("error", qsTr("Couldn't update Steam links"), error)
                 return
             }
-            foundRunnersDialog.refresh()
+            foundInstallsDialog.refresh()
             root.runnersVersion++
             toastManager.show("success", qsTr("Steam links updated for %1").arg(name), qsTr("Restart Steam to see it."))
         }
@@ -953,7 +953,7 @@ property real cardZoom: appSettings.cardZoom
             if (error && error.length > 0) return
             root.runnersVersion++
             archiveManageDialog.refreshInstalled()
-            foundRunnersDialog.refresh()
+            foundInstallsDialog.refresh()
             toastManager.show("success", qsTr("%1 moved to Steam").arg(name), qsTr("Restart Steam to see it."))
         }
     }
@@ -1331,7 +1331,7 @@ property real cardZoom: appSettings.cardZoom
                     archiveManageDialog.show(category, source, kind)
                 }
                 onAddSourceRequested: (category) => archiveSourceDialog.show(category)
-                onManageFoundRunnersRequested: foundRunnersDialog.show()
+                onManageFoundRequested: (category) => foundInstallsDialog.show(category)
                 onManageSetsRequested: (kind) => {
                     if (kind === "vars") templateVarsDialog.open()
                     else (kind === "dll" ? dllSetsDialog : envSetsDialog).openManage()

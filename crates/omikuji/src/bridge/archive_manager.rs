@@ -8,6 +8,7 @@ use omikuji_core::components_config::{self, ArchiveSource, SourceCategory};
 use omikuji_core::runners::{self, AdvisedRunner, PinnedRunner};
 use omikuji_core::store::steam::local as steam_local;
 use omikuji_core::{anyhow, archive};
+use std::path::PathBuf;
 use std::pin::Pin;
 use std::thread;
 
@@ -220,8 +221,8 @@ pub mod qobject {
         );
 
         #[qinvokable]
-        #[cxx_name = "foundRunners"]
-        fn found_runners(self: &ArchiveManagerBridge) -> QString;
+        #[cxx_name = "foundInstalls"]
+        fn found_installs(self: &ArchiveManagerBridge, category: QString) -> QString;
 
         #[qinvokable]
         #[cxx_name = "installedRunnerPath"]
@@ -232,8 +233,12 @@ pub mod qobject {
         ) -> QString;
 
         #[qinvokable]
-        #[cxx_name = "deleteRunnerAt"]
-        fn delete_runner_at(self: &ArchiveManagerBridge, path: QString) -> QString;
+        #[cxx_name = "deleteFoundAt"]
+        fn delete_found_at(
+            self: &ArchiveManagerBridge,
+            category: QString,
+            path: QString,
+        ) -> QString;
 
         #[qinvokable]
         #[cxx_name = "drainEvents"]
@@ -653,10 +658,13 @@ impl qobject::ArchiveManagerBridge {
         }
     }
 
-    fn found_runners(&self) -> QString {
-        QString::from(
-            &serde_json::to_string(&runners::found_runners()).unwrap_or_else(|_| "[]".into()),
-        )
+    fn found_installs(&self, category: QString) -> QString {
+        let found = category
+            .to_string()
+            .parse()
+            .map(SourceCategory::found_installs)
+            .unwrap_or_default();
+        QString::from(&serde_json::to_string(&found).unwrap_or_else(|_| "[]".into()))
     }
 
     fn installed_runner_path(&self, source: QString, name: QString) -> QString {
@@ -671,10 +679,14 @@ impl qobject::ArchiveManagerBridge {
         }
     }
 
-    fn delete_runner_at(&self, path: QString) -> QString {
-        let dir = std::path::PathBuf::from(path.to_string());
-        match runners::delete_found_runner(&dir) {
-            Ok(_) => QString::from(""),
+    fn delete_found_at(&self, category: QString, path: QString) -> QString {
+        let path = PathBuf::from(path.to_string());
+        let deleted = category
+            .to_string()
+            .parse()
+            .and_then(|category: SourceCategory| category.delete_found(&path));
+        match deleted {
+            Ok(()) => QString::from(""),
             Err(e) => QString::from(&format!("{:#}", e)),
         }
     }
