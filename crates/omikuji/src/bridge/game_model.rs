@@ -379,6 +379,12 @@ pub mod qobject {
         fn session_log_path(self: &GameModel) -> QString;
 
         #[qinvokable]
+        fn logs_size(self: &GameModel) -> u64;
+
+        #[qinvokable]
+        fn clear_closed_logs(self: &GameModel) -> u64;
+
+        #[qinvokable]
         fn changelog_pending(self: &GameModel) -> QString;
 
         #[qinvokable]
@@ -832,7 +838,8 @@ use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction, ErrorNotification};
 use omikuji_core::template_vars::TemplateVars;
 use omikuji_core::{
-    desktop, dll_packs, fs_util, notifications, packaging, prefixes, runners, shell_args, store,
+    desktop, dll_packs, fs_util, log_files, notifications, packaging, prefixes, runners,
+    shell_args, store,
 };
 
 use super::{csv_ids, expand_path};
@@ -2329,6 +2336,14 @@ impl qobject::GameModel {
         app_log::session_path()
             .map(|path| QString::from(&*path.to_string_lossy()))
             .unwrap_or_default()
+    }
+
+    fn logs_size(&self) -> u64 {
+        fs_util::dir_size(&omikuji_core::logs_dir())
+    }
+
+    fn clear_closed_logs(&self) -> u64 {
+        log_files::clear_closed()
     }
 
     fn cpu_core_count(&self) -> i32 {

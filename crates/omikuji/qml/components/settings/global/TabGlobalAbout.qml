@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import omikuji 1.0
 import QtQuick.Controls
+import "../../lib/Format.js" as Format
 
 Item {
     id: root
@@ -17,13 +18,21 @@ Item {
     readonly property string assetsRepoUrl: "https://github.com/omikuji-launcher/omikuji-assets"
     readonly property string docsUrl: "https://omikuji-launcher.github.io/omikuji/"
 
+    property real logsSize: 0
+
     implicitHeight: content.height
 
-    function _loadSystemInfo() {
-        if (gameModel) sysText.text = gameModel.system_info()
+    function refreshLogsSize() {
+        if (gameModel) logsSize = gameModel.logs_size()
     }
-    onGameModelChanged: _loadSystemInfo()
-    Component.onCompleted: _loadSystemInfo()
+
+    function _load() {
+        if (!gameModel) return
+        sysText.text = gameModel.system_info()
+        refreshLogsSize()
+    }
+    onGameModelChanged: _load()
+    Component.onCompleted: _load()
 
     Column {
         id: content
@@ -85,6 +94,23 @@ Item {
                     variant: "tonal"
                     enabled: root.sessionLogPath !== ""
                     onClicked: Qt.openUrlExternally("file://" + root.sessionLogPath)
+                }
+            }
+
+            SettingsRow {
+                label: qsTr("Clear logs")
+                description: qsTr("%1 on disk. Logs still being written are kept").arg(Format.formatBytes(root.logsSize))
+                labelWidth: 200
+                contentRightMargin: 0
+
+                M3Button {
+                    text: qsTr("Clear")
+                    variant: "tonal"
+                    enabled: root.gameModel !== null
+                    onClicked: {
+                        root.gameModel.clear_closed_logs()
+                        root.refreshLogsSize()
+                    }
                 }
             }
         }

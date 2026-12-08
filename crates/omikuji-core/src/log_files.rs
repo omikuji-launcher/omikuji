@@ -1,5 +1,7 @@
 use crate::app_settings::AppSettings;
+use crate::fs_util::{subdirs, walk};
 use crate::library::{Game, id_from_slug_id};
+use crate::process;
 use std::cmp::Reverse;
 use std::path::{Path, PathBuf};
 
@@ -38,6 +40,32 @@ pub fn next_log_path(dir: &Path, stem: &str) -> std::io::Result<PathBuf> {
         "{stem}_{}.log",
         chrono::Local::now().format("%Y%m%d_%H%M%S")
     )))
+}
+
+pub fn clear_closed() -> u64 {
+    let Ok(root) = fs_err::canonicalize(crate::logs_dir()) else {
+        return 0;
+    };
+    let open = process::open_files_under(&root);
+    let freed = walk(&root)
+        .filter(|entry| entry.file_type().is_ok_and(|t| t.is_file()))
+        .filter(|entry| !open.contains(&entry.path()))
+        .filter_map(|entry| {
+            let size = entry.metadata().ok()?.len();
+            fs_err::remove_file(entry.path())
+                .inspect_err(|e| tracing::warn!("{e}"))
+                .ok()?;
+            Some(size)
+        })
+        .sum();
+    let empty_dirs = subdirs(&games_logs_dir())
+        .filter(|dir| fs_err::read_dir(dir).is_ok_and(|mut entries| entries.next().is_none()));
+    for dir in empty_dirs {
+        if let Err(e) = fs_err::remove_dir(&dir) {
+            tracing::warn!("{e}");
+        }
+    }
+    freed
 }
 
 fn prune(dir: &Path, keep: usize) {

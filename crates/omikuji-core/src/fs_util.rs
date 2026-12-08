@@ -123,7 +123,7 @@ pub fn walk(root: &Path) -> impl Iterator<Item = DirEntry> {
     })
 }
 
-fn subdirs(dir: &Path) -> impl Iterator<Item = PathBuf> + use<> {
+pub fn subdirs(dir: &Path) -> impl Iterator<Item = PathBuf> + use<> {
     fs_err::read_dir(dir)
         .into_iter()
         .flatten()

@@ -24,6 +24,7 @@ use tokio::signal::unix::{SignalKind, signal};
 mod log;
 mod procfs;
 
+pub(crate) use procfs::open_files_under;
 use procfs::{marker_pids, running_marked_ids, session_has_live_process, session_pids};
 
 pub const GAME_ID_VAR: &str = "OMIKUJI_GAME_ID";

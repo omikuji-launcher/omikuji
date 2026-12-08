@@ -1,4 +1,5 @@
 use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -12,14 +13,29 @@ static MARKED_IDS: LazyLock<Mutex<(Option<Instant>, HashSet<String>)>> =
 const MARKED_IDS_TTL: Duration = Duration::from_millis(400);
 
 #[cfg(target_os = "linux")]
-fn proc_pids() -> impl Iterator<Item = u32> {
-    let my_pid = std::process::id();
+fn all_pids() -> impl Iterator<Item = u32> {
     fs::read_dir("/proc")
         .into_iter()
         .flatten()
         .flatten()
         .filter_map(|entry| entry.file_name().to_str()?.parse::<u32>().ok())
-        .filter(move |pid| *pid != my_pid)
+}
+
+#[cfg(target_os = "linux")]
+fn proc_pids() -> impl Iterator<Item = u32> {
+    let my_pid = std::process::id();
+    all_pids().filter(move |pid| *pid != my_pid)
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn open_files_under(root: &Path) -> HashSet<PathBuf> {
+    all_pids()
+        .filter_map(|pid| fs::read_dir(format!("/proc/{pid}/fd")).ok())
+        .flatten()
+        .flatten()
+        .filter_map(|fd| fs::read_link(fd.path()).ok())
+        .filter(|target| target.starts_with(root))
+        .collect()
 }
 
 #[cfg(target_os = "linux")]
@@ -65,6 +81,11 @@ pub(super) fn marker_pids(_game_id: &str) -> Vec<u32> {
 #[cfg(not(target_os = "linux"))]
 fn marked_processes() -> Vec<(u32, String)> {
     Vec::new()
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(crate) fn open_files_under(_root: &Path) -> HashSet<PathBuf> {
+    HashSet::new()
 }
 
 // comm can contain spaces and parens so we parse from the last ')' as the reliable field delimiter
