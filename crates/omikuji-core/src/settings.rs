@@ -4,6 +4,7 @@
 // different lifecycle, different audience. different mind. alpha or beta. your choice mate.
 
 use crate::config_root::{self, SETTINGS_FILE};
+use crate::string_enum::string_enum;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -34,6 +35,39 @@ pub struct MediaSettings {
 #[serde(default)]
 pub struct GithubSettings {
     pub token: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ApiKey {
+    SteamGridDb,
+    Steam,
+    Github,
+}
+
+string_enum!(ApiKey {
+    SteamGridDb => "sgdb",
+    Steam => "steam",
+    Github => "github",
+});
+
+impl ApiKey {
+    fn slot(self, settings: &mut Settings) -> &mut String {
+        match self {
+            Self::SteamGridDb => &mut settings.media.sgdb_api_key,
+            Self::Steam => &mut settings.steam.api_key,
+            Self::Github => &mut settings.github.token,
+        }
+    }
+
+    pub fn saved(self) -> String {
+        read_disk()
+            .map(|mut s| std::mem::take(self.slot(&mut s)))
+            .unwrap_or_default()
+    }
+
+    pub fn save(self, value: &str) -> std::io::Result<()> {
+        update(|s| *self.slot(s) = value.trim().to_string())
+    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -198,34 +232,34 @@ pub fn adopt_root() {
 }
 
 pub fn save_xdg_paths() -> std::io::Result<()> {
-    let current = get().clone();
-    save(&Settings {
-        paths: current.paths.into_xdg(),
-        ..current
-    })
+    update(|s| s.paths = std::mem::take(&mut s.paths).into_xdg())
+}
+
+// the singleton is a startup snapshot so edits go through the file and apply on restart
+pub fn update(edit: impl FnOnce(&mut Settings)) -> std::io::Result<()> {
+    let mut settings = read_disk()?;
+    edit(&mut settings);
+    save(&settings)
+}
+
+fn read_disk() -> std::io::Result<Settings> {
+    let path = settings_path();
+    let contents = fs_err::read_to_string(&path)?;
+    toml::from_str(&contents)
+        .map_err(|e| std::io::Error::other(format!("couldn't parse {}: {e}", path.display())))
 }
 
 fn load_or_default() -> Settings {
-    let path = settings_path();
-    if !path.exists() {
+    if !settings_path().exists() {
         let defaults = Settings::default();
         seed(&defaults);
         return defaults;
     }
 
-    match fs_err::read_to_string(&path) {
-        Ok(contents) => match toml::from_str::<Settings>(&contents) {
-            Ok(s) => s,
-            Err(e) => {
-                tracing::warn!("couldn't parse {}: {} - using defaults", path.display(), e);
-                Settings::default()
-            }
-        },
-        Err(e) => {
-            tracing::warn!("{e} - using defaults");
-            Settings::default()
-        }
-    }
+    read_disk().unwrap_or_else(|e| {
+        tracing::warn!("{e} - using defaults");
+        Settings::default()
+    })
 }
 
 pub fn save(settings: &Settings) -> std::io::Result<()> {

@@ -292,6 +292,8 @@ fn main() {
         .custom_invokable("overridesJson", "fn overrides_json(self: &AppSettingsBridge) -> QString;")
         .custom_invokable("availableFontsJson", "fn available_fonts_json(self: &AppSettingsBridge) -> QString;")
         .custom_invokable("availableLanguagesJson", "fn available_languages_json(self: &AppSettingsBridge) -> QString;")
+        .custom_invokable("apiKey", "fn api_key(self: &AppSettingsBridge, kind: &QString) -> QString;")
+        .custom_invokable("setApiKey", "fn set_api_key(self: &AppSettingsBridge, kind: &QString, value: &QString);")
         .reload_hook("reload_extras")
         .write_into(&out_dir);
 

@@ -8,6 +8,7 @@ use omikuji_core::app_settings::{
     AppSettings, CategoryEntry, DisplaySettings, KvSet, LogRule, app_settings_path,
 };
 use omikuji_core::fs_watcher::FileWatcher;
+use omikuji_core::settings::ApiKey;
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
@@ -151,6 +152,21 @@ impl qobject::AppSettingsBridge {
             .to_string_lossy()
             .into_owned();
         cxx_qt_lib::QString::from(&json)
+    }
+
+    fn api_key(&self, kind: &cxx_qt_lib::QString) -> cxx_qt_lib::QString {
+        let key = kind.to_string().parse::<ApiKey>().map(ApiKey::saved);
+        cxx_qt_lib::QString::from(&key.unwrap_or_default())
+    }
+
+    fn set_api_key(&self, kind: &cxx_qt_lib::QString, value: &cxx_qt_lib::QString) {
+        let Ok(key) = kind.to_string().parse::<ApiKey>() else {
+            tracing::warn!("unknown api key kind {kind}");
+            return;
+        };
+        if let Err(e) = key.save(&value.to_string()) {
+            tracing::error!("couldn't save the {} key: {e}", key.as_str());
+        }
     }
 
     fn init_watcher(mut self: Pin<&mut Self>) {

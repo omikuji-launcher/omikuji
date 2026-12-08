@@ -26,18 +26,16 @@ pub enum HttpError {
 impl fmt::Display for HttpError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::RateLimited {
-                host,
-                resets_at: Some(at),
-            } => write!(
-                f,
-                "{host} rate limit reached, try again after {}",
-                at.format("%H:%M")
-            ),
-            Self::RateLimited {
-                host,
-                resets_at: None,
-            } => write!(f, "{host} rate limit reached, try again later"),
+            Self::RateLimited { host, resets_at } => {
+                let when = resets_at.map_or("later".to_string(), |at| {
+                    format!("after {}", at.format("%H:%M"))
+                });
+                write!(f, "{host} rate limit reached, try again {when}")?;
+                if host == GITHUB_API_HOST {
+                    f.write_str(" or add a GitHub token in Settings > App")?;
+                }
+                Ok(())
+            }
             Self::Status { host, status } => write!(f, "{host} answered {status}"),
         }
     }

@@ -38,6 +38,25 @@ Item {
         }
     }
 
+    component KeyRow: SettingsRow {
+        id: keyRow
+
+        required property string kind
+        property string placeholder: qsTr("Not set")
+
+        labelWidth: root.rowLabelWidth
+        width: parent.width
+
+        M3TextField {
+            width: keyRow.width - keyRow.labelWidth - Theme.space.xl - keyRow.contentRightMargin
+            secret: true
+            expandHint: false
+            placeholder: keyRow.placeholder
+            text: root.appSettings ? root.appSettings.apiKey(keyRow.kind) : ""
+            onTextEdited: (t) => root.appSettings.setApiKey(keyRow.kind, t)
+        }
+    }
+
     Column {
         id: content
         width: parent.width
@@ -199,6 +218,31 @@ Item {
                     checked: appSettings ? appSettings.discordShowLauncher : true
                     onToggled: (val) => appSettings.applyDiscordShowLauncher(val)
                 }
+            }
+        }
+
+        SettingsSection {
+            label: qsTr("API keys")
+            hint: qsTr("Saved to settings.toml, changes apply after a restart")
+            width: parent.width
+
+            KeyRow {
+                kind: "sgdb"
+                label: qsTr("SteamGridDB")
+                description: qsTr("Fetches banners, covers and icons")
+                placeholder: qsTr("Using the built-in key")
+            }
+
+            KeyRow {
+                kind: "steam"
+                label: qsTr("Steam Web API")
+                description: qsTr("Imports playtime for Steam games")
+            }
+
+            KeyRow {
+                kind: "github"
+                label: qsTr("GitHub token")
+                description: qsTr("Raises the rate limit when checking for updates")
             }
         }
 

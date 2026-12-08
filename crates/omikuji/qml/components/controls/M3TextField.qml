@@ -8,6 +8,7 @@ Item {
     property string placeholder: ""
     property string label: ""
     property bool readOnly: false
+    property bool secret: false
     property real fieldHeight: 44
     property var gameModel: null
     property bool expandHint: true
@@ -53,6 +54,7 @@ Item {
             font.pixelSize: Theme.type.body.size
             clip: true
             readOnly: root.readOnly
+            echoMode: root.secret ? TextInput.Password : TextInput.Normal
             selectionColor: Theme.accent
             selectedTextColor: Theme.accentText
             selectByMouse: true
