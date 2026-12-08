@@ -7,6 +7,7 @@ pub mod background;
 pub mod changelog;
 pub mod components;
 pub mod components_config;
+pub mod config_root;
 pub mod defaults;
 pub mod desktop;
 pub mod discord;
@@ -44,7 +45,9 @@ pub mod wine_tools;
 use std::path::PathBuf;
 
 pub fn data_dir() -> PathBuf {
-    settings::expand(&settings::get().paths.data_dir)
+    dirs::data_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("omikuji")
 }
 
 pub fn library_dir() -> PathBuf {
@@ -88,7 +91,7 @@ pub fn cache_dir() -> PathBuf {
 }
 
 pub fn logs_dir() -> PathBuf {
-    cache_dir().join("logs")
+    settings::expand(&settings::get().paths.logs_dir)
 }
 
 pub fn runtime_dir() -> PathBuf {

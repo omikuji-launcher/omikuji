@@ -249,7 +249,7 @@ mhhhhhhhh).
 
 Runtime tools are lazy fetched dont really worry about it. If it's something particular is missing check `settings > components` page at the bottom.
 
-Data lives in `~/.local/share/omikuji/`.
+Data lives in `~/.local/share/omikuji/`, config in `~/.config/omikuji/`.
 
 Usable. Daily-driven by me. Its pretty pls tell me its pretty
 

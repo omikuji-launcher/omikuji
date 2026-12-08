@@ -104,7 +104,7 @@ Wether configuration in `defaults.toml` can be updated by omikuji.
 
 
 Configuration written to
-`$XDG_DATA_HOME/omikuji/defaults.toml`.
+`$XDG_CONFIG_HOME/omikuji/defaults.toml`.
 
 
 **Type:** `any`
@@ -144,7 +144,7 @@ Wether configuration in `settings.toml` can be updated by omikuji.
 
 
 Configuration written to
-`$XDG_DATA_HOME/omikuji/settings.toml`.
+`$XDG_CONFIG_HOME/omikuji/settings.toml`.
 
 
 **Type:** `any`
@@ -198,7 +198,7 @@ Wether configuration in `app.toml` can be updated by omikuji.
 
 
 Configuration written to
-`$XDG_DATA_HOME/omikuji/app.toml`.
+`$XDG_CONFIG_HOME/omikuji/app.toml`.
 
 
 **Type:** `any`

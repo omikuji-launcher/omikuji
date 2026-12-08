@@ -58,12 +58,6 @@ pub fn pending() -> bool {
         || has_legacy_sections(&legacy_file())
 }
 
-fn default_base() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("omikuji")
-}
-
 fn custom_path(stored: &str, old_default: &Path) -> Option<PathBuf> {
     if stored.is_empty() {
         return None;
@@ -74,7 +68,7 @@ fn custom_path(stored: &str, old_default: &Path) -> Option<PathBuf> {
 
 pub fn run(mut on_line: impl FnMut(String)) -> Result<()> {
     let legacy = legacy_file();
-    let base = default_base();
+    let base = crate::data_dir();
     let runners_custom = custom_path(&legacy.paths.runners_dir, &base.join("runners"));
     let layers_custom = custom_path(&legacy.paths.dll_packs_dir, &base.join("components"));
     let components_root = crate::components_dir();

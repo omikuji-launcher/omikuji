@@ -4,6 +4,8 @@ use std::pin::Pin;
 
 use omikuji_core::migration;
 
+use crate::relaunch::relaunch;
+
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
@@ -90,9 +92,6 @@ impl qobject::MigrationBridge {
     }
 
     fn restart_app(&self) {
-        if let Ok(exe) = std::env::current_exe() {
-            let _ = std::process::Command::new(exe).spawn();
-        }
-        unsafe { libc::_exit(0) };
+        relaunch();
     }
 }

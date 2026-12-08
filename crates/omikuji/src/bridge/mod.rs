@@ -1,8 +1,13 @@
 use cxx_qt_lib::QString;
 use omikuji_core::template_vars::TemplateVars;
+use std::path::Path;
 
 pub fn expand_path(path: &QString) -> String {
     TemplateVars::global().expand(&path.to_string())
+}
+
+pub fn path_qstring(path: &Path) -> QString {
+    QString::from(&*path.to_string_lossy())
 }
 
 pub fn csv_ids(csv: &QString) -> Vec<String> {
@@ -29,6 +34,7 @@ pub mod log_highlighter;
 pub mod migration;
 pub mod nile_model;
 pub mod ofuda;
+pub mod paths;
 pub mod saves;
 pub mod scripts;
 pub mod steam_model;

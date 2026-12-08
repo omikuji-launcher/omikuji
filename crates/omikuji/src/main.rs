@@ -6,9 +6,11 @@ mod inhibit;
 mod log_fmt;
 mod notify;
 mod qml_tree;
+mod relaunch;
 mod single_instance;
 
-use cxx_qt_lib::{QQmlApplicationEngine, QString, QUrl};
+use bridge::path_qstring;
+use cxx_qt_lib::{QQmlApplicationEngine, QUrl};
 use omikuji_core::app_settings::AppSettings;
 use omikuji_core::packaging::Packaging;
 use std::ffi::{CString, c_void};
@@ -116,7 +118,7 @@ async fn main() {
         if let Some(module) = &disk_module {
             engine
                 .as_mut()
-                .add_import_path(&QString::from(&*module.import_path().to_string_lossy()));
+                .add_import_path(&path_qstring(module.import_path()));
         }
 
         engine.as_mut().load(&QUrl::from(qml_root.as_str()));

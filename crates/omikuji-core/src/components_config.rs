@@ -1,5 +1,5 @@
 use crate::archive_source::{ReleaseInfo, normalize_releases_url};
-use crate::fs_util::write_atomic;
+use crate::config_root;
 use crate::runners::SteamAction;
 use crate::{dll_packs, runners};
 use serde::{Deserialize, Serialize};
@@ -118,8 +118,10 @@ pub fn default_layers() -> Vec<ArchiveSource> {
     ]
 }
 
+const FILE: &str = "components.toml";
+
 pub fn config_path() -> PathBuf {
-    crate::data_dir().join("components.toml")
+    config_root::file(FILE)
 }
 
 static CACHE: Mutex<Option<ComponentsConfig>> = Mutex::new(None);
@@ -163,7 +165,7 @@ fn mutate<T>(f: impl FnOnce(&mut ComponentsConfig) -> anyhow::Result<T>) -> anyh
     };
     let out = f(&mut config)?;
     let body = toml::to_string_pretty(&config).map_err(std::io::Error::other)?;
-    write_atomic(&config_path(), body)?;
+    config_root::write(FILE, body)?;
     *guard = Some(config);
     Ok(out)
 }

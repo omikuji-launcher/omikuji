@@ -1,15 +1,13 @@
 // launcher settings. loaded once at startup into a OnceLock singleton.
 //
-// the settings file's own location is a fixed anchor at
-// dirs::data_dir()/omikuji/settings.toml; not user-redirectable, else chicken-and-egg when resloving where to read the redirect from.
-// everything it points at *is* user-redirectable via [paths].
-//
 // ui preferences (zoom, theme, tab visibility) live in app_settings.rs,
 // different lifecycle, different audience. different mind. alpha or beta. your choice mate.
 
+use crate::config_root::{self, SETTINGS_FILE};
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const SCHEMA_VERSION: u32 = 1;
 
@@ -66,7 +64,6 @@ pub struct SteamSettings {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default)]
 pub struct PathsSettings {
-    pub data_dir: String,
     pub library_dir: String,
     pub gachas_dir: String,
     pub components_dir: String,
@@ -75,20 +72,22 @@ pub struct PathsSettings {
     pub tools_dir: String,
     pub prefixes_dir: String,
     pub cache_dir: String,
+    pub logs_dir: String,
     pub runtime_dir: String,
     pub scripts_dir: String,
     pub saves_dir: String,
     pub desktop_dir: String,
 }
 
+fn path_string(path: PathBuf) -> String {
+    path.to_string_lossy().into_owned()
+}
+
 impl Default for PathsSettings {
     fn default() -> Self {
-        let base = dirs::data_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join("omikuji");
-        let s = |sub: &str| base.join(sub).to_string_lossy().into_owned();
+        let base = crate::data_dir();
+        let s = |sub: &str| path_string(base.join(sub));
         Self {
-            data_dir: base.to_string_lossy().into_owned(),
             library_dir: s("library"),
             gachas_dir: s("gachas"),
             components_dir: s("components"),
@@ -97,12 +96,24 @@ impl Default for PathsSettings {
             tools_dir: s("components/tools"),
             prefixes_dir: s("prefixes"),
             cache_dir: s("cache"),
+            logs_dir: s("cache/logs"),
             runtime_dir: s("runtime"),
             scripts_dir: s("scripts"),
             saves_dir: s("saves"),
             desktop_dir: dirs::desktop_dir()
-                .map(|p| p.to_string_lossy().into_owned())
+                .map(path_string)
                 .unwrap_or_else(|| "~/Desktop".into()),
+        }
+    }
+}
+
+impl PathsSettings {
+    pub fn into_xdg(self) -> Self {
+        let xdg = |base: Option<PathBuf>, sub: &str| base.map(|base| path_string(base.join(sub)));
+        Self {
+            cache_dir: xdg(dirs::cache_dir(), "omikuji").unwrap_or(self.cache_dir),
+            logs_dir: xdg(dirs::state_dir(), "omikuji/logs").unwrap_or(self.logs_dir),
+            ..self
         }
     }
 }
@@ -154,31 +165,51 @@ impl Default for ComponentsSettings {
 }
 
 static SETTINGS: OnceLock<Settings> = OnceLock::new();
+static SEEDED: AtomicBool = AtomicBool::new(false);
 
-// fixed anchor; uses dirs::data_dir() directly, NOT our own settings abstractin,
-// to avoid the chicken-and-egg of resolving the file's location from itself.
 pub fn settings_path() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("omikuji")
-        .join("settings.toml")
+    config_root::file(SETTINGS_FILE)
 }
 
 pub fn get() -> &'static Settings {
     SETTINGS.get_or_init(load_or_default)
 }
 
+pub fn seeded_this_run() -> bool {
+    SEEDED.load(Ordering::Relaxed)
+}
+
+fn seed(settings: &Settings) {
+    if config_root::legacy_pending() {
+        return;
+    }
+    match save(settings) {
+        Ok(()) => SEEDED.store(true, Ordering::Relaxed),
+        Err(e) => tracing::warn!(
+            "couldn't write defaults to {}: {e} - running in-memory only",
+            settings_path().display()
+        ),
+    }
+}
+
+pub fn adopt_root() {
+    config_root::adopt();
+    seed(get());
+}
+
+pub fn save_xdg_paths() -> std::io::Result<()> {
+    let current = get().clone();
+    save(&Settings {
+        paths: current.paths.into_xdg(),
+        ..current
+    })
+}
+
 fn load_or_default() -> Settings {
     let path = settings_path();
     if !path.exists() {
         let defaults = Settings::default();
-        if let Err(e) = save(&defaults) {
-            tracing::warn!(
-                "couldn't write defaults to {}: {} - running in-memory only",
-                path.display(),
-                e
-            );
-        }
+        seed(&defaults);
         return defaults;
     }
 
@@ -198,16 +229,11 @@ fn load_or_default() -> Settings {
 }
 
 pub fn save(settings: &Settings) -> std::io::Result<()> {
-    let path = settings_path();
-    if let Some(parent) = path.parent() {
-        fs_err::create_dir_all(parent)?;
-    }
     let body = toml::to_string_pretty(settings).map_err(std::io::Error::other)?;
     let header = "# omikuji settings\n\
                   # edit and restart the launcher to apply.\n\
-                  # paths accept `~` (expanded to $HOME on read).\n\n\
-                  # !! data_dir is not changeable! Even if editing the line, it won't actually change it. It's to avoid handling ugly behaviours.\n\n";
-    fs_err::write(path, format!("{}{}", header, body))
+                  # paths accept `~` (expanded to $HOME on read).\n\n";
+    config_root::write(SETTINGS_FILE, format!("{header}{body}"))
 }
 
 pub fn expand(path: &str) -> PathBuf {

@@ -842,7 +842,7 @@ use omikuji_core::{
     shell_args, store,
 };
 
-use super::{csv_ids, expand_path};
+use super::{csv_ids, expand_path, path_qstring};
 use crate::app_log;
 
 const ROLE_ID: i32 = 0x0100;
@@ -975,10 +975,7 @@ macro_rules! field_get {
         $m.insert(QString::from($key), QVariant::from(&QString::from(&*$v)));
     };
     (path, $m:ident, $key:literal, $v:expr) => {
-        $m.insert(
-            QString::from($key),
-            QVariant::from(&QString::from(&*$v.to_string_lossy())),
-        );
+        $m.insert(QString::from($key), QVariant::from(&path_qstring(&$v)));
     };
     (bool, $m:ident, $key:literal, $v:expr) => {
         $m.insert(QString::from($key), QVariant::from(&$v));
@@ -1175,7 +1172,7 @@ fn config_map(game: &Game) -> QMap<QMapPair_QString_QVariant> {
         let resolved = prefix_path_for(game);
         m.insert(
             QString::from("wine.prefix.resolved"),
-            QVariant::from(&QString::from(&*resolved.to_string_lossy())),
+            QVariant::from(&path_qstring(&resolved)),
         );
     }
     m
@@ -1274,7 +1271,7 @@ impl qobject::GameModel {
             ROLE_PLAYTIME => QVariant::from(&game.metadata.playtime),
             ROLE_LAST_PLAYED => QVariant::from(&QString::from(&*game.metadata.last_played)),
             ROLE_RUNNER => QVariant::from(&QString::from(&*runner_display(game))),
-            ROLE_EXE => QVariant::from(&QString::from(&*game.metadata.exe.to_string_lossy())),
+            ROLE_EXE => QVariant::from(&path_qstring(&game.metadata.exe)),
 
             // resolve order: manual override > cached file > empty string
             ROLE_BANNER => {
@@ -1971,7 +1968,7 @@ impl qobject::GameModel {
         );
         map.insert(
             QString::from("exe"),
-            QVariant::from(&QString::from(&*game.metadata.exe.to_string_lossy())),
+            QVariant::from(&path_qstring(&game.metadata.exe)),
         );
         map.insert(
             QString::from("color"),
@@ -1988,7 +1985,7 @@ impl qobject::GameModel {
         let prefix_path = effective_prefix(game).unwrap_or_default();
         map.insert(
             QString::from("prefixPath"),
-            QVariant::from(&QString::from(&*prefix_path.to_string_lossy())),
+            QVariant::from(&path_qstring(&prefix_path)),
         );
         map.insert(
             QString::from("hidden"),
@@ -2039,13 +2036,11 @@ impl qobject::GameModel {
     }
 
     fn cache_dir(&self) -> QString {
-        let path = omikuji_core::cache_dir().join("images");
-        QString::from(&*path.to_string_lossy())
+        path_qstring(&omikuji_core::cache_dir().join("images"))
     }
 
     fn library_dir(&self) -> QString {
-        let path = omikuji_core::library_dir();
-        QString::from(&*path.to_string_lossy())
+        path_qstring(&omikuji_core::library_dir())
     }
 
     fn is_running(&self, index: i32) -> bool {
@@ -2065,8 +2060,7 @@ impl qobject::GameModel {
     }
 
     fn logs_dir(&self) -> QString {
-        let path = omikuji_core::logs_dir();
-        QString::from(&*path.to_string_lossy())
+        path_qstring(&omikuji_core::logs_dir())
     }
 
     fn get_game_config(&self, index: i32) -> QMap<QMapPair_QString_QVariant> {
@@ -2334,7 +2328,7 @@ impl qobject::GameModel {
 
     fn session_log_path(&self) -> QString {
         app_log::session_path()
-            .map(|path| QString::from(&*path.to_string_lossy()))
+            .map(path_qstring)
             .unwrap_or_default()
     }
 

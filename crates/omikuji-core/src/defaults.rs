@@ -1,6 +1,6 @@
 // no runtime cascade; only seeded into a Game at creation or via apply-to-existing
 
-use crate::fs_util::write_atomic;
+use crate::config_root;
 use crate::launch;
 use crate::library::{Game, GraphicsConfig, LaunchConfig, SystemConfig, WineConfig};
 use crate::template_vars::TemplateVars;
@@ -271,11 +271,10 @@ macro_rules! impl_default_fields {
 
 with_default_fields!(impl_default_fields);
 
+const FILE: &str = "defaults.toml";
+
 pub fn defaults_path() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("omikuji")
-        .join("defaults.toml")
+    config_root::file(FILE)
 }
 
 impl Defaults {
@@ -327,6 +326,6 @@ impl Defaults {
 
     pub fn save(&self) -> std::io::Result<()> {
         let body = toml::to_string_pretty(self).map_err(std::io::Error::other)?;
-        write_atomic(&defaults_path(), body)
+        config_root::write(FILE, body)
     }
 }

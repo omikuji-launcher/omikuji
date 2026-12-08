@@ -1,6 +1,6 @@
 # Configuration files
 
-Main config lives at `~/.local/share/omikuji/settings.toml`. Edit it and restart to apply (`app.toml` and the others are live-watched).
+Main config lives at `~/.config/omikuji/settings.toml`, next to `app.toml`, `defaults.toml` and `components.toml`. Set the `OMIKUJI_ROOT` environment variable to keep all four in another folder, for example `OMIKUJI_ROOT=~/.local/share/omikuji` for the folder older versions used. Edit it and restart to apply (`app.toml` and the others are live-watched).
 
 Most sections rarely need touching. However older installs may be missing some keys added in later versions. The app fallbacks internally, but if you need to override one that misses in your `settings.toml` just check down here.
 
@@ -11,10 +11,7 @@ Most sections rarely need touching. However older installs may be missing some k
 Where omikuji keeps its data.
 
 ```toml
-# !! data_dir is not changeable! Even if editing the line, it won't actually change it. It's to avoid handling ugly behaviours.
-
 [paths]
-data_dir = "/home/reakjra/.local/share/omikuji"
 library_dir = "/home/reakjra/.local/share/omikuji/library"
 gachas_dir = "/home/reakjra/.local/share/omikuji/gachas"
 components_dir = "/home/reakjra/.local/share/omikuji/components"
@@ -23,12 +20,16 @@ layers_dir = "/home/reakjra/.local/share/omikuji/components/layers"
 tools_dir = "/home/reakjra/.local/share/omikuji/components/tools"
 prefixes_dir = "/home/reakjra/.local/share/omikuji/prefixes"
 cache_dir = "/home/reakjra/.local/share/omikuji/cache"
+logs_dir = "/home/reakjra/.local/share/omikuji/cache/logs"
 runtime_dir = "/home/reakjra/.local/share/omikuji/runtime"
 scripts_dir = "/home/reakjra/.local/share/omikuji/scripts"
+saves_dir = "/home/reakjra/.local/share/omikuji/saves"
 desktop_dir = "/home/reakjra/Desktop"
 ```
 
 A leading `~` is expanded to `$HOME` on read (crazy right?).
+
+Answering Yes to the XDG question on first launch seeds `cache_dir` as `~/.cache/omikuji` and `logs_dir` as `~/.local/state/omikuji/logs` instead.
 
 `desktop_dir` is where desktop shortcuts go. It starts as your XDG desktop folder, if somehow you manage to not have any set, `~/Desktop` is used as a fallback.
 
@@ -88,7 +89,7 @@ Optional [SteamGridDB](https://www.steamgriddb.com/profile/preferences/api) API 
 
 ## `app.toml`
 
-UI preferences and app behaviour live in `~/.local/share/omikuji/app.toml`: categories, nav rail, tab visibility, zoom, theme, bandwidth limit, threads, etc. Almost all of it is set through the app, and the file is live-watched, so edits apply without a restart.
+UI preferences and app behaviour live in `app.toml`, next to `settings.toml`: categories, nav rail, tab visibility, zoom, theme, bandwidth limit, threads, etc. Almost all of it is set through the app, and the file is live-watched, so edits apply without a restart.
 
 The only option that isn't in the GUI is this one, makes the fields like the older version. (equals making them ugly)
 

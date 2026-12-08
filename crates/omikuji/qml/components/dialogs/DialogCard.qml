@@ -15,6 +15,7 @@ Item {
 
     property bool shown: false
     property string title: ""
+    property var titleType: Theme.type.title
     property string errorText: ""
     property bool errorAtTop: true
     property real maxWidth: 440
@@ -228,8 +229,8 @@ Item {
                 anchors.rightMargin: headerRightLoader.active ? Theme.space.md : 0
                 text: root.title
                 color: Theme.text
-                font.pixelSize: Theme.type.title.size
-                font.weight: Theme.type.title.weight
+                font.pixelSize: root.titleType.size
+                font.weight: root.titleType.weight
                 wrapMode: Text.Wrap
                 visible: text !== ""
             }

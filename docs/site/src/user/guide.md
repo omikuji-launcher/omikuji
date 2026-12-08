@@ -581,7 +581,7 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 #### Omikuji's own folders
 
-\- `~/.local/share/omikuji/settings.toml`: always at this path, since it's the file that says where every other folder is.
+\- `~/.config/omikuji/`: `settings.toml`, `app.toml`, `defaults.toml` and `components.toml`. `[paths]` can't move this folder since `settings.toml` is the file that says where every other folder is, use the `OMIKUJI_ROOT` env var instead.
 
 \- `library/`: one `.toml` per game.
 
@@ -601,7 +601,7 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 \- `cache/`: stores' libraries, cover art, and `cache/downloads/queue.json` (downloads page entries).
 
-\- `cache/logs/`: omikuji's own log for the last 3 sessions (`omikuji_<date>_<time>.log`, the newest one is the current session), and game logs when saving them to disk is enabled. Game logs are never deleted automatically.
+\- `cache/logs/`: `app/` holds omikuji's own logs (`omikuji_<date>_<time>.log`, the newest one is the current session) and `games/<slug>_<id>/` holds game logs when saving them to disk is enabled. Each folder keeps the newest 3 files by default, set by `Log files kept per game` in Settings > App. Settings > About > Clear logs deletes every log that isn't being written.
 
 #### Runner folders
 

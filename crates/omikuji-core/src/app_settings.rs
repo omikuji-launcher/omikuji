@@ -4,7 +4,7 @@
 // that the user edits and the app reads once at startup. app.toml is the app's own scratch
 // for zoom/tabs/layout/behaviour prefs; app writes, qml reads live through the bridge, no restart needed.
 
-use crate::fs_util::write_atomic;
+use crate::config_root;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -400,26 +400,10 @@ impl Default for ConsoleModeSettings {
     }
 }
 
-fn data_root() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("omikuji")
-}
+const FILE: &str = "app.toml";
 
-// TODO: remove the ui.toml handling after a 1 or 2 releases ig
 pub fn app_settings_path() -> PathBuf {
-    let path = data_root().join("app.toml");
-    let legacy = data_root().join("ui.toml");
-    if path.exists() || !legacy.exists() {
-        return path;
-    }
-    match fs_err::rename(&legacy, &path) {
-        Ok(()) => path,
-        Err(e) => {
-            tracing::warn!("{e} - reading the legacy path");
-            legacy
-        }
-    }
+    config_root::file(FILE)
 }
 
 impl AppSettings {
@@ -505,6 +489,6 @@ impl AppSettings {
                 )
             })
             .map_err(std::io::Error::other)?;
-        write_atomic(&app_settings_path(), body)
+        config_root::write(FILE, body)
     }
 }

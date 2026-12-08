@@ -354,6 +354,7 @@ fn main() {
             "src/bridge/components.rs",
             "src/bridge/migration.rs",
             "src/bridge/ofuda.rs",
+            "src/bridge/paths.rs",
             "src/bridge/saves.rs",
             "src/bridge/scripts.rs",
             "src/bridge/archive_manager.rs",

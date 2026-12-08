@@ -4,6 +4,8 @@ use omikuji_core::fs_watcher::FileWatcher;
 use std::pin::Pin;
 use std::time::{Duration, Instant};
 
+use super::path_qstring;
+
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
@@ -95,7 +97,7 @@ impl qobject::DefaultsBridge {
     }
 
     fn install_dir(&self) -> cxx_qt_lib::QString {
-        cxx_qt_lib::QString::from(&*self.data.install_dir().to_string_lossy())
+        path_qstring(&self.data.install_dir())
     }
 
     fn set_keys_json(&self) -> cxx_qt_lib::QString {

@@ -15,6 +15,7 @@ use omikuji_core::template_vars::TemplateVars;
 use omikuji_core::wine_tools::{self, RunTarget, WineTool};
 use omikuji_core::{anyhow, game_logs, launch, log_files, notifications, runners, updates};
 
+use crate::bridge::path_qstring;
 use crate::inhibit;
 
 impl super::qobject::GameModel {
@@ -326,7 +327,7 @@ impl super::qobject::GameModel {
             }
         };
         match fs_err::write(&file, body) {
-            Ok(_) => QString::from(file.to_string_lossy().as_ref()),
+            Ok(_) => path_qstring(&file),
             Err(e) => {
                 tracing::error!("{e}");
                 QString::from("")

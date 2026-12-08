@@ -36,7 +36,6 @@ ApplicationWindow {
     AppSettingsBridge {
         id: appSettings
         Component.onCompleted: {
-            initWatcher()
             Theme.bindSettings(appSettings)
             Theme.uiScale = Qt.binding(() => root.uiScale)
         }
@@ -247,10 +246,7 @@ ApplicationWindow {
         }
     }
 
-    DefaultsBridge {
-        id: defaultsBridge
-        Component.onCompleted: initWatcher()
-    }
+    DefaultsBridge { id: defaultsBridge }
 
     ComponentsBridge { id: componentsBridge }
 
@@ -262,6 +258,7 @@ ApplicationWindow {
     ScriptsBridge { id: scriptsBridge }
 
     MigrationBridge { id: migrationBridge }
+    PathsBridge { id: pathsBridge }
 
     property var archiveActiveInstalls: ({})
 
@@ -397,20 +394,32 @@ ApplicationWindow {
         repeat: false
         running: true
         onTriggered: {
-            let raw = gameModel.changelog_pending()
-            let payload = null
-            if (raw && raw.length > 0) {
-                try { payload = JSON.parse(raw) } catch (e) { payload = null }
-            }
-            if (payload && payload.body && payload.body.length > 0) {
-                changelogDialog.show(payload)
-            } else {
-                gameModel.mark_changelog_seen()
-            }
+            if (pathsBridge.legacyRootPending()) configRootNotice.open()
+            else root.rootReady()
+        }
+    }
 
-            if (!appSettings.welcomeSeen) {
-                welcomeDialog.show()
-            }
+    function rootReady() {
+        appSettings.initWatcher()
+        defaultsBridge.initWatcher()
+        if (pathsBridge.seededThisRun()) xdgPathsDialog.show(null)
+        else continueStartup()
+    }
+
+    function continueStartup() {
+        let raw = gameModel.changelog_pending()
+        let payload = null
+        if (raw && raw.length > 0) {
+            try { payload = JSON.parse(raw) } catch (e) { payload = null }
+        }
+        if (payload && payload.body && payload.body.length > 0) {
+            changelogDialog.show(payload)
+        } else {
+            gameModel.mark_changelog_seen()
+        }
+
+        if (!appSettings.welcomeSeen) {
+            welcomeDialog.show()
         }
     }
 
@@ -1129,6 +1138,36 @@ property real cardZoom: appSettings.cardZoom
         cancelText: qsTr("Not now")
         onConfirmed: migrationBridge.runSchema()
         Component.onCompleted: if (!migrationBridge.pending() && migrationBridge.schemaPending() > 0) show(null)
+    }
+
+    ConfigRootNoticeDialog {
+        id: configRootNotice
+        anchors.fill: parent
+        bridge: pathsBridge
+        onUnderstood: {
+            pathsBridge.adoptRoot()
+            root.rootReady()
+        }
+    }
+
+    ConfirmDialog {
+        id: xdgPathsDialog
+        anchors.fill: parent
+        title: qsTr("Use XDG folders?")
+        maxWidth: 520
+        message: qsTr("Do you want Omikuji to use XDG compliant paths? Otherwise the cache and logs stay under %1.").arg(pathsBridge.dataDir())
+        confirmText: qsTr("Yes")
+        cancelText: qsTr("No")
+        onConfirmed: {
+            const err = pathsBridge.useXdgPaths()
+            if (err === "") {
+                pathsBridge.restartApp()
+                return
+            }
+            toastManager.show("error", qsTr("Couldn't save the folder layout"), err)
+            root.continueStartup()
+        }
+        onCancelled: root.continueStartup()
     }
 
     PrefixDetailDialog {

@@ -12,6 +12,8 @@ use std::path::PathBuf;
 use std::pin::Pin;
 use std::thread;
 
+use super::path_qstring;
+
 #[cxx_qt::bridge]
 pub mod qobject {
     unsafe extern "C++" {
@@ -673,7 +675,7 @@ impl qobject::ArchiveManagerBridge {
         };
         let path = runners::source_root(&src).join(name.to_string());
         if path.is_dir() {
-            QString::from(&path.to_string_lossy().into_owned())
+            path_qstring(&path)
         } else {
             QString::from("")
         }

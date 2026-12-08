@@ -11,7 +11,7 @@ use omikuji_core::downloads::{self, DownloadEntry, DownloadEvent, DownloadKind, 
 use omikuji_core::gacha::{manifest as gm, strategies};
 use omikuji_core::store::nile;
 
-use super::csv_ids;
+use super::{csv_ids, path_qstring};
 use crate::notify;
 
 include!(concat!(env!("OUT_DIR"), "/download_model_bridge.rs"));
@@ -287,7 +287,7 @@ impl qobject::DownloadModel {
                         &QString::from(&source),
                         &QString::from(&app_id),
                         &QString::from(&display_name),
-                        &QString::from(&install_path.to_string_lossy().to_string()),
+                        &path_qstring(&install_path),
                         &QString::from(&prefix_str),
                         &QString::from(&runner_version),
                         &QString::from(
