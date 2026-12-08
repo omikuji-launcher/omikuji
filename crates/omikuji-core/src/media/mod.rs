@@ -11,6 +11,10 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+mod sources;
+
+pub use sources::live as icon_source;
+
 #[derive(Debug, Clone)]
 pub enum MediaType {
     Banner,
@@ -197,6 +201,7 @@ pub fn commit_pending(game_id: &str) {
             }
         }
     }
+    sources::commit(game_id);
 }
 
 pub fn has_pending(game_id: &str) -> bool {
@@ -209,6 +214,7 @@ pub fn discard_pending(game_id: &str) {
     for media_type in ALL_TYPES {
         let _ = fs::remove_file(media_path_in(MediaSlot::Pending, game_id, &media_type));
     }
+    sources::discard(game_id);
 }
 
 pub fn resolve_image(game_id: &str, manual_override: &str, media_type: &MediaType) -> String {
@@ -280,7 +286,7 @@ where
         };
         tracing::debug!("sgdb {} -> {}", endpoint, url);
         let dest = media_path_in(slot, game_id, &media_type);
-        match download_blocking(&url, &dest) {
+        match download_into(slot, game_id, &media_type, &url) {
             Ok(n) => {
                 tracing::debug!("sgdb {} wrote {} bytes -> {}", endpoint, n, dest.display());
                 match media_type {
@@ -423,7 +429,12 @@ pub fn download_into(
     url: &str,
 ) -> Result<usize> {
     fs::create_dir_all(cache_dir()).context("creating media cache dir")?;
-    download_blocking(url, &media_path_in(slot, game_id, media_type))
+    let written = download_blocking(url, &media_path_in(slot, game_id, media_type))?;
+    if let MediaType::Icon = media_type {
+        let web_safe = !url.ends_with(".ico");
+        sources::set(slot, game_id, web_safe.then_some(url));
+    }
+    Ok(written)
 }
 
 #[derive(Debug, Default)]
@@ -457,7 +468,7 @@ where
     for (media_type, url) in tasks {
         let dest = media_path_in(slot, appid, &media_type);
 
-        match download_blocking(&url, &dest) {
+        match download_into(slot, appid, &media_type, &url) {
             Ok(_) => {
                 match media_type {
                     MediaType::Banner => result.banner = Some(dest),
@@ -488,6 +499,7 @@ pub fn remove_cached_media(game_id: &str) {
             }
         }
     }
+    sources::forget(game_id);
 }
 
 pub fn copy_cached_media(from_id: &str, to_id: &str) {
@@ -499,10 +511,9 @@ pub fn copy_cached_media(from_id: &str, to_id: &str) {
             tracing::warn!("failed to copy cached {}: {e}", media_type.suffix());
         }
     }
+    sources::copy(from_id, to_id);
 }
 
-// in-flight guard: store apis can hand the same image to multiple siblings
-// during a refresh, so only one outstanding fetch per key
 pub fn fetch_cached_image(cache_path: &std::path::Path, url: &str, key: String) -> Option<String> {
     static INFLIGHT: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 

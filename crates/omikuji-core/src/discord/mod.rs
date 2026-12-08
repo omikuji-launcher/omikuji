@@ -93,6 +93,14 @@ fn clear_activity_inner() -> Result<()> {
 }
 
 fn image_url_for(game: &Game) -> Option<String> {
+    let manual = game.metadata.icon.trim();
+    if manual.starts_with("https://") || manual.starts_with("http://") {
+        return Some(manual.to_string());
+    }
+    media::icon_source(&game.metadata.id).or_else(|| searched_icon_url(game))
+}
+
+fn searched_icon_url(game: &Game) -> Option<String> {
     let key = game.slug();
 
     {
