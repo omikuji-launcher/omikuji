@@ -23,12 +23,19 @@ pub struct Settings {
     pub components: ComponentsSettings,
     pub steam: SteamSettings,
     pub media: MediaSettings,
+    pub github: GithubSettings,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct MediaSettings {
     pub sgdb_api_key: String,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
+#[serde(default)]
+pub struct GithubSettings {
+    pub token: String,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

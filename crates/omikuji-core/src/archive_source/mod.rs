@@ -13,7 +13,7 @@ use crate::archive::{self, ArchiveKind};
 use crate::components_config::{ArchiveSource, SourceCategory};
 use crate::event_queue::EventQueue;
 use crate::fs_util::write_atomic;
-use crate::http::{self, ResponseExt};
+use crate::http::{self, GITHUB_API_HOST, ResponseExt};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReleaseInfo {
@@ -34,7 +34,6 @@ pub struct AssetInfo {
 }
 
 const GITHUB_HOST: &str = "github.com";
-const GITHUB_API_HOST: &str = "api.github.com";
 const GITHUB_API_PREFIX: &[&str] = &["repos"];
 const FORGE_API_PREFIX: &[&str] = &["api", "v1", "repos"];
 
@@ -194,10 +193,8 @@ async fn fetch_release_page(
     per_page: usize,
     page: usize,
 ) -> Result<Vec<serde_json::Value>> {
-    let resp = http::client()
-        .get(api_url)
+    let resp = http::forge_api_get(api_url)
         .query(&[("per_page", per_page), ("page", page)])
-        .header("Accept", "application/vnd.github+json")
         .send()
         .await?
         .check()?;

@@ -1,13 +1,15 @@
+use crate::settings;
 use anyhow::Result;
 use chrono::{DateTime, Local};
 use futures_util::StreamExt;
-use reqwest::header::HeaderMap;
-use reqwest::{Response, StatusCode, Url, blocking};
+use reqwest::header::{ACCEPT, HeaderMap};
+use reqwest::{RequestBuilder, Response, StatusCode, Url, blocking};
 use std::fmt;
 use std::sync::LazyLock;
 use std::time::Duration;
 
 pub const USER_AGENT: &str = concat!("omikuji/", env!("CARGO_PKG_VERSION"));
+pub const GITHUB_API_HOST: &str = "api.github.com";
 
 #[derive(Debug)]
 pub enum HttpError {
@@ -97,6 +99,19 @@ static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
 
 pub fn client() -> &'static reqwest::Client {
     &CLIENT
+}
+
+pub fn forge_api_get(url: &str) -> RequestBuilder {
+    let request = client()
+        .get(url)
+        .header(ACCEPT, "application/vnd.github+json");
+    let token = settings::get().github.token.trim();
+    let is_github = Url::parse(url).is_ok_and(|u| u.host_str() == Some(GITHUB_API_HOST));
+    if is_github && !token.is_empty() {
+        request.bearer_auth(token)
+    } else {
+        request
+    }
 }
 
 pub async fn with_retries<T, F, Fut>(attempts: u32, mut op: F) -> Result<T>

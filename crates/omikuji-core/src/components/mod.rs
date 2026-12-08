@@ -176,12 +176,7 @@ struct GhAsset {
 }
 
 async fn fetch_latest_release(api_url: &str) -> Result<GhRelease> {
-    let resp = http::client()
-        .get(api_url)
-        .header("Accept", "application/vnd.github+json")
-        .send()
-        .await?
-        .check()?;
+    let resp = http::forge_api_get(api_url).send().await?.check()?;
     Ok(resp.json().await?)
 }
 
