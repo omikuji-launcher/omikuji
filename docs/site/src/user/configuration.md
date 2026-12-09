@@ -156,6 +156,14 @@ desc = ""
 asset_priority = []
 require_asset_match = false
 
+[[runners]]
+name = "Wine-Staging"
+kind = "wine"
+api_url = "https://api.github.com/repos/Kron4ek/Wine-Builds/releases"
+desc = ""
+asset_priority = ["staging-amd64-wow64.tar"]
+require_asset_match = true
+
 [[layers]]
 name = "DXVK"
 kind = "dxvk"

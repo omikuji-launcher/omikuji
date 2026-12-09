@@ -728,4 +728,4 @@ For Epic Games, GOG and Amazon Games, no. But you can install as many copies as 
 
 ### Can I use omikuji for regular apps instead of games?
 
-Yes. Add the app the same way as a game and assign it a custom category. There is no separate "Apps" section, so it will also appear under All Games.
+Yes. Add the app the same way as a game and assign it a custom category. There is no separate "Apps" section, so it will also appear under All Games. For apps, `Wine-Staging` is usually a better runner than a Proton one, since Proton carries fixes meant for games (i think. maybe. i dont know to be fair i just read it is better).

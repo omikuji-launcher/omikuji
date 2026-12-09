@@ -95,6 +95,12 @@ pub fn default_runners() -> Vec<ArchiveSource> {
             "wine",
             "https://api.github.com/repos/NelloKudo/spritz-wine/releases",
         ),
+        src(
+            "Wine-Staging",
+            "wine",
+            "https://api.github.com/repos/Kron4ek/Wine-Builds/releases",
+        )
+        .requiring_asset("staging-amd64-wow64.tar"),
     ]
 }
 
