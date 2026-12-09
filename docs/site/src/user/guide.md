@@ -163,6 +163,8 @@ From the page you can see the net speed, the disk usage, and the progress of the
 
 Per-game settings open from the library: right-click a game and click `Configure`, or use the gear button on the bottom floating bar. Changes are staged until you hit Save or Save & Play.
 
+The `Game Info` tab has a `Playtime` field to edit the game's playtime by hand. It's locked for Steam games when a Steam Web API key is set, since the playtime comes from Steam.
+
 ### Runner type
 
 On the Game Info tab, the runner type decides how the game launches:
@@ -370,6 +372,8 @@ Here's a little explanation of the settings tabs.
 
 \- **App Settings**: General settings for the app. Mainly behavior. Such as tray toggle, Legendary / GOG threads, Bandwidth limits, update checks, and more.
 
+> The `API Keys` section writes to `settings.toml` so they apply after a restart.
+
 \- **Interface**: This one for whatever is mainly the visual interface of the app. Language, zoom, card settings, icons, highlight logs (and rules), stores and library tabs toggle/drag.
 
 \- **Defaults**: Defaults for games. These will seed the games you'll create in the library. It applies automatically for installed games, while, if you add them manually, they'll seed the fields automatically but you can still change them before creating the entry of the game. You can also use the top right button, `apply to existing`, to apply the defaults to all the games in the library (it has various checkboxes to decide which categories of options to apply to the games in the library).
@@ -382,13 +386,13 @@ Here's a little explanation of the settings tabs.
 
 ![Template Literals](ss/template_literals.png)
 
-\- **Components**: Here you can manage your layers (`dxvk`, `vkd3d`), runners (`Wine-Spritz`, `Proton-GE`, `Proton-Cachyos`, etc.) and runtime (`umu-run`, `legendary`, `gogdl`, `nile`, `noisette`, etc.) components. You can add sources for layers and runners from the `Add Source` button. Manage the already existing ones from the `Manage` button on each item (changing values, installing from Git releases, etc.). Runtime has a 'Check for Updates' button that checks if there's an update available for any of the runtime components. Also you can reinstall them or delete them with the `x` button on the right. The `Add Source` dialog is explained in [Adding a component source](#adding-a-component-source) below.
+\- **Components**: Here you can manage your layers (`dxvk`, `vkd3d`), runners (`Wine-Spritz`, `Proton-GE`, `Proton-Cachyos`, etc.) and runtime (`umu-run`, `legendary`, `gogdl`, `nile`, `noisette`, etc.) components. You can add sources for layers and runners from the `Add Source` button. Manage the already existing ones from the `Manage` button on each item (changing values, installing from Git releases, etc.). Runtime has a 'Check for Updates' button that checks if there's an update available for any of the runtime components. Also you can reinstall them or delete them with the `x` button on the right. The `Add Source` dialog is explained in [Adding a component source](#adding-a-component-source) below. `Manage found runners` and `Manage found layers` list the runners and layers on disk from any source, grouped by the folder they were found in. You can delete them from there with the `x` button and found runners also have the Steam button, explained in [Move / Symlink to Steam](#move--symlink-to-steam-compatibilitytoolsd).
 
 \- **Ofuda**: Essentially a prefix manager. Here it shows all your prefixes (in omikuji's `prefixes_path` *and* any prefix used by a game in the library). You can check their sizes, how many games use each prefix (`orphan` if no game uses it anymore). You can also manage them with the `Manage` button. It will open a dialog with some information about the prefix and some actions, such as `delete prefix` and basic `winetools` commands (`winecfg`, `winetricks`, `run wine command`, `kill wineserver`, etc.). It will also tell you precisely which games use the prefix. There's also a `new prefix` button on the top right of the page. It'll open a dialog to create a new prefix with a `Name` field, `Runner` and `Set` dropdowns. The `Set` is essentially `Game` or `Application` (they just install a bunch of stuff in the prefix). The `Manage` dialog also has a `Saves` action, and once `noisette` is installed a `Native` section shows up at the top of the page with a `Home` row for the saves of native Linux games. Both are explained in [Save backups](#save-backups).
 
 \- **Theme**: Here you can change the theme of the application. There's a `follow system` toggle for colors, if enabled it will use `KDEPlasmaPlatformTheme6.so` to follow the system theme. If off, you can change the `Window background`, `content surface`, `accent`, `accent text`, `text`, `error`, `success`, `warning` colors. Also a Font section, same follow system toggle, a font family picker (needs restart) and font sizes dialog that has `display`, `headline`, `title`, `subtitle`, `body`, `label`, `caption`, and `micro` spinboxes (also a `reset all` button). At the bottom there's a `Corner radius` section that lets you manage various rounding spinboxes.
 
-\- **About**: Information about the application, including version, license and various links. Also your system information that you can copy paste for opening an issue.
+\- **About**: Information about the application, including version, license and various links. Also your system information that you can copy paste for opening an issue. Also a current session log button and a clear all logs one.
 
 ### Adding a component source
 

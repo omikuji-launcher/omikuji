@@ -86,6 +86,17 @@ sgdb_api_key = ""
 
 Optional [SteamGridDB](https://www.steamgriddb.com/profile/preferences/api) API key used to fetch covers, banners and icons. If empty it uses the built-in key.
 
+### `[github]`
+
+```toml
+[github]
+token = ""
+```
+
+Optional GitHub [personal access token](https://github.com/settings/tokens) (pat pat~). Without one, GitHub allows 60 API requests an hour, which update checks can run out of (if you like, spam open the app 60 times or something). With one the limit is 5000.
+
+The Steam, SteamGridDB and GitHub keys can also be set from `Settings -> App -> API keys`.
+
 
 ## `app.toml`
 
