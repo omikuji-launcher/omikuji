@@ -283,7 +283,7 @@ fn main() {
         .json_accessor("template_vars", "BTreeMap<String, String>", "template_vars", "template_vars_changed")
         .json_accessor("tours_done", "Vec<String>", "state.tours_done", "tours_done_changed")
         .raw_field_persisted("color_overrides", "BTreeMap<String, String>", "s.theme.colors.clone()", "s.theme.colors = self.color_overrides.clone();")
-        .raw_field("watcher", "Option<FileWatcher>", "None")
+        .raw_field("watchers", "Vec<FileWatcher>", "Vec::new()")
         .raw_field("suppress_reload_until", "Option<Instant>", "None")
         .custom_invokable("initWatcher", "fn init_watcher(self: Pin<&mut AppSettingsBridge>);")
         .custom_invokable("availableIconsJson", "fn available_icons_json(self: &AppSettingsBridge) -> QString;")

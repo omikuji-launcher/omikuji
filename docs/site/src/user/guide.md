@@ -585,7 +585,7 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 #### Omikuji's own folders
 
-\- `~/.config/omikuji/`: `settings.toml`, `app.toml`, `defaults.toml` and `components.toml`. `[paths]` can't move this folder since `settings.toml` is the file that says where every other folder is, use the `OMIKUJI_ROOT` env var instead.
+\- `~/.config/omikuji/`: `settings.toml`, `app.toml`, `theme.toml`, `defaults.toml` and `components.toml`. `[paths]` can't move this folder since `settings.toml` is the file that says where every other folder is, use the `OMIKUJI_ROOT` env var instead.
 
 \- `library/`: one `.toml` per game.
 

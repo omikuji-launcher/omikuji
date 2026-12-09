@@ -17,7 +17,10 @@ pub struct AppSettings {
     pub legacy_last_seen_changelog: String,
     pub library: LibrarySettings,
     pub display: DisplaySettings,
+    #[serde(skip)]
     pub theme: ThemeSettings,
+    #[serde(default, rename = "theme", skip_serializing)]
+    legacy_theme: Option<ThemeSettings>,
     pub nav: NavSettings,
     pub tabs: TabsSettings,
     #[serde(default)]
@@ -55,6 +58,7 @@ impl Default for AppSettings {
             library: LibrarySettings::default(),
             display: DisplaySettings::default(),
             theme: ThemeSettings::default(),
+            legacy_theme: None,
             nav: NavSettings::default(),
             tabs: TabsSettings::default(),
             console_mode: ConsoleModeSettings::default(),
@@ -401,43 +405,78 @@ impl Default for ConsoleModeSettings {
 }
 
 const FILE: &str = "app.toml";
+const THEME_FILE: &str = "theme.toml";
 
 pub fn app_settings_path() -> PathBuf {
     config_root::file(FILE)
 }
 
+pub fn theme_settings_path() -> PathBuf {
+    config_root::file(THEME_FILE)
+}
+
+impl ThemeSettings {
+    fn read() -> Option<Self> {
+        let path = theme_settings_path();
+        if !path.exists() {
+            return None;
+        }
+        let body = fs_err::read_to_string(&path)
+            .inspect_err(|e| tracing::warn!("{e} - using the default theme"))
+            .ok()?;
+        toml::from_str(&body)
+            .inspect_err(|e| {
+                tracing::warn!(
+                    "couldn't parse {}: {e} - using the default theme",
+                    path.display()
+                )
+            })
+            .ok()
+    }
+
+    fn save(&self) -> std::io::Result<()> {
+        let body = toml::to_string_pretty(self).map_err(std::io::Error::other)?;
+        if fs_err::read_to_string(theme_settings_path()).is_ok_and(|on_disk| on_disk == body) {
+            return Ok(());
+        }
+        config_root::write(THEME_FILE, body)
+    }
+}
+
 impl AppSettings {
     pub fn load() -> Self {
+        let (mut settings, needs_save) = Self::read_file();
+        let legacy_theme = settings.legacy_theme.take();
+        let theme_moved = legacy_theme.is_some();
+        settings.theme = ThemeSettings::read().or(legacy_theme).unwrap_or_default();
+        if (needs_save || theme_moved)
+            && let Err(e) = settings.save()
+        {
+            tracing::warn!("couldn't save settings: {e} - running in-memory only");
+        }
+        settings
+    }
+
+    fn read_file() -> (Self, bool) {
         let path = app_settings_path();
         if !path.exists() {
-            let defaults = Self::default();
-            if let Err(e) = defaults.save() {
-                tracing::warn!(
-                    "couldn't write defaults to {}: {} - running in-memory only",
-                    path.display(),
-                    e
-                );
-            }
-            return defaults;
+            return (Self::default(), true);
         }
-
         match fs_err::read_to_string(&path) {
             Ok(body) => match toml::from_str::<AppSettings>(&body) {
                 Ok(mut settings) => {
                     let moved = settings.migrate_legacy_app_state();
-                    if settings.migrate_category_auto_names() || moved {
-                        let _ = settings.save();
-                    }
-                    settings
+                    let named = settings.migrate_category_auto_names();
+                    (settings, moved || named)
                 }
                 Err(e) => {
                     tracing::warn!("couldn't parse {}: {} - using defaults", path.display(), e);
-                    Self::default()
+                    (Self::default(), false)
                 }
             },
             Err(e) => {
                 tracing::warn!("{e} - using defaults");
-                Self::default()
+                (Self::default(), false)
             }
         }
     }
@@ -481,6 +520,7 @@ impl AppSettings {
 
     // atomic write (tmp + rename) so a crash mid-save cant leave a half-written file (hopefully)
     pub fn save(&self) -> std::io::Result<()> {
+        self.theme.save()?;
         let body = toml::to_string_pretty(self)
             .map(|s| {
                 s.replace(

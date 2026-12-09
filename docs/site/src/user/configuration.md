@@ -1,6 +1,6 @@
 # Configuration files
 
-Main config lives at `~/.config/omikuji/settings.toml`, next to `app.toml`, `defaults.toml` and `components.toml`. Set the `OMIKUJI_ROOT` environment variable to keep all four in another folder, for example `OMIKUJI_ROOT=~/.local/share/omikuji` for the folder older versions used. Edit it and restart to apply (`app.toml` and the others are live-watched).
+Main config lives at `~/.config/omikuji/settings.toml`, next to `app.toml`, `theme.toml`, `defaults.toml` and `components.toml`. Set the `OMIKUJI_ROOT` environment variable to keep all five in another folder, for example `OMIKUJI_ROOT=~/.local/share/omikuji` for the folder older versions used. Edit it and restart to apply (`app.toml` and the others are live-watched).
 
 Most sections rarely need touching. However older installs may be missing some keys added in later versions. The app fallbacks internally, but if you need to override one that misses in your `settings.toml` just check down here.
 
@@ -100,12 +100,15 @@ The Steam, SteamGridDB and GitHub keys can also be set from `Settings -> App -> 
 
 ## `app.toml`
 
-UI preferences and app behaviour live in `app.toml`, next to `settings.toml`: categories, nav rail, tab visibility, zoom, theme, bandwidth limit, threads, etc. Almost all of it is set through the app, and the file is live-watched, so edits apply without a restart.
+UI preferences and app behaviour live in `app.toml`, next to `settings.toml`: categories, nav rail, tab visibility, zoom, bandwidth limit, threads, etc. Almost all of it is set through the app, and the file is live-watched, so edits apply without a restart.
+
+## `theme.toml`
+
+Colors, fonts, radii and the system color/font toggles.
 
 The only option that isn't in the GUI is this one, makes the fields like the older version. (equals making them ugly)
 
 ```toml
-[theme]
 fill_fields = true
 ```
 
