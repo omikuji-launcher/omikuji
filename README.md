@@ -31,7 +31,7 @@ A QtQuick based games/apps launcher for Linux. Built 'cause I couldn't bear havi
 | <img src="docs/screenshots/settings_page_interface.png"/> | <img src="docs/screenshots/settings_page_components.png"/> |
 | Omikuji Spirit                               | Omikuji Draw                                       |
 | <img src="docs/screenshots/omikuji_spirit.png"/> | <img src="docs/screenshots/omikuji_draw.png"/> |
-| Console Mode (Aurora background)                 | Console Mode (Sakura background)   
+| Console Mode (Carousel)                          | Console Mode (Store)                                      |
 | <img src="docs/screenshots/console_mode_1.png"/> | <img src="docs/screenshots/console_mode_2.png"/> |
 
 
