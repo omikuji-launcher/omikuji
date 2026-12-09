@@ -13,6 +13,29 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.23.0
+
+Added:
+- Playtime editor in game settings
+- Manage found layers dialog in Settings > Components
+- Clear logs button in Settings > About
+- API keys section in Settings > App (SteamGridDB, Steam Web API, GitHub token)
+- Wine-Staging built-in runner source
+- OMIKUJI_ROOT env var for root config files
+- First-run dialog qeustion to use XDG paths
+- Keep downloads queue order
+
+
+Changed:
+- Moved config files to ~/.config/omikuji by default
+- Overhauled console mode
+- use game's icon art for Discord RPC 
+- Query base game sizes for Epic/GOG (also recalc on DLC selection)
+
+Fixes:
+- Fall back on store art when a game has none for updates
+- Expand template literals for key-value tables on copy-for-steam
+
 ## 0.22.0
 
 Added:

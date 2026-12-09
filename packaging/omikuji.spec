@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.22.0
+Version:        0.23.0
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -54,6 +54,22 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Wed Dec 09 2026 reakjra <reakjra@proton.me> - 0.23.0-1
+- Playtime editor in game settings
+- Manage found layers dialog in Settings > Components
+- Clear logs button in Settings > About
+- API keys section in Settings > App (SteamGridDB, Steam Web API, GitHub token)
+- Wine-Staging built-in runner source
+- OMIKUJI_ROOT env var for root config files
+- First-run dialog qeustion to use XDG paths
+- Keep downloads queue order
+- Moved config files to ~/.config/omikuji by default
+- Overhauled console mode
+- use game's icon art for Discord RPC
+- Query base game sizes for Epic/GOG (also recalc on DLC selection)
+- Fixed fall back on store art when a game has none for updates
+- Fixed expand template literals for key-value tables on copy-for-steam
+
 * Tue Dec 01 2026 reakjra <reakjra@proton.me> - 0.22.0-1
 - Games save files backups for prefixes and native games (noisette)
 - Multiple cards selection (and drag) in library

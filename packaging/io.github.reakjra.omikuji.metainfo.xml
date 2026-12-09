@@ -24,6 +24,26 @@
     </p>
   </description>
   <releases>
+    <release version="0.23.0" date="2026-12-09">
+      <description>
+        <ul>
+          <li>Playtime editor in game settings</li>
+          <li>Manage found layers dialog in Settings &gt; Components</li>
+          <li>Clear logs button in Settings &gt; About</li>
+          <li>API keys section in Settings &gt; App (SteamGridDB, Steam Web API, GitHub token)</li>
+          <li>Wine-Staging built-in runner source</li>
+          <li>OMIKUJI_ROOT env var for root config files</li>
+          <li>First-run dialog qeustion to use XDG paths</li>
+          <li>Keep downloads queue order</li>
+          <li>Moved config files to ~/.config/omikuji by default</li>
+          <li>Overhauled console mode</li>
+          <li>use game's icon art for Discord RPC</li>
+          <li>Query base game sizes for Epic/GOG (also recalc on DLC selection)</li>
+          <li>Fixed fall back on store art when a game has none for updates</li>
+          <li>Fixed expand template literals for key-value tables on copy-for-steam</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.22.0" date="2026-12-01">
       <description>
         <ul>
