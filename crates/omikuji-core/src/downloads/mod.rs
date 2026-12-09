@@ -109,6 +109,10 @@ impl DownloadKind {
         !matches!(self, Self::PreDownload { .. })
     }
 
+    pub fn creates_install(&self) -> bool {
+        matches!(self, Self::Install | Self::ImportExisting)
+    }
+
     pub fn label(&self) -> &'static str {
         match self {
             Self::Install => "install",
@@ -196,18 +200,7 @@ pub enum DownloadEvent {
         bytes_total: u64,
         speed_bps: u64,
     },
-    Completed {
-        id: String,
-        source: String,
-        app_id: String,
-        display_name: String,
-        install_path: PathBuf,
-        prefix_path: Option<PathBuf>,
-        runner_version: String,
-        dlcs: Vec<String>,
-        options: Vec<String>,
-        packs: Vec<String>,
-    },
+    Completed(Box<DownloadEntry>),
     Failed(String, String),
     Removed(String),
     Renamed(String, String),
@@ -914,18 +907,9 @@ fn complete(entry: &DownloadEntry) {
         e.status = DownloadStatus::Completed;
         e.progress = 100.0;
     }
-    inner.events.push_back(DownloadEvent::Completed {
-        id: entry.id.clone(),
-        source: entry.source.clone(),
-        app_id: entry.app_id.clone(),
-        display_name: entry.display_name.clone(),
-        install_path: entry.install_path.clone(),
-        prefix_path: entry.prefix_path.clone(),
-        runner_version: entry.runner_version.clone(),
-        dlcs: entry.dlcs.clone(),
-        options: entry.options.clone(),
-        packs: entry.packs.clone(),
-    });
+    inner
+        .events
+        .push_back(DownloadEvent::Completed(Box::new(entry.clone())));
     save_queue(&inner.entries);
     drop(inner);
     finish_bar(&entry.id, &entry.display_name, "done");

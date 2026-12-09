@@ -46,7 +46,7 @@ Item {
 
     Connections {
         target: ctrl.downloadModel
-        function onDownload_completed(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs, optionsCsv, packsCsv) {
+        function onInstall_created(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs, optionsCsv, packsCsv) {
             if (!ctrl.gameModel) return
             if (["hoyo", "endfield", "kuro", "yostar"].indexOf(source) === -1) return
             let raw = ctrl.gameModel.gacha_manifest_for_app_id(appId)

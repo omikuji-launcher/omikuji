@@ -257,45 +257,42 @@ impl qobject::DownloadModel {
                         self.as_mut().notify_row_changed(idx as i32);
                     }
                 }
-                DownloadEvent::Completed {
-                    id,
-                    source,
-                    app_id,
-                    display_name,
-                    install_path,
-                    prefix_path,
-                    runner_version,
-                    dlcs,
-                    options,
-                    packs,
-                } => {
-                    if let Some(idx) = self.entries.iter().position(|e| e.id == id) {
+                DownloadEvent::Completed(done) => {
+                    if let Some(idx) = self.entries.iter().position(|e| e.id == done.id) {
                         let entry = &mut self.as_mut().rust_mut().get_mut().entries[idx];
                         entry.status = DownloadStatus::Completed;
                         entry.progress = 100.0;
                         self.as_mut().notify_row_changed(idx as i32);
                     }
                     if AppSettings::load().behavior.notify_on_download_complete {
-                        notify::send(&display_name, "Download finished");
+                        notify::send(&done.display_name, "Download finished");
                     }
-                    let prefix_str = prefix_path
-                        .as_ref()
-                        .map(|p| p.to_string_lossy().to_string())
+                    let id = QString::from(&done.id);
+                    let source = QString::from(&done.source);
+                    let app_id = QString::from(&done.app_id);
+                    let name = QString::from(&done.display_name);
+                    let path = path_qstring(&done.install_path);
+                    let prefix = done
+                        .prefix_path
+                        .as_deref()
+                        .map(path_qstring)
                         .unwrap_or_default();
-                    self.as_mut().download_completed(
-                        &QString::from(&id),
-                        &QString::from(&source),
-                        &QString::from(&app_id),
-                        &QString::from(&display_name),
-                        &path_qstring(&install_path),
-                        &QString::from(&prefix_str),
-                        &QString::from(&runner_version),
-                        &QString::from(
-                            &serde_json::to_string(&dlcs).unwrap_or_else(|_| "[]".to_string()),
-                        ),
-                        &QString::from(&options.join(",")),
-                        &QString::from(&packs.join(",")),
+                    let runner = QString::from(&done.runner_version);
+                    let dlcs = QString::from(
+                        &serde_json::to_string(&done.dlcs).unwrap_or_else(|_| "[]".to_string()),
                     );
+                    let options = QString::from(&done.options.join(","));
+                    let packs = QString::from(&done.packs.join(","));
+                    self.as_mut().download_completed(
+                        &id, &source, &app_id, &name, &path, &prefix, &runner, &dlcs, &options,
+                        &packs,
+                    );
+                    if done.kind.creates_install() {
+                        self.as_mut().install_created(
+                            &id, &source, &app_id, &name, &path, &prefix, &runner, &dlcs, &options,
+                            &packs,
+                        );
+                    }
                 }
                 DownloadEvent::Failed(id, err) => {
                     if let Some(idx) = self.entries.iter().position(|e| e.id == id) {

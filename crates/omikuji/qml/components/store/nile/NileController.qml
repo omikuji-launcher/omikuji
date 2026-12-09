@@ -56,7 +56,7 @@ Item {
     Connections {
         target: ctrl.downloadModel
         function onState_changed() { ctrl.syncDownloads() }
-        function onDownload_completed(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs) {
+        function onInstall_created(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs) {
             if (source !== "nile" || !ctrl.gameModel) return
             let newId = ctrl.gameModel.nile_import_after_install(appId, displayName, prefixPath, runnerVersion)
             if (newId && newId.length > 0 && ctrl.nileModel) ctrl.nileModel.refresh()
