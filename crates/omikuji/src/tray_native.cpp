@@ -101,8 +101,7 @@ extern "C" void omikuji_tray_set_icon(const char* path) {
 extern "C" void omikuji_tray_set_enabled(bool enabled) {
     if (enabled) {
         if (!QSystemTrayIcon::isSystemTrayAvailable()) {
-            qWarning("[tray] system tray not available on this desktop");
-            return;
+            qWarning("[tray] no system tray available yet");
         }
         ensure_tray_created();
         s_tray->show();

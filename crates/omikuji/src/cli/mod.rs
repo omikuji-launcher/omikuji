@@ -24,6 +24,8 @@ pub struct Cli {
         help = "Windows executable or URI to open via a wine runner + prefix picker"
     )]
     pub file: Option<String>,
+    #[arg(long, conflicts_with = "file", help = "Start hidden in the tray")]
+    pub silent: bool,
 }
 
 #[derive(Subcommand)]
@@ -45,7 +47,7 @@ pub enum Cmd {
 
 pub enum CliAction {
     Exit(i32),
-    Gui,
+    Gui { silent: bool },
     RunExe(String),
 }
 
@@ -57,18 +59,18 @@ pub fn dispatch() -> CliAction {
             let handle = std::thread::spawn(move || run_game(&target, notify_gui));
             match handle.join().unwrap_or(1) {
                 0 => CliAction::Exit(0),
-                _ if notify_gui => CliAction::Gui,
+                _ if notify_gui => CliAction::Gui { silent: false },
                 code => CliAction::Exit(code),
             }
         }
         Some(Cmd::List) => CliAction::Exit(list_games()),
         Some(Cmd::Console) => {
             AppSettings::set_console_mode_active(true);
-            CliAction::Gui
+            CliAction::Gui { silent: false }
         }
         None => match cli.file {
             Some(file) => CliAction::RunExe(file),
-            None => CliAction::Gui,
+            None => CliAction::Gui { silent: cli.silent },
         },
     }
 }

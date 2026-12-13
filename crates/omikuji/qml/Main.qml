@@ -20,7 +20,7 @@ ApplicationWindow {
     height: 640
     minimumWidth: 780
     minimumHeight: 500
-    visible: true
+    visible: !trayBridge.startHidden()
     title: "Omikuji"
     color: Theme.navBg
 
@@ -91,8 +91,12 @@ ApplicationWindow {
         trayBridge.setRecentGames(JSON.stringify(out))
     }
 
+    property bool hiddenForLaunch: false
+    onVisibleChanged: if (visible) hiddenForLaunch = false
+
     function showFromTray() {
-        root.visible = true
+        if (root.consoleActive) root.showFullScreen()
+        else root.visible = true
         root.raise()
         root.requestActivate()
     }
@@ -453,12 +457,7 @@ ApplicationWindow {
             if (gameActions.selectedGame && gameActions.selectedGame.gameId === gameId) {
                 gameActions.refreshRunState()
             }
-            // !root.visible guard: don't clobber a manual re-show mid-session
-            if (appSettings.minimizeOnLaunch && !root.visible) {
-                root.visible = true
-                root.raise()
-                root.requestActivate()
-            }
+            if (root.hiddenForLaunch) root.showFromTray()
         }
 
         onLaunchProceeding: () => {
@@ -600,7 +599,7 @@ ApplicationWindow {
 
     onConsoleActiveChanged: root._applyWindowMode()
     Component.onCompleted: {
-        root._applyWindowMode()
+        if (!trayBridge.startHidden()) root._applyWindowMode()
         root._offEditRequested = Nav.onEditRequested(item => {
             if (!root.consoleActive) return false
             root.editText(item)
@@ -610,6 +609,7 @@ ApplicationWindow {
 
     function minimizeForLaunch() {
         root.shell.releaseForLaunch()
+        if (root.visible) root.hiddenForLaunch = true
         root.visible = false
         root.releaseResources()
         gameModel.trim_heap()

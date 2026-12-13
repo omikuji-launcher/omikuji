@@ -102,12 +102,14 @@ impl Drop for SocketGuard {
     }
 }
 
-pub async fn check() -> bool {
+pub async fn check(silent: bool) -> bool {
     let path = socket_path();
 
     if let Ok(mut stream) = UnixStream::connect(&path).await {
-        let _ = stream.write_all(&handoff_payload()).await;
-        let _ = stream.shutdown().await;
+        if !silent {
+            let _ = stream.write_all(&handoff_payload()).await;
+            let _ = stream.shutdown().await;
+        }
         return false;
     }
 

@@ -1,6 +1,7 @@
 use std::ffi::CString;
 use std::pin::Pin;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 unsafe extern "C" {
     fn omikuji_app_set_quit_on_last_window_closed(v: bool);
@@ -11,6 +12,11 @@ unsafe extern "C" {
 }
 
 static TRAY_THREAD: OnceLock<cxx_qt::CxxQtThread<qobject::TrayBridge>> = OnceLock::new();
+static START_HIDDEN: AtomicBool = AtomicBool::new(false);
+
+pub fn set_start_hidden(hidden: bool) {
+    START_HIDDEN.store(hidden, Ordering::Relaxed);
+}
 
 #[unsafe(no_mangle)]
 pub extern "C" fn omikuji_tray_event_show() {
@@ -109,6 +115,10 @@ pub mod qobject {
         fn set_icon(self: Pin<&mut TrayBridge>, path: &QString);
 
         #[qinvokable]
+        #[cxx_name = "startHidden"]
+        fn start_hidden(self: &TrayBridge) -> bool;
+
+        #[qinvokable]
         #[cxx_name = "quitApp"]
         fn quit_app(self: &TrayBridge);
     }
@@ -146,6 +156,10 @@ impl qobject::TrayBridge {
                 omikuji_tray_set_icon(c.as_ptr());
             }
         }
+    }
+
+    fn start_hidden(&self) -> bool {
+        START_HIDDEN.load(Ordering::Relaxed)
     }
 
     fn quit_app(&self) {

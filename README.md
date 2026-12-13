@@ -243,6 +243,7 @@ mhhhhhhhh).
 | `omikuji run --notify-gui`     |     `slug_or_id`     |  runs a game from the library headless but will open the GUI if any errors, updates, etc. get in the way.		     | 
 | `omikuji list` |     `None`  	       |  lists the games in the library with their id, playtime and type.			     			 | 
 | `omikuji console` |     `None`  	       |  runs Omikuji in console mode.			     			 | 
+| `omikuji --silent` |     `None`  	       |  starts Omikuji hidden in the tray. Needs `Show tray icon` enabled.			     			 | 
 
 
 ## Status/Infos
