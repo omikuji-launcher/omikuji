@@ -24,6 +24,17 @@
     </p>
   </description>
   <releases>
+    <release version="0.23.1" date="2026-12-13">
+      <description>
+        <ul>
+          <li>Added: --silent cli flag</li>
+          <li>Changed: Moved theme settings to theme.toml</li>
+          <li>Fixed: Epic repairs + dlc updates</li>
+          <li>Fixed: GOG updates</li>
+          <li>Fixed: App window opening when closing a game ran through a shortcut</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.23.0" date="2026-12-09">
       <description>
         <ul>

@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.23.0
+Version:        0.23.1
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -54,6 +54,13 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Sun Dec 13 2026 reakjra <reakjra@proton.me> - 0.23.1-1
+- Added: --silent cli flag
+- Changed: Moved theme settings to theme.toml
+- Fixed: Epic repairs + dlc updates
+- Fixed: GOG updates
+- Fixed: App window opening when closing a game ran through a shortcut
+
 * Wed Dec 09 2026 reakjra <reakjra@proton.me> - 0.23.0-1
 - Playtime editor in game settings
 - Manage found layers dialog in Settings > Components

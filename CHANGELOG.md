@@ -13,6 +13,19 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.23.1
+
+Added:
+- --silent cli flag
+
+Changed:
+- Moved theme settings to theme.toml
+
+Fixes:
+- Epic repairs + dlc updates
+- GOG updates 
+- App window opening when closing a game ran through a shortcut
+
 ## 0.23.0
 
 Added:
