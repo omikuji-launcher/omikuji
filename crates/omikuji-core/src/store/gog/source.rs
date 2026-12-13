@@ -3,7 +3,7 @@ use async_trait::async_trait;
 use fs_err::DirEntry;
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
-use std::process::{self, Stdio};
+use std::process::Stdio;
 use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::process::{Child, Command};
 
@@ -14,7 +14,8 @@ use crate::downloads::proxy;
 use crate::downloads::rate::{RateMeter, seeded_update};
 use crate::downloads::session::SessionTally;
 use crate::downloads::{
-    ControlSignal, DownloadEntry, DownloadSource, check_control, report_progress,
+    ControlSignal, DownloadEntry, DownloadKind, DownloadSource, DownloadStatus, check_control,
+    report_progress, set_status,
 };
 use crate::fs_util::{self, dir_size};
 use crate::launch::options::LaunchOption;
@@ -22,41 +23,60 @@ use crate::shell_args;
 use crate::store::size_text;
 
 use super::script;
+use super::updates::read_installed_meta;
 
 pub struct GogdlSource;
+
+#[derive(Debug, Clone, Copy)]
+enum Verb {
+    Download,
+    Update,
+    Repair,
+}
+
+impl Verb {
+    fn as_arg(self) -> &'static str {
+        match self {
+            Verb::Download => "download",
+            Verb::Update => "update",
+            Verb::Repair => "repair",
+        }
+    }
+}
 
 #[async_trait]
 impl DownloadSource for GogdlSource {
     // destructive_cleanup on Install already rm -rf's install_path, so this is a no-op there
     fn cleanup_state(&self, entry: &DownloadEntry) {
+        if entry.kind == DownloadKind::Repair {
+            return;
+        }
         let support = super::support_dir(&entry.app_id);
         if support.exists() {
             let _ = fs_err::remove_dir_all(&support);
         }
     }
 
-    async fn install(&self, entry: &DownloadEntry) -> Result<()> {
-        let gogdl = super::gogdl_command()?;
+    fn supports_repair(&self) -> bool {
+        true
+    }
 
+    async fn install(&self, entry: &DownloadEntry) -> Result<()> {
         // drop stale registry entries whose files are gone, else you get a "Completed" flash over an empty dir
-        let mut live_install = false;
-        if let Some(info) = super::find_installed_info(&entry.app_id) {
-            let has_marker = info.install_path.exists()
-                && dir_has_info_marker(&info.install_path, &entry.app_id);
-            if has_marker {
-                live_install = true;
-            } else {
-                tracing::warn!(
-                    "stale registry entry for {} (path={} marker_missing) - clearing before install",
-                    entry.app_id,
-                    info.install_path.display()
-                );
-                let _ = super::remove_install(&entry.app_id);
-            }
+        let live_root = installed_root(&entry.app_id);
+        if live_root.is_none()
+            && let Some(info) = super::find_installed_info(&entry.app_id)
+        {
+            tracing::warn!(
+                "stale registry entry for {} (path={} marker_missing) - clearing before install",
+                entry.app_id,
+                info.install_path.display()
+            );
+            let _ = super::remove_install(&entry.app_id);
         }
 
         // fresh install = fresh manifest, else gogdl says "Nothing to do" over an empty dir. fuck you gogdl ngl
-        if !live_install {
+        if live_root.is_none() {
             super::wipe_gogdl_manifest_for(&entry.app_id);
         }
 
@@ -67,8 +87,10 @@ impl DownloadSource for GogdlSource {
             ));
         }
 
-        let child = spawn_download(gogdl, entry).await?;
-        run_with_progress(child, entry).await?;
+        match &live_root {
+            Some(root) => run(entry, Verb::Update, root, &kept_dlcs(entry)).await?,
+            None => run(entry, Verb::Download, &entry.install_path, &entry.dlcs).await?,
+        }
 
         // clean gogdl exit is the install signal, same as heroic
         let final_root = resolve_install_root(&entry.install_path, &entry.app_id)
@@ -108,11 +130,24 @@ impl DownloadSource for GogdlSource {
     }
 
     async fn update(&self, entry: &DownloadEntry) -> Result<()> {
-        let gogdl = super::gogdl_command()?;
-        // wipe stale manifest so gogdl sees the latest build before deciding whats to patch
-        super::wipe_gogdl_manifest_for(&entry.app_id);
-        let child = spawn_download(gogdl, entry).await?;
-        run_with_progress(child, entry).await
+        let root = require_installed_root(&entry.app_id)?;
+        let dlcs = kept_dlcs(entry);
+        let on_disk = read_installed_meta(&root, &entry.app_id).map(|(build, _)| build);
+        if on_disk.is_none() || on_disk != super::manifest_build_id(&entry.app_id) {
+            super::wipe_gogdl_manifest_for(&entry.app_id);
+        }
+        run(entry, Verb::Update, &root, &dlcs).await
+    }
+
+    async fn repair(&self, entry: &DownloadEntry) -> Result<()> {
+        let root = require_installed_root(&entry.app_id)?;
+        let verb = if super::gogdl_manifest(&entry.app_id).is_some() {
+            Verb::Repair
+        } else {
+            Verb::Update
+        };
+        set_status(&entry.id, DownloadStatus::Verifying);
+        run(entry, verb, &root, &kept_dlcs(entry)).await
     }
 
     async fn import_existing(&self, entry: &DownloadEntry) -> Result<()> {
@@ -148,22 +183,33 @@ fn dlc_args(dlcs: &[String]) -> Vec<String> {
     ]
 }
 
-async fn spawn_download(gogdl: process::Command, entry: &DownloadEntry) -> Result<Child> {
+fn kept_dlcs(entry: &DownloadEntry) -> Vec<String> {
+    let mut dlcs = entry.dlcs.clone();
+    dlcs.extend(
+        super::installed_dlcs(&entry.app_id)
+            .into_iter()
+            .map(|dlc| dlc.id)
+            .filter(|id| !entry.dlcs.contains(id)),
+    );
+    dlcs
+}
+
+async fn run(entry: &DownloadEntry, verb: Verb, path: &Path, dlcs: &[String]) -> Result<()> {
     let support_dir = super::support_dir(&entry.app_id);
     let _ = fs_err::create_dir_all(&support_dir);
 
-    let mut cmd = Command::from(gogdl);
-    cmd.arg("download")
+    let mut cmd = Command::from(super::gogdl_command()?);
+    cmd.arg(verb.as_arg())
         .arg(&entry.app_id)
         .arg("--platform")
         .arg("windows")
         .arg("--path")
-        .arg(&entry.install_path)
+        .arg(path)
         .arg("--support")
         .arg(&support_dir)
         .arg("--lang")
         .arg(super::LANG_CODE)
-        .args(dlc_args(&entry.dlcs))
+        .args(dlc_args(dlcs))
         .args(StoreLimits::gog().args())
         .envs(proxy::env_vars().await)
         .stdout(Stdio::piped())
@@ -171,8 +217,10 @@ async fn spawn_download(gogdl: process::Command, entry: &DownloadEntry) -> Resul
         .process_group(0)
         .kill_on_drop(true);
 
-    cmd.spawn()
-        .map_err(|e| anyhow!("failed to spawn gogdl: {}", e))
+    let child = cmd
+        .spawn()
+        .map_err(|e| anyhow!("failed to spawn gogdl: {}", e))?;
+    run_with_progress(child, entry).await
 }
 
 async fn run_with_progress(mut child: Child, entry: &DownloadEntry) -> Result<()> {
@@ -187,6 +235,7 @@ async fn run_with_progress(mut child: Child, entry: &DownloadEntry) -> Result<()
     let mut tally = SessionTally::new(entry.bytes_total);
     let mut meter: Option<RateMeter> = None;
     let mut net_speed = 0;
+    let mut downloading = false;
 
     let mut control_tick = tokio::time::interval(std::time::Duration::from_millis(250));
     control_tick.tick().await;
@@ -199,6 +248,10 @@ async fn run_with_progress(mut child: Child, entry: &DownloadEntry) -> Result<()
         let Some((written, total)) = parse_progress_bytes(line) else {
             return false;
         };
+        if !downloading {
+            set_status(&entry.id, DownloadStatus::Downloading);
+            downloading = true;
+        }
         tally.set_session_total(total);
         tally.set_session_done(written);
         if let Some((pct, done, total)) = tally.snapshot() {
@@ -290,6 +343,15 @@ fn subdirs(dir: &Path) -> impl Iterator<Item = DirEntry> {
 pub fn dir_has_info_marker(dir: &Path, app_id: &str) -> bool {
     dir.join(format!("goggame-{}.info", app_id)).exists()
         || fs_err::read_dir(dir).is_ok_and(|entries| entries.flatten().any(|e| is_info_marker(&e)))
+}
+
+pub(super) fn installed_root(app_id: &str) -> Option<PathBuf> {
+    let info = super::find_installed_info(app_id)?;
+    resolve_install_root(&info.install_path, app_id)
+}
+
+fn require_installed_root(app_id: &str) -> Result<PathBuf> {
+    installed_root(app_id).ok_or_else(|| anyhow!("no GOG install found for {app_id}"))
 }
 
 // gogdl can nest a folder_name subdir inside --path (paths with ™ etc), so BFS to depth 3 for the marker

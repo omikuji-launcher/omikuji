@@ -166,16 +166,7 @@ impl super::qobject::GameModel {
         let Some(game) = self.library.game(&gid) else {
             return false;
         };
-        if game.source.kind != SourceKind::Gacha {
-            return false;
-        }
-        let Some((manifest, edition_id)) = strategies::find_for_app_id(&game.source.app_id) else {
-            return false;
-        };
-        match strategies::source_key(&manifest, &edition_id) {
-            Ok(key) => downloads::manager().source_supports_repair(key),
-            Err(_) => false,
-        }
+        game.source.kind == SourceKind::Gacha && source_supports_repair(game)
     }
 
     pub fn enqueue_game_repair(self: Pin<&mut Self>, game_id: &QString) -> QString {
@@ -186,8 +177,8 @@ impl super::qobject::GameModel {
             return QString::from("");
         };
 
-        if game.source.kind != SourceKind::Gacha {
-            tracing::error!("enqueue_game_repair: '{}' is not a gacha game", gid);
+        if !source_supports_repair(game) {
+            tracing::error!("enqueue_game_repair: '{}' has no repair support", gid);
             return QString::from("");
         }
 
@@ -208,6 +199,17 @@ impl super::qobject::GameModel {
             }
         }
     }
+}
+
+fn source_supports_repair(game: &Game) -> bool {
+    let manager = downloads::manager();
+    if game.source.kind != SourceKind::Gacha {
+        return manager.source_supports_repair(game.source.kind.as_str());
+    }
+    strategies::find_for_app_id(&game.source.app_id).is_some_and(|(manifest, edition_id)| {
+        strategies::source_key(&manifest, &edition_id)
+            .is_ok_and(|key| manager.source_supports_repair(key))
+    })
 }
 
 fn enqueue(game: &Game, kind: DownloadKind) -> QString {

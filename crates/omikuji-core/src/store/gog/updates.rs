@@ -13,9 +13,8 @@ struct GoggameInfo {
 }
 
 pub fn blocking_check_gog_update(app_id: &str) -> Option<UpdateInfo> {
-    let installed_info = super::find_installed_info(app_id)?;
-    let (installed_build, installed_version) =
-        read_installed_meta(&installed_info.install_path, app_id)?;
+    let root = super::source::installed_root(app_id)?;
+    let (installed_build, installed_version) = read_installed_meta(&root, app_id)?;
     let latest_build = fetch_latest_build(app_id)?;
     if installed_build == latest_build {
         return None;
@@ -26,7 +25,10 @@ pub fn blocking_check_gog_update(app_id: &str) -> Option<UpdateInfo> {
     })
 }
 
-fn read_installed_meta(install_path: &Path, app_id: &str) -> Option<(String, Option<String>)> {
+pub(super) fn read_installed_meta(
+    install_path: &Path,
+    app_id: &str,
+) -> Option<(String, Option<String>)> {
     let info_path = install_path.join(format!("goggame-{}.info", app_id));
     let content = fs_err::read_to_string(info_path).ok()?;
     let info: GoggameInfo = serde_json::from_str(&content).ok()?;

@@ -679,6 +679,13 @@ fn gogdl_manifest(app_id: &str) -> Option<serde_json::Value> {
     serde_json::from_str(&fs_err::read_to_string(&path).ok()?).ok()
 }
 
+fn manifest_build_id(app_id: &str) -> Option<String> {
+    gogdl_manifest(app_id)?
+        .get("buildId")?
+        .as_str()
+        .map(String::from)
+}
+
 pub fn installed_dlcs(app_name: &str) -> Vec<Dlc> {
     let Some(v) = gogdl_manifest(app_name) else {
         return Vec::new();

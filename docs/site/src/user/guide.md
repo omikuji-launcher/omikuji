@@ -135,7 +135,7 @@ For all three, there are two situations:
 
 \- The game is installed but there's no entry in `Legendary`/`gogdl`/`nile` `.json` files. This will let you choose the `path` manually, since we want to import, you have to specify the path where the game is currently installed. Pressing `import` will add the game to the library with that path.
 
-For **Repairs**, the game has to be installed and in the library. You'll find the game in the store, open the install dialog, it should resolve the installed path automatically (since it needs to be registered in the `Legendary`/`gogdl`/`nile` `.json` files). Hit `repair` and it'll repair the game. Careful! `Legendary` will repair as the term intends! `GOG` will reinstall the game. `nile` re-checks every file and re-downloads the ones that don't match.
+For **Repairs**, the game has to be installed and in the library. You'll find the game in the store, open the install dialog, it should resolve the installed path automatically (since it needs to be registered in the `Legendary`/`gogdl`/`nile` `.json` files). Hit `repair` and it'll check every file and re-download the ones that don't match. Careful! Repairing a `GOG` game that you imported instead of installing through Omikuji will re-download the whole game. Repairing an outdated `nile` game will also update it.
 
 ##### Gacha
 

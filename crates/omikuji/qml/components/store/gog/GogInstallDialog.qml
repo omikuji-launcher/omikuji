@@ -51,6 +51,7 @@ DialogCard {
     property bool _directUntracked: false
 
     readonly property bool isImportMode: gameData && gameData.isInstalled === true
+    readonly property bool isRepair: isImportMode && gameData.hasLibraryEntry && !addingDlcsOnly
     readonly property bool hasUntrackedInstall: !isImportMode && !hasResumeState && existingInstallBytes > 1048576
     readonly property bool importExisting: (isImportMode && gameData.hasLibraryEntry !== true) || hasUntrackedInstall
 
@@ -68,6 +69,19 @@ DialogCard {
         { icon: "download", label: qsTr("Install"), body: root.body },
         { icon: "info", label: qsTr("About"), body: detailsAboutPanel, demandWidth: root.wideDemandWidth }
     ].concat(hasReqs ? [{ icon: "monitor", label: qsTr("Requirements"), body: detailsReqsPanel, demandWidth: root.wideDemandWidth }] : [])
+
+    function enqueueInstall() {
+        let runner = runnerOptions.length > 0 ? runnerOptions[runnerIndex].value : ""
+        return gogModel.enqueue_install(
+            gameIndex,
+            resolvedInstallPath,
+            prefixPath,
+            runner,
+            isImportMode,
+            importExisting,
+            JSON.stringify(selectedDlcs)
+        )
+    }
 
     function hasEnoughSpace() {
         return Paths.hasSpace(freeSpaceBytes, totalInstallBytes, existingInstallBytes > 0 || hasResumeState)
@@ -396,10 +410,8 @@ DialogCard {
         }
         M3Button {
             text: {
-                if (root.gameData && root.gameData.isInstalled) {
-                    if (root.addingDlcsOnly) return qsTr("Install DLC")
-                    return root.gameData.hasLibraryEntry ? qsTr("Repair") : qsTr("Import")
-                }
+                if (root.isRepair) return qsTr("Repair")
+                if (root.isImportMode) return root.addingDlcsOnly ? qsTr("Install DLC") : qsTr("Import")
                 if (root.hasResumeState) return qsTr("Resume")
                 if (root.hasUntrackedInstall) return qsTr("Import")
                 return qsTr("Install")
@@ -407,18 +419,9 @@ DialogCard {
             variant: "filled"
             enabled: root.installPath.trim().length > 0 && root.hasEnoughSpace()
             onClicked: {
-                let runner = root.runnerOptions.length > 0
-                    ? root.runnerOptions[root.runnerIndex].value
-                    : ""
-                let id = root.gogModel.enqueue_install(
-                    root.gameIndex,
-                    root.resolvedInstallPath,
-                    root.prefixPath,
-                    runner,
-                    root.isImportMode,
-                    root.importExisting,
-                    JSON.stringify(root.selectedDlcs)
-                )
+                let id = root.isRepair
+                    ? root.gameModel.enqueue_game_repair(root.gameData.libraryId)
+                    : root.enqueueInstall()
                 if (id && id.length > 0) {
                     root.installEnqueued(id)
                 }

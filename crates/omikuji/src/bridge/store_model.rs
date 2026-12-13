@@ -121,6 +121,12 @@ pub fn game_map(
             QVariant::from(&library_ids.contains_key(&g.app_name)),
         ),
         (
+            "libraryId",
+            QVariant::from(&QString::from(
+                library_ids.get(&g.app_name).map_or("", String::as_str),
+            )),
+        ),
+        (
             "installPath",
             QVariant::from(&QString::from(&install_path_string(g))),
         ),

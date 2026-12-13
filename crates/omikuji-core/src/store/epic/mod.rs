@@ -14,7 +14,7 @@ use fs_err::os::unix::fs::symlink;
 use futures_util::{StreamExt, stream};
 use serde::Deserialize;
 use serde::de::IgnoredAny;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use tokio::io::AsyncWriteExt;
@@ -101,10 +101,18 @@ fn metadata_json(app_name: &str) -> PathBuf {
         .join(format!("{app_name}.json"))
 }
 
-fn resume_file(app_name: &str) -> PathBuf {
+fn tmp_file(app_name: &str, extension: &str) -> PathBuf {
     legendary_dir()
         .join("tmp")
-        .join(format!("{app_name}.resume"))
+        .join(format!("{app_name}.{extension}"))
+}
+
+fn resume_file(app_name: &str) -> PathBuf {
+    tmp_file(app_name, "resume")
+}
+
+fn repair_file(app_name: &str) -> PathBuf {
+    tmp_file(app_name, "repair")
 }
 
 pub struct EpicStore {
@@ -261,6 +269,26 @@ struct InstalledRecord {
     platform: String,
     #[serde(default)]
     save_path: Option<String>,
+    #[serde(default)]
+    install_tags: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct ManifestFile {
+    filename: String,
+}
+
+async fn manifest_files(app_name: &str) -> Result<HashSet<String>> {
+    let output = legendary_output_async(legendary_async()?.args([
+        "list-files",
+        app_name,
+        "--platform",
+        "Windows",
+        "--json",
+    ]))
+    .await?;
+    let files: Vec<ManifestFile> = serde_json::from_slice(&output.stdout)?;
+    Ok(files.into_iter().map(|f| f.filename).collect())
 }
 
 fn installed_record(app_name: &str) -> Option<InstalledRecord> {

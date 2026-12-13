@@ -51,6 +51,10 @@ impl DownloadSource for NileSource {
     }
 
     async fn repair(&self, entry: &DownloadEntry) -> Result<()> {
+        run(entry, Verb::Update).await?;
+        if check_control(&entry.id) != ControlSignal::None {
+            return Ok(());
+        }
         run(entry, Verb::Verify).await
     }
 

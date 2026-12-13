@@ -39,6 +39,7 @@ DialogCard {
     property bool _directUntracked: false
 
     readonly property bool isImportMode: gameData && gameData.isInstalled === true
+    readonly property bool isRepair: isImportMode && gameData.hasLibraryEntry
     readonly property bool hasUntrackedInstall: !isImportMode && !hasResumeState && existingInstallBytes > 1048576
     readonly property bool importExisting: (isImportMode && gameData.hasLibraryEntry !== true) || hasUntrackedInstall
 
@@ -51,6 +52,19 @@ DialogCard {
     readonly property string resolvedInstallPath: _directUntracked ? (installPath || "").trim() : effectiveInstallPath
 
     maxWidth: 480
+
+    function enqueueInstall() {
+        let runner = runnerOptions.length > 0 ? runnerOptions[runnerIndex].value : ""
+        return nileModel.enqueue_install(
+            gameIndex,
+            resolvedInstallPath,
+            prefixPath,
+            runner,
+            isImportMode,
+            importExisting,
+            "[]"
+        )
+    }
 
     function hasEnoughSpace() {
         return Paths.hasSpace(freeSpaceBytes, installBytes, existingInstallBytes > 0 || hasResumeState)
@@ -324,9 +338,8 @@ DialogCard {
         }
         M3Button {
             text: {
-                if (root.gameData && root.gameData.isInstalled) {
-                    return root.gameData.hasLibraryEntry ? qsTr("Repair") : qsTr("Import")
-                }
+                if (root.isRepair) return qsTr("Repair")
+                if (root.isImportMode) return qsTr("Import")
                 if (root.hasResumeState) return qsTr("Resume")
                 if (root.hasUntrackedInstall) return qsTr("Import")
                 return qsTr("Install")
@@ -334,18 +347,9 @@ DialogCard {
             variant: "filled"
             enabled: root.installPath.trim().length > 0 && root.hasEnoughSpace()
             onClicked: {
-                let runner = root.runnerOptions.length > 0
-                    ? root.runnerOptions[root.runnerIndex].value
-                    : ""
-                let id = root.nileModel.enqueue_install(
-                    root.gameIndex,
-                    root.resolvedInstallPath,
-                    root.prefixPath,
-                    runner,
-                    root.isImportMode,
-                    root.importExisting,
-                    "[]"
-                )
+                let id = root.isRepair
+                    ? root.gameModel.enqueue_game_repair(root.gameData.libraryId)
+                    : root.enqueueInstall()
                 if (id && id.length > 0) {
                     root.installEnqueued(id)
                 }
