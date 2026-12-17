@@ -149,18 +149,22 @@ pub fn pack_dir(kind: &str, tag: &str) -> Option<PathBuf> {
         .or_else(|| root.join(tag).exists().then(|| root.join(tag)))
 }
 
-pub fn pack_arch_dirs(pack_root: &Path) -> (PathBuf, Option<PathBuf>) {
-    let x64 = pack_root.join("x64");
-    let x32 = ["x32", "x86"]
-        .iter()
-        .map(|d| pack_root.join(d))
-        .find(|p| p.exists());
-    (x64, x32)
+pub fn pack_arch_dirs(pack_root: &Path) -> (Option<PathBuf>, Option<PathBuf>) {
+    let first_dir = |candidates: &[&str]| {
+        candidates
+            .iter()
+            .map(|d| pack_root.join(d))
+            .find(|p| p.is_dir())
+    };
+    (
+        first_dir(&["x64", "build/x64"]),
+        first_dir(&["x32", "x86", "build/x32", "build/x86"]),
+    )
 }
 
 fn is_layer_dir(path: &Path) -> bool {
     let (x64, x32) = pack_arch_dirs(path);
-    x64.is_dir() || x32.is_some()
+    x64.is_some() || x32.is_some()
 }
 
 pub fn found_layers() -> Vec<FoundInstall> {
@@ -193,11 +197,15 @@ fn install_pack(kind: &str, tag: &str, system32: &Path, syswow64: Option<&PathBu
         return Ok(());
     };
     let (x64_src, x32_src) = pack_arch_dirs(&pack_root);
+    if x64_src.is_none() && x32_src.is_none() {
+        tracing::warn!("{} {} has no x64 or x32 dir, nothing to inject", kind, tag);
+        return Ok(());
+    }
 
     match syswow64 {
         Some(syswow64) => {
-            if x64_src.exists() {
-                copy_dll_dir(&x64_src, system32)?;
+            if let Some(ref x64) = x64_src {
+                copy_dll_dir(x64, system32)?;
             }
             if let Some(ref x32) = x32_src {
                 copy_dll_dir(x32, syswow64)?;
