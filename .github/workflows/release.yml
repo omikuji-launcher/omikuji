@@ -110,6 +110,7 @@ jobs:
           body: ${{ steps.notes.outputs.body }}
           files: |
             packaging/dist/*.AppImage
+            packaging/dist/*.AppImage.zsync
             packaging/dist/*.tar.zst
           generate_release_notes: true
           draft: false
