@@ -19,6 +19,7 @@ Added:
 - Log files for apps launched with Run with Exe dialog + show logs toggle
 - .zsync file for AppImage
 - Read layers' x32/x64 folders under /build 
+- Polish translation (thanks kahntrazt)
 
 Changed:
 - Restyled disk space indicator in the install dialogs

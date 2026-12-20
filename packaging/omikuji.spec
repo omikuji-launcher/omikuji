@@ -58,6 +58,7 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 - Added: Log files for apps launched with Run with Exe dialog + show logs toggle
 - Added: .zsync file for AppImage
 - Added: Read layers' x32/x64 folders under /build
+- Added: Polish translation (thanks kahntrazt)
 - Changed: Restyled disk space indicator in the install dialogs
 - Changed: Bigger dialogs' text and widgets in console mode
 - Fixed: Hide GOG packs with nothing to install

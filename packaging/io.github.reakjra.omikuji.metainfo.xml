@@ -30,6 +30,7 @@
           <li>Added: Log files for apps launched with Run with Exe dialog + show logs toggle</li>
           <li>Added: .zsync file for AppImage</li>
           <li>Added: Read layers' x32/x64 folders under /build</li>
+          <li>Added: Polish translation (thanks kahntrazt)</li>
           <li>Changed: Restyled disk space indicator in the install dialogs</li>
           <li>Changed: Bigger dialogs' text and widgets in console mode</li>
           <li>Fixed: Hide GOG packs with nothing to install</li>
