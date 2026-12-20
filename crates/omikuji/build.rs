@@ -8,6 +8,8 @@ use std::time::SystemTime;
 mod qml_tree;
 
 const QML_ROOT: &str = "qml";
+const SOURCE_CATALOG: &str = "omikuji_en.ts";
+const MIN_TRANSLATED_PERCENT: usize = 70;
 
 fn walk_files(dir: &str, exts: &[&str]) -> Vec<PathBuf> {
     qml_tree::walk_files(Path::new(dir), exts).unwrap_or_else(|e| panic!("walk {dir}: {e}"))
@@ -40,6 +42,7 @@ fn compile_translations() -> Vec<String> {
         .flatten()
         .map(|entry| entry.path())
         .filter(|p| p.extension().and_then(|s| s.to_str()) == Some("ts"))
+        .filter(|p| p.ends_with(SOURCE_CATALOG) || is_mostly_translated(p))
         .collect();
 
     let lrelease = find_qt_tool(&["lrelease6", "lrelease-qt6", "lrelease"]);
@@ -73,6 +76,21 @@ fn compile_translations() -> Vec<String> {
     }
     paths.sort();
     paths
+}
+
+fn is_mostly_translated(ts: &Path) -> bool {
+    let catalog = fs::read_to_string(ts).expect("read translation catalog");
+    let count = |needle: &str| catalog.matches(needle).count();
+    let total = count("<translation") - count(r#"type="vanished""#) - count(r#"type="obsolete""#);
+    let translated = total - count(r#"type="unfinished""#);
+    let percent = translated * 100 / total.max(1);
+    if percent < MIN_TRANSLATED_PERCENT {
+        println!(
+            "cargo:warning=skipping {}, only {percent}% translated",
+            ts.display()
+        );
+    }
+    percent >= MIN_TRANSLATED_PERCENT
 }
 
 fn find_qt_tool(names: &[&str]) -> Option<PathBuf> {

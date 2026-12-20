@@ -1,6 +1,6 @@
 # Translations
 
-omikuji's UI strings are wrapped in Qt's `qsTr()`. A `QTranslator` loads a compiled `.qm` at startup and resolves them; an unwrapped or untranslated string falls back to its English source. Translations live in `crates/omikuji/i18n/`, one `.ts` per language. `build.rs` compiles each `.ts` to a `.qm` and embeds it, so only the `.ts` is committed. The scope is the QML UI: the CLI and the Rust backend stay in English (aint doing allat).
+omikuji's UI strings are wrapped in Qt's `qsTr()`. A `QTranslator` loads a compiled `.qm` at startup and resolves them; an unwrapped or untranslated string falls back to its English source. Translations live in `crates/omikuji/i18n/`, one `.ts` per language. `build.rs` compiles each `.ts` to a `.qm` and embeds it, so only the `.ts` is committed. Languages under 70% translated are skipped. The scope is the QML UI: the CLI and the Rust backend stay in English (aint doing allat).
 
 `omikuji_en.ts` is the English source catalog. It is the template new languages are created from, and it is not compiled or shipped.
 
