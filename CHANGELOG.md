@@ -13,6 +13,20 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.23.2
+
+Added:
+- Log files for apps launched with Run with Exe dialog + show logs toggle
+- .zsync file for AppImage
+- Read layers' x32/x64 folders under /build 
+
+Changed:
+- Restyled disk space indicator in the install dialogs
+- Bigger dialogs' text and widgets in console mode
+
+Fixes:
+- Hide GOG packs with nothing to install
+
 ## 0.23.1
 
 Added:

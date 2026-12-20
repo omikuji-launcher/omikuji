@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.23.1
+Version:        0.23.2
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -54,6 +54,14 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Sun Dec 20 2026 reakjra <reakjra@proton.me> - 0.23.2-1
+- Added: Log files for apps launched with Run with Exe dialog + show logs toggle
+- Added: .zsync file for AppImage
+- Added: Read layers' x32/x64 folders under /build
+- Changed: Restyled disk space indicator in the install dialogs
+- Changed: Bigger dialogs' text and widgets in console mode
+- Fixed: Hide GOG packs with nothing to install
+
 * Sun Dec 13 2026 reakjra <reakjra@proton.me> - 0.23.1-1
 - Added: --silent cli flag
 - Changed: Moved theme settings to theme.toml
