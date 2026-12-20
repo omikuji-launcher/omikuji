@@ -10,9 +10,17 @@ function join(base, name) {
     return root === "" ? "" : root + "/" + folderName(name)
 }
 
-function freeBytes(gameModel, path) {
-    const bytes = parseInt(gameModel.disk_free_space(path))
+function _parseBytes(raw) {
+    const bytes = parseInt(raw)
     return isNaN(bytes) ? -1 : bytes
+}
+
+function freeBytes(gameModel, path) {
+    return _parseBytes(gameModel.disk_free_space(path))
+}
+
+function totalBytes(gameModel, path) {
+    return _parseBytes(gameModel.disk_total_space(path))
 }
 
 function hasSpace(freeBytes, neededBytes, resuming) {

@@ -541,6 +541,9 @@ pub mod qobject {
         fn disk_free_space(self: &GameModel, path: &QString) -> QString;
 
         #[qinvokable]
+        fn disk_total_space(self: &GameModel, path: &QString) -> QString;
+
+        #[qinvokable]
         fn is_tmpfs(self: &GameModel, path: &QString) -> bool;
 
         #[qinvokable]
@@ -2401,6 +2404,11 @@ impl qobject::GameModel {
 
     fn disk_free_space(&self, path: &QString) -> QString {
         let bytes = fs_util::disk_free_space(Path::new(&expand_path(path)));
+        QString::from(&bytes.to_string())
+    }
+
+    fn disk_total_space(&self, path: &QString) -> QString {
+        let bytes = fs_util::disk_total_space(Path::new(&expand_path(path)));
         QString::from(&bytes.to_string())
     }
 

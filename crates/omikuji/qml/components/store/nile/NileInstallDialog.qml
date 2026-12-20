@@ -4,7 +4,6 @@ import QtQuick
 import omikuji 1.0
 import QtQuick.Layouts
 import "../../lib/RunnerGrouping.js" as RG
-import "../../lib/Format.js" as Format
 import "../../lib/Paths.js" as Paths
 
 DialogCard {
@@ -41,6 +40,7 @@ DialogCard {
     readonly property bool isImportMode: gameData && gameData.isInstalled === true
     readonly property bool isRepair: isImportMode && gameData.hasLibraryEntry
     readonly property bool hasUntrackedInstall: !isImportMode && !hasResumeState && existingInstallBytes > 1048576
+    readonly property bool sizeRelevant: !isImportMode && !hasUntrackedInstall
     readonly property bool importExisting: (isImportMode && gameData.hasLibraryEntry !== true) || hasUntrackedInstall
 
     readonly property string effectiveInstallPath: {
@@ -271,31 +271,16 @@ DialogCard {
                 onAccepted: (p) => root.installPath = p
             }
 
-            Text {
-                text: {
-                    let parts = []
-                    if (!root.isImportMode && !root.hasUntrackedInstall) {
-                        if (root.installBytes === -2) {
-                            parts.push(qsTr("Calculating size…"))
-                        } else if (root.sizeError !== "") {
-                            parts.push(qsTr("Size unavailable"))
-                        } else if (root.installBytes === 0) {
-                            parts.push(qsTr("Size unknown"))
-                        } else if (root.installBytes > 0) {
-                            parts.push(qsTr("%1 install").arg(Format.formatBytesShort(root.installBytes)))
-                        }
-                    }
-                    if (root.freeSpaceBytes >= 0) {
-                        parts.push(qsTr("%1 free").arg(Format.formatBytesShort(root.freeSpaceBytes)))
-                    }
-                    return parts.join(" · ")
-                }
-                color: root.hasEnoughSpace() ? Theme.textFaint : Theme.error
-                font.pixelSize: Theme.type.micro.size
-                wrapMode: Text.WordWrap
+            DiskSpaceCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
-                visible: text !== ""
+                Layout.topMargin: 4
+                gameModel: root.gameModel
+                path: root.installPath
+                freeBytes: root.freeSpaceBytes
+                installBytes: root.sizeRelevant ? root.installBytes : -1
+                presentBytes: root.existingInstallBytes
+                calculating: root.sizeRelevant && root.installBytes === -2
+                unavailable: root.sizeRelevant && root.sizeError !== ""
             }
         }
 

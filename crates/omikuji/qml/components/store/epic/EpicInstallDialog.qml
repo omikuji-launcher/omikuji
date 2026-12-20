@@ -4,7 +4,6 @@ import QtQuick
 import omikuji 1.0
 import QtQuick.Layouts
 import "../../lib/RunnerGrouping.js" as RG
-import "../../lib/Format.js" as Format
 import "../../lib/Paths.js" as Paths
 import "../../lib/Dlc.js" as Dlc
 
@@ -54,6 +53,7 @@ DialogCard {
     readonly property bool isImportMode: gameData && gameData.isInstalled === true
     readonly property bool isRepair: isImportMode && gameData.hasLibraryEntry && !addingDlcsOnly
     readonly property bool hasUntrackedInstall: !isImportMode && !hasResumeState && existingInstallBytes > 1048576
+    readonly property bool sizeRelevant: !isImportMode && !hasUntrackedInstall
 
     readonly property string effectiveInstallPath: {
         if (!gameData) return ""
@@ -324,32 +324,17 @@ DialogCard {
                 SpotlightTarget { key: "install.path"; target: installPathField }
             }
 
-            Text {
-                text: {
-                    let parts = []
-                    if (!root.isImportMode && !root.hasUntrackedInstall) {
-                        if (root.downloadBytes === -2) {
-                            parts.push(qsTr("Calculating size…"))
-                        } else if (root.sizeError !== "") {
-                            parts.push(qsTr("Size unavailable"))
-                        } else if (root.totalInstallBytes >= 0) {
-                            parts.push(qsTr("%1 install").arg(Format.formatBytesShort(root.totalInstallBytes)))
-                            if (root.totalDownloadBytes > 0) {
-                                parts.push(qsTr("%1 download").arg(Format.formatBytesShort(root.totalDownloadBytes)))
-                            }
-                        }
-                    }
-                    if (root.freeSpaceBytes >= 0) {
-                        parts.push(qsTr("%1 free").arg(Format.formatBytesShort(root.freeSpaceBytes)))
-                    }
-                    return parts.join(" · ")
-                }
-                color: root.hasEnoughSpace() ? Theme.textFaint : Theme.error
-                font.pixelSize: Theme.type.micro.size
-                wrapMode: Text.WordWrap
+            DiskSpaceCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
-                visible: text !== ""
+                Layout.topMargin: 4
+                gameModel: root.gameModel
+                path: root.installPath
+                freeBytes: root.freeSpaceBytes
+                installBytes: root.sizeRelevant ? root.totalInstallBytes : -1
+                downloadBytes: root.sizeRelevant ? root.totalDownloadBytes : -1
+                presentBytes: root.existingInstallBytes
+                calculating: root.sizeRelevant && root.downloadBytes === -2
+                unavailable: root.sizeRelevant && root.sizeError !== ""
             }
         }
 

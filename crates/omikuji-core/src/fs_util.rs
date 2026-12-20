@@ -1,6 +1,6 @@
 use fs_err::{DirEntry, ReadDir};
 use nix::sys::statfs::{TMPFS_MAGIC, statfs};
-use nix::sys::statvfs::statvfs;
+use nix::sys::statvfs::{Statvfs, statvfs};
 use std::collections::HashSet;
 use std::iter;
 use std::os::unix::fs::MetadataExt;
@@ -34,17 +34,19 @@ fn nearest_existing(path: &Path) -> Option<&Path> {
     path.ancestors().find(|p| p.exists())
 }
 
+fn disk_stats(path: &Path) -> Option<Statvfs> {
+    let existing = nearest_existing(path)?;
+    statvfs(existing)
+        .inspect_err(|e| tracing::error!("statvfs failed for {}: {}", existing.display(), e))
+        .ok()
+}
+
 pub fn disk_free_space(path: &Path) -> u64 {
-    let Some(existing) = nearest_existing(path) else {
-        return 0;
-    };
-    match statvfs(existing) {
-        Ok(stat) => stat.fragment_size() * stat.blocks_available(),
-        Err(e) => {
-            tracing::error!("statvfs failed for {}: {}", existing.display(), e);
-            0
-        }
-    }
+    disk_stats(path).map_or(0, |stat| stat.fragment_size() * stat.blocks_available())
+}
+
+pub fn disk_total_space(path: &Path) -> u64 {
+    disk_stats(path).map_or(0, |stat| stat.fragment_size() * stat.blocks())
 }
 
 pub fn is_tmpfs(path: &Path) -> bool {

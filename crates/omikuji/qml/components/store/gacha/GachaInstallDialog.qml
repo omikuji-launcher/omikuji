@@ -117,6 +117,20 @@ DialogCard {
         return tempPath.trim() !== "" ? tempPath.trim() : installPath.trim()
     }
 
+    function existingInstallNote() {
+        if (!existingInstall) return ""
+        return existingVersion !== ""
+            ? qsTr("Existing install detected · v%1").arg(existingVersion)
+            : qsTr("Unknown version")
+    }
+
+    function tempNote() {
+        if (existingTempSegments > 0) {
+            return qsTr("Found existing files · %1").arg(Format.formatBytesShort(existingTempBytes))
+        }
+        return downloadBytes > 0 ? qsTr("%1 download").arg(Format.formatBytesShort(downloadBytes)) : ""
+    }
+
     function packsToDownload() {
         return packPicks.filter(id => !installedPacks.includes(id))
     }
@@ -537,41 +551,17 @@ DialogCard {
                 onAccepted: (p) => root.installPath = p
             }
 
-            Text {
-                text: {
-                    let parts = []
-                    if (!root.existingInstall) {
-                        if (root.downloadBytes === -2) {
-                            parts.push(qsTr("Calculating size…"))
-                        } else if (root.sizeError !== "") {
-                            parts.push(qsTr("Size unavailable"))
-                        } else if (root.installBytes >= 0) {
-                            parts.push(qsTr("%1 install").arg(Format.formatBytesShort(root.installBytes)))
-                        }
-                    }
-                    if (root.installFreeBytes >= 0) {
-                        parts.push(qsTr("%1 free").arg(Format.formatBytesShort(root.installFreeBytes)))
-                    }
-                    if (root.existingInstall) {
-                        if (root.existingVersion !== "") {
-                            parts.push(qsTr("existing install detected · v%1").arg(root.existingVersion))
-                        } else {
-                            parts.push(qsTr("Unknown version"))
-                        }
-                    }
-                    return parts.join(" · ")
-                }
-                color: root.existingInstall
-                    ? Theme.accent
-                    : (root.installBytes >= 0 && root.installFreeBytes >= 0
-                        && root.installFreeBytes < root.installBytes
-                        && !root.existingInstall
-                        ? Theme.error : Theme.textFaint)
-                font.pixelSize: Theme.type.micro.size
-                wrapMode: Text.WordWrap
+            DiskSpaceCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
-                visible: text !== ""
+                Layout.topMargin: 4
+                gameModel: root.gameModel
+                path: root.installPath
+                freeBytes: root.installFreeBytes
+                installBytes: root.existingInstall ? -1 : root.installBytes
+                calculating: root.downloadBytes === -2
+                unavailable: root.sizeError !== ""
+                note: root.existingInstallNote()
+                noteColor: Theme.accent
             }
 
             TmpfsNote {
@@ -614,30 +604,16 @@ DialogCard {
                 onAccepted: (p) => root.tempPath = p
             }
 
-            Text {
-                text: {
-                    let parts = []
-                    if (root.existingTempSegments > 0) {
-                        parts.push(qsTr("Found existing files · %1").arg(Format.formatBytesShort(root.existingTempBytes)))
-                    }
-                    if (root.downloadBytes >= 0) {
-                        parts.push(qsTr("%1 download").arg(Format.formatBytesShort(root.downloadBytes)))
-                    }
-                    if (root.tempFreeBytes >= 0) {
-                        parts.push(qsTr("%1 free").arg(Format.formatBytesShort(root.tempFreeBytes)))
-                    }
-                    return parts.join(" · ")
-                }
-                color: root.existingTempSegments > 0
-                    ? Theme.accent
-                    : (root.downloadBytes >= 0 && root.tempFreeBytes >= 0
-                        && root.tempFreeBytes < root.downloadBytes
-                        ? Theme.error : Theme.textFaint)
-                font.pixelSize: Theme.type.micro.size
-                wrapMode: Text.WordWrap
+            DiskSpaceCard {
                 Layout.fillWidth: true
-                Layout.leftMargin: 4
-                visible: text !== ""
+                Layout.topMargin: 4
+                gameModel: root.gameModel
+                path: root.effectiveTempPath()
+                freeBytes: root.tempFreeBytes
+                neededBytes: Math.max(0, root.downloadBytes - root.existingTempBytes)
+                note: root.tempNote()
+                noteColor: root.existingTempSegments > 0 ? Theme.accent : Theme.text
+                downloadBytes: root.existingTempSegments > 0 ? root.downloadBytes : -1
             }
         }
 
