@@ -70,16 +70,19 @@ Popup {
 
     onItemsChanged: Qt.callLater(calculateWidth)
 
+    FontMetrics {
+        id: labelMetrics
+        font.pixelSize: Theme.type.label.size
+    }
+
+    function _rowWidth(item) {
+        const label = Math.max(...[false, true].map(shifted => labelMetrics.advanceWidth(MenuItems.label(item, shifted))))
+        return Math.ceil(label) + 24 + (item.submenu ? 24 : 0)
+    }
+
     function calculateWidth() {
-        let maxWidth = 100
-        for (let i = 0; i < items.length; i++) {
-            if (items[i].separator) continue
-            let textWidth = items[i].text.length * 7.5 + 24
-            if (items[i].submenu) textWidth += 24
-            if (textWidth > maxWidth) maxWidth = textWidth
-        }
-        let floor = minWidth > 0 ? minWidth : 160
-        itemWidth = Math.min(280, Math.max(floor, maxWidth))
+        const rows = items.filter(item => !item.separator).map(_rowWidth)
+        itemWidth = Math.min(360, Math.max(minWidth > 0 ? minWidth : 160, ...rows))
     }
 
     onMinWidthChanged: calculateWidth()
@@ -294,7 +297,10 @@ Popup {
                             id: itemText
                             anchors.left: parent.left
                             anchors.leftMargin: 12
+                            anchors.right: parent.right
+                            anchors.rightMargin: itemLoader.modelData.submenu ? 36 : 12
                             anchors.verticalCenter: parent.verticalCenter
+                            elide: Text.ElideRight
                             text: MenuItems.label(itemLoader.modelData, root._shiftDown && root._keyIndex === itemLoader.index)
                             color: MenuItems.textColor(itemLoader.modelData, Theme)
                             font.pixelSize: Theme.type.label.size

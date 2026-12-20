@@ -45,7 +45,7 @@ Item {
 
                 Text {
                     Layout.fillWidth: true
-                    text: root.status
+                    text: DownloadStatusLabels.label(root.status)
                     color: root.isUninterruptible ? Theme.warning : Theme.textMuted
                     font.pixelSize: root.textRole.size
                     font.weight: Font.Medium

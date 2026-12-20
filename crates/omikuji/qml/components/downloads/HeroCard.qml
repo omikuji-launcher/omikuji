@@ -136,7 +136,7 @@ Item {
                     }
 
                     Text {
-                        text: hero.status
+                        text: DownloadStatusLabels.label(hero.status)
                         color: hero.isUninterruptible ? Theme.warning : Theme.textMuted
                         font.pixelSize: Theme.type.label.size
                     }
