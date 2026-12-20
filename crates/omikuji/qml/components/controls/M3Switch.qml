@@ -7,8 +7,8 @@ Item {
     property bool checked: false
     signal toggled(bool value)
 
-    implicitWidth: 44
-    implicitHeight: 26
+    implicitWidth: Theme.scaled(44)
+    implicitHeight: Theme.scaled(26)
     opacity: enabled ? 1 : 0.45
 
     readonly property bool navigable: enabled
@@ -35,8 +35,8 @@ Item {
 
     Rectangle {
         readonly property int pad: 3
-        readonly property int offSize: 14
-        readonly property int onSize: 20
+        readonly property int offSize: Theme.scaled(14)
+        readonly property int onSize: Theme.scaled(20)
         readonly property int travelStretch: 8
         readonly property int pressStretch: 6
         readonly property real travel: (root.width - onSize) / 2 - pad

@@ -23,8 +23,8 @@ PressArea {
         anchors.right: parent.right
         anchors.rightMargin: Theme.space.lg
         anchors.verticalCenter: parent.verticalCenter
-        width: 28
-        height: 28
+        width: Theme.scaled(28)
+        height: Theme.scaled(28)
         iconSize: 20
         icon: "chevron_left"
         rotation: 180

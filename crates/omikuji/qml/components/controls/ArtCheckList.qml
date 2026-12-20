@@ -25,7 +25,7 @@ Item {
     property Component rowTrailing: null
     property string emptyIcon: ""
     property string emptyText: ""
-    readonly property int rowHeight: 52
+    readonly property int rowHeight: Theme.scaled(52)
     readonly property bool showsEmpty: items.length === 0 && emptyText !== ""
     readonly property var subtitleWidths: {
         const widths = []
@@ -91,7 +91,7 @@ Item {
                 anchors.fill: parent
                 visible: root.showsEmpty
                 icon: root.emptyIcon
-                artSize: 28
+                artSize: Theme.scaled(28)
                 textSize: Theme.type.body.size
                 text: root.emptyText
             }
@@ -142,8 +142,8 @@ Item {
                         anchors.left: parent.left
                         anchors.leftMargin: Theme.space.md
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 56
-                        height: 32
+                        width: Theme.scaled(56)
+                        height: Theme.scaled(32)
                         source: itemRow.modelData.image || ""
                         monogram: itemRow.modelData.title || "?"
                         badge: itemRow.modelData.short || ""

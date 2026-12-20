@@ -19,7 +19,7 @@ Item {
     signal moved(real value)
 
     implicitWidth: boxRow.implicitWidth
-    implicitHeight: 36
+    implicitHeight: Theme.scaled(36)
     opacity: enabled ? 1 : 0.45
 
     readonly property real suffixWidth: suffixChip.width
@@ -43,14 +43,14 @@ Item {
         property string icon: "add"
         readonly property bool canStep: direction > 0 ? root.value < root.to : root.value > root.from
 
-        width: 24
+        width: Theme.scaled(24)
         height: parent.height
         opacity: canStep ? 1 : 0.4
 
         Rectangle {
             anchors.centerIn: parent
-            width: 20
-            height: 20
+            width: Theme.scaled(20)
+            height: Theme.scaled(20)
             radius: Theme.radius.xs
             color: stepArea.containsPress ? Theme.statePressed
                 : stepArea.containsMouse ? Theme.stateHover
@@ -62,7 +62,7 @@ Item {
         SvgIcon {
             anchors.centerIn: parent
             name: btn.icon
-            size: 14
+            size: Theme.scaled(14)
             color: stepArea.containsMouse ? Theme.text : Theme.textMuted
         }
 
@@ -92,7 +92,7 @@ Item {
         StepButton { direction: -1; icon: "remove" }
 
         Item {
-            width: Math.max(44, valueInput.implicitWidth + Theme.space.sm * 2)
+            width: Math.max(Theme.scaled(44), valueInput.implicitWidth + Theme.space.sm * 2)
             height: parent.height
 
             TextInput {

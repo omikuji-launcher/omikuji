@@ -16,6 +16,7 @@ Item {
     // blocked: looks disabled and swallows clicks but still hovers, Item.enabled would kill hover events
     property bool blocked: false
 
+    readonly property int _size: Theme.scaled(size)
     readonly property bool hovered: hoverArea.containsMouse
     readonly property bool lit: hovered || InputMode.keyFocus(btn)
 
@@ -32,14 +33,14 @@ Item {
 
     signal clicked()
 
-    width: size
-    height: size
+    width: _size
+    height: _size
 
     opacity: blocked ? 0.35 : 1.0
     Behavior on opacity { NumberAnimation { duration: Theme.dur.md } }
 
     readonly property bool navigable: !blocked
-    readonly property real navRingRadius: rounded ? size / 2 : (squircle ? Theme.radius.md : 8)
+    readonly property real navRingRadius: rounded ? _size / 2 : (squircle ? Theme.radius.md : 8)
     function navActivate() { clicked() }
 
     Item {
@@ -53,7 +54,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             visible: !btn.squircle
-            radius: btn.rounded ? btn.size / 2 : 8
+            radius: btn.rounded ? btn._size / 2 : 8
             color: btn.fill
 
             Behavior on color {
@@ -64,7 +65,7 @@ Item {
         Squircle {
             anchors.fill: parent
             visible: btn.squircle
-            radius: btn.rounded ? btn.size / 2 : Theme.radius.md
+            radius: btn.rounded ? btn._size / 2 : Theme.radius.md
             fillColor: btn.fill
 
             Behavior on fillColor {
@@ -76,7 +77,7 @@ Item {
     SvgIcon {
         anchors.centerIn: parent
         name: btn.icon
-        size: Math.round(btn.size * 0.55)
+        size: Math.round(btn._size * 0.55)
         color: btn.tonal ? Theme.secondary
             : btn.lit ? (btn.danger ? Theme.error : Theme.iconHover)
             : Theme.icon

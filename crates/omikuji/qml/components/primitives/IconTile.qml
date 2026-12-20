@@ -17,8 +17,8 @@ Item {
 
     readonly property bool hasImage: img.status === Image.Ready
 
-    implicitWidth: 36
-    implicitHeight: 36
+    implicitWidth: Theme.scaled(36)
+    implicitHeight: Theme.scaled(36)
 
     Squircle {
         anchors.fill: parent
@@ -31,7 +31,7 @@ Item {
         anchors.centerIn: parent
         visible: !root.hasImage && root.icon !== ""
         name: root.icon
-        size: root.iconSize
+        size: Theme.scaled(root.iconSize)
         color: root.tint
     }
 

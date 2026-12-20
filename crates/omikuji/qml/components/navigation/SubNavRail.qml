@@ -11,7 +11,7 @@ Item {
 
     signal itemClicked(int index)
 
-    readonly property int itemHeight: 46
+    readonly property int itemHeight: Theme.scaled(46)
     readonly property int gap: Theme.space.xs
 
     readonly property var topRows: root._rowsPinned(false)
@@ -80,7 +80,7 @@ Item {
             SvgIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: railRow.icon
-                size: 20
+                size: Theme.scaled(20)
                 color: railRow.selected ? Theme.accent : Theme.icon
                 visible: railRow.icon !== ""
                 Behavior on color { ColorAnimation { duration: Theme.dur.md } }
@@ -88,7 +88,7 @@ Item {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - (railRow.icon !== "" ? 30 : 0)
+                width: parent.width - (railRow.icon !== "" ? Theme.scaled(20) + parent.spacing : 0)
                 text: railRow.label
                 color: railRow.selected ? Theme.text : Theme.textMuted
                 font.pixelSize: Theme.type.label.size

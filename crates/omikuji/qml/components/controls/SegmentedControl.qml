@@ -16,7 +16,7 @@ Squircle {
         ? (width - inset * 2) / options.length
         : 0
 
-    implicitHeight: 44
+    implicitHeight: Theme.scaled(44)
     radius: Theme.radius.md
     fillColor: Theme.alpha(Theme.text, 0.05)
 

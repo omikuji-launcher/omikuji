@@ -9,13 +9,13 @@ Item {
     property string text: ""
     property int iconSize: 14
 
-    implicitWidth: iconSize
-    implicitHeight: iconSize
+    implicitWidth: Theme.scaled(iconSize)
+    implicitHeight: Theme.scaled(iconSize)
 
     SvgIcon {
         anchors.centerIn: parent
         name: "info"
-        size: root.iconSize
+        size: Theme.scaled(root.iconSize)
         color: hover.hovered ? Theme.icon : Theme.textMuted
 
         Behavior on color {

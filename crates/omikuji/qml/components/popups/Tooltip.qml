@@ -12,7 +12,7 @@ Popup {
     readonly property int padH: 9
     readonly property int padTop: 3
     readonly property int padBottom: 4
-    readonly property real maxLineWidth: 560
+    readonly property real maxLineWidth: Theme.scaled(560)
     readonly property real gap: 8
     readonly property bool _ownerShown: parent ? parent.visible : false
 

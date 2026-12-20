@@ -9,7 +9,7 @@ Item {
 
     property int dismissMs: 4500
     property int maxVisible: 5
-    readonly property int toastWidth: 380
+    readonly property int toastWidth: Theme.scaled(380)
     readonly property int toastSpacing: 10
 
     property int nextId: 0
@@ -152,7 +152,7 @@ Item {
                 anchors.leftMargin: 14
                 anchors.verticalCenter: closeBtn.verticalCenter
                 name: toast.levelIcon
-                size: 24
+                size: Theme.scaled(24)
                 color: toast.levelColor
             }
 

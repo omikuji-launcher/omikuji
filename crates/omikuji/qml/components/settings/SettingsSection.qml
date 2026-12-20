@@ -16,7 +16,7 @@ Item {
     Item {
         id: header
         width: parent.width
-        height: actionLoader.active ? Math.max(28, actionLoader.height) : 28
+        height: actionLoader.active ? Math.max(Theme.scaled(28), actionLoader.height) : Theme.scaled(28)
 
         Text {
             id: headerLabel

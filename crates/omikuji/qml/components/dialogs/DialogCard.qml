@@ -139,8 +139,8 @@ Item {
 
         SizeMorph {
             id: sizeMorph
-            targetWidth: resizer.widthFor(root.maxWidth)
-            targetHeight: resizer.heightFor(root.fillHeight ? root.preferredHeight : cardWrap.naturalHeight)
+            targetWidth: resizer.widthFor(Theme.scaled(root.maxWidth))
+            targetHeight: resizer.heightFor(root.fillHeight ? Theme.scaled(root.preferredHeight) : cardWrap.naturalHeight)
             animated: root.shown && resizer.settled
         }
 
@@ -320,7 +320,7 @@ Item {
             sizeKey: root.sizeKey
             minWidth: root.minWidth
             minHeight: root.minHeight
-            demandW: Math.max(root.demandWidth, root._activeTab?.demandWidth ?? 0)
+            demandW: Theme.scaled(Math.max(root.demandWidth, root._activeTab?.demandWidth ?? 0))
             demandH: root.fillHeight ? 0 : cardWrap.naturalHeight
         }
     }

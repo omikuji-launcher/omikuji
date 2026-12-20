@@ -14,8 +14,8 @@ FieldSurface {
 
     signal clicked()
 
-    implicitWidth: 44
-    implicitHeight: 44
+    implicitWidth: Theme.scaled(44)
+    implicitHeight: Theme.scaled(44)
     opacity: blocked ? 0.4 : 1.0
     focused: InputMode.keyFocus(root)
 
@@ -38,7 +38,7 @@ FieldSurface {
     SvgIcon {
         anchors.centerIn: parent
         name: root.icon
-        size: 20
+        size: Theme.scaled(20)
         color: !root.blocked && mouse.containsMouse ? Theme.iconHover : Theme.icon
 
         Behavior on color { ColorAnimation { duration: Theme.dur.xs } }

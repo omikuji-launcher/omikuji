@@ -21,7 +21,7 @@ Item {
         id: labelCol
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(root.labelWidth, contentSlot.x - Theme.space.xl)
+        width: Math.max(Theme.scaled(root.labelWidth), contentSlot.x - Theme.space.xl)
         spacing: 2
 
         Text {
@@ -44,7 +44,7 @@ Item {
     Item {
         id: contentSlot
         anchors.right: parent.right
-        anchors.rightMargin: root.contentRightMargin
+        anchors.rightMargin: Theme.scaled(root.contentRightMargin)
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: root._content ? root._content.width : 0

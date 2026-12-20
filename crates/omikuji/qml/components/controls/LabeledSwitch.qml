@@ -11,7 +11,7 @@ Item {
 
     signal toggled(bool val)
 
-    implicitWidth: root.labelWidth + 8 + sw.implicitWidth
+    implicitWidth: Theme.scaled(root.labelWidth) + 8 + sw.implicitWidth
     implicitHeight: Math.max(sw.implicitHeight, labelCol.implicitHeight)
 
     Column {

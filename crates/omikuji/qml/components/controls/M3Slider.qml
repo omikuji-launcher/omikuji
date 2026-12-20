@@ -14,7 +14,7 @@ Item {
 
     signal moved(real value)
 
-    property real trackThickness: 12
+    property real trackThickness: Theme.scaled(12)
     property real handleRestWidth: 4
     property real handlePressedWidth: 2
     property real handleOverhang: 5
@@ -23,7 +23,7 @@ Item {
     property real innerRadius: 2
     property real stopDotSize: 4
 
-    implicitWidth: 200
+    implicitWidth: Theme.scaled(200)
     readonly property real boxCenterY: slider.y + slider.height / 2
 
     implicitHeight: header.visible

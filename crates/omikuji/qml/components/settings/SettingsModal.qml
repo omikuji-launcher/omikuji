@@ -127,7 +127,7 @@ Item {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            height: 66
+            height: Theme.scaled(66)
 
             Row {
                 anchors.left: parent.left
@@ -161,7 +161,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.pageItem && root.pageItem.modalSubtitle ? root.pageItem.modalSubtitle : ""
                         color: Theme.textSubtle
-                        font.pixelSize: Theme.type.caption.size
+                        font.pixelSize: Theme.type.body.size
                     }
                 }
             }
@@ -205,7 +205,7 @@ Item {
             anchors.bottom: parent.bottom
             anchors.leftMargin: Theme.space.lg
             anchors.bottomMargin: Theme.space.lg
-            width: 184
+            width: Theme.scaled(184)
             items: root.pageItem ? root.pageItem.tabs : []
             currentIndex: root.pageItem ? root.pageItem.currentTabIndex : 0
             onItemClicked: (i) => root.selectTab(i)

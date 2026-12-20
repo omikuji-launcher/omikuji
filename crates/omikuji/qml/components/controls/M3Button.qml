@@ -28,8 +28,8 @@ Item {
         : (_tonal ? Theme.alpha(_accent, 0.15) : "transparent")
     readonly property color _stateOn: _filled ? _fg : _accent
 
-    implicitHeight: small ? 28 : 36
-    implicitWidth: Math.max(small ? 0 : 72, content.implicitWidth + (small ? Theme.space.md : Theme.space.lg) * 2)
+    implicitHeight: Theme.scaled(small ? 28 : 36)
+    implicitWidth: Math.max(Theme.scaled(small ? 0 : 72), content.implicitWidth + (small ? Theme.space.md : Theme.space.lg) * 2)
     opacity: enabled ? 1 : 0.45
     Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard } }
 
@@ -64,7 +64,7 @@ Item {
             SvgIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: root.icon
-                size: root.small ? 14 : 18
+                size: Theme.scaled(root.small ? 14 : 18)
                 color: root._fg
                 visible: root.icon !== ""
             }

@@ -107,7 +107,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 220
+                    width: Theme.scaled(220)
                     options: root._languageOptions
                     currentIndex: {
                         let cur = appSettings ? appSettings.language : "system"
@@ -188,7 +188,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 200
+                    width: Theme.scaled(200)
                     options: [
                         { label: qsTr("Left"),   value: "left" },
                         { label: qsTr("Center"), value: "center" },
@@ -211,7 +211,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 200
+                    width: Theme.scaled(200)
                     options: [
                         { label: qsTr("Date added"), value: "default" },
                         { label: qsTr("Name A-Z"),   value: "a-z" },
@@ -230,7 +230,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 200
+                    width: Theme.scaled(200)
                     options: CardStyles.options()
                     currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.cardStyle : "normal")))
                     onSelected: (value) => appSettings.applyCardStyle(value)
@@ -244,7 +244,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 200
+                    width: Theme.scaled(200)
                     options: FloatingBarStyles.options()
                     currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.floatingBarStyle : "floating")))
                     onSelected: (value) => appSettings.applyFloatingBarStyle(value)
@@ -348,7 +348,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 200
+                    width: Theme.scaled(200)
                     options: ProgressStyles.options()
                     currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.progressStyle : "rope")))
                     onSelected: (value) => appSettings.applyProgressStyle(value)
@@ -422,7 +422,7 @@ Item {
                 contentRightMargin: 74
 
                 M3Dropdown {
-                    width: 200
+                    width: Theme.scaled(200)
                     enabled: appSettings ? appSettings.consoleShaderBackgrounds : true
                     options: root._consoleBackgrounds
                     currentIndex: Math.max(0, root._consoleBackgrounds.findIndex(o => o.value === (appSettings ? appSettings.consoleBackground : "")))

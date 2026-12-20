@@ -18,12 +18,12 @@ Item {
     Component.onCompleted: _seenCount = tabs.length
     onTabsChanged: Qt.callLater(() => _seenCount = tabs.length)
 
-    readonly property int tabHeight: 42
+    readonly property int tabHeight: Theme.scaled(42)
     readonly property int inactiveDrop: Theme.space.xs
     readonly property int foot: Theme.radius.sm
     readonly property int overlap: 20
     readonly property int pad: Theme.space.lg
-    readonly property int iconSize: 20
+    readonly property int iconSize: Theme.scaled(20)
 
     implicitWidth: row.implicitWidth
     implicitHeight: tabHeight

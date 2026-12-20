@@ -16,7 +16,7 @@ Item {
     signal toggled()
 
     implicitWidth: layout.implicitWidth + 20
-    implicitHeight: Math.max(minHeight, layout.implicitHeight + Theme.space.sm)
+    implicitHeight: Math.max(Theme.scaled(minHeight), layout.implicitHeight + Theme.space.sm)
 
     Rectangle {
         anchors.fill: parent
@@ -48,7 +48,7 @@ Item {
         SvgIcon {
             visible: root.icon !== ""
             name: root.icon
-            size: 18
+            size: Theme.scaled(18)
             color: Theme.icon
         }
 

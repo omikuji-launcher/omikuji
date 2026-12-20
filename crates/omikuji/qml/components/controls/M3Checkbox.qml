@@ -9,19 +9,20 @@ Item {
     property bool round: false
     property int boxSize: 20
 
+    readonly property int _box: Theme.scaled(boxSize)
     readonly property bool _on: checked || indeterminate
     readonly property color _outlineOff: Theme.alpha(Theme.text, 0.5)
 
-    implicitWidth: boxSize
-    implicitHeight: boxSize
+    implicitWidth: _box
+    implicitHeight: _box
     opacity: enabled ? 1 : 0.45
 
     Rectangle {
         id: box
         anchors.centerIn: parent
-        width: root.boxSize
-        height: root.boxSize
-        radius: root.round ? root.boxSize / 2 : Math.max(2, Math.round(root.boxSize * 0.14))
+        width: root._box
+        height: root._box
+        radius: root.round ? root._box / 2 : Math.max(2, Math.round(root._box * 0.14))
         color: root._on ? Theme.accent : "transparent"
         border.width: 2
         border.color: root._on ? Theme.accent : root._outlineOff
@@ -32,7 +33,7 @@ Item {
         SvgIcon {
             anchors.centerIn: parent
             name: "check"
-            size: root.boxSize
+            size: root._box
             color: Theme.accentOn
             opacity: root.checked && !root.indeterminate && !root.round ? 1 : 0
 
@@ -41,7 +42,7 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: Math.round(root.boxSize * 0.4)
+            width: Math.round(root._box * 0.4)
             height: width
             radius: width / 2
             color: Theme.accentOn
@@ -52,7 +53,7 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: Math.round(root.boxSize * 0.55)
+            width: Math.round(root._box * 0.55)
             height: 2
             radius: 1
             color: Theme.accentOn

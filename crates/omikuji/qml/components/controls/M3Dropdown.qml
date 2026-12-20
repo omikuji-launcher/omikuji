@@ -18,7 +18,7 @@ Item {
     property string labelSuffix: ""
     property color labelSuffixColor: Theme.textMuted
     property real fieldHeight: 44
-    readonly property real _optionHeight: 40
+    readonly property real _optionHeight: Theme.scaled(40)
     readonly property bool _compact: fieldHeight < 40
     readonly property real _chevronGap: _compact ? 2 : 6
     readonly property real _chevronMargin: _compact ? 6 : 10
@@ -64,7 +64,7 @@ Item {
     function highlightPrev() { _stepHighlight(-1) }
     function highlightNext() { _stepHighlight(1) }
 
-    implicitWidth: 200
+    implicitWidth: Theme.scaled(200)
     readonly property real boxCenterY: button.y + button.height / 2
 
     implicitHeight: label ? labelText.height + 4 + button.height : button.height
@@ -124,7 +124,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        height: root.fieldHeight
+        height: Theme.scaled(root.fieldHeight)
         focused: popup.visible || InputMode.keyFocus(root)
 
         Text {
@@ -153,7 +153,7 @@ Item {
             anchors.rightMargin: root._chevronMargin
             anchors.verticalCenter: parent.verticalCenter
             name: "chevron_left"
-            size: 20
+            size: Theme.scaled(20)
             color: Theme.textMuted
             rotation: popup.visible ? -90 : 0
 
@@ -286,7 +286,7 @@ Item {
                             : !optionRow.selectable ? Theme.textSubtle
                             : (index === root.currentIndex ? Theme.accent : Theme.text)
                         width: col.width
-                        height: isHeader ? (index === 0 ? 22 : 28) : root._optionHeight
+                        height: isHeader ? Theme.scaled(index === 0 ? 22 : 28) : root._optionHeight
                         radius: Theme.radius.xs
                         readonly property bool lit: selectable && index === root._highlightIndex
                         color: lit

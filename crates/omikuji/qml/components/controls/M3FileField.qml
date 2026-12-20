@@ -24,7 +24,7 @@ Item {
     onTextChanged: if (inputArea.text !== text) inputArea.text = text
 
     opacity: enabled ? 1 : 0.45
-    implicitWidth: 200
+    implicitWidth: Theme.scaled(200)
     implicitHeight: (label ? labelText.height + 4 : 0) + fieldRow.height
                     + (expansion.visible ? expansion.implicitHeight + 3 : 0)
 
@@ -41,7 +41,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: root.label ? labelText.height + 4 : 0
-        height: 44
+        height: Theme.scaled(44)
         spacing: 8
 
         FieldSurface {

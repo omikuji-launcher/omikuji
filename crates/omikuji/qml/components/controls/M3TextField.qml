@@ -19,7 +19,7 @@ Item {
     signal textEdited(string text)
     signal accepted()
 
-    implicitWidth: 200
+    implicitWidth: Theme.scaled(200)
     implicitHeight: (label ? labelText.height + 4 : 0) + field.height
                     + (hint.visible ? hint.implicitHeight + 3 : 0)
 
@@ -41,7 +41,7 @@ Item {
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.topMargin: root.label ? labelText.height + 4 : 0
-        height: root.fieldHeight
+        height: Theme.scaled(root.fieldHeight)
         focused: input.activeFocus
 
         TextInput {

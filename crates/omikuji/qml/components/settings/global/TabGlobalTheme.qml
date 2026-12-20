@@ -165,7 +165,7 @@ Item {
                 opacity: (root.appSettings && !root.appSettings.followSystemFont) ? 1.0 : 0.4
 
                 M3Dropdown {
-                    width: 260
+                    width: Theme.scaled(260)
                     options: root.fontOptions
                     currentIndex: root._fontIndex(root.appSettings ? root.appSettings.fontFamily : "")
                     onSelected: (value) => root.appSettings.applyFontFamily(value)
@@ -178,7 +178,7 @@ Item {
                 labelWidth: root.rowLabelWidth
 
                 M3Dropdown {
-                    width: 260
+                    width: Theme.scaled(260)
                     options: root.fontOptions
                     currentIndex: root._fontIndex(root.appSettings ? root.appSettings.fontFamilyMono : "")
                     onSelected: (value) => root.appSettings.applyFontFamilyMono(value)
@@ -191,7 +191,7 @@ Item {
                 labelWidth: root.rowLabelWidth
 
                 M3Dropdown {
-                    width: 260
+                    width: Theme.scaled(260)
                     options: root.fontOptions
                     currentIndex: root._fontIndex(root.appSettings ? root.appSettings.fontFamilyLogs : "")
                     onSelected: (value) => root.appSettings.applyFontFamilyLogs(value)

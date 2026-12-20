@@ -48,7 +48,7 @@ Item {
         width: parent.width
 
         M3TextField {
-            width: keyRow.width - keyRow.labelWidth - Theme.space.xl - keyRow.contentRightMargin
+            width: keyRow.width - Theme.scaled(keyRow.labelWidth + keyRow.contentRightMargin) - Theme.space.xl
             secret: true
             expandHint: false
             placeholder: keyRow.placeholder

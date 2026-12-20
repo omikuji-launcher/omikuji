@@ -12,8 +12,8 @@ Item {
     signal installRequested()
     signal deleteRequested()
 
-    implicitWidth: 132
-    implicitHeight: 30
+    implicitWidth: Theme.scaled(132)
+    implicitHeight: Theme.scaled(30)
 
     M3Button {
         anchors.centerIn: parent

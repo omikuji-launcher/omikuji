@@ -113,6 +113,18 @@ QtObject {
         return v > 0 ? v : fontDefaults[role]
     }
 
+    readonly property var fontWeights: ({
+        micro: Font.Medium, caption: Font.Normal, label: Font.Medium, body: Font.Normal,
+        subtitle: Font.Medium, title: Font.DemiBold, headline: Font.DemiBold, display: Font.DemiBold
+    })
+    function _typeRole(role, factor) {
+        return { size: Math.round(_fontPx(role) * factor), weight: fontWeights[role] }
+    }
+
+    property bool consoleActive: false
+    readonly property real controlScale: consoleActive ? 1.2 : 1
+    function scaled(px) { return Math.round(px * controlScale) }
+
     property var radiusOverrides: ({})
     readonly property var radiusDefaults: ({ xs: 6, sm: 8, md: 12, lg: 16, xl: 22, xxl: 28, pill: 999 })
     function _radPx(role) {
@@ -163,20 +175,17 @@ QtObject {
     }
 
     readonly property QtObject type: QtObject {
-        readonly property var display: ({ size: theme._fontPx("display"), weight: Font.DemiBold })
-        readonly property var headline: ({ size: theme._fontPx("headline"), weight: Font.DemiBold })
-        readonly property var title: ({ size: theme._fontPx("title"), weight: Font.DemiBold })
-        readonly property var subtitle: ({ size: theme._fontPx("subtitle"), weight: Font.Medium })
-        readonly property var body: ({ size: theme._fontPx("body"), weight: Font.Normal })
-        readonly property var label: ({ size: theme._fontPx("label"), weight: Font.Medium })
-        readonly property var caption: ({ size: theme._fontPx("caption"), weight: Font.Normal })
-        readonly property var micro: ({ size: theme._fontPx("micro"), weight: Font.Medium })
+        readonly property var display: theme._typeRole("display", theme.controlScale)
+        readonly property var headline: theme._typeRole("headline", theme.controlScale)
+        readonly property var title: theme._typeRole("title", theme.controlScale)
+        readonly property var subtitle: theme._typeRole("subtitle", theme.controlScale)
+        readonly property var body: theme._typeRole("body", theme.controlScale)
+        readonly property var label: theme._typeRole("label", theme.controlScale)
+        readonly property var caption: theme._typeRole("caption", theme.controlScale)
+        readonly property var micro: theme._typeRole("micro", theme.controlScale)
     }
 
     readonly property real consoleTypeFactor: 1.4
-    function _consoleRole(role) {
-        return { size: Math.round(role.size * consoleTypeFactor), weight: role.weight }
-    }
 
     function layerTextureSize(width, height, devicePixelRatio) {
         const scale = uiScale * devicePixelRatio
@@ -184,15 +193,15 @@ QtObject {
     }
 
     readonly property QtObject consoleType: QtObject {
-        readonly property var hero: theme._consoleRole({ size: theme.type.display.size * 1.5, weight: Font.Bold })
-        readonly property var display: theme._consoleRole(theme.type.display)
-        readonly property var headline: theme._consoleRole(theme.type.headline)
-        readonly property var title: theme._consoleRole(theme.type.title)
-        readonly property var subtitle: theme._consoleRole(theme.type.subtitle)
-        readonly property var body: theme._consoleRole(theme.type.body)
-        readonly property var label: theme._consoleRole(theme.type.label)
-        readonly property var caption: theme._consoleRole(theme.type.caption)
-        readonly property var micro: theme._consoleRole(theme.type.micro)
+        readonly property var hero: ({ size: Math.round(theme._fontPx("display") * 1.5 * theme.consoleTypeFactor), weight: Font.Bold })
+        readonly property var display: theme._typeRole("display", theme.consoleTypeFactor)
+        readonly property var headline: theme._typeRole("headline", theme.consoleTypeFactor)
+        readonly property var title: theme._typeRole("title", theme.consoleTypeFactor)
+        readonly property var subtitle: theme._typeRole("subtitle", theme.consoleTypeFactor)
+        readonly property var body: theme._typeRole("body", theme.consoleTypeFactor)
+        readonly property var label: theme._typeRole("label", theme.consoleTypeFactor)
+        readonly property var caption: theme._typeRole("caption", theme.consoleTypeFactor)
+        readonly property var micro: theme._typeRole("micro", theme.consoleTypeFactor)
     }
 
     property QtObject _settings: null

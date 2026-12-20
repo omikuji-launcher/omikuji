@@ -23,14 +23,14 @@ Rectangle {
 
     signal activated()
 
-    implicitHeight: 56
+    implicitHeight: Theme.scaled(56)
     radius: Theme.radius.md
     color: area.containsMouse ? Theme.alpha(Theme.text, 0.08) : "transparent"
 
     IconTile {
         id: tile
-        width: root.tileSize
-        height: root.tileSize
+        width: Theme.scaled(root.tileSize)
+        height: Theme.scaled(root.tileSize)
         tint: root.tint
         anchors.left: parent.left
         anchors.leftMargin: Theme.space.sm

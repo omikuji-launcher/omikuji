@@ -38,6 +38,7 @@ ApplicationWindow {
         Component.onCompleted: {
             Theme.bindSettings(appSettings)
             Theme.uiScale = Qt.binding(() => root.uiScale)
+            Theme.consoleActive = Qt.binding(() => root.consoleActive)
         }
         onShowTrayIconChanged: {
             trayBridge.setEnabled(showTrayIcon)

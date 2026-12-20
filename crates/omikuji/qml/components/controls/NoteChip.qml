@@ -26,7 +26,7 @@ Rectangle {
         SvgIcon {
             id: noteIcon
             name: root.icon
-            size: 18
+            size: Theme.scaled(18)
             color: root.tone
             anchors.verticalCenter: parent.verticalCenter
         }
