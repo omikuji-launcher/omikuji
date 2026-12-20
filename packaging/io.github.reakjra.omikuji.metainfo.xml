@@ -31,6 +31,8 @@
           <li>Added: .zsync file for AppImage</li>
           <li>Added: Read layers' x32/x64 folders under /build</li>
           <li>Added: Polish translation (thanks kahntrazt)</li>
+          <li>Added: Japanese translation</li>
+          <li>Added: Korean translation</li>
           <li>Changed: Restyled disk space indicator in the install dialogs</li>
           <li>Changed: Bigger dialogs' text and widgets in console mode</li>
           <li>Fixed: Hide GOG packs with nothing to install</li>

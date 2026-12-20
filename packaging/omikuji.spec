@@ -59,6 +59,8 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 - Added: .zsync file for AppImage
 - Added: Read layers' x32/x64 folders under /build
 - Added: Polish translation (thanks kahntrazt)
+- Added: Japanese translation
+- Added: Korean translation
 - Changed: Restyled disk space indicator in the install dialogs
 - Changed: Bigger dialogs' text and widgets in console mode
 - Fixed: Hide GOG packs with nothing to install
