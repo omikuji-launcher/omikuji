@@ -10,7 +10,7 @@ ApplicationWindow {
     id: root
 
     width: 571
-    height: 589
+    height: 620
     minimumWidth: 420
     minimumHeight: 480
     visible: true
