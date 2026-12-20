@@ -760,8 +760,13 @@ async fn store_game(client: &reqwest::Client, external_id: String) -> Option<Sto
             return None;
         }
     };
-    if meta.is_dlc {
-        tracing::debug!("skipping dlc {} ({})", meta.title, external_id);
+    let playable = match meta.kind {
+        ProductKind::Game => true,
+        ProductKind::Dlc => false,
+        ProductKind::Pack => has_builds(client, &external_id).await.unwrap_or(true),
+    };
+    if !playable {
+        tracing::debug!("skipping {:?} {} ({})", meta.kind, meta.title, external_id);
         return None;
     }
     Some(StoreGame {
@@ -780,7 +785,39 @@ struct ProductMeta {
     banner: Option<String>,
     coverart: Option<String>,
     icon: Option<String>,
-    is_dlc: bool,
+    kind: ProductKind,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ProductKind {
+    Game,
+    Dlc,
+    Pack,
+}
+
+impl ProductKind {
+    fn from_product(v: &serde_json::Value) -> Self {
+        match v
+            .pointer("/_embedded/productType")
+            .and_then(|t| t.as_str())
+            .map(str::to_ascii_lowercase)
+            .as_deref()
+        {
+            Some("dlc") => Self::Dlc,
+            Some("pack") => Self::Pack,
+            _ => Self::Game,
+        }
+    }
+}
+
+// most packs are empty shells around games the library already lists. gog's isInstallable flag lies about which ones
+async fn has_builds(client: &reqwest::Client, external_id: &str) -> Result<bool> {
+    let url = format!(
+        "https://content-system.gog.com/products/{external_id}/os/windows/builds?generation=2"
+    );
+    let resp = client.get(url).send().await?.check()?;
+    let v: serde_json::Value = resp.json().await?;
+    Ok(v.get("total_count").and_then(|n| n.as_u64()) != Some(0))
 }
 
 async fn fetch_game_metadata(client: &reqwest::Client, external_id: &str) -> Result<ProductMeta> {
@@ -808,17 +845,12 @@ async fn fetch_game_metadata(client: &reqwest::Client, external_id: &str) -> Res
         .and_then(|u| u.as_str())
         .map(normalize_image_url)
         .or_else(|| coverart.clone());
-    // PACK is playable (bundles, goty editions), only DLC is an add-on. ok lol
-    let is_dlc = v
-        .pointer("/_embedded/productType")
-        .and_then(|t| t.as_str())
-        .is_some_and(|t| t.eq_ignore_ascii_case("dlc"));
     Ok(ProductMeta {
         title,
         banner,
         coverart,
         icon,
-        is_dlc,
+        kind: ProductKind::from_product(&v),
     })
 }
 
@@ -928,6 +960,15 @@ fn extract_windows_reqs(v: &serde_json::Value) -> Vec<serde_json::Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    #[ignore = "hits gog's api"]
+    async fn skips_only_empty_packs() {
+        let client = http::client();
+        assert!(store_game(client, "1440161275".into()).await.is_none());
+        assert!(store_game(client, "1207658923".into()).await.is_some());
+        assert!(store_game(client, "1435848814".into()).await.is_some());
+    }
 
     #[test]
     fn extract_sizes_from_new_shape() {

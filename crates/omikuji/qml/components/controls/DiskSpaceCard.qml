@@ -130,7 +130,7 @@ Rectangle {
                 width: bar.width * bar.usedShare
                 height: parent.height
                 radius: height / 2
-                color: Theme.alpha(Theme.text, 0.28)
+                color: Theme.alpha(Theme.text, 0.45)
             }
             Rectangle {
                 anchors.left: used.right
