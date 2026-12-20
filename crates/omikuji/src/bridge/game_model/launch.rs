@@ -1,8 +1,6 @@
-use std::io;
-use std::os::unix::process::CommandExt;
 use std::path::PathBuf;
 use std::pin::Pin;
-use std::process::{Command, Stdio};
+use std::process::Command;
 
 use cxx_qt_lib::QString;
 
@@ -86,8 +84,15 @@ impl super::qobject::GameModel {
         Some(game)
     }
 
-    pub fn launch_exe(&self, target: &QString, runner: &QString, prefix: &QString) -> bool {
-        let target = RunTarget::parse(&target.to_string());
+    pub fn launch_exe(
+        &self,
+        target: &QString,
+        runner: &QString,
+        prefix: &QString,
+        show_logs: bool,
+    ) -> bool {
+        let log_id = target.to_string();
+        let target = RunTarget::parse(&log_id);
         let exe = match &target {
             RunTarget::Exe(path) => path.clone(),
             RunTarget::Uri(_) => PathBuf::new(),
@@ -95,20 +100,26 @@ impl super::qobject::GameModel {
         let game = Game::new(target.label(), exe)
             .with_prefix(prefix.to_string())
             .with_runner_version(runner.to_string());
-        spawn_detached(match target {
+        let cmd = match target {
             RunTarget::Exe(_) => launch::build_launch(&game).and_then(|c| c.to_command()),
             RunTarget::Uri(_) => wine_tools::build_wine_command(&game, &target.tool()),
-        })
+        };
+        run_detached(cmd, &target.label(), show_logs.then_some(&log_id))
     }
 
-    pub fn launch_exe_in_game(&self, target: &QString, game_id: &QString) -> bool {
+    pub fn launch_exe_in_game(&self, target: &QString, game_id: &QString, show_logs: bool) -> bool {
         let id = game_id.to_string();
         let Some(game) = self.library.game(&id) else {
             tracing::warn!("game '{}' not found", id);
             return false;
         };
-        let tool = RunTarget::parse(&target.to_string()).tool();
-        spawn_detached(wine_tools::build_wine_command(game, &tool))
+        let log_id = target.to_string();
+        let target = RunTarget::parse(&log_id);
+        run_detached(
+            wine_tools::build_wine_command(game, &target.tool()),
+            &target.label(),
+            show_logs.then_some(&log_id),
+        )
     }
 
     pub fn run_target_label(&self) -> QString {
@@ -453,23 +464,10 @@ fn spawn_launch_thread(config: launch::ResolvedLaunch) {
     });
 }
 
-fn spawn_detached(cmd: anyhow::Result<Command>) -> bool {
-    let spawned = cmd.and_then(|mut cmd| {
-        cmd.stdin(Stdio::null());
-        unsafe {
-            cmd.pre_exec(|| {
-                if libc::setsid() == -1 {
-                    return Err(io::Error::last_os_error());
-                }
-                Ok(())
-            });
-        }
-        Ok(cmd.spawn()?)
-    });
-    if let Err(e) = &spawned {
-        tracing::error!("run-exe failed: {e:#}");
-    }
-    spawned.is_ok()
+fn run_detached(cmd: anyhow::Result<Command>, name: &str, follow_as: Option<&String>) -> bool {
+    cmd.and_then(|cmd| process::spawn_detached(cmd, name, follow_as.map(String::as_str)))
+        .inspect_err(|e| tracing::error!("run-exe failed: {e:#}"))
+        .is_ok()
 }
 
 fn refuse_if_busy(game: &Game) -> bool {

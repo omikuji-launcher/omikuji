@@ -25,6 +25,10 @@ ApplicationWindow {
     property var games: []
     property string selectedId: ""
     property string searchText: ""
+    property bool showLogs: false
+    property bool following: false
+    readonly property var gameModelRef: gameModel
+    readonly property var appSettingsRef: appSettings
 
     property string targetLabel: ""
     readonly property var selectedGame: games.find(g => g.id === selectedId) || null
@@ -43,10 +47,15 @@ ApplicationWindow {
 
     function run() {
         const ok = root.selectedGame
-            ? gameModel.launch_exe_in_game(root.exePath, root.selectedId)
-            : gameModel.launch_exe(root.exePath, root.runnerValue, root.prefixValue)
-        if (ok)
+            ? gameModel.launch_exe_in_game(root.exePath, root.selectedId, root.showLogs)
+            : gameModel.launch_exe(root.exePath, root.runnerValue, root.prefixValue, root.showLogs)
+        if (!ok) return
+        if (!root.showLogs) {
             gameModel.quit_now()
+            return
+        }
+        root.following = true
+        root.hide()
     }
 
     AppSettingsBridge {
@@ -61,6 +70,25 @@ ApplicationWindow {
     GamepadBridge {
         synthesizeKeys: true
         Component.onCompleted: start()
+    }
+
+    Timer {
+        interval: 500
+        repeat: true
+        running: root.following
+        onTriggered: gameModel.drain_game_log_events()
+    }
+
+    Instantiator {
+        active: root.following
+        delegate: GameLogsWindow {
+            gameId: root.exePath
+            gameName: root.targetLabel
+            gameModel: root.gameModelRef
+            appSettings: root.appSettingsRef
+            savable: false
+            onWindowClosed: root.gameModelRef.quit_now()
+        }
     }
 
     FocusHalo {}
@@ -81,7 +109,7 @@ ApplicationWindow {
             host: null
             scope: content
             active: true
-            sections: [gameList, runnerDropdown, prefixField, actions]
+            sections: [gameList, runnerDropdown, prefixField, logsSwitch, actions]
         }
 
         MouseArea {
@@ -149,6 +177,14 @@ ApplicationWindow {
                 text: root.selectedGame ? root.selectedGame.prefix : root.prefixValue
                 onTextEdited: (t) => root.prefixValue = t
                 onAccepted: (p) => root.prefixValue = p
+            }
+
+            SwitchField {
+                id: logsSwitch
+                Layout.fillWidth: true
+                label: qsTr("Show logs")
+                checked: root.showLogs
+                onToggled: (val) => root.showLogs = val
             }
 
             Item {

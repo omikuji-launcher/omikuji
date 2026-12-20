@@ -251,10 +251,16 @@ pub mod qobject {
             target: &QString,
             runner: &QString,
             prefix: &QString,
+            show_logs: bool,
         ) -> bool;
 
         #[qinvokable]
-        fn launch_exe_in_game(self: &GameModel, target: &QString, game_id: &QString) -> bool;
+        fn launch_exe_in_game(
+            self: &GameModel,
+            target: &QString,
+            game_id: &QString,
+            show_logs: bool,
+        ) -> bool;
 
         #[qinvokable]
         fn run_target_label(self: &GameModel) -> QString;

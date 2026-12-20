@@ -9,6 +9,10 @@ pub fn app_logs_dir() -> PathBuf {
     crate::logs_dir().join("app")
 }
 
+pub fn runs_logs_dir() -> PathBuf {
+    crate::logs_dir().join("runs")
+}
+
 fn games_logs_dir() -> PathBuf {
     crate::logs_dir().join("games")
 }

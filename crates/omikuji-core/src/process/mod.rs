@@ -8,7 +8,6 @@ use crate::{discord, dll_packs, game_logs, log_files, runners};
 use anyhow::Result;
 use fs_err::OpenOptions;
 use nix::fcntl::{Flock, FlockArg};
-use nix::unistd::setsid;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::os::fd::OwnedFd;
@@ -21,9 +20,12 @@ use std::thread;
 use std::time::{Duration, Instant};
 use tokio::signal::unix::{SignalKind, signal};
 
+mod detached;
 mod log;
 mod procfs;
 
+pub(crate) use detached::own_session;
+pub use detached::spawn_detached;
 pub(crate) use procfs::open_files_under;
 use procfs::{marker_pids, running_marked_ids, session_has_live_process, session_pids};
 
@@ -161,16 +163,8 @@ impl ProcessManager {
 
         // setsid makes the child the session leader so we can kill the entire tree (wine, proton, umu-run, the actual game) by sid later.
         // steam manages its own lifecycle, breaks with session detachment.
-        #[cfg(unix)]
         if !game.runner.runner_type.is_steam() {
-            use std::os::unix::process::CommandExt;
-            unsafe {
-                cmd.pre_exec(|| {
-                    setsid()
-                        .map(|_| ())
-                        .map_err(|e| std::io::Error::from_raw_os_error(e as i32))
-                });
-            }
+            own_session(&mut cmd);
         }
 
         companion::start(&game, &config.env).await;

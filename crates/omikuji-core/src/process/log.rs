@@ -1,6 +1,9 @@
+use std::collections::HashMap;
+use std::ffi::OsStr;
 use std::io::{BufRead, BufReader, BufWriter, Read, Write};
 use std::iter;
 use std::path::PathBuf;
+use std::process::Command;
 use std::sync::mpsc::{self, SyncSender};
 use std::thread;
 
@@ -45,21 +48,50 @@ pub(super) fn pump_lines(pipe: impl Read + Send + 'static, tx: SyncSender<String
     });
 }
 
-pub(super) fn header(game: &Game, config: &ResolvedLaunch) -> Vec<String> {
-    let section = |title: &str| format!("=== {} ===", title.to_uppercase());
-    let now = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
+fn section(title: &str) -> String {
+    format!("=== {} ===", title.to_uppercase())
+}
 
+fn preamble(env: &HashMap<String, String>) -> Vec<String> {
+    let now = chrono::Local::now().format("%Y-%m-%d %H:%M:%S");
     let mut lines = vec![
         section(&format!("omikuji {} - {now}", env!("CARGO_PKG_VERSION"))),
         String::new(),
         section("environment"),
     ];
     lines.extend(
-        launch::env_overrides(&config.env)
+        launch::env_overrides(env)
             .into_iter()
             .map(|(k, v)| format!("{k}={v}")),
     );
+    lines
+}
 
+pub(super) fn command_header(name: &str, cmd: &Command) -> Vec<String> {
+    let text = |s: &OsStr| s.to_string_lossy().into_owned();
+    let env = cmd
+        .get_envs()
+        .filter_map(|(k, v)| Some((text(k), text(v?))))
+        .collect();
+    let command: Vec<String> = iter::once(cmd.get_program())
+        .chain(cmd.get_args())
+        .map(text)
+        .collect();
+
+    let mut lines = preamble(&env);
+    lines.extend([
+        String::new(),
+        section("program"),
+        format!("name: {name}"),
+        format!("command: {}", command.join(" ")),
+        String::new(),
+        section("output"),
+    ]);
+    lines
+}
+
+pub(super) fn header(game: &Game, config: &ResolvedLaunch) -> Vec<String> {
+    let mut lines = preamble(&config.env);
     lines.extend([
         String::new(),
         section(&format!("game ({})", game.runner.runner_type.as_str())),

@@ -507,6 +507,8 @@ omikuji 'magnet:?xt=urn:btih:...'
 
 Pick a runner and a prefix or select a game to use its settings.
 
+The output of each run is saved to the `runs` folder in the logs directory. Turn on `Show logs` to also open the log window when the program starts.
+
 If you want browsers to forward specific links directly to Omikuji:
 
 ```sh

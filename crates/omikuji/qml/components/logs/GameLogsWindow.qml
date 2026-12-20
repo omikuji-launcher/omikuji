@@ -17,6 +17,7 @@ Window {
     property var appSettings: null
     property bool autoScroll: true
     property bool justSaved: false
+    property bool savable: true
     property bool searchExpanded: false
     property real firstSeq: 0
     property real nextSeq: 0
@@ -243,6 +244,7 @@ Window {
                     Layout.preferredHeight: implicitHeight
                     small: true
                     variant: "tonal"
+                    visible: logWindow.savable
                     success: logWindow.justSaved
                     text: logWindow.justSaved ? qsTr("Saved ✓") : qsTr("Save")
                     onClicked: {

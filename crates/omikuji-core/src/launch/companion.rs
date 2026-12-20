@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use super::{EnvPurpose, build_launch_as};
 use crate::library::{CompanionWhen, Game};
-use crate::process::GAME_ID_VAR;
+use crate::process::{GAME_ID_VAR, own_session};
 use crate::store::steam::local::with_steam_wine;
 use crate::template_vars::TemplateVars;
 
@@ -60,16 +60,7 @@ fn spawn(game: &Game, host_env: &HashMap<String, String>, companion: &Invocation
     cmd.stdout(Stdio::null());
     cmd.stderr(Stdio::null());
 
-    #[cfg(unix)]
-    unsafe {
-        use std::os::unix::process::CommandExt;
-        cmd.pre_exec(|| {
-            if libc::setsid() == -1 {
-                return Err(std::io::Error::last_os_error());
-            }
-            Ok(())
-        });
-    }
+    own_session(&mut cmd);
 
     let mut child = cmd.spawn()?;
     let pid = child.id();
