@@ -20,6 +20,8 @@ Added:
 - .zsync file for AppImage
 - Read layers' x32/x64 folders under /build 
 - Polish translation (thanks kahntrazt)
+- Japanese translation
+- Korean translation
 
 Changed:
 - Restyled disk space indicator in the install dialogs

@@ -292,6 +292,12 @@ Item {
         color: Theme.navBg
     }
 
+    FontMetrics {
+        id: titleMetrics
+        font.pixelSize: Theme.type.display.size
+        font.weight: Font.DemiBold
+    }
+
     Text {
         id: appTitle
         anchors.top: parent.top
@@ -306,11 +312,13 @@ Item {
         anchors.rightMargin: 20
         text: root.headerLabel
         color: Theme.text
-        font.pixelSize: Theme.type.display.size
-        font.weight: Font.DemiBold
+        font: titleMetrics.font
+        fontSizeMode: Text.HorizontalFit
+        minimumPixelSize: Theme.type.title.size
+        verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         opacity: root.iconOnly ? 0 : 1
-        height: root.iconOnly ? 0 : implicitHeight
+        height: root.iconOnly ? 0 : Math.ceil(titleMetrics.height)
 
         Behavior on opacity {
             NumberAnimation { duration: Theme.dur.sm }
