@@ -5,6 +5,7 @@ use std::process::Command;
 use cxx_qt_lib::QString;
 
 use omikuji_core::components_config::ArchiveSource;
+use omikuji_core::i18n::Phrase;
 use omikuji_core::library::Game;
 use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction};
@@ -188,7 +189,7 @@ impl super::qobject::GameModel {
         let tool_label = tool_name.clone();
 
         let Some(guard) = wine_tools::try_start(&id, &tool_name) else {
-            notifications::warning(&display_name, format!("{} is already starting", tool_label));
+            notifications::warning(display_name, Phrase::ToolStarting.with([tool_label]));
             return;
         };
 
@@ -197,13 +198,13 @@ impl super::qobject::GameModel {
             let _guard = guard;
             match wine_tools::run(&game, t) {
                 Ok(_child) => {
-                    notifications::info(&display_name, format!("Opened {}", tool_label));
+                    notifications::info(display_name, Phrase::ToolOpened.with([tool_label]));
                 }
                 Err(e) => {
                     process::notify_error(process::ErrorNotification {
                         game_id: game_id_owned,
-                        title: format!("{} failed", tool_label),
-                        message: format!("{}", e),
+                        title: Phrase::ToolFailed.with([tool_label]),
+                        message: e.to_string().into(),
                         action: ErrorAction::OpenGameSettings,
                     });
                 }
@@ -285,13 +286,13 @@ impl super::qobject::GameModel {
         std::thread::spawn(
             move || match wine_tools::run(&game, WineTool::RunExe(path)) {
                 Ok(_child) => {
-                    notifications::info(&display_name, format!("Running {}", file_label));
+                    notifications::info(display_name, Phrase::ExeRunning.with([file_label]));
                 }
                 Err(e) => {
                     process::notify_error(process::ErrorNotification {
                         game_id: game_id_owned,
-                        title: "Couldn't run executable".to_string(),
-                        message: format!("`{}` failed: {}", file_label, e),
+                        title: Phrase::ExeRunFailed.into(),
+                        message: Phrase::ExeFailed.with([file_label, e.to_string()]),
                         action: ErrorAction::OpenGameSettings,
                     });
                 }
@@ -395,10 +396,7 @@ fn do_spawn_launch(game: &Game) -> bool {
     }
 
     if game.runner.runner_type.is_steam() {
-        notifications::info(
-            &game.metadata.name,
-            "Launching through Steam... any errors will show in Steam itself",
-        );
+        notifications::info(game.metadata.name.clone(), Phrase::SteamLaunch);
     }
 
     if game.system.prevent_sleep {
@@ -454,8 +452,8 @@ fn spawn_launch_thread(config: launch::ResolvedLaunch) {
                     process::notify_game_exited(&config.game_id);
                     process::notify_error(process::ErrorNotification {
                         game_id: config.game_id.clone(),
-                        title: "Couldn't launch".to_string(),
-                        message: e.to_string(),
+                        title: Phrase::LaunchFailed.into(),
+                        message: e.to_string().into(),
                         action: ErrorAction::OpenGameSettings,
                     });
                 }
@@ -482,8 +480,8 @@ fn refuse_if_busy(game: &Game) -> bool {
     );
     process::notify_error(process::ErrorNotification {
         game_id: id.clone(),
-        title: "Couldn't launch".to_string(),
-        message: "This game is already running or still starting up.".to_string(),
+        title: Phrase::LaunchFailed.into(),
+        message: Phrase::GameBusy.into(),
         action: ErrorAction::None,
     });
     true
@@ -494,8 +492,8 @@ fn notify_launch_failed(game_id: String, e: &anyhow::Error) {
     let action = ErrorAction::for_launch_error(e);
     process::notify_error(process::ErrorNotification {
         game_id,
-        title: "Couldn't launch".to_string(),
-        message: e.to_string(),
+        title: Phrase::LaunchFailed.into(),
+        message: e.to_string().into(),
         action,
     });
 }

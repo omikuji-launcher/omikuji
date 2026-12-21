@@ -840,6 +840,7 @@ use omikuji_core::app_settings::AppSettings;
 use omikuji_core::defaults::Defaults;
 use omikuji_core::gacha::art;
 use omikuji_core::gacha::module::TargetBuf;
+use omikuji_core::i18n::Phrase;
 use omikuji_core::launch::{
     WineVariant, effective_prefix, format_env_as_shell, missing_component, prefix_path_for,
 };
@@ -966,7 +967,7 @@ impl Default for GameModelRust {
 
 fn report_load_errors(errors: &[String], already_reported: &[String]) {
     for error in errors.iter().filter(|e| !already_reported.contains(e)) {
-        notifications::error("Couldn't load game", error);
+        notifications::error(Phrase::GameLoadFailed, error.clone());
     }
 }
 
@@ -1714,8 +1715,8 @@ impl qobject::GameModel {
             tracing::error!("failed to remove game file: {}", e);
             process::notify_error(ErrorNotification {
                 game_id: game.metadata.id,
-                title: "Remove failed".to_string(),
-                message: format!("Couldn't delete the game's library file: {}", e),
+                title: Phrase::RemoveFailed.into(),
+                message: Phrase::LibraryFileDeleteFailed.with([e]),
                 action: ErrorAction::None,
             });
             return;
@@ -1819,7 +1820,7 @@ impl qobject::GameModel {
         std::thread::spawn(move || {
             if let Err(e) = store::epic::uninstall_dlc(&did) {
                 tracing::error!("dlc {} uninstall failed: {:#}", did, e);
-                notifications::error("DLC", format!("Could not remove the DLC: {e}"));
+                notifications::error("DLC".to_string(), Phrase::DlcRemoveFailed.with([e]));
                 return;
             }
             let _ = qt_thread.queue(move |obj: Pin<&mut qobject::GameModel>| {
@@ -1838,13 +1839,13 @@ impl qobject::GameModel {
 
         std::thread::spawn(move || {
             let name = &game.metadata.name;
-            notifications::info(name, "Uninstalling...");
+            notifications::info(name.clone(), Phrase::Uninstalling);
             match store::uninstall(&game) {
-                Ok(()) => notifications::success(name, "Uninstalled"),
+                Ok(()) => notifications::success(name.clone(), Phrase::Uninstalled),
                 Err(e) => process::notify_error(ErrorNotification {
                     game_id: game.metadata.id.clone(),
-                    title: "Uninstall failed".to_string(),
-                    message: format!("{e:#}"),
+                    title: Phrase::UninstallFailed.into(),
+                    message: format!("{e:#}").into(),
                     action: ErrorAction::for_error(&e, ErrorAction::None),
                 }),
             }

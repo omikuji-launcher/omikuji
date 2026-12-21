@@ -1,6 +1,7 @@
 use cxx_qt::CxxQtType;
 use cxx_qt_lib::QString;
 use omikuji_core::components as core_components;
+use omikuji_core::i18n::Phrase;
 use omikuji_core::notifications;
 use std::collections::HashMap;
 use std::pin::Pin;
@@ -242,7 +243,7 @@ impl qobject::ComponentsBridge {
             return;
         };
         if let Err(e) = core_components::remove(spec) {
-            notifications::error(format!("Couldn't remove {}", target), e.to_string());
+            notifications::error(Phrase::ComponentRemoveFailed.with([target]), e.to_string());
             return;
         }
         self.as_mut().refresh();

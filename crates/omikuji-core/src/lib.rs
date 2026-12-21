@@ -20,6 +20,7 @@ pub mod fs_watcher;
 pub mod gacha;
 pub mod game_logs;
 pub mod http;
+pub mod i18n;
 pub mod install_sizes;
 pub mod launch;
 pub mod library;

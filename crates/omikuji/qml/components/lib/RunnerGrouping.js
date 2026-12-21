@@ -30,11 +30,11 @@ function compareLabelAsc(a, b) {
 }
 
 function displayLabel(value, name) {
-    if (value === "system") return name ? "System Wine " + name : "System Wine"
+    if (value === "system") return name ? qsTr("System Wine %1").arg(name) : qsTr("System Wine")
     if (value.indexOf("system:") === 0)
-        return value.substring(7) + (name ? " " + name : "") + " (System)"
-    if (value.indexOf("steam:") === 0) return (name || value.substring(6)) + " (Steam)"
-    if (isLatest(value)) return value.slice(0, -LATEST_SUFFIX.length) + " (Latest)"
+        return qsTr("%1 (System)").arg(value.substring(7) + (name ? " " + name : ""))
+    if (value.indexOf("steam:") === 0) return qsTr("%1 (Steam)").arg(name || value.substring(6))
+    if (isLatest(value)) return qsTr("%1 (Latest)").arg(value.slice(0, -LATEST_SUFFIX.length))
     return name || value
 }
 
@@ -63,12 +63,12 @@ function groupRunners(rawList, opts) {
 
     var out = []
     if (opts.includeSystemDefault) {
-        out.push({ label: opts.defaultLabel || "System default", value: "" })
+        out.push({ label: qsTr("System default"), value: "" })
     }
     var groups = [
         { label: "Proton", entries: proton },
         { label: "Wine", entries: wine },
-        { label: "Latest", entries: latest }
+        { label: qsTr("Latest"), entries: latest }
     ]
     for (var g = 0; g < groups.length; g++) {
         if (groups[g].entries.length === 0) continue
@@ -89,7 +89,7 @@ function indexOfValue(options, value) {
 function withUnresolved(options, value, opts) {
     if (!value || indexOfValue(options, value) >= 0) return options
     opts = opts || {}
-    var label = value + " (" + (opts.missingLabel || "missing") + ")"
+    var label = qsTr("%1 (%2)").arg(value).arg(opts.missingLabel || qsTr("missing"))
     return [{ label: label, value: value, tint: opts.tint }].concat(options)
 }
 
@@ -97,8 +97,8 @@ function runnerOptions(rawList, currentValue, opts) {
     opts = opts || {}
     var list = rawList || []
     var out = groupRunners(list, opts)
-    if (list.length === 0) out.push({ header: true, label: opts.emptyLabel || "" })
-    return withUnresolved(out, currentValue, { tint: opts.tint, missingLabel: opts.missingLabel })
+    if (list.length === 0) out.push({ header: true, label: qsTr("No runners installed") })
+    return withUnresolved(out, currentValue, opts)
 }
 
 function selectedIndex(options, value) {

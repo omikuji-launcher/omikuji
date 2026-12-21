@@ -1,5 +1,6 @@
 use clap::{Parser, Subcommand};
 use omikuji_core::app_settings::AppSettings;
+use omikuji_core::i18n::{Phrase, Text};
 use omikuji_core::library::{Game, Library, id_from_slug_id};
 use omikuji_core::process::{ErrorAction, ErrorNotification};
 use omikuji_core::{desktop, launch, process, updates};
@@ -81,13 +82,13 @@ struct Report {
 }
 
 impl Report {
-    fn error(&self, title: &str, message: impl Into<String>, action: ErrorAction) {
+    fn error(&self, title: Phrase, message: impl Into<Text>, action: ErrorAction) {
         let message = message.into();
         tracing::error!("{message}");
         if self.gui {
             process::notify_error(ErrorNotification {
                 game_id: self.game_id.clone(),
-                title: title.to_string(),
+                title: title.into(),
                 message,
                 action,
             });
@@ -105,8 +106,8 @@ fn run_game(input: &str, notify_gui: bool) -> i32 {
         Ok(l) => l,
         Err(e) => {
             report.error(
-                "Couldn't launch",
-                format!("Failed to load the library: {e}"),
+                Phrase::LaunchFailed,
+                Phrase::LibraryLoadFailed.with([e]),
                 ErrorAction::None,
             );
             return 1;
@@ -119,8 +120,8 @@ fn run_game(input: &str, notify_gui: bool) -> i32 {
             Some(idx) => matches[idx].clone(),
             None => {
                 report.error(
-                    "Couldn't launch",
-                    format!("Several games match `{input}`. Launch it by its id."),
+                    Phrase::LaunchFailed,
+                    Phrase::SeveralMatches.with([input]),
                     ErrorAction::None,
                 );
                 return 2;
@@ -128,8 +129,8 @@ fn run_game(input: &str, notify_gui: bool) -> i32 {
         },
         Resolved::NotFound => {
             report.error(
-                "Couldn't launch",
-                format!("No game matches `{input}`"),
+                Phrase::LaunchFailed,
+                Phrase::NoMatch.with([input]),
                 ErrorAction::None,
             );
             return 1;
@@ -269,11 +270,7 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
     }
 
     let Some(_guard) = process::try_claim_launch(&game.metadata.id) else {
-        report.error(
-            "Already running",
-            "This game is already running or still starting up.",
-            ErrorAction::None,
-        );
+        report.error(Phrase::AlreadyRunning, Phrase::GameBusy, ErrorAction::None);
         return 1;
     };
 
@@ -288,7 +285,7 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
         Ok(c) => c,
         Err(e) => {
             report.error(
-                "Couldn't launch",
+                Phrase::LaunchFailed,
                 e.to_string(),
                 ErrorAction::for_launch_error(&e),
             );
@@ -303,8 +300,8 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
         Ok(r) => r,
         Err(e) => {
             report.error(
-                "Couldn't launch",
-                format!("Failed to start the tokio runtime: {e}"),
+                Phrase::LaunchFailed,
+                Phrase::RuntimeFailed.with([e]),
                 ErrorAction::None,
             );
             return 1;
@@ -313,7 +310,7 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
 
     if let Err(e) = rt.block_on(process::launch_game(&config)) {
         report.error(
-            "Couldn't launch",
+            Phrase::LaunchFailed,
             e.to_string(),
             ErrorAction::for_launch_error(&e),
         );

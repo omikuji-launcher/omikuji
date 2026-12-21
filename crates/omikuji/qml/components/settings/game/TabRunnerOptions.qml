@@ -68,7 +68,7 @@ Item {
         M3Dropdown {
             width: parent.width
             label: qsTr("%1 version").arg(picker.layerName)
-            options: RG.withUnresolved([{ label: qsTr("Built-in"), value: "builtin", disabled: !picker.builtinAvailable, tint: picker.builtinMissing ? Theme.error : undefined }].concat(picker.versions.map(v => ({ label: v, value: v }))), picker.value, { tint: Theme.error, missingLabel: qsTr("missing") })
+            options: RG.withUnresolved([{ label: qsTr("Built-in"), value: "builtin", disabled: !picker.builtinAvailable, tint: picker.builtinMissing ? Theme.error : undefined }].concat(picker.versions.map(v => ({ label: v, value: v }))), picker.value, { tint: Theme.error })
             currentIndex: Math.max(0, RG.indexOfValue(options, picker.value))
             onSelected: (v) => picker.apply(picker.fieldKey, v)
         }
@@ -115,11 +115,7 @@ Item {
                         // touch runnersVersion so QML re-evaluates the binding after install/delete
                         void root.runnersVersion
                         let runners = root.gameModel ? JSON.parse(root.gameModel.list_runners()) : []
-                        return RG.runnerOptions(runners, root.config["wine.version"] || "", {
-                            emptyLabel: qsTr("No runners installed"),
-                            tint: Theme.error,
-                            missingLabel: qsTr("missing")
-                        })
+                        return RG.runnerOptions(runners, root.config["wine.version"] || "", { tint: Theme.error })
                     }
                     currentIndex: {
                         void root.runnersVersion

@@ -190,10 +190,7 @@ Item {
                         let runners = root.gameModel ? JSON.parse(root.gameModel.list_runners()) : []
                         return RG.runnerOptions(runners, root.cfg["wine.version"] || "", {
                             includeSystemDefault: true,
-                            defaultLabel: qsTr("System default"),
-                            emptyLabel: qsTr("No runners installed"),
-                            tint: Theme.error,
-                            missingLabel: qsTr("missing")
+                            tint: Theme.error
                         })
                     }
                     currentIndex: {

@@ -35,7 +35,7 @@ for lang in "${langs[@]}"; do
     ts_args+=("-ts" "$I18N/omikuji_$lang.ts")
 done
 
-"$lupdate_bin" "$CRATE/qml" "$CRATE/src/tray_native.cpp" "${ts_args[@]}"
+"$lupdate_bin" "$CRATE/qml" "$CRATE/src/tray_native.cpp" "$SCRIPT_DIR/../crates/omikuji-core/src/i18n.rs" "${ts_args[@]}"
 
 for lang in "${langs[@]}"; do
     "$lrelease_bin" "$I18N/omikuji_$lang.ts" -qm "$I18N/omikuji_$lang.qm"

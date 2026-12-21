@@ -10,6 +10,7 @@ pub mod throttle;
 use crate::fs_util::write_atomic;
 use crate::gacha::module::TargetBuf;
 use crate::gacha::plan::{self, PlanSource};
+use crate::i18n::{Phrase, Text};
 use crate::library::generate_id;
 use crate::notifications;
 use crate::store::epic::source::LegendarySource;
@@ -890,9 +891,9 @@ fn set_failed(id: &str, err: String) {
     drop(inner);
     finish_bar(id, &label, "failed");
     let title = if label.is_empty() {
-        "Download failed".to_string()
+        Phrase::DownloadFailed.into()
     } else {
-        label
+        Text::from(label)
     };
     notifications::error(title, err);
 }

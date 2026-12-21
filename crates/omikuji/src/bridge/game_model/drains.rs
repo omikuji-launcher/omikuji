@@ -1,16 +1,19 @@
 use cxx_qt_lib::QString;
 use std::pin::Pin;
 
+use omikuji_core::i18n::Phrase;
 use omikuji_core::process::{self, ErrorAction, ErrorNotification};
 use omikuji_core::{install_sizes, notifications};
+
+use crate::i18n::translate;
 
 impl super::qobject::GameModel {
     pub fn drain_notifications(mut self: Pin<&mut Self>) {
         for n in notifications::take_pending() {
             self.as_mut().notification(
                 &QString::from(n.level.as_str()),
-                &QString::from(&n.title),
-                &QString::from(&n.message),
+                &translate(&n.title),
+                &translate(&n.message),
             );
         }
     }
@@ -24,8 +27,8 @@ impl super::qobject::GameModel {
                 Some(_) => {}
                 None => process::notify_error(ErrorNotification {
                     game_id: request.game_id.clone(),
-                    title: "Couldn't launch".to_string(),
-                    message: "This game is no longer in the library.".to_string(),
+                    title: Phrase::LaunchFailed.into(),
+                    message: Phrase::GameMissing.into(),
                     action: ErrorAction::None,
                 }),
             }
@@ -64,8 +67,8 @@ impl super::qobject::GameModel {
             self.as_mut().error_required(
                 &QString::from(&n.game_id),
                 &QString::from(&display_name),
-                &QString::from(&n.title),
-                &QString::from(&n.message),
+                &translate(&n.title),
+                &translate(&n.message),
                 &QString::from(n.action.as_str()),
             );
         }

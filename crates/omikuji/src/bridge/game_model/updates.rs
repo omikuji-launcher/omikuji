@@ -7,6 +7,7 @@ use omikuji_core::defaults::Defaults;
 use omikuji_core::downloads::{self, DownloadKind};
 use omikuji_core::gacha::module::TargetBuf;
 use omikuji_core::gacha::strategies;
+use omikuji_core::i18n::Phrase;
 use omikuji_core::library::{Game, SourceKind};
 use omikuji_core::{launch, notifications, process, runners, updates};
 
@@ -20,15 +21,15 @@ impl super::qobject::GameModel {
             return false;
         }
         if let Err(e) = launch::validate_exe(&game) {
-            notifications::error(&game.metadata.name, e.to_string());
+            notifications::error(game.metadata.name, e.to_string());
             return false;
         }
 
-        notifications::info(&game.metadata.name, "Checking for updates...");
+        notifications::info(game.metadata.name.clone(), Phrase::UpdateChecking);
 
         std::thread::spawn(move || match updates::find_update(&game) {
             Some(n) => process::notify_update_required(n),
-            None => notifications::info(&game.metadata.name, "You're on the latest version"),
+            None => notifications::info(game.metadata.name, Phrase::UpToDate),
         });
 
         true

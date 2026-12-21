@@ -41,6 +41,12 @@ extern "C" void omikuji_install_translator(const char* lang) {
     }
 }
 
+extern "C" const char* omikuji_translate(const char* context, const char* text) {
+    static thread_local std::string buf;
+    buf = QCoreApplication::translate(context, text).toStdString();
+    return buf.c_str();
+}
+
 extern "C" const char* omikuji_available_languages_json() {
     static thread_local std::string buf;
     QJsonArray arr;

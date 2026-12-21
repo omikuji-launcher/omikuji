@@ -4,6 +4,7 @@ use cxx_qt::Threading;
 use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
+use omikuji_core::i18n::{Phrase, Text};
 use omikuji_core::library::{Game, Library, SourceKind};
 use omikuji_core::store::epic;
 use omikuji_core::{install_sizes, launch, media, notifications};
@@ -185,8 +186,21 @@ impl super::qobject::GameModel {
         std::thread::spawn(move || {
             use omikuji_core::store::epic::eos_overlay;
 
-            let verb = if enable { "Enabling" } else { "Disabling" };
-            notifications::info("EOS Overlay", format!("{} for {}…", verb, game_name));
+            let title = Text::from("EOS Overlay".to_string());
+            let (starting, done, failed) = if enable {
+                (
+                    Phrase::OverlayEnabling,
+                    Phrase::OverlayEnabled,
+                    Phrase::OverlayEnableFailed,
+                )
+            } else {
+                (
+                    Phrase::OverlayDisabling,
+                    Phrase::OverlayDisabled,
+                    Phrase::OverlayDisableFailed,
+                )
+            };
+            notifications::info(title.clone(), starting.with([&game_name]));
 
             let result = if enable {
                 eos_overlay::enable(&prefix)
@@ -196,11 +210,10 @@ impl super::qobject::GameModel {
 
             match result {
                 Ok(_) => {
-                    let verb = if enable { "Enabled" } else { "Disabled" };
-                    notifications::success("EOS Overlay", format!("{} for {}", verb, game_name));
+                    notifications::success(title, done.with([&game_name]));
                 }
                 Err(e) => {
-                    notifications::error("EOS Overlay", format!("{} failed: {}", verb, e));
+                    notifications::error(title, failed.with([e]));
                     // roll back the persisted flag so the ui toggle re-syncs to the real state
                     let _ = qt_thread.queue(move |obj: Pin<&mut super::qobject::GameModel>| {
                         obj.update_game(&id, |g| g.source.eos_overlay = !enable);
@@ -236,25 +249,25 @@ impl super::qobject::GameModel {
         let qt_thread = self.as_mut().qt_thread();
         std::thread::spawn(move || {
             notifications::info(
-                "Cloud Saves",
-                format!("Discovering save path for {}…", game.metadata.name),
+                Phrase::CloudSaves,
+                Phrase::SavePathDiscovering.with([&game.metadata.name]),
             );
 
             match epic::discover_save_path(&game) {
                 Ok(path) if !path.is_empty() => {
-                    notifications::success("Cloud Saves", format!("Save path resolved: {}", path));
+                    notifications::success(
+                        Phrase::CloudSaves,
+                        Phrase::SavePathResolved.with([&path]),
+                    );
                     let _ = qt_thread.queue(move |obj: Pin<&mut super::qobject::GameModel>| {
                         obj.update_game(&id, |g| g.source.save_path = path);
                     });
                 }
                 Ok(_) => {
-                    notifications::warning(
-                        "Cloud Saves",
-                        "No cloud save path found. Enter one manually below if the game supports Epic cloud saves.",
-                    );
+                    notifications::warning(Phrase::CloudSaves, Phrase::SavePathMissing);
                 }
                 Err(e) => {
-                    notifications::error("Cloud Saves", format!("Discovery failed: {}", e));
+                    notifications::error(Phrase::CloudSaves, Phrase::SavePathFailed.with([e]));
                 }
             }
         });

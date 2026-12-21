@@ -1,5 +1,6 @@
 use crate::app_settings::AppSettings;
 use crate::event_queue::EventQueue;
+use crate::i18n::Text;
 use crate::launch::{self, ComponentMissing, ResolvedLaunch, StoreSignedOut, companion};
 use crate::library::{Game, Library};
 use crate::store::gog::comet::Comet;
@@ -528,8 +529,8 @@ impl ErrorAction {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ErrorNotification {
     pub game_id: String,
-    pub title: String,
-    pub message: String,
+    pub title: Text,
+    pub message: Text,
     pub action: ErrorAction,
 }
 

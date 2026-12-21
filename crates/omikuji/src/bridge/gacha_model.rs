@@ -3,6 +3,7 @@ use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::{QByteArray, QModelIndex, QString, QVariant};
 use omikuji_core::gacha::manifest::{self, GachaManifest};
 use omikuji_core::gacha::remote;
+use omikuji_core::i18n::Phrase;
 use omikuji_core::store::{CardState, StoreGame};
 use omikuji_core::{background, notifications};
 use std::collections::HashMap;
@@ -164,10 +165,7 @@ impl qobject::GachaModel {
             move |result| {
                 let fetched = result.unwrap_or_else(|e| {
                     tracing::error!("gacha manifest fetch failed: {e}");
-                    notifications::warning(
-                        "Gachas",
-                        "Couldn't fetch manifests. Existing cached games still work.",
-                    );
+                    notifications::warning(Phrase::Gachas, Phrase::ManifestFetchFailed);
                     0
                 });
                 let _ = qt_thread.queue(move |mut obj: Pin<&mut qobject::GachaModel>| {

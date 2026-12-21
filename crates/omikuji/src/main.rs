@@ -2,6 +2,7 @@ mod app_log;
 mod bridge;
 mod cli;
 mod hot_reload;
+mod i18n;
 mod inhibit;
 mod log_fmt;
 mod notify;
