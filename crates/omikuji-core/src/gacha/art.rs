@@ -1,10 +1,8 @@
 use std::path::Path;
 
-use reqwest::blocking;
-
 use super::manifest::GachaManifest;
 use crate::fs_util::write_atomic;
-use crate::http::{ResponseExt, USER_AGENT};
+use crate::http::{self, ResponseExt};
 use crate::media::{MediaSlot, MediaType, media_path_in};
 use crate::settings;
 
@@ -37,33 +35,21 @@ pub fn fetch_into_library_cache(
     game_id: &str,
     mut on_asset: impl FnMut(&MediaType),
 ) {
-    let client = match blocking::Client::builder()
-        .user_agent(USER_AGENT)
-        .timeout(std::time::Duration::from_secs(30))
-        .build()
-    {
-        Ok(c) => c,
-        Err(e) => {
-            tracing::error!("art client build failed: {}", e);
-            return;
-        }
-    };
-
     for (kind, lib_type) in KINDS {
         let url = resolve_art(manifest, kind);
         if url.is_empty() {
             tracing::error!("assets.fetch_url is empty");
             return;
         }
-        match download_to(&client, &url, &media_path_in(slot, game_id, lib_type)) {
+        match download_to(&url, &media_path_in(slot, game_id, lib_type)) {
             Ok(()) => on_asset(lib_type),
             Err(e) => tracing::error!("{} fetch failed: {}", kind, e),
         }
     }
 }
 
-fn download_to(client: &blocking::Client, url: &str, dest: &Path) -> anyhow::Result<()> {
-    let resp = client.get(url).send()?.check()?;
+fn download_to(url: &str, dest: &Path) -> anyhow::Result<()> {
+    let resp = http::blocking_client().get(url).send()?.check()?;
     write_atomic(dest, &resp.bytes()?)?;
     Ok(())
 }

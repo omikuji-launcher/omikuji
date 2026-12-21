@@ -16,4 +16,5 @@
 - [The cxx-qt bridge](dev/cxx-qt.md)
 - [Generated bridges](dev/generated.md)
 - [Adding things](dev/adding.md)
+- [Gacha integrations](dev/gacha.md)
 - [Translations](dev/translations.md)

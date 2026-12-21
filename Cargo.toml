@@ -3,13 +3,28 @@ resolver = "3"
 members = [
     "crates/omikuji",
     "crates/omikuji-core",
+    "crates/omikuji-module",
+    "crates/omikuji-module-host",
 ]
+exclude = ["target"]
 
 [workspace.lints.clippy]
 absolute_paths = "warn"
 
 [profile.dev]
 debug = "line-tables-only"
+
+[profile.dev.package.cranelift-codegen]
+opt-level = 3
+
+[profile.dev.package.regalloc2]
+opt-level = 3
+
+[profile.dev.package.wasmtime-internal-cranelift]
+opt-level = 3
+
+[profile.dev.package.wasmparser]
+opt-level = 3
 
 [profile.release]
 strip = true

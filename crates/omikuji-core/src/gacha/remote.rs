@@ -1,9 +1,14 @@
+use std::collections::HashSet;
+
 use anyhow::{Context, Result, anyhow, bail};
 use reqwest::Client;
 use serde::Deserialize;
+use tokio::task;
 
 use super::manifest::{GachaManifest, LEGACY_MANIFEST_FILE, MANIFEST_FILE};
+use super::wasm;
 use crate::fs_util::write_atomic;
+use crate::gachas_dir;
 use crate::http::{self, ResponseExt};
 use crate::settings;
 
@@ -27,8 +32,9 @@ pub async fn ensure_all_fetched() -> Result<u32> {
     let index = fetch_index(client, &root).await?;
 
     let mut written: u32 = 0;
+    let mut modules = HashSet::new();
     for game in &index.gachas {
-        match fetch_one(client, &root, game).await {
+        match fetch_one(client, &base, game, &mut modules).await {
             Ok(()) => written += 1,
             Err(e) => tracing::error!("{}: {:#}", game, e),
         }
@@ -54,15 +60,35 @@ async fn fetch_index(client: &Client, root: &str) -> Result<IndexFile> {
     Ok(parsed)
 }
 
-async fn fetch_one(client: &Client, root: &str, game: &str) -> Result<()> {
-    let url = format!("{root}/{game}/{MANIFEST_FILE}");
+async fn fetch_one(
+    client: &Client,
+    base: &str,
+    game: &str,
+    modules: &mut HashSet<String>,
+) -> Result<()> {
+    let url = http::join_url(base, &format!("gacha/{game}/{MANIFEST_FILE}"));
     let body = get_text(client, &url).await?;
 
     // validate before writing; dont drop broken manifests next to good ones pleaseee
-    GachaManifest::parse(&body).with_context(|| format!("invalid manifest from {url}"))?;
+    let manifest =
+        GachaManifest::parse(&body).with_context(|| format!("invalid manifest from {url}"))?;
+    let module = manifest.module;
+    if !module.is_empty() && !modules.contains(&module) {
+        fetch_module(client, base, &module)
+            .await
+            .with_context(|| format!("module {module}"))?;
+        modules.insert(module);
+    }
 
-    let dir = crate::gachas_dir().join(game);
+    let dir = gachas_dir().join(game);
     write_atomic(&dir.join(MANIFEST_FILE), &body)?;
     let _ = fs_err::remove_file(dir.join(LEGACY_MANIFEST_FILE));
     Ok(())
+}
+
+async fn fetch_module(client: &Client, base: &str, name: &str) -> Result<()> {
+    let url = http::join_url(base, &format!("modules/{name}.wasm"));
+    let body = client.get(&url).send().await?.check()?.bytes().await?;
+    let name = name.to_string();
+    task::spawn_blocking(move || wasm::store(&name, &body)).await?
 }

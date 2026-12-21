@@ -95,8 +95,25 @@ static CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
         .unwrap_or_default()
 });
 
+static PLAIN_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(reqwest::Client::new);
+
+static BLOCKING_CLIENT: LazyLock<blocking::Client> = LazyLock::new(|| {
+    blocking::Client::builder()
+        .user_agent(USER_AGENT)
+        .build()
+        .unwrap_or_default()
+});
+
 pub fn client() -> &'static reqwest::Client {
     &CLIENT
+}
+
+pub fn plain_client() -> &'static reqwest::Client {
+    &PLAIN_CLIENT
+}
+
+pub fn blocking_client() -> &'static blocking::Client {
+    &BLOCKING_CLIENT
 }
 
 pub fn forge_api_get(url: &str) -> RequestBuilder {

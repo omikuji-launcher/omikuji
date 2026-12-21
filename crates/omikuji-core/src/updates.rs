@@ -6,6 +6,8 @@ use anyhow::anyhow;
 use crate::app_settings::AppSettings;
 use crate::background;
 use crate::downloads::{self, DownloadKind, DownloadRequest};
+use crate::gacha::module::TargetBuf;
+use crate::gacha::plan;
 use crate::gacha::remote;
 use crate::gacha::strategies::{self, GachaUpdateInfo};
 use crate::launch;
@@ -157,18 +159,11 @@ fn download_source(game: &Game) -> Option<(String, Option<String>)> {
 }
 
 fn gacha_source(app_id: &str) -> Option<(String, Option<String>)> {
-    let Some((manifest, edition_id)) = strategies::find_for_app_id(app_id) else {
-        tracing::error!("no gacha manifest for app_id '{}'", app_id);
-        return None;
-    };
-    let source = match strategies::source_key(&manifest, &edition_id) {
-        Ok(s) => s.to_string(),
-        Err(e) => {
-            tracing::error!("unknown strategy for '{}': {}", manifest.id, e);
-            return None;
-        }
-    };
-    let poster = strategies::resolve_poster(&manifest);
+    let owned = TargetBuf::for_app_id(app_id)
+        .inspect_err(|e| tracing::error!("{e:#}"))
+        .ok()?;
+    let source = plan::SOURCE.to_string();
+    let poster = strategies::resolve_poster(owned.manifest());
     Some((source, (!poster.is_empty()).then_some(poster)))
 }
 

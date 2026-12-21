@@ -9,6 +9,8 @@ edition = "2024"
 workspace = true
 
 [dependencies]
+omikuji-module = { path = "../omikuji-module" }
+omikuji-module-host = { path = "../omikuji-module-host" }
 tokio = { version = "1", features = ["full"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -29,9 +31,9 @@ libc = "0.2"
 shellexpand = "3"
 async-trait = "0.1"
 futures-util = "0.3"
-prost = "0.13"
-zstd = "0.13"
+zstd = "0.14"
 md-5 = "0.10"
+sha1 = "0.10"
 sha2 = "0.10"
 regex = "1"
 flate2 = "1"

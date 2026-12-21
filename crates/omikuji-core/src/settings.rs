@@ -160,12 +160,25 @@ pub struct AssetsSettings {
     pub fetch_url: String,
 }
 
+const ASSETS_URL: &str = "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/dist";
+const MAIN_ASSETS_URL: &str =
+    "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/main";
+
 impl Default for AssetsSettings {
     fn default() -> Self {
         Self {
-            fetch_url: "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/main"
-                .into(),
+            fetch_url: ASSETS_URL.into(),
         }
+    }
+}
+
+impl AssetsSettings {
+    fn follow_dist(&mut self) -> bool {
+        let moved = self.fetch_url == MAIN_ASSETS_URL;
+        if moved {
+            self.fetch_url = ASSETS_URL.into();
+        }
+        moved
     }
 }
 
@@ -256,10 +269,20 @@ fn load_or_default() -> Settings {
         return defaults;
     }
 
-    read_disk().unwrap_or_else(|e| {
-        tracing::warn!("{e} - using defaults");
-        Settings::default()
-    })
+    let mut settings = match read_disk() {
+        Ok(settings) => settings,
+        Err(e) => {
+            tracing::warn!("{e} - using defaults");
+            return Settings::default();
+        }
+    };
+    if settings.assets.follow_dist()
+        && !config_root::legacy_pending()
+        && let Err(e) = save(&settings)
+    {
+        tracing::warn!("couldn't save the new assets url: {e}");
+    }
+    settings
 }
 
 pub fn save(settings: &Settings) -> std::io::Result<()> {

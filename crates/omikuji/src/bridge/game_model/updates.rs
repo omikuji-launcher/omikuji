@@ -5,6 +5,7 @@ use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
 use omikuji_core::downloads::{self, DownloadKind};
+use omikuji_core::gacha::module::TargetBuf;
 use omikuji_core::gacha::strategies;
 use omikuji_core::library::{Game, SourceKind};
 use omikuji_core::{launch, notifications, process, runners, updates};
@@ -206,10 +207,7 @@ fn source_supports_repair(game: &Game) -> bool {
     if game.source.kind != SourceKind::Gacha {
         return manager.source_supports_repair(game.source.kind.as_str());
     }
-    strategies::find_for_app_id(&game.source.app_id).is_some_and(|(manifest, edition_id)| {
-        strategies::source_key(&manifest, &edition_id)
-            .is_ok_and(|key| manager.source_supports_repair(key))
-    })
+    TargetBuf::for_game(game).is_ok_and(|owned| strategies::abilities(owned.target()).repair)
 }
 
 fn enqueue(game: &Game, kind: DownloadKind) -> QString {

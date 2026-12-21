@@ -39,7 +39,7 @@ Where gacha manifests and artwork are fetched from.
 
 ```toml
 [assets]
-fetch_url = "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/main"
+fetch_url = "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/dist"
 ```
 
 ### `[scripts]`

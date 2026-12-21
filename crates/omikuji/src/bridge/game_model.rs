@@ -838,7 +838,8 @@ use cxx_qt_lib::{
 
 use omikuji_core::app_settings::AppSettings;
 use omikuji_core::defaults::Defaults;
-use omikuji_core::gacha::{art, strategies};
+use omikuji_core::gacha::art;
+use omikuji_core::gacha::module::TargetBuf;
 use omikuji_core::launch::{
     WineVariant, effective_prefix, format_env_as_shell, missing_component, prefix_path_for,
 };
@@ -2133,7 +2134,7 @@ impl qobject::GameModel {
         };
         let name = game.metadata.name.clone();
         let gacha_manifest = if game.source.kind == SourceKind::Gacha {
-            strategies::find_for_app_id(&game.source.app_id).map(|(m, _)| m)
+            TargetBuf::for_game(game).ok().map(TargetBuf::into_manifest)
         } else {
             None
         };

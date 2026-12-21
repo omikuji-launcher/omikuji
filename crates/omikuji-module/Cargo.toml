@@ -1,0 +1,15 @@
+[package]
+name = "omikuji-module"
+version = "0.1.0"
+description = "Interface between omikuji and its gacha modules"
+license = "GPL-3.0-or-later"
+edition = "2024"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1"
+indexmap = { version = "2", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }

@@ -1,59 +1,24 @@
 use anyhow::{Result, anyhow, bail};
-use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 
-use super::hoyo::{self, HoyoEdition};
-use super::manifest::{GachaManifest, ManifestVoice};
-use super::{art, gryphline, kuro, yostar};
+use super::art;
+use super::manifest::{GachaManifest, LaunchEffect};
+use super::module::{Abilities, Pack, PackFiles, PackKind, PackSet, Target, TargetBuf};
+use super::plan::{self, scratch::Scratch};
 use crate::downloads::{self, DownloadKind, DownloadRequest};
 use crate::fs_util;
+use crate::fs_util::sanitize_rel;
 use crate::library::{Game, LaunchConfig};
 use crate::process::UpdateKind;
 use crate::updates;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum InstallStrategy {
-    HoyoSophon,
-    GryphlineResourcePatch,
-    KuroResourceIndex,
-    YostarFileIndex,
-}
-
-impl InstallStrategy {
-    pub fn source_key(self) -> &'static str {
-        match self {
-            Self::HoyoSophon => "hoyo",
-            Self::GryphlineResourcePatch => "endfield",
-            Self::KuroResourceIndex => "kuro",
-            Self::YostarFileIndex => "yostar",
-        }
-    }
-
-    pub fn pack_kind(self) -> Option<PackKind> {
-        match self {
-            Self::HoyoSophon => Some(PackKind::Voice),
-            Self::KuroResourceIndex => Some(PackKind::Texture),
-            Self::GryphlineResourcePatch | Self::YostarFileIndex => None,
-        }
-    }
-
-    pub fn needs_hpatchz(self) -> bool {
-        matches!(self, Self::HoyoSophon | Self::GryphlineResourcePatch)
-    }
-}
-
-#[derive(Debug, Clone, Copy, Default)]
-pub struct InstallSize {
-    pub download_bytes: u64,
-    pub install_bytes: u64,
-}
+pub use omikuji_module::normalize_version;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct PackInfo {
     #[serde(flatten)]
-    pub pack: PackOption,
+    pub pack: Pack,
     pub installed: bool,
     pub downloading: bool,
     pub disk_bytes: u64,
@@ -66,16 +31,6 @@ pub struct ExistingInstallInfo {
     pub has_install: bool,
     pub installed_version: Option<String>,
     pub installed_packs: Vec<String>,
-}
-
-#[derive(Debug, Clone)]
-pub struct UpdateCheck {
-    pub from_version: String,
-    pub to_version: String,
-    pub download_size: u64,
-    pub can_diff: bool,
-    pub delta_supported: bool,
-    pub kind: UpdateKind,
 }
 
 #[derive(Debug, Clone)]
@@ -98,49 +53,73 @@ impl GachaUpdateInfo {
     }
 }
 
-pub fn normalize_version(v: &str) -> String {
-    let mut parts: Vec<&str> = v.split('.').collect();
-    while parts.len() > 1 && parts.last() == Some(&"0") {
-        parts.pop();
+fn quiet<T>(what: &str, target: Target, answer: Result<T>) -> Option<T> {
+    answer
+        .inspect_err(|e| tracing::warn!("{what} of {}: {e:#}", target.app_id()))
+        .ok()
+}
+
+pub fn pack_set(target: Target) -> Option<PackSet> {
+    quiet("packs", target, target.module().pack_set()).flatten()
+}
+
+fn pack_files(target: Target, root: &Path) -> Vec<PackFiles> {
+    quiet("pack files", target, target.module().pack_files(root)).unwrap_or_default()
+}
+
+pub fn abilities(target: Target) -> Abilities {
+    quiet("abilities", target, target.module().abilities()).unwrap_or_default()
+}
+
+pub fn installed_packs(target: Target, root: &Path) -> Vec<String> {
+    pack_files(target, root)
+        .into_iter()
+        .filter(|pack| pack.installed)
+        .map(|pack| pack.id)
+        .collect()
+}
+
+pub fn delete_pack(target: Target, pack: &str, root: &Path) -> Result<()> {
+    let files = target.module().pack_files(root)?;
+    let Some(files) = files.into_iter().find(|files| files.id == pack) else {
+        bail!("unknown pack: {pack}");
+    };
+    for path in &files.paths {
+        fs_util::remove_all(&root.join(sanitize_rel(path)))?;
     }
-    parts.join(".")
+    Ok(())
 }
 
-pub fn strategy(manifest: &GachaManifest, edition_id: &str) -> Result<InstallStrategy> {
-    manifest
-        .require_edition(edition_id)
-        .map(|e| manifest.strategy_for(e))
+fn disk_bytes(root: &Path, paths: &[String]) -> u64 {
+    let paths: Vec<PathBuf> = paths.iter().map(|path| sanitize_rel(path)).collect();
+    paths
+        .iter()
+        .filter(|path| {
+            !paths
+                .iter()
+                .any(|outer| outer != *path && path.starts_with(outer))
+        })
+        .map(|path| {
+            let path = root.join(path);
+            match fs_err::metadata(&path) {
+                Ok(meta) if meta.is_file() => meta.len(),
+                _ => fs_util::dir_size(&path),
+            }
+        })
+        .sum()
 }
 
-pub fn source_key(manifest: &GachaManifest, edition_id: &str) -> Result<&'static str> {
-    strategy(manifest, edition_id).map(InstallStrategy::source_key)
-}
-
-/// app_id format: "{app_id_prefix}:{edition_id}"
 pub fn build_app_id(manifest: &GachaManifest, edition_id: &str) -> String {
     format!("{}:{}", manifest.app_id_prefix, edition_id)
 }
 
-pub fn find_for_app_id(app_id: &str) -> Option<(GachaManifest, String)> {
-    let mut parts = app_id.split(':');
-    let prefix = parts.next()?;
-    let edition_id = parts.next()?.to_string();
-    let manifest = super::manifest::load_all()
-        .into_iter()
-        .find(|m| m.app_id_prefix == prefix)?;
-    Some((manifest, edition_id))
-}
-
-pub fn edition_exe_name<'a>(manifest: &'a GachaManifest, edition_id: &str) -> Option<&'a str> {
-    manifest
-        .edition(edition_id)
-        .map(|e| e.exe_name.as_str())
-        .filter(|s| !s.is_empty())
-}
-
 pub fn install_root_for(app_id: &str, exe: &Path) -> Option<PathBuf> {
-    let (manifest, edition_id) = find_for_app_id(app_id)?;
-    let rel = Path::new(edition_exe_name(&manifest, &edition_id)?);
+    let owned = TargetBuf::for_app_id(app_id).ok()?;
+    let exe_name = &owned.target().edition.exe_name;
+    if exe_name.is_empty() {
+        return None;
+    }
+    let rel = Path::new(exe_name);
     if !exe.ends_with(rel) {
         return None;
     }
@@ -150,28 +129,20 @@ pub fn install_root_for(app_id: &str, exe: &Path) -> Option<PathBuf> {
 }
 
 pub fn build_install_request(
-    manifest: &GachaManifest,
-    edition_id: &str,
+    target: Target,
     packs: Vec<String>,
     install_path: PathBuf,
     prefix_path: Option<PathBuf>,
     runner_version: String,
     temp_dir: Option<PathBuf>,
-) -> Result<DownloadRequest> {
-    let edition = manifest.require_edition(edition_id)?;
-    let source = manifest.strategy_for(edition).source_key().to_string();
-    let app_id = build_app_id(manifest, edition_id);
-    let banner_url = resolve_poster(manifest);
-    Ok(DownloadRequest {
-        source,
-        app_id,
+) -> DownloadRequest {
+    let banner_url = resolve_poster(target.manifest);
+    DownloadRequest {
+        source: plan::SOURCE.to_string(),
+        app_id: target.app_id(),
         game_id: String::new(),
-        display_name: manifest.display_name_for(edition),
-        banner_url: if banner_url.is_empty() {
-            None
-        } else {
-            Some(banner_url)
-        },
+        display_name: target.manifest.display_name_for(target.edition),
+        banner_url: (!banner_url.is_empty()).then_some(banner_url),
         install_path,
         prefix_path,
         runner_version,
@@ -182,111 +153,46 @@ pub fn build_install_request(
         dlcs: Vec::new(),
         options: Vec::new(),
         packs,
-    })
+    }
 }
 
 pub fn detect_edition(manifest: &GachaManifest, install_path: &Path) -> Option<String> {
     manifest
         .editions
         .iter()
-        .any(|e| manifest.strategy_for(e) == InstallStrategy::YostarFileIndex)
-        .then(|| yostar::detect_edition(manifest, install_path))
-        .flatten()
+        .filter_map(|edition| Target::new(manifest, &edition.id).ok())
+        .find(|target| {
+            quiet(
+                "edition check",
+                *target,
+                target.module().owns_install(install_path),
+            )
+            .unwrap_or(false)
+        })
+        .map(|target| target.edition.id.clone())
 }
 
-pub fn supports_import(manifest: &GachaManifest, edition_id: &str) -> bool {
-    source_key(manifest, edition_id).is_ok_and(|k| downloads::manager().source_supports_import(k))
-}
-
-pub async fn fetch_install_size(
-    manifest: &GachaManifest,
-    edition_id: &str,
-    packs: &[String],
-) -> Result<InstallSize> {
-    match strategy(manifest, edition_id)? {
-        InstallStrategy::HoyoSophon => {
-            let edition = HoyoEdition::from_id(edition_id)?;
-            let biz_id = hoyo::biz_id(manifest, edition_id)?;
-            let s = hoyo::api::fetch_install_size(&biz_id, edition, packs).await?;
-            Ok(InstallSize {
-                download_bytes: s.download_bytes,
-                install_bytes: s.install_bytes,
-            })
-        }
-        InstallStrategy::GryphlineResourcePatch => {
-            let s = gryphline::api::fetch_install_size(manifest, edition_id).await?;
-            Ok(InstallSize {
-                download_bytes: s.download_bytes,
-                install_bytes: s.install_bytes,
-            })
-        }
-        InstallStrategy::KuroResourceIndex => {
-            let s = kuro::api::fetch_install_size(manifest, edition_id, packs).await?;
-            Ok(InstallSize {
-                download_bytes: s.download_bytes,
-                install_bytes: s.install_bytes,
-            })
-        }
-        InstallStrategy::YostarFileIndex => {
-            yostar::api::fetch_install_size(manifest, edition_id).await
-        }
-    }
-}
-
-pub async fn pack_sizes(
-    manifest: &GachaManifest,
-    edition_id: &str,
-) -> Result<HashMap<String, u64>> {
-    match strategy(manifest, edition_id)? {
-        InstallStrategy::HoyoSophon => {
-            let edition = HoyoEdition::from_id(edition_id)?;
-            let biz_id = hoyo::biz_id(manifest, edition_id)?;
-            hoyo::api::voice_sizes(&biz_id, edition, &manifest.voice_locales).await
-        }
-        InstallStrategy::KuroResourceIndex => kuro::api::pack_sizes(manifest, edition_id).await,
-        InstallStrategy::GryphlineResourcePatch | InstallStrategy::YostarFileIndex => {
-            Ok(HashMap::new())
-        }
-    }
-}
-
-pub async fn check_for_update(
-    manifest: &GachaManifest,
-    edition_id: &str,
-) -> Option<GachaUpdateInfo> {
-    let check = match strategy(manifest, edition_id).ok()? {
-        InstallStrategy::HoyoSophon => {
-            let edition = HoyoEdition::from_id(edition_id).ok()?;
-            let biz_id = hoyo::biz_id(manifest, edition_id).ok()?;
-            hoyo::update::check_for_update(&biz_id, &manifest.game_slug, edition).await
-        }
-        InstallStrategy::GryphlineResourcePatch => {
-            gryphline::update::check_for_update(manifest, edition_id).await
-        }
-        InstallStrategy::YostarFileIndex => {
-            yostar::update::check_for_update(manifest, edition_id).await
-        }
-        InstallStrategy::KuroResourceIndex => {
-            kuro::update::check_for_update(manifest, edition_id).await
-        }
-    }
-    .ok()??;
-    Some(GachaUpdateInfo {
-        manifest_id: manifest.id.clone(),
-        edition_id: edition_id.to_string(),
+pub async fn check_game_for_update(game: &Game) -> Option<GachaUpdateInfo> {
+    let owned = TargetBuf::for_game(game).ok()?;
+    let target = owned.target();
+    let root = game_install_root(game);
+    let check = target
+        .module()
+        .check_for_update(&root)
+        .await
+        .inspect_err(|e| tracing::warn!("update check for {}: {e:#}", target.app_id()))
+        .ok()??;
+    let mut info = GachaUpdateInfo {
+        manifest_id: target.manifest.id.clone(),
+        edition_id: target.edition.id.clone(),
         from_version: check.from_version,
         to_version: check.to_version,
         download_size: check.download_size,
         can_diff: check.can_diff,
         delta_supported: check.delta_supported,
         kind: check.kind,
-    })
-}
-
-pub async fn check_game_for_update(game: &Game) -> Option<GachaUpdateInfo> {
-    let (manifest, edition_id) = find_for_app_id(&game.source.app_id)?;
-    let mut info = check_for_update(&manifest, &edition_id).await?;
-    let staged = staged_version(&manifest, &edition_id, game);
+    };
+    let staged = Scratch::new(&target.app_id(), &root, None).predownloaded_version();
     if staged.as_deref() == Some(info.to_version.as_str()) {
         match info.kind {
             UpdateKind::PreDownload => return None,
@@ -297,15 +203,6 @@ pub async fn check_game_for_update(game: &Game) -> Option<GachaUpdateInfo> {
     Some(info)
 }
 
-fn staged_version(manifest: &GachaManifest, edition_id: &str, game: &Game) -> Option<String> {
-    match strategy(manifest, edition_id).ok()? {
-        InstallStrategy::HoyoSophon => {
-            hoyo::source::predownloaded_version(&game.source.app_id, &game_install_root(game))
-        }
-        _ => None,
-    }
-}
-
 pub fn game_install_root(game: &Game) -> PathBuf {
     let exe = &game.metadata.exe;
     install_root_for(&game.source.app_id, exe)
@@ -314,63 +211,34 @@ pub fn game_install_root(game: &Game) -> PathBuf {
 }
 
 pub fn packs(game: &Game) -> Vec<PackInfo> {
-    let Some((manifest, edition_id)) = find_for_app_id(&game.source.app_id) else {
+    let Ok(owned) = TargetBuf::for_game(game) else {
         return Vec::new();
     };
-    let Some(edition) = manifest.edition(&edition_id) else {
-        return Vec::new();
-    };
+    let target = owned.target();
     let root = game_install_root(game);
-    // sophon writes straight into the game dir so a queued pack's folder exists long before it's whole
     let in_queue = downloads::manager().packs_in_queue(&game.metadata.id);
-    match manifest.strategy_for(edition) {
-        InstallStrategy::HoyoSophon => manifest
-            .voice_locales
-            .iter()
-            .map(|voice| {
-                pack_info(&in_queue, PackOption::voice(voice), || {
-                    hoyo::voice_installed(&manifest, edition, voice, &root)
-                        .then(|| root.join(manifest.voice_folder(edition, voice)))
-                })
-            })
-            .collect(),
-        InstallStrategy::KuroResourceIndex => kuro::KuroConfig::load(&manifest, &edition_id)
-            .map(|config| {
-                config
-                    .packs
-                    .iter()
-                    .map(|(id, def)| {
-                        pack_info(&in_queue, PackOption::kuro(id, def), || {
-                            def.is_installed(&root).then(|| def.dir(&root))
-                        })
-                    })
-                    .collect()
-            })
-            .unwrap_or_default(),
-        _ => Vec::new(),
-    }
+    let files = pack_files(target, &root);
+    pack_set(target)
+        .into_iter()
+        .flat_map(|set| set.packs)
+        .map(|pack| {
+            let downloading = in_queue.contains(&pack.id);
+            let installed = files
+                .iter()
+                .find(|files| files.id == pack.id && files.installed && !downloading);
+            PackInfo {
+                installed: installed.is_some(),
+                downloading,
+                disk_bytes: installed.map_or(0, |files| disk_bytes(&root, &files.paths)),
+                pack,
+            }
+        })
+        .collect()
 }
 
 pub fn pack_kind(game: &Game) -> Option<PackKind> {
-    let (manifest, edition_id) = find_for_app_id(&game.source.app_id)?;
-    manifest
-        .strategy_for(manifest.edition(&edition_id)?)
-        .pack_kind()
-}
-
-fn pack_info(
-    in_queue: &[String],
-    pack: PackOption,
-    installed_dir: impl FnOnce() -> Option<PathBuf>,
-) -> PackInfo {
-    let queued = in_queue.contains(&pack.id);
-    let dir = (!queued).then(installed_dir).flatten();
-    PackInfo {
-        pack,
-        installed: dir.is_some(),
-        downloading: queued,
-        disk_bytes: dir.map_or(0, |d| fs_util::dir_size(&d)),
-    }
+    let owned = TargetBuf::for_game(game).ok()?;
+    pack_set(owned.target()).map(|set| set.kind)
 }
 
 // cancelling a pack job deletes that pack's files so it must never be queued over one that's already there
@@ -400,147 +268,48 @@ pub fn remove_pack(game: &Game, pack: &str) -> Result<()> {
             game.metadata.name
         );
     }
-    let (manifest, edition_id) = find_for_app_id(&game.source.app_id)
-        .ok_or_else(|| anyhow!("no manifest for {}", game.source.app_id))?;
-    let edition = manifest.require_edition(&edition_id)?;
-    match manifest.strategy_for(edition) {
-        InstallStrategy::HoyoSophon => {
-            hoyo::remove_voice_pack(&manifest, edition, &game_install_root(game), pack)
-        }
-        InstallStrategy::KuroResourceIndex => {
-            let config = kuro::KuroConfig::load(&manifest, &edition_id)?;
-            let def = config.pack(pack)?;
-            if def.effect.is_applied(&game.launch) {
-                bail!(
-                    "{} is {}'s active pack, switch to another one first",
-                    def.label,
-                    game.metadata.name
-                );
-            }
-            config.remove_pack(&game_install_root(game), pack)
-        }
-        _ => bail!("{} has no removable packs", game.metadata.name),
+    let owned = TargetBuf::for_game(game)?;
+    let target = owned.target();
+    let active = pack_set(target)
+        .into_iter()
+        .flat_map(|set| set.packs)
+        .find(|p| p.id == pack && LaunchEffect::from(p.effect.clone()).is_applied(&game.launch));
+    if let Some(active) = active {
+        bail!(
+            "{} is {}'s active pack, switch to another one first",
+            active.label,
+            game.metadata.name
+        );
     }
+    delete_pack(target, pack, &game_install_root(game))
 }
 
-pub fn read_install_version(
-    manifest: &GachaManifest,
-    edition_id: &str,
-    install_path: &Path,
-) -> Option<String> {
-    let edition = manifest.edition(edition_id)?;
-    let data_folder = &edition.data_folder;
-    match manifest.strategy_for(edition) {
-        InstallStrategy::HoyoSophon => hoyo::read_install_version(install_path, data_folder),
-        InstallStrategy::GryphlineResourcePatch => {
-            gryphline::read_install_version(install_path, data_folder)
-        }
-        InstallStrategy::KuroResourceIndex => kuro::read_install_version(install_path, data_folder),
-        InstallStrategy::YostarFileIndex => yostar::read_install_version(install_path, data_folder),
-    }
+pub fn read_install_version(target: Target, install_path: &Path) -> Option<String> {
+    quiet(
+        "installed version",
+        target,
+        target.module().installed_version(install_path),
+    )
+    .flatten()
 }
 
 pub fn inspect_existing(
-    manifest: &GachaManifest,
-    edition_id: &str,
+    target: Target,
     install_path: &Path,
     temp_dir: Option<&Path>,
 ) -> ExistingInstallInfo {
-    let Ok(strategy) = strategy(manifest, edition_id) else {
-        return ExistingInstallInfo::default();
-    };
-    let app_id = build_app_id(manifest, edition_id);
-    let mut info = match strategy {
-        InstallStrategy::HoyoSophon => {
-            let (bytes, segments) =
-                hoyo::source::inspect_hoyo_temp(&app_id, install_path, temp_dir);
-            let has_install = edition_exe_name(manifest, edition_id)
-                .is_some_and(|exe| install_path.join(exe).exists());
-            ExistingInstallInfo {
-                scratch_bytes: bytes,
-                segments,
-                has_install,
-                ..Default::default()
-            }
-        }
-        InstallStrategy::GryphlineResourcePatch => {
-            let (bytes, segments) =
-                gryphline::source::inspect_gryphline_temp(&app_id, install_path, temp_dir);
-            let has_install = install_path
-                .join(edition_exe_name(manifest, edition_id).unwrap_or("Endfield.exe"))
-                .exists();
-            ExistingInstallInfo {
-                scratch_bytes: bytes,
-                segments,
-                has_install,
-                ..Default::default()
-            }
-        }
-        InstallStrategy::KuroResourceIndex | InstallStrategy::YostarFileIndex => {
-            let has_install = edition_exe_name(manifest, edition_id)
-                .is_some_and(|exe| install_path.join(exe).exists());
-            ExistingInstallInfo {
-                has_install,
-                ..Default::default()
-            }
-        }
+    let partial = Scratch::new(&target.app_id(), install_path, temp_dir).inspect();
+    let mut info = ExistingInstallInfo {
+        scratch_bytes: partial.bytes,
+        segments: partial.segments,
+        has_install: install_path.join(&target.edition.exe_name).exists(),
+        ..Default::default()
     };
     if info.has_install {
-        info.installed_version = read_install_version(manifest, edition_id, install_path);
-        info.installed_packs = installed_pack_ids(manifest, edition_id, install_path);
+        info.installed_version = read_install_version(target, install_path);
+        info.installed_packs = installed_packs(target, install_path);
     }
     info
-}
-
-fn installed_pack_ids(manifest: &GachaManifest, edition_id: &str, root: &Path) -> Vec<String> {
-    let Some(edition) = manifest.edition(edition_id) else {
-        return Vec::new();
-    };
-    match manifest.strategy_for(edition) {
-        InstallStrategy::HoyoSophon => hoyo::installed_voice_ids(manifest, edition, root),
-        InstallStrategy::KuroResourceIndex => kuro::KuroConfig::load(manifest, edition_id)
-            .map(|c| c.installed_packs(root).map(String::from).collect())
-            .unwrap_or_default(),
-        _ => Vec::new(),
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum PackKind {
-    Voice,
-    Texture,
-}
-
-impl PackKind {
-    pub fn is_single(self) -> bool {
-        self == Self::Texture
-    }
-}
-
-#[derive(Debug, Clone, Serialize)]
-pub struct PackOption {
-    pub id: String,
-    pub label: String,
-    pub short: String,
-}
-
-impl PackOption {
-    fn voice(voice: &ManifestVoice) -> Self {
-        Self {
-            id: voice.id.clone(),
-            label: voice.label.clone(),
-            short: voice.short.clone(),
-        }
-    }
-
-    fn kuro(id: &str, def: &kuro::PackDef) -> Self {
-        Self {
-            id: id.to_string(),
-            label: def.label.clone(),
-            short: def.short.clone(),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -548,67 +317,36 @@ pub struct PackPicker {
     pub kind: PackKind,
     pub single: bool,
     pub defaults: Vec<String>,
-    pub packs: Vec<PackOption>,
+    pub packs: Vec<Pack>,
 }
 
-pub fn pack_picker(manifest: &GachaManifest, edition_id: &str) -> Option<PackPicker> {
-    let edition = manifest.edition(edition_id)?;
-    let strategy = manifest.strategy_for(edition);
-    let kind = strategy.pack_kind()?;
-    let (defaults, packs) = match strategy {
-        InstallStrategy::HoyoSophon => (
-            manifest
-                .voice_locales
-                .first()
-                .map(|v| v.id.clone())
-                .into_iter()
-                .collect(),
-            manifest
-                .voice_locales
-                .iter()
-                .map(PackOption::voice)
-                .collect(),
-        ),
-        InstallStrategy::KuroResourceIndex => {
-            let config = kuro::KuroConfig::load(manifest, edition_id).ok()?;
-            (
-                config.default_pack.clone().into_iter().collect(),
-                config
-                    .packs
-                    .iter()
-                    .map(|(id, def)| PackOption::kuro(id, def))
-                    .collect(),
-            )
-        }
-        _ => return None,
-    };
+pub fn pack_picker(target: Target) -> Option<PackPicker> {
+    let set = pack_set(target)?;
     let picker = PackPicker {
-        kind,
-        single: kind.is_single(),
-        defaults,
-        packs,
+        kind: set.kind,
+        single: set.kind.is_single(),
+        defaults: set.defaults,
+        packs: set.packs,
     };
     (!picker.packs.is_empty()).then_some(picker)
 }
 
 pub fn apply_pack_effects(
-    manifest: &GachaManifest,
-    edition_id: &str,
+    target: Target,
     picked: &[String],
     launch: &mut LaunchConfig,
 ) -> Result<()> {
-    let Some(edition) = manifest.edition(edition_id) else {
+    let Some(set) = target.module().pack_set()? else {
         return Ok(());
     };
-    if manifest.strategy_for(edition) != InstallStrategy::KuroResourceIndex {
-        return Ok(());
-    }
-    let config = kuro::KuroConfig::load(manifest, edition_id)?;
-    if let Some(id) = config
-        .install_packs(picked, &manifest.display_name)?
-        .first()
-    {
-        config.pack(id)?.effect.apply(launch);
+    let ids = if picked.is_empty() {
+        &set.defaults
+    } else {
+        picked
+    };
+    for id in ids {
+        let pack = set.find(id).ok_or_else(|| anyhow!("unknown pack: {id}"))?;
+        LaunchEffect::from(pack.effect.clone()).apply(launch);
     }
     Ok(())
 }

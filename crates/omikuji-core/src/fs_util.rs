@@ -2,6 +2,8 @@ use fs_err::{DirEntry, ReadDir};
 use nix::sys::statfs::{TMPFS_MAGIC, statfs};
 use nix::sys::statvfs::{Statvfs, statvfs};
 use std::collections::HashSet;
+use std::ffi::OsStr;
+use std::io::ErrorKind;
 use std::iter;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
@@ -172,6 +174,37 @@ pub fn find_file_named(root: &Path, name: &str) -> Option<PathBuf> {
         .map(|e| e.path())
 }
 
+pub fn sanitize_rel(rel: &str) -> PathBuf {
+    rel.split(['/', '\\'])
+        .filter(|p| !p.is_empty() && *p != "." && *p != "..")
+        .collect()
+}
+
+pub fn matching_dirs(root: &Path, pattern: &Path) -> Vec<PathBuf> {
+    let mut dirs = vec![root.to_path_buf()];
+    for part in pattern.iter().filter_map(OsStr::to_str) {
+        let Some((prefix, suffix)) = part.split_once('*') else {
+            dirs = dirs.into_iter().map(|d| d.join(part)).collect();
+            continue;
+        };
+        dirs = dirs
+            .iter()
+            .filter_map(|d| fs_err::read_dir(d).ok())
+            .flat_map(|entries| entries.flatten())
+            .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+            .filter(|e| {
+                e.file_name()
+                    .to_str()
+                    .and_then(|name| name.strip_prefix(prefix))
+                    .is_some_and(|rest| rest.ends_with(suffix))
+            })
+            .map(|e| e.path())
+            .collect();
+    }
+    dirs.retain(|d| d.is_dir());
+    dirs
+}
+
 pub fn dir_size(path: &Path) -> u64 {
     walk(path)
         .filter_map(|e| e.metadata().ok())
@@ -189,10 +222,27 @@ pub fn disk_usage(path: &Path) -> u64 {
         .sum()
 }
 
-pub fn move_file(src: &Path, dst: &Path) -> std::io::Result<()> {
-    if let Some(parent) = dst.parent() {
-        fs_err::create_dir_all(parent)?;
+pub fn create_parent(path: &Path) -> std::io::Result<()> {
+    match path.parent() {
+        Some(parent) => fs_err::create_dir_all(parent),
+        None => Ok(()),
     }
+}
+
+pub fn remove_all(path: &Path) -> std::io::Result<()> {
+    let removed = if path.is_dir() {
+        fs_err::remove_dir_all(path)
+    } else {
+        fs_err::remove_file(path)
+    };
+    match removed {
+        Err(e) if e.kind() != ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+pub fn move_file(src: &Path, dst: &Path) -> std::io::Result<()> {
+    create_parent(dst)?;
     if fs_err::rename(src, dst).is_ok() {
         return Ok(());
     }

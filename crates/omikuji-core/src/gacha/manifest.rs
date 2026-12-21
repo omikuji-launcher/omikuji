@@ -6,8 +6,10 @@ use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
 use super::art;
-use super::strategies::{self, InstallStrategy};
+use super::module::Effect;
+use super::strategies;
 use crate::archive_source;
+use crate::gachas_dir;
 use crate::library::{CompanionWhen, LaunchConfig};
 use crate::store::StoreGame;
 
@@ -26,7 +28,7 @@ pub struct GachaManifest {
     pub display_name: String,
     pub publisher: String,
 
-    pub install_strategy: InstallStrategy,
+    pub module: String,
 
     pub app_id_prefix: String,
 
@@ -35,11 +37,6 @@ pub struct GachaManifest {
     #[serde(default)]
     pub data_folder: String,
     pub editions: Vec<ManifestEdition>,
-
-    #[serde(default)]
-    pub voice_locales: Vec<ManifestVoice>,
-    #[serde(default)]
-    pub voice_dir: String,
 
     pub install_folder_name: String,
 
@@ -123,18 +120,14 @@ impl GachaManifest {
     }
 
     pub fn require_edition(&self, id: &str) -> Result<&ManifestEdition> {
-        self.edition(id)
-            .ok_or_else(|| anyhow!("edition '{}' not found in manifest '{}'", id, self.id))
+        self.edition_index(id).map(|index| &self.editions[index])
     }
 
-    pub fn strategy_for(&self, edition: &ManifestEdition) -> InstallStrategy {
-        edition.install_strategy.unwrap_or(self.install_strategy)
-    }
-
-    pub fn voice_folder(&self, edition: &ManifestEdition, voice: &ManifestVoice) -> PathBuf {
-        [&edition.data_folder, &self.voice_dir, &voice.folder_name]
+    pub fn edition_index(&self, id: &str) -> Result<usize> {
+        self.editions
             .iter()
-            .collect()
+            .position(|e| e.id == id)
+            .ok_or_else(|| anyhow!("edition '{}' not found in manifest '{}'", id, self.id))
     }
 
     pub fn apply_options(
@@ -192,6 +185,15 @@ pub struct LaunchEffect {
     pub args: Vec<String>,
     #[serde(default)]
     pub env: IndexMap<String, String>,
+}
+
+impl From<Effect> for LaunchEffect {
+    fn from(effect: Effect) -> Self {
+        Self {
+            args: effect.args,
+            env: effect.env,
+        }
+    }
 }
 
 impl LaunchEffect {
@@ -262,7 +264,6 @@ impl ManifestCompanion {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct ManifestEdition {
     pub id: String,
     pub label: String,
@@ -272,7 +273,7 @@ pub struct ManifestEdition {
     pub data_folder: String,
 
     #[serde(default)]
-    pub install_strategy: Option<InstallStrategy>,
+    pub module: String,
     #[serde(default)]
     pub uses_temp_dir: Option<bool>,
 
@@ -286,20 +287,11 @@ fn inherit(own: &mut String, fallback: &str) {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-pub struct ManifestVoice {
-    pub id: String,
-    pub label: String,
-    #[serde(default)]
-    pub short: String,
-    pub folder_name: String,
-}
-
 pub fn load_all() -> Vec<GachaManifest> {
     use std::collections::HashMap;
     super::state::flatten_publisher_dirs_once();
     let mut by_id: HashMap<String, GachaManifest> = HashMap::new();
-    for m in walk_manifests(&crate::gachas_dir()) {
+    for m in walk_manifests(&gachas_dir()) {
         by_id.insert(m.id.clone(), m);
     }
     let mut out: Vec<GachaManifest> = by_id.into_values().collect();
@@ -345,7 +337,7 @@ mod tests {
             game_slug: "game".into(),
             display_name: "Test Game".into(),
             publisher: "Test Publisher".into(),
-            install_strategy: InstallStrategy::HoyoSophon,
+            module: "test".into(),
             app_id_prefix: "game".into(),
             exe_name: String::new(),
             data_folder: String::new(),
@@ -354,12 +346,10 @@ mod tests {
                 label: "Global".into(),
                 exe_name: "Game.exe".into(),
                 data_folder: "Game_Data".into(),
-                install_strategy: None,
+                module: String::new(),
                 uses_temp_dir: None,
                 strategy_config: Table::new(),
             }],
-            voice_locales: vec![],
-            voice_dir: String::new(),
             install_folder_name: "Test Game".into(),
             category: "Test".into(),
             launch_patch: String::new(),

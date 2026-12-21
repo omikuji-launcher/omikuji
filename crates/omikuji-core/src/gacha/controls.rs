@@ -1,9 +1,9 @@
 use anyhow::{Result, anyhow};
 use serde::Serialize;
 
-use super::kuro::KuroConfig;
-use super::manifest::{GachaManifest, LaunchEffect, ManifestOption};
-use super::strategies::{self, InstallStrategy};
+use super::manifest::{LaunchEffect, ManifestOption};
+use super::module::{PackSet, TargetBuf};
+use super::strategies;
 use crate::library::{Game, LaunchConfig};
 
 pub const PACKS_CONTROL: &str = "packs";
@@ -74,13 +74,16 @@ impl LaunchControl {
 }
 
 pub fn launch_controls(game: &Game) -> Vec<LaunchControl> {
-    let Some((manifest, edition_id)) = strategies::find_for_app_id(&game.source.app_id) else {
+    let Ok(owned) = TargetBuf::for_game(game) else {
         return Vec::new();
     };
-    pack_control(game, &manifest, &edition_id)
+    let target = owned.target();
+    strategies::pack_set(target)
+        .and_then(|set| pack_control(game, set))
         .into_iter()
         .chain(
-            manifest
+            target
+                .manifest
                 .options
                 .iter()
                 .filter(|o| !o.required && o.companion.is_none() && !o.effect.is_empty())
@@ -90,13 +93,8 @@ pub fn launch_controls(game: &Game) -> Vec<LaunchControl> {
         .collect()
 }
 
-fn pack_control(game: &Game, manifest: &GachaManifest, edition_id: &str) -> Option<LaunchControl> {
-    let edition = manifest.edition(edition_id)?;
-    if manifest.strategy_for(edition) != InstallStrategy::KuroResourceIndex {
-        return None;
-    }
-    let config = KuroConfig::load(manifest, edition_id).ok()?;
-    if config.packs.is_empty() {
+fn pack_control(game: &Game, set: PackSet) -> Option<LaunchControl> {
+    if set.packs.iter().all(|p| p.effect.is_empty()) {
         return None;
     }
     let installed: Vec<String> = strategies::packs(game)
@@ -104,15 +102,15 @@ fn pack_control(game: &Game, manifest: &GachaManifest, edition_id: &str) -> Opti
         .filter(|p| p.installed)
         .map(|p| p.pack.id)
         .collect();
-    let choices = config
+    let choices = set
         .packs
         .into_iter()
-        .map(|(id, def)| ControlChoice {
-            available: installed.contains(&id),
-            id,
-            label: def.label,
+        .map(|pack| ControlChoice {
+            available: installed.contains(&pack.id),
+            id: pack.id,
+            label: pack.label,
             description: String::new(),
-            effect: def.effect,
+            effect: pack.effect.into(),
         })
         .collect();
     Some(LaunchControl::new(
@@ -124,13 +122,14 @@ fn pack_control(game: &Game, manifest: &GachaManifest, edition_id: &str) -> Opti
 }
 
 pub fn pack_fallback(game: &Game, removing: &str) -> Option<ControlChoice> {
-    let (manifest, edition_id) = strategies::find_for_app_id(&game.source.app_id)?;
-    let default = KuroConfig::load(&manifest, &edition_id).ok()?.default_pack;
-    let (preferred, rest): (Vec<_>, Vec<_>) = pack_control(game, &manifest, &edition_id)?
+    let owned = TargetBuf::for_game(game).ok()?;
+    let set = strategies::pack_set(owned.target())?;
+    let defaults = set.defaults.clone();
+    let (preferred, rest): (Vec<_>, Vec<_>) = pack_control(game, set)?
         .choices
         .into_iter()
         .filter(|c| c.available && c.id != removing)
-        .partition(|c| default.as_deref() == Some(c.id.as_str()));
+        .partition(|c| defaults.contains(&c.id));
     preferred.into_iter().chain(rest).next()
 }
 

@@ -106,6 +106,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          path: omikuji
+
+      - name: Checkout assets
+        uses: actions/checkout@v6
+        with:
+          repository: omikuji-launcher/omikuji-assets
+          ref: next
+          path: omikuji-assets
 
       - name: Set up mdBook
         uses: peaceiris/actions-mdbook@v2
@@ -113,7 +122,13 @@ jobs:
           mdbook-version: 'latest'
 
       - name: Build docs
-        run: mdbook build docs/site
+        run: mdbook build omikuji/docs/site
+
+      - name: Build module reference
+        working-directory: omikuji-assets/modules
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo doc --target wasm32-unknown-unknown --no-deps -p omikuji-module -p kit --features kit/crypto
 
       - name: Download repository
         uses: actions/download-artifact@v7
@@ -122,8 +137,9 @@ jobs:
 
       - name: Assemble site
         run: |
-          mkdir -p _site/flatpak
-          cp -r docs/site/book/. _site/
+          mkdir -p _site/flatpak _site/api
+          cp -r omikuji/docs/site/book/. _site/
+          cp -r omikuji-assets/modules/target/wasm32-unknown-unknown/doc/. _site/api/
           tar -xf flatpak-repo.tar -C _site/flatpak
 
       - name: Upload Pages artifact

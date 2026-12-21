@@ -1,13 +1,15 @@
+use std::path::{Path, PathBuf};
 use std::pin::Pin;
 
 use cxx_qt::{CxxQtType, Threading};
 use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
-use omikuji_core::gacha::controls;
+use omikuji_core::gacha::module::TargetBuf;
+use omikuji_core::gacha::{controls, strategies};
 use omikuji_core::library::{Game, Library, SourceKind, generate_id};
 use omikuji_core::media::MediaSlot;
-use omikuji_core::{anyhow, background, components, gacha, install_sizes, shell_args};
+use omikuji_core::{anyhow, background, gacha, install_sizes, shell_args};
 
 use super::Draft;
 use crate::bridge::{csv_ids, expand_path};
@@ -28,13 +30,13 @@ impl super::qobject::GameModel {
     }
 
     pub fn gacha_manifest_for_app_id(&self, app_id: &QString) -> QString {
-        let aid = app_id.to_string();
-        let Some((manifest, edition_id)) = gacha::strategies::find_for_app_id(&aid) else {
+        let Ok(owned) = TargetBuf::for_app_id(&app_id.to_string()) else {
             return QString::default();
         };
+        let target = owned.target();
         QString::from(&format!(
             r#"{{"manifest_id":"{}","edition_id":"{}"}}"#,
-            manifest.id, edition_id
+            target.manifest.id, target.edition.id
         ))
     }
 
@@ -45,8 +47,8 @@ impl super::qobject::GameModel {
         };
         QString::from(
             &serde_json::json!({
-                "kind": gacha::strategies::pack_kind(game),
-                "packs": gacha::strategies::packs(game),
+                "kind": strategies::pack_kind(game),
+                "packs": strategies::packs(game),
             })
             .to_string(),
         )
@@ -97,7 +99,7 @@ impl super::qobject::GameModel {
         let Some(game) = self.library.game(&gid) else {
             return QString::from("game not found");
         };
-        match gacha::strategies::remove_pack(game, &pack) {
+        match strategies::remove_pack(game, &pack) {
             Ok(()) => QString::default(),
             Err(e) => {
                 tracing::error!("removing {} from {}: {e:?}", pack, game.metadata.name);
@@ -108,17 +110,20 @@ impl super::qobject::GameModel {
 
     pub fn fetch_gacha_pack_sizes(mut self: Pin<&mut Self>, game_id: &QString) {
         let gid = game_id.to_string();
-        let Some((manifest, edition_id)) = self
+        let Some(owned) = self
             .library
             .game(&gid)
-            .and_then(|g| gacha::strategies::find_for_app_id(&g.source.app_id))
+            .and_then(|g| TargetBuf::for_game(g).ok())
         else {
             return;
         };
         let qt_thread = self.as_mut().qt_thread();
         background::spawn(
             move || async move {
-                gacha::strategies::pack_sizes(&manifest, &edition_id)
+                owned
+                    .target()
+                    .module()
+                    .pack_sizes()
                     .await
                     .map_err(|e| format!("{e:#}"))
             },
@@ -177,9 +182,11 @@ impl super::qobject::GameModel {
         let packs = csv_ids(packs_csv);
 
         install_sizes::spawn_fetch(rid, move || async move {
-            let manifest =
-                gacha::manifest::find(&mid).ok_or_else(|| format!("unknown manifest: {}", mid))?;
-            gacha::strategies::fetch_install_size(&manifest, &eid, &packs)
+            let owned = TargetBuf::find(&mid, &eid).map_err(|e| e.to_string())?;
+            owned
+                .target()
+                .module()
+                .install_size(&packs)
                 .await
                 .map(|s| (s.download_bytes, s.install_bytes))
                 .map_err(|e| e.to_string())
@@ -187,15 +194,16 @@ impl super::qobject::GameModel {
     }
 
     pub fn gacha_pack_picker(&self, manifest_id: &QString, edition_id: &QString) -> QString {
-        let picker = gacha::manifest::find(&manifest_id.to_string())
-            .and_then(|m| gacha::strategies::pack_picker(&m, &edition_id.to_string()));
+        let picker = TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
+            .ok()
+            .and_then(|owned| strategies::pack_picker(owned.target()));
         QString::from(&serde_json::to_string(&picker).unwrap_or_else(|_| "null".into()))
     }
 
     pub fn gacha_detect_edition(&self, manifest_id: &QString, install_path: &QString) -> QString {
         let path = expand_path(install_path);
         gacha::manifest::find(&manifest_id.to_string())
-            .and_then(|m| gacha::strategies::detect_edition(&m, std::path::Path::new(&path)))
+            .and_then(|m| strategies::detect_edition(&m, Path::new(&path)))
             .map(|e| QString::from(&e))
             .unwrap_or_default()
     }
@@ -214,16 +222,16 @@ impl super::qobject::GameModel {
         if path_s.trim().is_empty() {
             return QString::from(r#"{"bytes":0,"segments":0,"has_install":false}"#);
         }
-        let Some(manifest) = gacha::manifest::find(&mid) else {
+        let Ok(owned) = TargetBuf::find(&mid, &eid) else {
             return QString::from(r#"{"bytes":0,"segments":0,"has_install":false}"#);
         };
-        let install = std::path::PathBuf::from(path_s.trim());
+        let install = PathBuf::from(path_s.trim());
         let temp = if temp_s.trim().is_empty() {
             None
         } else {
-            Some(std::path::PathBuf::from(temp_s.trim()))
+            Some(PathBuf::from(temp_s.trim()))
         };
-        let info = gacha::strategies::inspect_existing(&manifest, &eid, &install, temp.as_deref());
+        let info = strategies::inspect_existing(owned.target(), &install, temp.as_deref());
         let json = serde_json::json!({
             "bytes": info.scratch_bytes,
             "segments": info.segments,
@@ -255,18 +263,19 @@ impl super::qobject::GameModel {
         let prefix_s = prefix_path.to_string();
         let runner_s = runner_version.to_string();
 
-        let Some(manifest) = gacha::manifest::find(&mid) else {
-            tracing::warn!("unknown manifest: {}", mid);
-            return QString::default();
+        let owned = match TargetBuf::find(&mid, &eid) {
+            Ok(owned) => owned,
+            Err(e) => {
+                tracing::warn!("{e:#}");
+                return QString::default();
+            }
         };
-        let Some(edition) = manifest.edition(&eid) else {
-            tracing::warn!("unknown edition '{}' for '{}'", eid, mid);
-            return QString::default();
-        };
+        let target = owned.target();
+        let (manifest, edition) = (target.manifest, target.edition);
         let display_s = manifest.display_name_for(edition);
-        let app_id = gacha::strategies::build_app_id(&manifest, &eid);
+        let app_id = target.app_id();
 
-        let exe = std::path::Path::new(&install_s).join(&edition.exe_name);
+        let exe = Path::new(&install_s).join(&edition.exe_name);
 
         if self
             .library
@@ -314,12 +323,9 @@ impl super::qobject::GameModel {
         };
         let accepted = csv_ids(options_csv);
         let companion = manifest.apply_options(&accepted, &mut game.launch).cloned();
-        if let Err(e) = gacha::strategies::apply_pack_effects(
-            &manifest,
-            &eid,
-            &csv_ids(packs_csv),
-            &mut game.launch,
-        ) {
+        if let Err(e) =
+            strategies::apply_pack_effects(target, &csv_ids(packs_csv), &mut game.launch)
+        {
             tracing::warn!(
                 "{} registered without its pack's launch args: {e:#}",
                 display_s
@@ -332,13 +338,6 @@ impl super::qobject::GameModel {
             return QString::default();
         }
 
-        let tools = components::gacha_tools(manifest.strategy_for(edition));
-        if !tools.is_empty() {
-            tokio::spawn(async move {
-                let _ = components::ensure(&tools).await;
-            });
-        }
-
         if let Some(spec) = companion {
             tokio::spawn(async move {
                 match spec.install().await {
@@ -348,11 +347,9 @@ impl super::qobject::GameModel {
             });
         }
 
-        let install_path_buf = std::path::PathBuf::from(&install_s);
+        let install_path_buf = PathBuf::from(&install_s);
         if gacha::state::read_installed_version(&manifest.game_slug, &edition.id).is_none() {
-            if let Some(version) =
-                gacha::strategies::read_install_version(&manifest, &edition.id, &install_path_buf)
-            {
+            if let Some(version) = strategies::read_install_version(target, &install_path_buf) {
                 gacha::state::write_installed_version(&manifest.game_slug, &edition.id, &version);
                 let dotversion = install_path_buf.join(".version");
                 if !dotversion.exists() {

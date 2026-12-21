@@ -8,10 +8,8 @@ pub mod source;
 pub mod throttle;
 
 use crate::fs_util::write_atomic;
-use crate::gacha::gryphline::source::GryphlineSource;
-use crate::gacha::hoyo::source::HoyoSource;
-use crate::gacha::kuro::source::KuroSource;
-use crate::gacha::yostar::source::YostarSource;
+use crate::gacha::module::TargetBuf;
+use crate::gacha::plan::{self, PlanSource};
 use crate::library::generate_id;
 use crate::notifications;
 use crate::store::epic::source::LegendarySource;
@@ -274,12 +272,10 @@ static MANAGER: LazyLock<DownloadManager> = LazyLock::new(|| {
     sources.insert("epic".to_string(), Arc::new(LegendarySource));
     sources.insert("gog".to_string(), Arc::new(GogdlSource));
     sources.insert("nile".to_string(), Arc::new(NileSource));
-    sources.insert("hoyo".to_string(), Arc::new(HoyoSource));
-    sources.insert("endfield".to_string(), Arc::new(GryphlineSource));
-    sources.insert("kuro".to_string(), Arc::new(KuroSource));
-    sources.insert("yostar".to_string(), Arc::new(YostarSource));
+    sources.insert(plan::SOURCE.to_string(), Arc::new(PlanSource));
 
-    let restored = load_queue();
+    let mut restored = load_queue();
+    adopt_orphans(&mut restored, &sources);
     if !restored.is_empty() {
         tracing::info!("restored {} entries from previous session", restored.len());
     }
@@ -935,6 +931,26 @@ fn save_queue(entries: &[DownloadEntry]) {
             }
         }
         Err(e) => tracing::error!("failed to serialize queue: {}", e),
+    }
+}
+
+fn adopt_orphans(
+    entries: &mut [DownloadEntry],
+    sources: &HashMap<String, Arc<dyn DownloadSource>>,
+) {
+    for entry in entries
+        .iter_mut()
+        .filter(|e| !sources.contains_key(&e.source))
+    {
+        if TargetBuf::for_app_id(&entry.app_id).is_ok() {
+            tracing::info!(
+                "{} moves from source {} to {}",
+                entry.app_id,
+                entry.source,
+                plan::SOURCE
+            );
+            entry.source = plan::SOURCE.to_string();
+        }
     }
 }
 

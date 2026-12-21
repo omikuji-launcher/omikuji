@@ -1,6 +1,6 @@
 use super::{InputKind, Script, Step, StepAction, interpolate};
 use crate::archive::ArchiveKind;
-use crate::http::{ResponseExt, USER_AGENT};
+use crate::http::{self, ResponseExt, USER_AGENT};
 use crate::library::{Game, RunnerType, generate_id};
 use crate::template_vars::TemplateVars;
 use crate::wine_tools::{self, WineTool};
@@ -308,9 +308,7 @@ fn first_path(raw: &str) -> &str {
 }
 
 fn resolve_url(source: &str, pattern: &str) -> Result<String> {
-    let body = blocking::Client::builder()
-        .user_agent(USER_AGENT)
-        .build()?
+    let body = http::blocking_client()
         .get(source)
         .send()
         .with_context(|| format!("requesting {source}"))?

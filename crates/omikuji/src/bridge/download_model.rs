@@ -8,7 +8,8 @@ use cxx_qt_lib::{QModelIndex, QString, QVariant};
 
 use omikuji_core::app_settings::AppSettings;
 use omikuji_core::downloads::{self, DownloadEntry, DownloadEvent, DownloadKind, DownloadStatus};
-use omikuji_core::gacha::{manifest as gm, strategies};
+use omikuji_core::gacha::module::TargetBuf;
+use omikuji_core::gacha::strategies;
 use omikuji_core::store::nile;
 
 use super::{csv_ids, path_qstring};
@@ -144,18 +145,18 @@ impl qobject::DownloadModel {
         import_existing: bool,
         options_csv: &QString,
     ) -> QString {
-        let mid = manifest_id.to_string();
-        let Some(manifest) = gm::find(&mid) else {
-            tracing::error!("manifest '{}' not found", mid);
-            return QString::default();
+        let owned = match TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string()) {
+            Ok(owned) => owned,
+            Err(e) => {
+                tracing::error!("build request failed: {e:#}");
+                return QString::default();
+            }
         };
-        let eid = edition_id.to_string();
         let prefix = prefix_path.to_string();
         let temp = temp_path.to_string();
 
-        let mut req = match strategies::build_install_request(
-            &manifest,
-            &eid,
+        let mut req = strategies::build_install_request(
+            owned.target(),
             csv_ids(packs_csv),
             PathBuf::from(install_path.to_string()),
             if prefix.is_empty() {
@@ -169,13 +170,7 @@ impl qobject::DownloadModel {
             } else {
                 Some(PathBuf::from(temp))
             },
-        ) {
-            Ok(r) => r,
-            Err(e) => {
-                tracing::error!("build request failed: {}", e);
-                return QString::default();
-            }
-        };
+        );
         req.options = csv_ids(options_csv);
         if import_existing {
             req.kind = downloads::DownloadKind::ImportExisting;
@@ -186,8 +181,8 @@ impl qobject::DownloadModel {
     }
 
     fn gacha_supports_import(&self, manifest_id: &QString, edition_id: &QString) -> bool {
-        gm::find(&manifest_id.to_string())
-            .is_some_and(|m| strategies::supports_import(&m, &edition_id.to_string()))
+        TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
+            .is_ok_and(|owned| strategies::abilities(owned.target()).import)
     }
 
     fn pause(self: Pin<&mut Self>, id: &QString) {

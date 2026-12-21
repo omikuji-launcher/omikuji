@@ -1,5 +1,5 @@
 use super::Script;
-use crate::http::{ResponseExt, USER_AGENT};
+use crate::http::{self, ResponseExt};
 use crate::settings;
 use anyhow::{Context, Result, bail};
 use reqwest::blocking;
@@ -31,9 +31,7 @@ pub fn fetch_base() -> String {
 }
 
 fn get(url: &str) -> Result<blocking::Response> {
-    let resp = blocking::Client::builder()
-        .user_agent(USER_AGENT)
-        .build()?
+    let resp = http::blocking_client()
         .get(url)
         .send()
         .with_context(|| format!("requesting {url}"))?;

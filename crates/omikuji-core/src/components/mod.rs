@@ -6,7 +6,6 @@ pub use spec::{ComponentSpec, ComponentStatus, ExtractStrategy, SettingsKey, Sou
 use crate::archive::ArchiveKind;
 use crate::event_queue::EventQueue;
 use crate::fs_util::{find_file_named, walk, write_executable_atomic};
-use crate::gacha::strategies::InstallStrategy;
 use crate::http::{self, ResponseExt};
 use crate::settings;
 use anyhow::{Result, anyhow};
@@ -80,12 +79,8 @@ pub fn noisette_tools() -> Vec<&'static ComponentSpec> {
     specs_with(&[SettingsKey::Noisette])
 }
 
-pub fn gacha_tools(strategy: InstallStrategy) -> Vec<&'static ComponentSpec> {
-    if strategy.needs_hpatchz() {
-        specs_with(&[SettingsKey::Hpatchz])
-    } else {
-        Vec::new()
-    }
+pub fn patch_tools() -> Vec<&'static ComponentSpec> {
+    specs_with(&[SettingsKey::Hpatchz])
 }
 
 pub fn updatable() -> Vec<&'static ComponentSpec> {
