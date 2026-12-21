@@ -246,6 +246,22 @@ pub mod qobject {
         fn prepare_prefix(self: Pin<&mut GameModel>, index: i32);
 
         #[qinvokable]
+        fn exe_needs_prefix_prep(
+            self: &GameModel,
+            target: &QString,
+            runner: &QString,
+            prefix: &QString,
+        ) -> bool;
+
+        #[qinvokable]
+        fn prepare_exe_prefix(
+            self: Pin<&mut GameModel>,
+            target: &QString,
+            runner: &QString,
+            prefix: &QString,
+        );
+
+        #[qinvokable]
         fn launch_exe(
             self: &GameModel,
             target: &QString,
@@ -1871,13 +1887,16 @@ impl qobject::GameModel {
             .unwrap_or(false)
     }
 
-    fn prepare_prefix(mut self: Pin<&mut Self>, index: i32) {
+    fn prepare_prefix(self: Pin<&mut Self>, index: i32) {
+        if let Some(game) = self.library.game.get(index as usize).cloned() {
+            self.bootstrap_in_background(game);
+        }
+    }
+
+    fn bootstrap_in_background(mut self: Pin<&mut Self>, game: Game) {
         if self.preparing {
             return;
         }
-        let Some(game) = self.library.game.get(index as usize).cloned() else {
-            return;
-        };
         self.as_mut().set_preparing(true);
         let qt = self.as_mut().qt_thread();
         std::thread::spawn(move || {

@@ -4387,47 +4387,47 @@ Omikuji가 이 게임들을 마이그레이션할까요? 마이그레이션하�
     <name>RunExe</name>
     <message>
         <location filename="../qml/RunExe.qml" line="17"/>
-        <location filename="../qml/RunExe.qml" line="127"/>
+        <location filename="../qml/RunExe.qml" line="139"/>
         <source>Run with Omikuji</source>
         <translation>Omikuji로 실행</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="139"/>
+        <location filename="../qml/RunExe.qml" line="151"/>
         <source>Use a game&apos;s settings</source>
         <translation>게임 설정 사용</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="146"/>
+        <location filename="../qml/RunExe.qml" line="158"/>
         <source>Search games</source>
         <translation>게임 검색</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="157"/>
+        <location filename="../qml/RunExe.qml" line="169"/>
         <source>Runner</source>
         <translation>러너</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="172"/>
+        <location filename="../qml/RunExe.qml" line="184"/>
         <source>Prefix</source>
         <translation>프리픽스</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="173"/>
+        <location filename="../qml/RunExe.qml" line="185"/>
         <source>new prefix (auto)</source>
         <translation>새 프리픽스 (자동)</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="185"/>
+        <location filename="../qml/RunExe.qml" line="197"/>
         <source>Show logs</source>
         <translation>로그 보기</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="200"/>
+        <location filename="../qml/RunExe.qml" line="212"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
     <message>
-        <location filename="../qml/RunExe.qml" line="206"/>
+        <location filename="../qml/RunExe.qml" line="218"/>
         <source>Run</source>
         <translation>실행</translation>
     </message>

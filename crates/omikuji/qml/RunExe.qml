@@ -46,6 +46,18 @@ ApplicationWindow {
     }
 
     function run() {
+        const index = gameModel.index_of_id(root.selectedId)
+        const needsPrep = root.selectedGame
+            ? gameModel.needs_prefix_prep(index)
+            : gameModel.exe_needs_prefix_prep(root.exePath, root.runnerValue, root.prefixValue)
+        const prepare = root.selectedGame
+            ? () => gameModel.prepare_prefix(index)
+            : () => gameModel.prepare_exe_prefix(root.exePath, root.runnerValue, root.prefixValue)
+        if (needsPrep) prefixPrepDialog.start(prepare, root.launch)
+        else root.launch()
+    }
+
+    function launch() {
         const ok = root.selectedGame
             ? gameModel.launch_exe_in_game(root.exePath, root.selectedId, root.showLogs)
             : gameModel.launch_exe(root.exePath, root.runnerValue, root.prefixValue, root.showLogs)
@@ -210,5 +222,11 @@ ApplicationWindow {
                 }
             }
         }
+    }
+
+    PrefixPrepDialog {
+        id: prefixPrepDialog
+        anchors.fill: parent
+        gameModel: root.gameModelRef
     }
 }

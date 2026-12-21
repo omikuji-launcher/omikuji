@@ -21,13 +21,13 @@ DialogCard {
     scrollable: false
     title: qsTr("Preparing prefix")
 
-    function start(idx, then) {
+    function start(prepare, then) {
         onReady = then
         cancelled = false
         errorText = ""
         outputText = ""
         open()
-        if (gameModel) gameModel.prepare_prefix(idx)
+        prepare()
     }
 
     onCloseRequested: { root.cancelled = true; close() }

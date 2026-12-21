@@ -288,7 +288,7 @@ ApplicationWindow {
 
     function withPrefix(index, then) {
         if (gameModel.needs_prefix_prep(index))
-            prefixPrepDialog.start(index, then)
+            prefixPrepDialog.start(() => gameModel.prepare_prefix(index), then)
         else
             then()
     }
@@ -563,7 +563,7 @@ ApplicationWindow {
         onComponentRequired: (index, skipUpdateCheck, missing) =>
             componentRequiredDialog.start(index, skipUpdateCheck, missing)
         onPrefixPrepRequired: (index, skipUpdateCheck) =>
-            prefixPrepDialog.start(index, () => gameActions.launch(index, skipUpdateCheck))
+            prefixPrepDialog.start(() => gameModel.prepare_prefix(index), () => gameActions.launch(index, skipUpdateCheck))
         onLaunchOptionRequired: (index, skipUpdateCheck) =>
             launchOptionDialog.start(index, (option) => gameActions.launch(index, skipUpdateCheck, option))
         onForceLaunched: {

@@ -12,7 +12,9 @@ use omikuji_core::process::{self, ErrorAction};
 use omikuji_core::store::steam::local::with_steam_wine;
 use omikuji_core::template_vars::TemplateVars;
 use omikuji_core::wine_tools::{self, RunTarget, WineTool};
-use omikuji_core::{anyhow, game_logs, launch, log_files, notifications, runners, updates};
+use omikuji_core::{
+    anyhow, game_logs, launch, log_files, notifications, prefixes, runners, updates,
+};
 
 use crate::bridge::path_qstring;
 use crate::inhibit;
@@ -94,18 +96,32 @@ impl super::qobject::GameModel {
     ) -> bool {
         let log_id = target.to_string();
         let target = RunTarget::parse(&log_id);
-        let exe = match &target {
-            RunTarget::Exe(path) => path.clone(),
-            RunTarget::Uri(_) => PathBuf::new(),
-        };
-        let game = Game::new(target.label(), exe)
-            .with_prefix(prefix.to_string())
-            .with_runner_version(runner.to_string());
+        let game = adhoc_game(&target, runner, prefix);
         let cmd = match target {
             RunTarget::Exe(_) => launch::build_launch(&game).and_then(|c| c.to_command()),
             RunTarget::Uri(_) => wine_tools::build_wine_command(&game, &target.tool()),
         };
         run_detached(cmd, &target.label(), show_logs.then_some(&log_id))
+    }
+
+    pub fn exe_needs_prefix_prep(
+        &self,
+        target: &QString,
+        runner: &QString,
+        prefix: &QString,
+    ) -> bool {
+        let target = RunTarget::parse(&target.to_string());
+        prefixes::prefix_needs_bootstrap(&adhoc_game(&target, runner, prefix))
+    }
+
+    pub fn prepare_exe_prefix(
+        self: Pin<&mut Self>,
+        target: &QString,
+        runner: &QString,
+        prefix: &QString,
+    ) {
+        let target = RunTarget::parse(&target.to_string());
+        self.bootstrap_in_background(adhoc_game(&target, runner, prefix));
     }
 
     pub fn launch_exe_in_game(&self, target: &QString, game_id: &QString, show_logs: bool) -> bool {
@@ -460,6 +476,16 @@ fn spawn_launch_thread(config: launch::ResolvedLaunch) {
             }
         });
     });
+}
+
+fn adhoc_game(target: &RunTarget, runner: &QString, prefix: &QString) -> Game {
+    let exe = match target {
+        RunTarget::Exe(path) => path.clone(),
+        RunTarget::Uri(_) => PathBuf::new(),
+    };
+    Game::new(target.label(), exe)
+        .with_prefix(prefix.to_string())
+        .with_runner_version(runner.to_string())
 }
 
 fn run_detached(cmd: anyhow::Result<Command>, name: &str, follow_as: Option<&String>) -> bool {
