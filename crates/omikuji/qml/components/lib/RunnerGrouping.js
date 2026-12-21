@@ -78,6 +78,13 @@ function groupRunners(rawList, opts) {
     return out
 }
 
+function groupRunnersOrSystem(raw) {
+    var list = []
+    try { list = JSON.parse(raw) || [] } catch (e) { list = [] }
+    var out = groupRunners(list)
+    return out.length > 0 ? out : [{ label: displayLabel("system", ""), value: "system" }]
+}
+
 function indexOfValue(options, value) {
     for (var i = 0; i < options.length; i++) {
         if (options[i].header) continue

@@ -18,7 +18,7 @@ Item {
     readonly property var gameActions: app.gameActionsRef
 
     readonly property string currentViewLabel: {
-        if (app.currentView === "downloads") return "Downloads"
+        if (app.currentView === "downloads") return qsTr("Downloads")
         const store = app.storeFor(app.currentView)
         if (store) return store.label
         return navTabs.tabs[navTabs.currentIndex]?.label || ""

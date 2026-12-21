@@ -222,11 +222,7 @@ DialogCard {
 
     function loadRunners() {
         if (!gameModel) return
-        let raw = gameModel.list_runners()
-        let arr = []
-        try { arr = JSON.parse(raw) || [] } catch (e) { arr = [] }
-        let opts = RG.groupRunners(arr)
-        if (opts.length === 0) opts = [{ label: "System Wine", value: "system" }]
+        let opts = RG.groupRunnersOrSystem(gameModel.list_runners())
         runnerOptions = opts
 
         let def = defaults ? (defaults.getConfig()["wine.version"] || "") : ""

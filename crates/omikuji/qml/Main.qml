@@ -472,7 +472,7 @@ ApplicationWindow {
             if (epicCount > 0) bits.push(epicCount + " Epic")
             if (gogCount > 0) bits.push(gogCount + " GOG")
             if (nileCount > 0) bits.push(nileCount + " Amazon")
-            if (gachaCount > 0) bits.push(gachaCount + qsTr(" gacha"))
+            if (gachaCount > 0) bits.push(qsTr("%n gacha(s)", "", gachaCount))
             toastManager.show("info", qsTr("Updates available"), qsTr("%1 queued in Downloads").arg(bits.join(" + ")))
         }
 
