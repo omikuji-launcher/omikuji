@@ -12,10 +12,11 @@ Item {
     signal installRequested()
     signal deleteRequested()
 
-    implicitWidth: Theme.scaled(132)
+    implicitWidth: Math.max(Theme.scaled(132), installButton.implicitWidth, installedRow.implicitWidth, busyText.implicitWidth)
     implicitHeight: Theme.scaled(30)
 
     M3Button {
+        id: installButton
         anchors.centerIn: parent
         visible: !root.installed && !root.busy
         text: qsTr("Install")
@@ -24,6 +25,7 @@ Item {
     }
 
     Row {
+        id: installedRow
         anchors.centerIn: parent
         visible: root.installed && !root.busy
         spacing: 8
@@ -47,6 +49,7 @@ Item {
     }
 
     Text {
+        id: busyText
         anchors.centerIn: parent
         visible: root.busy
         text: qsTr("Working…")
