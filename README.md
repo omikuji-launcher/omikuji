@@ -293,6 +293,8 @@ GPL-3.0-or-later. See [LICENSE](LICENSE).
 - [Lutris](https://github.com/lutris/lutris)
 - [Heroic Games Launcher](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) 
 - [AAG](https://github.com/an-anime-team/)
+- [AGL](https://github.com/an-anime-team/anime-games-launcher)
+- wasm idea stolen from catgirl, thanks catgirl🙂
 
 Bundled icon set: [Material Symbols](https://github.com/google/material-design-icons) (Apache-2.0).
 
