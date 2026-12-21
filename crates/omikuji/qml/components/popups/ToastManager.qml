@@ -185,7 +185,7 @@ Item {
                     textFormat: Text.RichText
                     color: Theme.text
                     font.pixelSize: Theme.type.body.size
-                    wrapMode: Text.WordWrap
+                    wrapMode: Text.Wrap
                     visible: text.length > 0
                 }
 
