@@ -18,7 +18,29 @@ Item {
 
     component SectionHeader: CapsLabel {
         color: Theme.textMuted
-        size: 11
+        size: Theme.type.label.size
+    }
+
+    component RowGroup: CardGroup {
+        id: group
+
+        property var downloadModel: null
+        property var accepts: row => false
+
+        signal cancelRequested(string id, string displayName)
+
+        Layout.fillWidth: true
+
+        Repeater {
+            model: group.downloadModel
+            delegate: MiniRow {
+                id: item
+                width: group.width
+                downloadModel: group.downloadModel
+                visible: group.accepts(item)
+                onCancelRequested: (id, displayName) => group.cancelRequested(id, displayName)
+            }
+        }
     }
 
     Item {
@@ -91,16 +113,12 @@ Item {
                 Layout.topMargin: Theme.space.md
             }
 
-            Repeater {
-                model: root.downloadModel
-                delegate: MiniRow {
-                    id: upNextItem
-                    Layout.fillWidth: true
-                    downloadModel: root.downloadModel
-                    visible: (status === "Queued" || status === "Paused")
-                        && root.downloadModel && upNextItem.id !== root.downloadModel.heroId
-                    onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
-                }
+            RowGroup {
+                visible: root.downloadModel && root.downloadModel.queuedCount > 0
+                downloadModel: root.downloadModel
+                accepts: row => (row.status === "Queued" || row.status === "Paused")
+                    && row.id !== root.downloadModel.heroId
+                onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
             }
 
             SectionHeader {
@@ -110,14 +128,11 @@ Item {
                 Layout.topMargin: Theme.space.md
             }
 
-            Repeater {
-                model: root.downloadModel
-                delegate: MiniRow {
-                    Layout.fillWidth: true
-                    downloadModel: root.downloadModel
-                    visible: status === "Failed"
-                    onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
-                }
+            RowGroup {
+                visible: root.downloadModel && root.downloadModel.failedCount > 0
+                downloadModel: root.downloadModel
+                accepts: row => row.isFailed
+                onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
             }
 
             RowLayout {
@@ -138,14 +153,11 @@ Item {
                 }
             }
 
-            Repeater {
-                model: root.downloadModel
-                delegate: MiniRow {
-                    Layout.fillWidth: true
-                    downloadModel: root.downloadModel
-                    visible: status === "Completed" || status === "Cancelled"
-                    onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
-                }
+            RowGroup {
+                visible: root.downloadModel && root.downloadModel.completedCount > 0
+                downloadModel: root.downloadModel
+                accepts: row => row.isDone
+                onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
             }
         }
     }

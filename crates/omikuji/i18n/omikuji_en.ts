@@ -1338,42 +1338,42 @@ or set the environment variable:</source>
 <context>
     <name>DownloadsPage</name>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="41"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="63"/>
         <source>No active downloads</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="48"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="70"/>
         <source>Install a game from one of the connected stores to see it here.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="71"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="93"/>
         <source>Now downloading</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="71"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="93"/>
         <source>Paused</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="89"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="111"/>
         <source>Up next</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="107"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="125"/>
         <source>Failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="130"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="145"/>
         <source>Completed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="136"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="151"/>
         <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3491,30 +3491,6 @@ Would you like Omikuji to migrate these games for you? They&apos;ll behave like 
     <message>
         <location filename="../qml/components/app/MigrationDialog.qml" line="96"/>
         <source>Restart Omikuji</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>MiniRow</name>
-    <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="117"/>
-        <source>Failed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="122"/>
-        <source>Paused</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="126"/>
-        <source>Completed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="129"/>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="130"/>
-        <source>Queued</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

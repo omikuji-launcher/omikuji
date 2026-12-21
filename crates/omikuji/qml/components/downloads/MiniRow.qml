@@ -24,22 +24,16 @@ Item {
 
     readonly property bool isPaused: status === "Paused"
     readonly property bool isFailed: status === "Failed"
-    readonly property bool isDone: status === "Completed" || status === "Cancelled"
-
-    Squircle {
-        anchors.fill: parent
-        radius: Theme.radius.lg
-        smoothing: 0.75
-        fillColor: row.isDone ? Theme.alpha(Theme.text, 0.03) : Theme.cardBg
-    }
+    readonly property bool isCancelled: status === "Cancelled"
+    readonly property bool isDone: status === "Completed" || isCancelled
 
     RowLayout {
         id: mainRow
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: Theme.space.sm
-        anchors.rightMargin: Theme.space.sm
+        anchors.leftMargin: Theme.space.md
+        anchors.rightMargin: Theme.space.md
         height: 58
         spacing: Theme.space.md
 
@@ -105,8 +99,8 @@ Item {
         anchors.top: mainRow.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: Theme.space.sm
-        anchors.rightMargin: Theme.space.sm
+        anchors.leftMargin: Theme.space.md
+        anchors.rightMargin: Theme.space.md
         visible: row.isFailed && row.error !== ""
         text: row.error
         icon: "error"
@@ -114,19 +108,18 @@ Item {
     }
 
     function metaLine() {
-        if (isFailed) return qsTr("Failed")
+        const label = DownloadStatusLabels.label(status)
+        if (isFailed) return label
         if (isPaused) {
             let bytes = bytesTotal > 0
                 ? Format.formatBytes(bytesDownloaded) + " / " + Format.formatBytes(bytesTotal)
                 : Format.formatBytes(bytesDownloaded)
-            return qsTr("Paused") + "  ·  " + bytes
+            return label + "  ·  " + bytes
         }
         if (isDone) {
-            let size = bytesTotal > 0 ? bytesTotal : bytesDownloaded
-            return (size > 0 ? Format.formatBytes(size) + "  ·  " : "") + qsTr("Completed")
+            let size = isCancelled ? bytesDownloaded : (bytesTotal > 0 ? bytesTotal : bytesDownloaded)
+            return (size > 0 ? Format.formatBytes(size) + "  ·  " : "") + label
         }
-        return bytesTotal > 0
-            ? qsTr("Queued") + "  ·  " + Format.formatBytes(bytesTotal)
-            : qsTr("Queued")
+        return bytesTotal > 0 ? label + "  ·  " + Format.formatBytes(bytesTotal) : label
     }
 }

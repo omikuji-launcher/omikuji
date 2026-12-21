@@ -123,7 +123,7 @@ fn recompute(entries: &[DownloadEntry], prev_hero: &str) -> Counts {
             c.running += 1;
         }
         match &e.status {
-            DownloadStatus::Completed => c.completed += 1,
+            s if s.is_finished() => c.completed += 1,
             DownloadStatus::Failed(_) => c.failed += 1,
             DownloadStatus::Queued | DownloadStatus::Paused if e.id != c.hero_id => c.queued += 1,
             _ => {}

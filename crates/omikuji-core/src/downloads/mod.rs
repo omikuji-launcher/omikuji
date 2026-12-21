@@ -66,6 +66,10 @@ impl DownloadStatus {
         )
     }
 
+    pub fn is_finished(&self) -> bool {
+        matches!(self, Self::Completed | Self::Cancelled)
+    }
+
     // failure detail is dropped here on purpose; callers that need it read
     // the full status variant
     pub fn short(&self) -> &'static str {
@@ -563,12 +567,7 @@ impl DownloadManager {
     }
 
     pub fn clear_completed(&self) {
-        self.dismiss_where(|e| {
-            matches!(
-                e.status,
-                DownloadStatus::Completed | DownloadStatus::Cancelled
-            )
-        });
+        self.dismiss_where(|e| e.status.is_finished());
     }
 
     fn dismiss_where(&self, pred: impl Fn(&DownloadEntry) -> bool) {

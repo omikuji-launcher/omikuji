@@ -7,7 +7,7 @@ Squircle {
     default property alias content: rows.data
 
     width: parent ? parent.width : 400
-    height: rows.implicitHeight
+    implicitHeight: rows.implicitHeight
     radius: Theme.radius.md
     fillColor: Theme.cardBg
 

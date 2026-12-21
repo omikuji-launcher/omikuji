@@ -1337,42 +1337,42 @@ or set the environment variable:</source>
 <context>
     <name>DownloadsPage</name>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="41"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="63"/>
         <source>No active downloads</source>
         <translation>進行中のダウンロードはありません</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="48"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="70"/>
         <source>Install a game from one of the connected stores to see it here.</source>
         <translation>連携したストアからゲームをインストールすると、ここに表示されます。</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="71"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="93"/>
         <source>Now downloading</source>
         <translation>ダウンロード中</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="71"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="93"/>
         <source>Paused</source>
         <translation>一時停止中</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="89"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="111"/>
         <source>Up next</source>
         <translation>次のダウンロード</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="107"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="125"/>
         <source>Failed</source>
         <translation>失敗</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="130"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="145"/>
         <source>Completed</source>
         <translation>完了</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="136"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="151"/>
         <source>Clear</source>
         <translation>消去</translation>
     </message>
@@ -3484,25 +3484,20 @@ Omikujiにこれらのゲームを移行させますか？移行すれば、以�
 <context>
     <name>MiniRow</name>
     <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="117"/>
         <source>Failed</source>
-        <translation>失敗</translation>
+        <translation type="vanished">失敗</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="122"/>
         <source>Paused</source>
-        <translation>一時停止中</translation>
+        <translation type="vanished">一時停止中</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="126"/>
         <source>Completed</source>
-        <translation>完了</translation>
+        <translation type="vanished">完了</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="129"/>
-        <location filename="../qml/components/downloads/MiniRow.qml" line="130"/>
         <source>Queued</source>
-        <translation>待機中</translation>
+        <translation type="vanished">待機中</translation>
     </message>
 </context>
 <context>
