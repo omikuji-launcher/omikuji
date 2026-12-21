@@ -32,6 +32,7 @@ const QT_INFO: c_int = 4;
 
 unsafe extern "C" {
     fn omikuji_install_qt_log();
+    fn omikuji_uninstall_qt_log();
 }
 
 struct SessionLog {
@@ -137,6 +138,10 @@ pub fn start_session() {
         path.display()
     );
     std::thread::spawn(|| tracing::info!("system:\n{}", system_report()));
+}
+
+pub fn detach_qt_log() {
+    unsafe { omikuji_uninstall_qt_log() };
 }
 
 pub fn system_report() -> String {

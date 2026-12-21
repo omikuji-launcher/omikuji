@@ -143,4 +143,7 @@ async fn main() {
     unsafe {
         omikuji_app_exec();
     }
+
+    drop(engine);
+    app_log::detach_qt_log();
 }

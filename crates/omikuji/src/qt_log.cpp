@@ -21,3 +21,7 @@ void forward(QtMsgType type, const QMessageLogContext& context, const QString& m
 extern "C" void omikuji_install_qt_log() {
     s_previous = qInstallMessageHandler(forward);
 }
+
+extern "C" void omikuji_uninstall_qt_log() {
+    qInstallMessageHandler(s_previous);
+}
