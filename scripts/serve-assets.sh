@@ -6,7 +6,14 @@ ASSETS="${1:-$ROOT/../omikuji-assets}"
 PORT="${PORT:-8377}"
 OUT="$ROOT/target/assets"
 
-(cd "$ASSETS/modules" && cargo build --release --target wasm32-unknown-unknown)
+CONTRACT="patch.'https://github.com/omikuji-launcher/omikuji'.omikuji-module.path='$ROOT/crates/omikuji-module'"
+LOCK="$ASSETS/modules/Cargo.lock"
+SAVED_LOCK="$(mktemp)"
+cp "$LOCK" "$SAVED_LOCK"
+trap 'mv "$SAVED_LOCK" "$LOCK"' EXIT
+(cd "$ASSETS/modules" && cargo build --release --target wasm32-unknown-unknown --config "$CONTRACT")
+mv "$SAVED_LOCK" "$LOCK"
+trap - EXIT
 
 rm -rf "$OUT"
 mkdir -p "$OUT/modules"

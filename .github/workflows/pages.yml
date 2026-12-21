@@ -128,7 +128,8 @@ jobs:
         working-directory: omikuji-assets/modules
         run: |
           rustup target add wasm32-unknown-unknown
-          cargo doc --target wasm32-unknown-unknown --no-deps -p omikuji-module -p kit --features kit/crypto
+          cargo doc --target wasm32-unknown-unknown --no-deps -p omikuji-module -p kit --features kit/crypto \
+            --config "patch.'https://github.com/omikuji-launcher/omikuji'.omikuji-module.path='$GITHUB_WORKSPACE/omikuji/crates/omikuji-module'"
 
       - name: Download repository
         uses: actions/download-artifact@v7
