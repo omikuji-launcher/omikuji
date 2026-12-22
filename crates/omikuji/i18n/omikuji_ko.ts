@@ -703,22 +703,22 @@ or set the environment variable:</source>
         <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="33"/>
         <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="37"/>
         <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="57"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="193"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="187"/>
         <source>Library</source>
         <translation>라이브러리</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="335"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="329"/>
         <source>%1 hrs</source>
         <translation>%1시간</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="346"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="340"/>
         <source>Last played %1</source>
         <translation>마지막 플레이 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="346"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="340"/>
         <source>Never played</source>
         <translation>플레이한 적 없음</translation>
     </message>
@@ -954,62 +954,62 @@ or set the environment variable:</source>
 <context>
     <name>ConsoleShell</name>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="34"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="35"/>
         <source>Starting</source>
         <translation>시작 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="35"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="36"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="38"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="39"/>
         <source>Updating</source>
         <translation>업데이트 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="38"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="39"/>
         <source>Installing</source>
         <translation>설치 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="41"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="42"/>
         <source>Launch</source>
         <translation>실행</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="44"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="45"/>
         <source>Back</source>
         <translation>뒤로</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="50"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
         <source>Drop</source>
         <translation>놓기</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="50"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="50"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
         <source>Move</source>
         <translation>이동</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="54"/>
         <source>Options</source>
         <translation>옵션</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="54"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="55"/>
         <source>Menu</source>
         <translation>메뉴</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="54"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="55"/>
         <source>Navigate</source>
         <translation>탐색</translation>
     </message>
@@ -1105,38 +1105,38 @@ or set the environment variable:</source>
 <context>
     <name>ConsoleTopBar</name>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="54"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="55"/>
         <source>Draw a fortune</source>
         <translation>운세 뽑기</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="61"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="62"/>
         <source>Quick settings</source>
         <translation>빠른 설정</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="69"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="70"/>
         <source>Downloads</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="88"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="89"/>
         <source>Store</source>
         <translation>스토어</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="128"/>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="139"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="129"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="141"/>
         <source>Search</source>
         <translation>검색</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="146"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="148"/>
         <source>Add to library</source>
         <translation>라이브러리에 추가</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="178"/>
+        <location filename="../qml/components/consolemode/ConsoleTopBar.qml" line="180"/>
         <source>Settings</source>
         <translation>설정</translation>
     </message>
@@ -1199,7 +1199,7 @@ or set the environment variable:</source>
 <context>
     <name>DesktopShell</name>
     <message>
-        <location filename="../qml/components/shell/DesktopShell.qml" line="21"/>
+        <location filename="../qml/components/shell/DesktopShell.qml" line="22"/>
         <source>Downloads</source>
         <translation>다운로드</translation>
     </message>
@@ -1921,6 +1921,49 @@ or set the environment variable:</source>
     </message>
 </context>
 <context>
+    <name>Format</name>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="55"/>
+        <source>Updating</source>
+        <translation>업데이트 중</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="55"/>
+        <source>Installing</source>
+        <translation>설치 중</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="57"/>
+        <source>Paused</source>
+        <translation>일시 중지됨</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="58"/>
+        <source>%1 · Queued</source>
+        <translation>%1 · 대기 중</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="59"/>
+        <source>Verifying · %1%</source>
+        <translation>검증 중 · %1%</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="60"/>
+        <source>Extracting</source>
+        <translation>압축 해제 중</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="61"/>
+        <source>Patching</source>
+        <translation>패치 중</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/lib/Format.js" line="62"/>
+        <source>%1 · %2%</source>
+        <translation>%1 · %2%</translation>
+    </message>
+</context>
+<context>
     <name>FoundInstallsDialog</name>
     <message>
         <location filename="../qml/components/runners/FoundInstallsDialog.qml" line="16"/>
@@ -1981,103 +2024,103 @@ or set the environment variable:</source>
         <translation>다운로드 용량 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="466"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="465"/>
         <source>Install %1</source>
         <translation>%1 설치</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="466"/>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="725"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="465"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
         <source>Install</source>
         <translation>설치</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="476"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
         <source>Edition</source>
         <translation>에디션</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="540"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="539"/>
         <source>Installation path</source>
         <translation>설치 경로</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="578"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="577"/>
         <source>Select the region this folder holds. Importing the wrong one will not match these files.</source>
         <translation>이 폴더에 있는 게임의 지역을 선택하세요. 잘못 고르면 파일이 일치하지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="581"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="580"/>
         <source>This folder holds the %1 version, and it has been selected for you, baby.</source>
         <translation>이 폴더는 %1 버전이에요. 알아서 골라 놨어요, 자기야.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="594"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="593"/>
         <source>Temp path (optional)</source>
         <translation>임시 경로 (선택 사항)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="595"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="594"/>
         <source>next to install path (auto)</source>
         <translation>설치 경로 옆 (자동)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="622"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="621"/>
         <source>Prefix path (optional)</source>
         <translation>프리픽스 경로 (선택 사항)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="623"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="622"/>
         <source>created per game (auto)</source>
         <translation>게임별 생성 (자동)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="633"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="632"/>
         <source>Runner</source>
         <translation>러너</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="636"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="635"/>
         <source>This runner is advised to play this game, and is installed.</source>
         <translation>이 게임을 플레이하는 데 권장되는 러너이며, 설치되어 있습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="638"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="637"/>
         <source>This runner is advised to play this game. It downloads on first launch.</source>
         <translation>이 게임을 플레이하는 데 권장되는 러너입니다. 첫 실행 시 다운로드됩니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="639"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="638"/>
         <source>This runner is advised to play this game.</source>
         <translation>이 게임을 플레이하는 데 권장되는 러너입니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="655"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="654"/>
         <source>Release file</source>
         <translation>릴리스 파일</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="671"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="670"/>
         <source>Installing the runner... %1</source>
         <translation>러너 설치 중... %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="688"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="687"/>
         <source>Misc</source>
         <translation>기타</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="718"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="717"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="723"/>
         <source>Import</source>
         <translation>가져오기</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="725"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
         <source>Resume</source>
         <translation>재개</translation>
     </message>
@@ -2085,17 +2128,17 @@ or set the environment variable:</source>
 <context>
     <name>GachaLibrary</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="94"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="103"/>
         <source>Loading gachas</source>
         <translation>가챠 로딩 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="105"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="114"/>
         <source>Couldn&apos;t load gachas</source>
         <translation>가챠를 불러올 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="106"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="115"/>
         <source>Check your connection and reopen this page</source>
         <translation>연결 상태를 확인하고 이 페이지를 다시 열어주세요</translation>
     </message>
@@ -2103,57 +2146,49 @@ or set the environment variable:</source>
 <context>
     <name>GameActionButton</name>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="28"/>
         <source>Updating</source>
-        <translation>업데이트 중</translation>
+        <translation type="vanished">업데이트 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="28"/>
         <source>Installing</source>
-        <translation>설치 중</translation>
+        <translation type="vanished">설치 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="29"/>
         <source>Paused</source>
-        <translation>일시 중지됨</translation>
+        <translation type="vanished">일시 중지됨</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="30"/>
         <source>%1 · Queued</source>
-        <translation>%1 · 대기 중</translation>
+        <translation type="vanished">%1 · 대기 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="31"/>
         <source>Verifying · %1%</source>
-        <translation>검증 중 · %1%</translation>
+        <translation type="vanished">검증 중 · %1%</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="32"/>
         <source>Extracting</source>
-        <translation>압축 해제 중</translation>
+        <translation type="vanished">압축 해제 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="33"/>
         <source>Patching</source>
-        <translation>패치 중</translation>
+        <translation type="vanished">패치 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="35"/>
         <source>%1 · %2%</source>
-        <translation>%1 · %2%</translation>
+        <translation type="vanished">%1 · %2%</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="71"/>
+        <location filename="../qml/components/library/GameActionButton.qml" line="61"/>
         <source>Starting</source>
         <translation>시작 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="83"/>
+        <location filename="../qml/components/library/GameActionButton.qml" line="73"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameActionButton.qml" line="153"/>
+        <location filename="../qml/components/library/GameActionButton.qml" line="143"/>
         <source>Play</source>
         <translation>실행</translation>
     </message>
@@ -2161,34 +2196,34 @@ or set the environment variable:</source>
 <context>
     <name>GameCategoriesDialog</name>
     <message>
-        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="23"/>
+        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="24"/>
         <source>Categories</source>
         <translation>카테고리</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="41"/>
+        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="40"/>
         <source>%n game(s)</source>
         <translation>
             <numerusform>%n개의 게임</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="108"/>
+        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="105"/>
         <source>No tag categories yet. Create one to start tagging.</source>
         <translation>아직 태그 카테고리가 없습니다. 태그를 시작하려면 카테고리를 생성하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="148"/>
+        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="145"/>
         <source>New category</source>
         <translation>새 카테고리</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="158"/>
+        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="155"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="164"/>
+        <location filename="../qml/components/categories/GameCategoriesDialog.qml" line="161"/>
         <source>Save</source>
         <translation>저장</translation>
     </message>
@@ -2196,284 +2231,284 @@ or set the environment variable:</source>
 <context>
     <name>GameContextMenu</name>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="77"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="79"/>
         <source>Wine tools</source>
         <translation>Wine 도구</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="83"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="85"/>
         <source>Starting</source>
         <translation>시작 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="84"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="86"/>
         <source>Stop</source>
         <translation>중지</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="85"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="87"/>
         <source>Play</source>
         <translation>실행</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="92"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="94"/>
         <source>Create desktop shortcut</source>
         <translation>바탕 화면 바로 가기 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="92"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="94"/>
         <source>Remove desktop shortcut</source>
         <translation>바탕 화면 바로 가기 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="93"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
         <source>Create desktop shortcuts</source>
         <translation>바탕 화면 바로 가기 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="93"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
         <source>Remove desktop shortcuts</source>
         <translation>바탕 화면 바로 가기 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
         <source>Create application menu shortcut</source>
         <translation>애플리케이션 메뉴 바로 가기 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
         <source>Remove application menu shortcut</source>
         <translation>애플리케이션 메뉴 바로 가기 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="96"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="98"/>
         <source>Create application menu shortcuts</source>
         <translation>애플리케이션 메뉴 바로 가기 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="96"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="98"/>
         <source>Remove application menu shortcuts</source>
         <translation>애플리케이션 메뉴 바로 가기 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="99"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="101"/>
         <source>Create Steam shortcut</source>
         <translation>Steam 바로 가기 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="99"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="101"/>
         <source>Remove Steam shortcut</source>
         <translation>Steam 바로 가기 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="100"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="102"/>
         <source>Create Steam shortcuts</source>
         <translation>Steam 바로 가기 만들기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="100"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="102"/>
         <source>Remove Steam shortcuts</source>
         <translation>Steam 바로 가기 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="144"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="146"/>
         <source>Categories</source>
         <translation>카테고리</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="145"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
         <source>Add to favorites</source>
         <translation>즐겨찾기에 추가</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="145"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
         <source>Remove from favorites</source>
         <translation>즐겨찾기에서 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="146"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="148"/>
         <source>Hide</source>
         <translation>숨기기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="146"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="148"/>
         <source>Unhide</source>
         <translation>숨기기 해제</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="149"/>
         <source>Shortcuts</source>
         <translation>바로 가기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="154"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="156"/>
         <source>Remove + prefix</source>
         <translation>제거 + 프리픽스</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="154"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="156"/>
         <source>Remove + prefixes</source>
         <translation>제거 + 프리픽스</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="168"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="170"/>
         <source>Show window</source>
         <translation>창 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="169"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="171"/>
         <source>Open folder</source>
         <translation>폴더 열기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="169"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="171"/>
         <source>No logs on disk for this game yet</source>
         <translation>아직 디스크에 이 게임의 로그가 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="174"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
         <source>Logs</source>
         <translation>로그</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
         <source>Configure</source>
         <translation>설정</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="179"/>
         <source>Browse files</source>
         <translation>파일 찾아보기</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="181"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="183"/>
         <source>Duplicate</source>
         <translation>복제</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="207"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="186"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="209"/>
         <source>Move</source>
         <translation>이동</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="187"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="189"/>
         <source>Check for updates</source>
         <translation>업데이트 확인</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="190"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="192"/>
         <source>Repair</source>
         <translation>복구</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="193"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="195"/>
         <source>Uninstall (Epic Games)</source>
         <translation>설치 제거 (Epic Games)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="195"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="197"/>
         <source>Uninstall (GOG)</source>
         <translation>설치 제거 (GOG)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="197"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
         <source>Uninstall (Amazon)</source>
         <translation>설치 제거 (Amazon)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="201"/>
         <source>Remove</source>
         <translation>제거</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="209"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="211"/>
         <source>Remove %n game(s)</source>
         <translation>
             <numerusform>게임 %n개 제거</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="218"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="322"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
         <source>this game</source>
         <translation>이 게임</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="219"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="221"/>
         <source>Remove %1 + prefix?</source>
         <translation>%1과(와) 프리픽스를 제거하시겠습니까?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="221"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="223"/>
         <source>This removes %1 and deletes its prefix. %n other game(s) use this prefix and will lose it too. It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>%1을(를) 제거하고 프리픽스를 삭제합니다. 다른 게임 %n개도 이 프리픽스를 사용 중이며, 그 게임들도 프리픽스를 잃게 됩니다. 복구할 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="222"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="224"/>
         <source>This removes %1 and deletes its prefix. It won&apos;t be recoverable.</source>
         <translation>%1을(를) 제거하고 프리픽스를 삭제합니다. 복구할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="224"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
         <source>Remove %n game(s) + prefixes?</source>
         <translation>
             <numerusform>게임 %n개와 프리픽스를 제거하시겠습니까?</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
         <source>This removes %n game(s) and deletes their prefixes.</source>
         <translation>
             <numerusform>게임 %n개를 제거하고 해당 프리픽스를 삭제합니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="227"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="229"/>
         <source>%n other game(s) use them and will lose them too.</source>
         <translation>
             <numerusform>다른 게임 %n개도 이 프리픽스를 사용 중이며, 그 게임들도 프리픽스를 잃게 됩니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
         <source>It won&apos;t be recoverable.</source>
         <translation>복구할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="322"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
         <source>Uninstall %1?</source>
         <translation>%1을(를) 설치 제거하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="324"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="327"/>
         <source>Legendary will delete the game files from disk. This cannot be undone.</source>
         <translation>Legendary가 디스크에서 게임 파일을 삭제합니다. 이 작업은 되돌릴 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="328"/>
         <source>The game files will be deleted from disk. This cannot be undone.</source>
         <translation>디스크에서 게임 파일이 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="340"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="343"/>
         <source>Uninstall</source>
         <translation>설치 제거</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="341"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="344"/>
         <source>Keep</source>
         <translation>유지</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="351"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="354"/>
         <source>Remove + delete</source>
         <translation>제거 및 삭제</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="352"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="355"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -2481,32 +2516,32 @@ or set the environment variable:</source>
 <context>
     <name>GameGrid</name>
     <message>
-        <location filename="../qml/components/library/GameGrid.qml" line="88"/>
+        <location filename="../qml/components/library/GameGrid.qml" line="87"/>
         <source>nothing here yet</source>
         <translation>아직 아무것도 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameGrid.qml" line="89"/>
+        <location filename="../qml/components/library/GameGrid.qml" line="88"/>
         <source>pick a store on the left to install games, or add one yourself with the + button up top</source>
         <translation>왼쪽에서 스토어를 선택해 게임을 설치하거나, 상단의 + 버튼을 눌러 직접 추가하세요</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameGrid.qml" line="107"/>
+        <location filename="../qml/components/library/GameGrid.qml" line="106"/>
         <source>nothing matches that</source>
         <translation>일치하는 항목이 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameGrid.qml" line="107"/>
+        <location filename="../qml/components/library/GameGrid.qml" line="106"/>
         <source>well, this looks like a desert</source>
         <translation>음, 사막처럼 텅 비어 있네요</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameGrid.qml" line="109"/>
+        <location filename="../qml/components/library/GameGrid.qml" line="108"/>
         <source>try fewer letters, or clear the search to get the library back</source>
         <translation>더 적은 글자로 검색하거나, 검색을 지워 라이브러리를 다시 확인하세요</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameGrid.qml" line="110"/>
+        <location filename="../qml/components/library/GameGrid.qml" line="109"/>
         <source>no game in your library fits this category yet</source>
         <translation>라이브러리에 이 카테고리에 해당하는 게임이 아직 없습니다</translation>
     </message>
@@ -2760,19 +2795,29 @@ or set the environment variable:</source>
 <context>
     <name>ImageOverrideField</name>
     <message>
-        <location filename="../qml/components/media/ImageOverrideField.qml" line="33"/>
+        <location filename="../qml/components/media/ImageOverrideField.qml" line="36"/>
+        <source>image, gif or video for the Showcase interface</source>
+        <translation>쇼케이스 인터페이스에 사용할 이미지, GIF 또는 동영상</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/media/ImageOverrideField.qml" line="37"/>
         <source>fetched from SteamGridDB (auto)</source>
         <translation>SteamGridDB에서 가져옴 (자동)</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/ImageOverrideField.qml" line="46"/>
+        <location filename="../qml/components/media/ImageOverrideField.qml" line="50"/>
         <source>Search on SGDB</source>
         <translation>SGDB에서 검색</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/ImageOverrideField.qml" line="52"/>
+        <location filename="../qml/components/media/ImageOverrideField.qml" line="56"/>
         <source>Preview image</source>
         <translation>이미지 미리보기</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/media/ImageOverrideField.qml" line="62"/>
+        <source>Remove downloaded art</source>
+        <translation>다운로드한 아트워크 제거</translation>
     </message>
 </context>
 <context>
@@ -3110,171 +3155,171 @@ or set the environment variable:</source>
         <translation>대기 중</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="761"/>
+        <location filename="../qml/Main.qml" line="778"/>
         <source>Cancel download?</source>
         <translation>다운로드를 취소하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="762"/>
+        <location filename="../qml/Main.qml" line="779"/>
         <source>Cancel &amp; delete</source>
         <translation>취소 및 삭제</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="763"/>
+        <location filename="../qml/Main.qml" line="780"/>
         <source>Keep</source>
         <translation>유지</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="771"/>
+        <location filename="../qml/Main.qml" line="788"/>
         <source>Pause download?</source>
         <translation>다운로드를 일시 중지하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="772"/>
+        <location filename="../qml/Main.qml" line="789"/>
         <source>Pause anyway</source>
         <translation>그래도 일시 중지</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="773"/>
+        <location filename="../qml/Main.qml" line="790"/>
         <source>Keep downloading</source>
         <translation>계속 다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="781"/>
+        <location filename="../qml/Main.qml" line="798"/>
         <source>Refetch art from SGDB</source>
         <translation>SGDB에서 아트 다시 가져오기</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="782"/>
+        <location filename="../qml/Main.qml" line="799"/>
         <source>Replaces the cached banner, cover art, and icon with a fresh pull from SteamGridDB. Manual overrides you&apos;ve set won&apos;t be touched.</source>
         <translation>캐시된 배너, 커버 아트 및 아이콘을 SteamGridDB에서 새로 가져온 것으로 교체합니다. 사용자가 수동으로 설정한 항목은 변경되지 않습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="783"/>
+        <location filename="../qml/Main.qml" line="800"/>
         <source>Refetch</source>
         <translation>다시 가져오기</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="784"/>
-        <location filename="../qml/Main.qml" line="1214"/>
-        <location filename="../qml/Main.qml" line="1224"/>
-        <location filename="../qml/Main.qml" line="1234"/>
+        <location filename="../qml/Main.qml" line="801"/>
+        <location filename="../qml/Main.qml" line="1233"/>
+        <location filename="../qml/Main.qml" line="1243"/>
+        <location filename="../qml/Main.qml" line="1253"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="798"/>
+        <location filename="../qml/Main.qml" line="815"/>
         <source>Art preview</source>
         <translation>아트 미리보기</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="822"/>
+        <location filename="../qml/Main.qml" line="839"/>
         <source>Environment sets</source>
         <translation>환경 변수 세트</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="823"/>
+        <location filename="../qml/Main.qml" line="840"/>
         <source>Manage env sets</source>
         <translation>환경 변수 세트 관리</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="834"/>
+        <location filename="../qml/Main.qml" line="851"/>
         <source>DLL override sets</source>
         <translation>DLL 재정의 세트</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="835"/>
+        <location filename="../qml/Main.qml" line="852"/>
         <source>Manage DLL sets</source>
         <translation>DLL 세트 관리</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="909"/>
+        <location filename="../qml/Main.qml" line="928"/>
         <source>Removes &quot;%1&quot; from your sources. Installed versions stay on disk and keep working; adding a source with the same name picks them up again.</source>
         <translation>소스에서 &quot;%1&quot;을(를) 제거합니다. 설치된 버전은 디스크에 남아 계속 작동하며, 같은 이름의 소스를 추가하면 다시 인식됩니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="937"/>
+        <location filename="../qml/Main.qml" line="956"/>
         <source>Couldn&apos;t delete %1</source>
         <translation>%1을(를) 삭제할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="938"/>
+        <location filename="../qml/Main.qml" line="957"/>
         <source>%1 deleted</source>
         <translation>%1 삭제됨</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="951"/>
+        <location filename="../qml/Main.qml" line="970"/>
         <source>Couldn&apos;t update Steam links</source>
         <translation>Steam 링크를 업데이트할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="956"/>
+        <location filename="../qml/Main.qml" line="975"/>
         <source>Steam links updated for %1</source>
         <translation>%1의 Steam 링크가 업데이트되었습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="956"/>
-        <location filename="../qml/Main.qml" line="967"/>
+        <location filename="../qml/Main.qml" line="975"/>
+        <location filename="../qml/Main.qml" line="986"/>
         <source>Restart Steam to see it.</source>
         <translation>Steam을 재시작하여 확인하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="967"/>
+        <location filename="../qml/Main.qml" line="986"/>
         <source>%1 moved to Steam</source>
         <translation>%1이(가) Steam으로 이동되었습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="975"/>
+        <location filename="../qml/Main.qml" line="994"/>
         <source>Remove</source>
         <translation>제거</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="980"/>
+        <location filename="../qml/Main.qml" line="999"/>
         <source>Couldn&apos;t remove source</source>
         <translation>소스를 제거할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1006"/>
+        <location filename="../qml/Main.qml" line="1025"/>
         <source>Update failed</source>
         <translation>업데이트 실패</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1006"/>
+        <location filename="../qml/Main.qml" line="1025"/>
         <source>Could not enqueue update</source>
         <translation>업데이트를 대기열에 추가할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1009"/>
+        <location filename="../qml/Main.qml" line="1028"/>
         <source>Update queued</source>
         <translation>업데이트가 대기열에 추가됨</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1010"/>
+        <location filename="../qml/Main.qml" line="1029"/>
         <source>Pre-download queued</source>
         <translation>사전 다운로드가 대기열에 추가됨</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1048"/>
+        <location filename="../qml/Main.qml" line="1067"/>
         <source>Installing umu-run</source>
         <translation>umu-run 설치 중</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1049"/>
+        <location filename="../qml/Main.qml" line="1068"/>
         <source>See Downloads for progress.</source>
         <translation>다운로드에서 진행 상황을 확인하세요.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1103"/>
+        <location filename="../qml/Main.qml" line="1122"/>
         <source>Game added</source>
         <translation>게임 추가됨</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1135"/>
+        <location filename="../qml/Main.qml" line="1154"/>
         <source>Translation layers changed</source>
         <translation>변환 레이어가 변경되었습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1137"/>
+        <location filename="../qml/Main.qml" line="1156"/>
         <source>Until now, Proton switched DXVK, VKD3D and NVAPI on by itself, even when these toggles were off. That has changed. Off now really means off.
 
 So %n Proton game(s) would start running on Wine&apos;s own Direct3D instead of what they use today. Turning those toggles back on keeps them exactly as they are.
@@ -3293,88 +3338,88 @@ Omikuji가 이 게임들을 마이그레이션할까요? 마이그레이션하�
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1138"/>
+        <location filename="../qml/Main.qml" line="1157"/>
         <source>Update games</source>
         <translation>게임 업데이트</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1139"/>
+        <location filename="../qml/Main.qml" line="1158"/>
         <source>Not now</source>
         <translation>나중에</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1157"/>
+        <location filename="../qml/Main.qml" line="1176"/>
         <source>Use XDG folders?</source>
         <translation>XDG 폴더를 사용하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1159"/>
+        <location filename="../qml/Main.qml" line="1178"/>
         <source>Do you want Omikuji to use XDG compliant paths? Otherwise the cache and logs stay under %1.</source>
         <translation>Omikuji가 XDG 표준 경로를 사용하도록 하시겠습니까? 그렇지 않으면 캐시와 로그가 %1 아래에 유지됩니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1160"/>
+        <location filename="../qml/Main.qml" line="1179"/>
         <source>Yes</source>
         <translation>예</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1161"/>
+        <location filename="../qml/Main.qml" line="1180"/>
         <source>No</source>
         <translation>아니요</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1168"/>
+        <location filename="../qml/Main.qml" line="1187"/>
         <source>Couldn&apos;t save the folder layout</source>
         <translation>폴더 레이아웃을 저장할 수 없습니다</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1181"/>
+        <location filename="../qml/Main.qml" line="1200"/>
         <source>This deletes the prefix and everything in it. %n game(s) use it, and it won&apos;t be recoverable.</source>
         <translation>
             <numerusform>프리픽스와 그 안의 모든 내용을 삭제합니다. 게임 %n개가 사용 중이며, 복구할 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1182"/>
+        <location filename="../qml/Main.qml" line="1201"/>
         <source>This deletes the prefix and everything in it. It won&apos;t be recoverable.</source>
         <translation>프리픽스와 그 안의 모든 내용을 삭제합니다. 복구할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1200"/>
+        <location filename="../qml/Main.qml" line="1219"/>
         <source>This deletes the %1 snapshot of %2. It won&apos;t be recoverable.</source>
         <translation>%2의 %1 스냅샷을 삭제합니다. 복구할 수 없습니다.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1204"/>
+        <location filename="../qml/Main.qml" line="1223"/>
         <source>This deletes every snapshot of %n game(s). It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>게임 %n개의 모든 스냅샷을 삭제합니다. 복구할 수 없습니다.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1212"/>
+        <location filename="../qml/Main.qml" line="1231"/>
         <source>Delete selected backups?</source>
         <translation>선택한 백업을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1213"/>
-        <location filename="../qml/Main.qml" line="1223"/>
-        <location filename="../qml/Main.qml" line="1233"/>
+        <location filename="../qml/Main.qml" line="1232"/>
+        <location filename="../qml/Main.qml" line="1242"/>
+        <location filename="../qml/Main.qml" line="1252"/>
         <source>Delete</source>
         <translation>삭제</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1222"/>
+        <location filename="../qml/Main.qml" line="1241"/>
         <source>Delete snapshot?</source>
         <translation>스냅샷을 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1232"/>
+        <location filename="../qml/Main.qml" line="1251"/>
         <source>Delete prefix?</source>
         <translation>프리픽스를 삭제하시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1276"/>
+        <location filename="../qml/Main.qml" line="1295"/>
         <source>Select EXE to run in prefix</source>
         <translation>프리픽스에서 실행할 EXE 선택</translation>
     </message>
@@ -3382,57 +3427,66 @@ Omikuji가 이 게임들을 마이그레이션할까요? 마이그레이션하�
 <context>
     <name>MediaPickerDialog</name>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="23"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="29"/>
         <source>%1 (verified)</source>
         <translation>%1 (인증됨)</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="27"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="33"/>
         <source>Choose artwork</source>
         <translation>아트워크 선택</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="53"/>
         <source>Couldn&apos;t download that image.</source>
-        <translation>이미지를 다운로드할 수 없습니다.</translation>
+        <translation type="vanished">이미지를 다운로드할 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="82"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="83"/>
         <source>Couldn&apos;t read the SteamGridDB response.</source>
         <translation>SteamGridDB 응답을 읽을 수 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="106"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="108"/>
         <source>SteamGridDB match</source>
         <translation>SteamGridDB 일치 항목</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="223"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="126"/>
+        <source>Animated</source>
+        <translation>애니메이션</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="126"/>
+        <source>Static</source>
+        <translation>정지 이미지</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="257"/>
         <source>Downloading</source>
         <translation>다운로드 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="223"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="257"/>
         <source>Searching SteamGridDB</source>
         <translation>SteamGridDB 검색 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="231"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="265"/>
         <source>No artwork found</source>
         <translation>아트워크를 찾을 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="233"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="267"/>
         <source>Try a different SteamGridDB match.</source>
         <translation>다른 SteamGridDB 일치 항목을 시도해 보세요.</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="234"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="268"/>
         <source>SteamGridDB has nothing for this game.</source>
         <translation>SteamGridDB에 이 게임의 아트워크가 없습니다.</translation>
     </message>
     <message>
-        <location filename="../qml/components/media/MediaPickerDialog.qml" line="242"/>
+        <location filename="../qml/components/media/MediaPickerDialog.qml" line="276"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
@@ -3502,27 +3556,27 @@ Omikuji가 이 게임들을 마이그레이션할까요? 마이그레이션하�
 <context>
     <name>NavTabs</name>
     <message>
-        <location filename="../qml/components/navigation/NavTabs.qml" line="387"/>
+        <location filename="../qml/components/navigation/NavTabs.qml" line="368"/>
         <source>Library</source>
         <translation>라이브러리</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/NavTabs.qml" line="475"/>
+        <location filename="../qml/components/navigation/NavTabs.qml" line="457"/>
         <source>Stores</source>
         <translation>스토어</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/NavTabs.qml" line="523"/>
+        <location filename="../qml/components/navigation/NavTabs.qml" line="505"/>
         <source>Downloads (%1)</source>
         <translation>다운로드 (%1)</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/NavTabs.qml" line="523"/>
+        <location filename="../qml/components/navigation/NavTabs.qml" line="505"/>
         <source>Downloads</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/NavTabs.qml" line="534"/>
+        <location filename="../qml/components/navigation/NavTabs.qml" line="516"/>
         <source>Settings</source>
         <translation>설정</translation>
     </message>
@@ -4283,6 +4337,72 @@ Omikuji가 이 게임들을 마이그레이션할까요? 마이그레이션하�
     </message>
 </context>
 <context>
+    <name>PullsHistorySection</name>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="23"/>
+        <source>Pull history</source>
+        <translation>뽑기 기록</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="52"/>
+        <source>No link found. Open the pull history in the game, then refresh</source>
+        <translation>링크를 찾을 수 없습니다. 게임에서 뽑기 기록을 연 다음 새로고침하세요</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="57"/>
+        <source>Refreshing...</source>
+        <translation>새로고침 중...</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="57"/>
+        <source>Refresh</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="74"/>
+        <source>Account</source>
+        <translation>계정</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="89"/>
+        <source>Pity %1 / %2</source>
+        <translation>천장 %1 / %2</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="110"/>
+        <source>Saved pulls: %1</source>
+        <translation>저장된 뽑기: %1</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsHistorySection.qml" line="122"/>
+        <source>No pulls saved yet</source>
+        <translation>아직 저장된 뽑기가 없습니다</translation>
+    </message>
+</context>
+<context>
+    <name>PullsTable</name>
+    <message>
+        <location filename="../qml/components/settings/game/PullsTable.qml" line="22"/>
+        <source>Pity</source>
+        <translation>천장</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsTable.qml" line="23"/>
+        <source>Rarity</source>
+        <translation>등급</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsTable.qml" line="24"/>
+        <source>Name</source>
+        <translation>이름</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/PullsTable.qml" line="25"/>
+        <source>Date</source>
+        <translation>날짜</translation>
+    </message>
+</context>
+<context>
     <name>QObject</name>
     <message>
         <location filename="../src/tray_native.cpp" line="41"/>
@@ -4947,6 +5067,81 @@ Search for community scripts, or use a local file.</source>
     </message>
 </context>
 <context>
+    <name>ShowcaseGameStrip</name>
+    <message>
+        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="357"/>
+        <source>Add</source>
+        <translation>추가</translation>
+    </message>
+</context>
+<context>
+    <name>ShowcasePlayButton</name>
+    <message>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="26"/>
+        <source>Stop</source>
+        <translation>중지</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="27"/>
+        <source>Starting</source>
+        <translation>시작 중</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="29"/>
+        <source>Play</source>
+        <translation>실행</translation>
+    </message>
+</context>
+<context>
+    <name>ShowcaseShell</name>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="167"/>
+        <source>nothing here yet</source>
+        <translation>아직 아무것도 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="168"/>
+        <source>open the store to install games, or add one yourself with the + button</source>
+        <translation>스토어를 열어 게임을 설치하거나, + 버튼을 눌러 직접 추가하세요</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="185"/>
+        <source>Store</source>
+        <translation>스토어</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="192"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="334"/>
+        <source>Downloads</source>
+        <translation>다운로드</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="199"/>
+        <source>Draw a fortune</source>
+        <translation>운세 뽑기</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <source>Console Mode</source>
+        <translation>콘솔 모드</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="211"/>
+        <source>Settings</source>
+        <translation>설정</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
+        <source>Minimize</source>
+        <translation>최소화</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="237"/>
+        <source>Close</source>
+        <translation>닫기</translation>
+    </message>
+</context>
+<context>
     <name>SteamEnvCopyButton</name>
     <message>
         <location filename="../qml/components/controls/SteamEnvCopyButton.qml" line="16"/>
@@ -4957,12 +5152,12 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>SteamLibrary</name>
     <message>
-        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="37"/>
+        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="44"/>
         <source>Loading Steam games</source>
         <translation>Steam 게임 로딩 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="43"/>
+        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="50"/>
         <source>No Steam games found</source>
         <translation>Steam 게임을 찾을 수 없습니다</translation>
     </message>
@@ -5056,22 +5251,22 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>StoreLibraryBase</name>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="80"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="83"/>
         <source>Logged in as: %1</source>
         <translation>%1(으)로 로그인됨</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="88"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="91"/>
         <source>Games found</source>
         <translation>찾은 게임</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="183"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="192"/>
         <source>Loading library</source>
         <translation>라이브러리 로딩 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="197"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="206"/>
         <source>No games in this store</source>
         <translation>이 스토어에 게임이 없습니다</translation>
     </message>
@@ -5298,12 +5493,17 @@ Search for community scripts, or use a local file.</source>
         <translation>아이콘 재정의</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGameInfo.qml" line="151"/>
+        <location filename="../qml/components/settings/game/TabGameInfo.qml" line="130"/>
+        <source>Showcase Background</source>
+        <translation>쇼케이스 배경</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/TabGameInfo.qml" line="152"/>
         <source>Refetch art</source>
         <translation>아트 다시 가져오기</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGameInfo.qml" line="157"/>
+        <location filename="../qml/components/settings/game/TabGameInfo.qml" line="158"/>
         <source>Color</source>
         <translation>색상</translation>
     </message>
@@ -5439,275 +5639,280 @@ Search for community scripts, or use a local file.</source>
         <translation>트레이 아이콘 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="91"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="90"/>
+        <source>Remember last selected category on start</source>
+        <translation>시작할 때 마지막으로 선택한 카테고리 기억하기</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="101"/>
         <source>Shortcuts for new games</source>
         <translation>새 게임 바로 가기</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="95"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="105"/>
         <source>Desktop</source>
         <translation>바탕 화면</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="105"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="115"/>
         <source>App menu</source>
         <translation>앱 메뉴</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="115"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="125"/>
         <source>Steam</source>
         <translation>Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="116"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="126"/>
         <source>Shows up after Steam restarts</source>
         <translation>Steam 재시작 후 표시됨</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="127"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="137"/>
         <source>Runners</source>
         <translation>러너</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="131"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="141"/>
         <source>Ignore Steam runners</source>
         <translation>Steam 러너 무시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="132"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="142"/>
         <source>Runners found in Steam&apos;s folders</source>
         <translation>Steam 폴더에서 발견된 러너</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="143"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="153"/>
         <source>Saves</source>
         <translation>세이브</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="147"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="157"/>
         <source>Snapshots kept per game</source>
         <translation>게임별 스냅샷 보관 개수</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="161"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="171"/>
         <source>Updates</source>
         <translation>업데이트</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="165"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="175"/>
         <source>Check EG games updates on run</source>
         <translation>실행 시 Epic Games 업데이트 확인</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="166"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="176"/>
         <source>Might slowdown start times for Epic games</source>
         <translation>Epic Games 게임의 시작 시간이 느려질 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="176"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="186"/>
         <source>Check GOG games updates on run</source>
         <translation>실행 시 GOG 게임 업데이트 확인</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="177"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="187"/>
         <source>Might slowdown start times for GOG games</source>
         <translation>GOG 게임의 시작 시간이 느려질 수 있습니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="187"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="197"/>
         <source>Check for updates on app launch</source>
         <translation>앱 실행 시 업데이트 확인</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="188"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="198"/>
         <source>Queues updates in the downloads page on startup</source>
         <translation>시작할 때 업데이트를 다운로드 대기열에 추가합니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="198"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="208"/>
         <source>Queue pre-downloads for Gachas on app launch</source>
         <translation>앱 실행 시 가챠 사전 다운로드를 대기열에 추가</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="210"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="220"/>
         <source>Discord</source>
         <translation>Discord</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="214"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="224"/>
         <source>Show app name in Discord RPC</source>
         <translation>Discord RPC에 앱 이름 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="225"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="235"/>
         <source>API keys</source>
         <translation>API 키</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="226"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="236"/>
         <source>Saved to settings.toml, changes apply after a restart</source>
         <translation>settings.toml에 저장되며, 재시작 후 변경 사항이 적용됩니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="231"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="241"/>
         <source>SteamGridDB</source>
         <translation>SteamGridDB</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="232"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="242"/>
         <source>Fetches banners, covers and icons</source>
         <translation>배너, 커버 및 아이콘을 가져옵니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="233"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="243"/>
         <source>Using the built-in key</source>
         <translation>내장된 키 사용 중</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="238"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="248"/>
         <source>Steam Web API</source>
         <translation>Steam Web API</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="239"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="249"/>
         <source>Imports playtime for Steam games</source>
         <translation>Steam 게임의 플레이 시간을 가져옵니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="244"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="254"/>
         <source>GitHub token</source>
         <translation>GitHub 토큰</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="245"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="255"/>
         <source>Raises the rate limit when checking for updates</source>
         <translation>업데이트를 확인할 때 적용되는 요청 한도를 높입니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="250"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="260"/>
         <source>Downloads</source>
         <translation>다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="254"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="264"/>
         <source>Bandwidth limit</source>
         <translation>대역폭 제한</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="255"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="265"/>
         <source>Applies to every download, whatever the source</source>
         <translation>출처에 관계없이 모든 다운로드에 적용됩니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="262"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="272"/>
         <source>Unlimited</source>
         <translation>무제한</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="268"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="278"/>
         <source>Notify when a download finishes</source>
         <translation>다운로드 완료 시 알림</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="269"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="279"/>
         <source>Sends a desktop notification</source>
         <translation>데스크톱 알림을 보냅니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="280"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="290"/>
         <source>Epic downloads</source>
         <translation>Epic 다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="284"/>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="313"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="294"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="323"/>
         <source>Download workers</source>
         <translation>다운로드 워커</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="285"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="295"/>
         <source>Auto lets legendary pick, which is min(2 x CPUs, 16)</source>
         <translation>자동이면 legendary가 정합니다: min(2 x CPU, 16)</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="289"/>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="302"/>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="318"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="299"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="312"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="328"/>
         <source>Auto</source>
         <translation>자동</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="295"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="305"/>
         <source>Shared memory</source>
         <translation>공유 메모리</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="296"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="306"/>
         <source>Buffer the workers download into, 1024 when auto</source>
         <translation>워커가 다운로드를 담아 두는 버퍼, 자동이면 1024</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="309"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="319"/>
         <source>GOG downloads</source>
         <translation>GOG 다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="314"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="324"/>
         <source>Auto lets gogdl pick</source>
         <translation>자동이면 gogdl이 정합니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="325"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="335"/>
         <source>Gacha downloads</source>
         <translation>가챠 다운로드</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="329"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
         <source>Max connections</source>
         <translation>최대 연결 수</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="330"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="340"/>
         <source>How many files download at the same time</source>
         <translation>동시에 다운로드할 파일 수</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="349"/>
         <source>Patch threads</source>
         <translation>패치 스레드</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="340"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="350"/>
         <source>Patches applied at once after an update</source>
         <translation>업데이트 후 한 번에 적용되는 패치 수</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="350"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="360"/>
         <source>Resources</source>
         <translation>리소스</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="354"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="364"/>
         <source>Unload store tabs</source>
         <translation>스토어 탭을 메모리에서 내리기</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="355"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="365"/>
         <source>After 15s idle</source>
         <translation>15초 동안 사용하지 않으면</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="365"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="375"/>
         <source>Save game logs to disk</source>
         <translation>게임 로그를 디스크에 저장</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="366"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="376"/>
         <source>Written to cache/logs/games/</source>
         <translation>cache/logs/games/에 기록됨</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="376"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="386"/>
         <source>Log files kept per game (also applies to app logs)</source>
         <translation>게임별 로그 파일 보관 개수 (앱 로그에도 적용)</translation>
     </message>
@@ -6231,244 +6436,283 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>TabGlobalUi</name>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="22"/>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="27"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="26"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="31"/>
         <source>System default</source>
         <translation>시스템 기본값</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="99"/>
         <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="103"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="107"/>
         <source>Language</source>
         <translation>언어</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="104"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="108"/>
         <source>Restart to apply</source>
         <translation>적용하려면 재시작하세요</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="125"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="129"/>
         <source>Display</source>
         <translation>디스플레이</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="129"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="133"/>
+        <source>Interface</source>
+        <translation>인터페이스</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="141"/>
+        <source>Desktop</source>
+        <translation>데스크톱</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="142"/>
+        <source>Showcase</source>
+        <translation>쇼케이스</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="143"/>
+        <source>Console</source>
+        <translation>콘솔</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="152"/>
+        <source>Frosted panels</source>
+        <translation>반투명 유리 패널</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="153"/>
+        <source>Blur the background behind panels</source>
+        <translation>패널 뒤의 배경을 흐리게 처리합니다</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="164"/>
+        <source>Window buttons</source>
+        <translation>창 버튼</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="165"/>
+        <source>Minimize and close</source>
+        <translation>최소화 및 닫기</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="220"/>
         <source>UI zoom</source>
         <translation>UI 배율</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="145"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="237"/>
         <source>Card size</source>
         <translation>카드 크기</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="160"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="253"/>
         <source>Card spacing</source>
         <translation>카드 간격</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="175"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="269"/>
         <source>Card shadow</source>
         <translation>카드 그림자</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="185"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="280"/>
         <source>Card flow</source>
         <translation>카드 배치</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
         <source>Left</source>
         <translation>왼쪽</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="194"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="289"/>
         <source>Center</source>
         <translation>중앙</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="195"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="290"/>
         <source>Right</source>
         <translation>오른쪽</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="208"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="303"/>
         <source>Library sort</source>
         <translation>라이브러리 정렬</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="216"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
         <source>Date added</source>
         <translation>추가한 날짜</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="217"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
         <source>Name A-Z</source>
         <translation>이름 A-Z</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="218"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="313"/>
         <source>Name Z-A</source>
         <translation>이름 Z-A</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="219"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="314"/>
         <source>Custom</source>
         <translation>사용자 지정</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="227"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="323"/>
         <source>Card style</source>
         <translation>카드 스타일</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="241"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="338"/>
         <source>Action bar style</source>
         <translation>액션 바 스타일</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="255"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="353"/>
         <source>Action bar height</source>
         <translation>액션 바 높이</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="270"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="369"/>
         <source>Opaque action bar</source>
         <translation>불투명 액션 바</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="280"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="380"/>
         <source>Play button on cards</source>
         <translation>카드에 실행 버튼 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="281"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="381"/>
         <source>Show a play button on a library card while hovering it</source>
         <translation>라이브러리 카드에 마우스를 올리면 실행 버튼을 표시합니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="291"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="391"/>
         <source>Show hidden games</source>
         <translation>숨겨진 게임 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="292"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="392"/>
         <source>Keep games marked as hidden visible in the library</source>
         <translation>숨김으로 표시된 게임을 라이브러리에 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="302"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="403"/>
         <source>Dim hidden games</source>
         <translation>숨겨진 게임 어둡게 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="303"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="404"/>
         <source>Fade hidden games so they stand out while shown</source>
         <translation>숨겨진 게임을 흐리게 해서 구분되게 표시합니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="313"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="414"/>
         <source>Muted icons</source>
         <translation>흐린 아이콘</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="314"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="415"/>
         <source>Dim icons to ~55% instead of full contrast</source>
         <translation>아이콘을 또렷하게 표시하는 대신 약 55%로 흐리게 표시합니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="324"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="425"/>
         <source>Filled icons</source>
         <translation>채워진 아이콘</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="325"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="426"/>
         <source>Use the filled Material Symbols variants</source>
         <translation>채워진 Material Symbols 아이콘을 사용합니다</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="335"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="436"/>
         <source>Reduced motion</source>
         <translation>동작 줄이기</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="345"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="446"/>
         <source>Progress style</source>
         <translation>진행률 표시 스타일</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="359"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="460"/>
         <source>Muted text for output logs</source>
         <translation>출력 로그 텍스트 흐리게</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="369"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="470"/>
         <source>Highlight logs</source>
         <translation>로그 강조 표시</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="370"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="471"/>
         <source>Color error, fixme and warning lines in log output</source>
         <translation>로그 출력에서 오류, fixme 및 경고 줄에 색상 적용</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="382"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="483"/>
         <source>Manage colors</source>
         <translation>색상 관리</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="389"/>
         <source>Console mode</source>
-        <translation>콘솔 모드</translation>
+        <translation type="vanished">콘솔 모드</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="393"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="176"/>
         <source>Console zoom</source>
         <translation>콘솔 모드 배율</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="409"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
         <source>Shader backgrounds</source>
         <translation>셰이더 배경</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="419"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="204"/>
         <source>Background</source>
         <translation>배경</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="435"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="491"/>
         <source>Interaction</source>
         <translation>상호작용</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="439"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="495"/>
         <source>Double-click card to launch</source>
         <translation>카드를 더블 클릭하여 실행</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="450"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="506"/>
         <source>Library categories</source>
         <translation>라이브러리 카테고리</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="632"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="688"/>
         <source>Add category</source>
         <translation>카테고리 추가</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="640"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="696"/>
         <source>Store tabs</source>
         <translation>스토어 탭</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="674"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="730"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="684"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="740"/>
         <source>Gachas</source>
         <translation>가챠</translation>
     </message>
@@ -7094,27 +7338,27 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>TopBar</name>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="111"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="113"/>
         <source>Search games...</source>
         <translation>게임 검색...</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="136"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="139"/>
         <source>Draw a fortune</source>
         <translation>운세 뽑기</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="151"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="155"/>
         <source>Console Mode</source>
         <translation>콘솔 모드</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="167"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="171"/>
         <source>Quick Settings</source>
         <translation>빠른 설정</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="185"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="189"/>
         <source>Add</source>
         <translation>추가</translation>
     </message>
