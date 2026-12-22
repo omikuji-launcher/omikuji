@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.23.2
+Version:        0.24.0
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -54,6 +54,24 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Tue Dec 22 2026 reakjra <reakjra@proton.me> - 0.24.0-1
+- Added: Azur Promilia (Japan, China, TW/HK/MO, Bilibili)
+- Added: Silver Palace
+- Added: Bilibili editions for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Petit Planet
+- Added: Yes i added those in the changelog because im that proud of it
+- Added: Simplified Chinese translation
+- Added: Prefix preparation dialog in Run with Omikuji
+- Changed: Moved gacha logic into WASM modules
+- Changed: Append edition to gacha install folders
+- Changed: Cache gacha posters
+- Changed: Restyled downloads page sections
+- Changed: Updated Japanese, Korean and Polish translations
+- Fixed: Crash when closing the app when qt logs (hopefully)
+- Fixed: Kill Wineserver getting stuck behind a hung game
+- Fixed: Honkai: Star Rail updates failing on tiny patch files (fuck you)
+- Fixed: Retrying a gacha update deleting its pre-download files
+- Fixed: Minor ui fixes
+
 * Sun Dec 20 2026 reakjra <reakjra@proton.me> - 0.23.2-1
 - Added: Log files for apps launched with Run with Exe dialog + show logs toggle
 - Added: .zsync file for AppImage

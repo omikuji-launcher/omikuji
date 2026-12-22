@@ -113,7 +113,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           repository: omikuji-launcher/omikuji-assets
-          ref: next
           path: omikuji-assets
 
       - name: Set up mdBook

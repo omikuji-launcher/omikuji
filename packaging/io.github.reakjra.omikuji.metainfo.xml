@@ -24,6 +24,28 @@
     </p>
   </description>
   <releases>
+    <release version="0.24.0" date="2026-12-22">
+      <description>
+        <ul>
+          <li>Added: Azur Promilia (Japan, China, TW/HK/MO, Bilibili)</li>
+          <li>Added: Silver Palace</li>
+          <li>Added: Bilibili editions for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Petit Planet</li>
+          <li>Added: Yes i added those in the changelog because im that proud of it</li>
+          <li>Added: Simplified Chinese translation</li>
+          <li>Added: Prefix preparation dialog in Run with Omikuji</li>
+          <li>Changed: Moved gacha logic into WASM modules</li>
+          <li>Changed: Append edition to gacha install folders</li>
+          <li>Changed: Cache gacha posters</li>
+          <li>Changed: Restyled downloads page sections</li>
+          <li>Changed: Updated Japanese, Korean and Polish translations</li>
+          <li>Fixed: Crash when closing the app when qt logs (hopefully)</li>
+          <li>Fixed: Kill Wineserver getting stuck behind a hung game</li>
+          <li>Fixed: Honkai: Star Rail updates failing on tiny patch files (fuck you)</li>
+          <li>Fixed: Retrying a gacha update deleting its pre-download files</li>
+          <li>Fixed: Minor ui fixes</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.23.2" date="2026-12-20">
       <description>
         <ul>

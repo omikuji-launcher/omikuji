@@ -13,6 +13,30 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.24.0
+
+Added:
+- Azur Promilia (Japan, China, TW/HK/MO, Bilibili)
+- Silver Palace
+- Bilibili editions for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Petit Planet
+- Yes i added those in the changelog because im that proud of it
+- Simplified Chinese translation
+- Prefix preparation dialog in Run with Omikuji
+
+Changed:
+- Moved gacha logic into WASM modules
+- Append edition to gacha install folders
+- Cache gacha posters
+- Restyled downloads page sections
+- Updated Japanese, Korean and Polish translations
+
+Fixes:
+- Crash when closing the app when qt logs (hopefully)
+- Kill Wineserver getting stuck behind a hung game
+- Honkai: Star Rail updates failing on tiny patch files (fuck you)
+- Retrying a gacha update deleting its pre-download files
+- Minor ui fixes
+
 ## 0.23.2
 
 Added:
