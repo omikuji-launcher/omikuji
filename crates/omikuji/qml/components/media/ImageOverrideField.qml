@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import omikuji 1.0
+import "../lib/Artwork.js" as Artwork
 
 M3FileField {
     id: root
@@ -12,6 +13,7 @@ M3FileField {
     property var updateField: function(key, value) {}
 
     readonly property string configKey: "meta." + kind
+    readonly property bool canMove: kind === "showcase_background"
     property string resolved: ""
 
     function refreshResolved() {
@@ -30,8 +32,10 @@ M3FileField {
         }
     }
 
-    placeholder: qsTr("fetched from SteamGridDB (auto)")
-    filter: "*.png *.jpg *.jpeg *.webp"
+    placeholder: canMove
+        ? qsTr("image, gif or video for the Showcase interface")
+        : qsTr("fetched from SteamGridDB (auto)")
+    filter: canMove ? Artwork.movingFilter() : Artwork.stillFilter()
     text: config[configKey] || ""
     expandWith: gameModel ? (t) => gameModel.expandGlobalVars(t) : null
 
@@ -50,8 +54,14 @@ M3FileField {
         FieldButton {
             icon: "image"
             tooltip: qsTr("Preview image")
-            blocked: root.resolved === ""
+            blocked: root.resolved === "" || Artwork.isVideo(root.resolved)
             onClicked: root.previewRequested(root.resolved, root.resolved)
+        },
+        FieldButton {
+            icon: "delete"
+            tooltip: qsTr("Remove downloaded art")
+            visible: root.canMove && root.text === "" && root.resolved !== ""
+            onClicked: root.gameModel.removeMedia(root.gameId, root.kind)
         }
     ]
 }

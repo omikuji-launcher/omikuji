@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import omikuji 1.0
+import "../lib/Format.js" as Format
 import "../lib/PlayState.js" as PlayState
 
 
@@ -17,23 +18,12 @@ Item {
     property int index: root.actions ? root.actions.selectedIndex : -1
     property string gameId: root.actions ? root.actions.selectedGameId : ""
     property bool iconOnly: false
+    property real restingWidth: root.iconOnly ? 40 : 100
+    property real activityWidth: root.iconOnly ? 40 : 150
 
     signal activityClicked()
 
     readonly property bool hasActivity: root.activity !== null && root.activity !== undefined
-
-    function activityLabel() {
-        if (!root.hasActivity) return ""
-        let s = root.activity.status || ""
-        let kindWord = root.activity.kind === "update" ? qsTr("Updating") : qsTr("Installing")
-        if (s === "Paused") return qsTr("Paused")
-        if (s === "Queued") return qsTr("%1 · Queued").arg(kindWord)
-        if (s === "Verifying") return qsTr("Verifying · %1%").arg(Math.round(root.activity.progress || 0))
-        if (s === "Extracting") return qsTr("Extracting")
-        if (s === "Patching") return qsTr("Patching")
-        let pct = Math.round(root.activity.progress || 0)
-        return qsTr("%1 · %2%").arg(kindWord).arg(pct)
-    }
 
     component ButtonSlot: Item {
         id: slot
@@ -42,7 +32,7 @@ Item {
 
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        width: root.iconOnly ? 40 : 100
+        width: root.restingWidth
         height: 40
         opacity: root.playState === slot.forState ? 1 : 0
         visible: opacity > 0.001
@@ -53,7 +43,7 @@ Item {
         }
     }
 
-    width: root.iconOnly ? 40 : (root.playState === PlayState.Activity ? 150 : 100)
+    width: root.playState === PlayState.Activity ? root.activityWidth : root.restingWidth
     height: 40
 
     Behavior on width {
@@ -126,7 +116,7 @@ Item {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: !root.iconOnly
-                    text: root.activityLabel()
+                    text: Format.activityLabel(root.activity)
                     color: Theme.text
                     font.pixelSize: Theme.type.micro.size
                     font.weight: Font.DemiBold

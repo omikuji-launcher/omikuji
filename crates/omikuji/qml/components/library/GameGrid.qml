@@ -24,7 +24,6 @@ Item {
     property int cardBaseWidth: 180
     property int cardBaseHeight: 240
     property string searchText: ""
-    property string filterKind: "all"
     property string cardSort: "default"
     property bool dimHidden: false
     property var gameModel: null
@@ -32,7 +31,7 @@ Item {
     property var actions: null
     property bool cardPlayButton: false
 
-    readonly property bool reorderActive: cardSort === "custom" && searchText === "" && filterKind === "all"
+    readonly property bool reorderActive: cardSort === "custom" && searchText === ""
     readonly property var reorderKeys: ["omikuji/card"]
 
     signal gameClicked(int index, int modifiers)
@@ -375,24 +374,12 @@ Item {
                 sourceItem: dragProxy.lead
             }
 
-            Rectangle {
+            CountBadge {
                 visible: dragProxy.grouped
                 anchors.top: parent.top
                 anchors.right: parent.right
                 anchors.margins: -Theme.space.sm
-                height: groupCount.implicitHeight + Theme.space.xs * 2
-                width: Math.max(height, groupCount.implicitWidth + Theme.space.md)
-                radius: Theme.radius.pill
-                color: Theme.accent
-
-                Text {
-                    id: groupCount
-                    anchors.centerIn: parent
-                    text: "+" + (dragProxy.group.length - 1)
-                    color: Theme.accentText
-                    font.pixelSize: Theme.type.label.size
-                    font.weight: Theme.type.label.weight
-                }
+                count: dragProxy.group.length - 1
             }
         }
     }

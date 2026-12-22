@@ -195,10 +195,10 @@ impl qobject::GachaModel {
                 });
                 if fetched > 0 {
                     background::detach(async move {
-                        art::refresh_posters(|manifest| {
+                        art::refresh_card_art(|manifest| {
                             let id = manifest.id.clone();
                             let _ = qt_thread.queue(move |obj: Pin<&mut qobject::GachaModel>| {
-                                obj.update_poster(&id);
+                                obj.update_art(&id);
                             });
                         })
                         .await;
@@ -209,12 +209,12 @@ impl qobject::GachaModel {
         );
     }
 
-    fn update_poster(mut self: Pin<&mut Self>, manifest_id: &str) {
+    fn update_art(mut self: Pin<&mut Self>, manifest_id: &str) {
         let rust = self.as_mut().rust_mut().get_mut();
         let Some(row) = rust.manifests.iter().position(|m| m.id == manifest_id) else {
             return;
         };
-        rust.games[row].coverart = art::cached_poster(&rust.manifests[row]);
+        rust.games[row] = rust.manifests[row].store_game();
         let index = self
             .as_ref()
             .model_index(row as i32, 0, &QModelIndex::default());

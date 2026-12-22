@@ -2,18 +2,13 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import omikuji 1.0
+import "../lib/Format.js" as Format
 
 Row {
     id: root
 
     property var game: null
     property real nameMaxWidth: 200
-
-    function playtimeLabel() {
-        let h = root.game ? root.game.playtime : 0
-        return h >= 1 ? Math.floor(h) + "h " + Math.round((h % 1) * 60) + "m"
-                      : Math.round(h * 60) + "m"
-    }
 
     component Dot: Rectangle {
         width: 4; height: 4; radius: 2
@@ -62,7 +57,7 @@ Row {
 
     Stat {
         icon: "schedule"
-        label: root.playtimeLabel()
+        label: Format.formatPlaytime(root.game ? root.game.playtime : 0)
         tint: Theme.textMuted
     }
 

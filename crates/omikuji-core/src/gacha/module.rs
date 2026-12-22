@@ -5,6 +5,7 @@ use std::sync::Arc;
 use anyhow::{Context, Result, bail};
 use omikuji_module::files::Files;
 pub use omikuji_module::packs::{Effect, Pack, PackFiles, PackKind, PackSet};
+use omikuji_module::showcase::{Background, News};
 pub use omikuji_module::{Abilities, InstallSize};
 use omikuji_module::{Call, Game, Question, Update};
 use omikuji_module_host::{Module, Workshop};
@@ -140,6 +141,14 @@ impl GameModule<'_> {
     pub async fn launch_params(&self, root: &Path, game_dir: String) -> Result<Effect> {
         self.ask(Question::LaunchParams { game_dir }, Some(root))
             .await
+    }
+
+    pub async fn background(&self, language: String) -> Result<Option<Background>> {
+        self.ask(Question::Background { language }, None).await
+    }
+
+    pub async fn news(&self, language: String) -> Result<News> {
+        self.ask(Question::News { language }, None).await
     }
 
     pub async fn plan(&self, job: &Job, root: &Path, round: u32) -> Result<Option<Plan>> {

@@ -43,9 +43,11 @@ Item {
     readonly property bool reordering: keyReorder.lifted
     signal reorderMoveRequested(int from, int to)
     signal reorderCommitted()
+    property var _reorderIndices: []
 
     function liftAt(index) {
         if (!root.reorderEnabled) return false
+        root._reorderIndices = root._visibleIndices()
         root.keyIndex = index
         gridFlick.forceActiveFocus(Qt.TabFocusReason)
         keyReorder.lift()
@@ -59,13 +61,14 @@ Item {
 
     KeyReorder {
         id: keyReorder
-        index: root.keyIndex
-        count: repeater.count
+        index: root._reorderIndices.indexOf(root.keyIndex)
+        count: root._reorderIndices.length
         rowStep: root.columns
         horizontal: true
         onMoveRequested: (from, to) => {
-            scroller.revealItem(repeater.itemAt(to), 20)
-            root.reorderMoveRequested(from, to)
+            const target = root._reorderIndices[to]
+            scroller.revealItem(repeater.itemAt(target), 20)
+            root.reorderMoveRequested(root._reorderIndices[from], target)
         }
         onCommitted: root.reorderCommitted()
     }
@@ -225,6 +228,7 @@ Item {
                 id: repeater
                 delegate: root.delegate
                 onItemAdded: (index, item) => {
+                    if (item.cardGrid !== undefined) item.cardGrid = root
                     if (item.keyFocused !== undefined)
                         item.keyFocused = Qt.binding(() => InputMode.keyboard && root.navFocused && root.keyIndex === item.index)
                 }

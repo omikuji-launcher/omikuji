@@ -6,6 +6,7 @@ use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
 use omikuji_core::gacha::module::TargetBuf;
+use omikuji_core::gacha::showcase::Showcase;
 use omikuji_core::gacha::{controls, strategies};
 use omikuji_core::library::{Game, Library, SourceKind, generate_id};
 use omikuji_core::media::MediaSlot;
@@ -110,11 +111,7 @@ impl super::qobject::GameModel {
 
     pub fn fetch_gacha_pack_sizes(mut self: Pin<&mut Self>, game_id: &QString) {
         let gid = game_id.to_string();
-        let Some(owned) = self
-            .library
-            .game(&gid)
-            .and_then(|g| TargetBuf::for_game(g).ok())
-        else {
+        let Some(owned) = self.gacha_target(&gid) else {
             return;
         };
         let qt_thread = self.as_mut().qt_thread();
@@ -138,6 +135,64 @@ impl super::qobject::GameModel {
                 Err(e) => tracing::warn!("pack sizes for {gid}: {e}"),
             },
         );
+    }
+
+    pub fn gacha_showcase(&self, game_id: &QString, language: &QString) -> QString {
+        let showcase = self
+            .gacha_target(&game_id.to_string())
+            .map(|owned| {
+                let target = owned.target();
+                Showcase::saved(target, &language.to_string()).with_cached_files(target)
+            })
+            .unwrap_or_default();
+        QString::from(&serde_json::to_string(&showcase).unwrap_or_default())
+    }
+
+    pub fn refresh_gacha_showcase(self: Pin<&mut Self>, game_id: &QString, language: &QString) {
+        self.update_showcase(game_id, language, |owned, language| async move {
+            Showcase::refresh(owned.target(), &language).await
+        });
+    }
+
+    pub fn fetch_gacha_video(self: Pin<&mut Self>, game_id: &QString, language: &QString) {
+        self.update_showcase(game_id, language, |owned, language| async move {
+            Showcase::fetch_video(owned.target(), &language).await
+        });
+    }
+
+    fn update_showcase<F, Fut>(
+        mut self: Pin<&mut Self>,
+        game_id: &QString,
+        language: &QString,
+        update: F,
+    ) where
+        F: FnOnce(TargetBuf, String) -> Fut + Send + 'static,
+        Fut: Future<Output = anyhow::Result<bool>> + Send + 'static,
+    {
+        let gid = game_id.to_string();
+        let language = language.to_string();
+        let Some(owned) = self.gacha_target(&gid) else {
+            return;
+        };
+        let qt_thread = self.as_mut().qt_thread();
+        background::spawn(
+            move || async move { update(owned, language).await.map_err(|e| format!("{e:#}")) },
+            move |result| match result {
+                Ok(true) => {
+                    let _ = qt_thread.queue(move |m: Pin<&mut super::qobject::GameModel>| {
+                        m.showcase_changed(&QString::from(&gid));
+                    });
+                }
+                Ok(false) => {}
+                Err(e) => tracing::warn!("showcase for {gid}: {e}"),
+            },
+        );
+    }
+
+    fn gacha_target(&self, game_id: &str) -> Option<TargetBuf> {
+        self.library
+            .game(game_id)
+            .and_then(|g| TargetBuf::for_game(g).ok())
     }
 
     pub fn gacha_launch_controls(&self) -> QString {

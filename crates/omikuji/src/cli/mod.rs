@@ -66,7 +66,7 @@ pub fn dispatch() -> CliAction {
         }
         Some(Cmd::List) => CliAction::Exit(list_games()),
         Some(Cmd::Console) => {
-            AppSettings::set_console_mode_active(true);
+            AppSettings::set_shell("console");
             CliAction::Gui { silent: false }
         }
         None => match cli.file {

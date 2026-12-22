@@ -9,6 +9,7 @@ Loader {
     required property var app
     required property string store
     property string searchText: ""
+    property bool bannerCards: false
 
     readonly property var _settings: app.appSettingsRef
     readonly property var entry: app.storeFor(store)
@@ -41,11 +42,22 @@ Loader {
     }
 
     Component {
+        id: bannerCard
+        BannerStoreCard {
+            controller: view.entry.controller
+            searchText: view.searchText
+            localCover: view.item?.localCover ?? null
+        }
+    }
+
+    Component {
         id: steamPage
         SteamLibrary {
             gameModel: view.app.gameModelRef
             storeModel: view.entry.model
             controller: view.entry.controller
+            cardDelegate: view.bannerCards ? bannerCard : null
+            cardBaseWidth: view.bannerCards ? 300 : 180
         }
     }
 
@@ -54,6 +66,8 @@ Loader {
         StoreLibraryBase {
             storeModel: view.entry.model
             controller: view.entry.controller
+            cardDelegate: view.bannerCards ? bannerCard : null
+            cardBaseWidth: view.bannerCards ? 300 : 180
             iconName: view.entry.icon
             login: view.entry.login
         }
@@ -64,6 +78,8 @@ Loader {
         GachaLibrary {
             storeModel: view.entry.model
             controller: view.entry.controller
+            cardDelegate: view.bannerCards ? bannerCard : null
+            cardBaseWidth: view.bannerCards ? 300 : 180
         }
     }
 }

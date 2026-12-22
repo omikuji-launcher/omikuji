@@ -31,7 +31,7 @@ chmod +x ./quick-sharun ./get-debloated-pkgs
 ./get-debloated-pkgs --add-common --prefer-nano
 
 # Deploy dependencies
-./quick-sharun /usr/bin/omikuji
+./quick-sharun /usr/bin/omikuji /usr/lib/qt6/plugins/multimedia/*.so
 
 # Turn AppDir into AppImage
 ./quick-sharun --make-appimage

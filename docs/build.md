@@ -21,7 +21,9 @@ qt6-tools \
 qt6-wayland \
 qt6-shadertools \
 qt6-declarative \
-qt6-svg
+qt6-svg \
+qt6-imageformats \
+qt6-multimedia
 
 # On some distros
 libqt6waylandclient6

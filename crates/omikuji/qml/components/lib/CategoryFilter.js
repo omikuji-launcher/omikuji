@@ -31,6 +31,24 @@ function gameVerdict(kind, value, game, recentIds) {
     }
 }
 
+function accepts(category, game, showHidden, recentIds) {
+    if (hiddenSplit(category.kind, game.hidden === true, showHidden)) return false
+    var verdict = cardVerdict(category.kind, game.hidden === true, game.favourite === true)
+    return verdict !== null ? verdict : gameVerdict(category.kind, category.value || "", game, recentIds)
+}
+
+function categoryKey(category) {
+    return category.kind + ":" + (category.value || "")
+}
+
+function indexOfKey(categories, key) {
+    return Math.max(0, categories.findIndex(c => categoryKey(c) === key))
+}
+
+function startKey(settings) {
+    return settings.rememberCategory ? settings.lastCategory : ""
+}
+
 function tagsOf(game) {
     try { return JSON.parse(game.categories || "[]") } catch (e) { return [] }
 }

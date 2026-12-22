@@ -18,6 +18,7 @@ pub use guest::{random_bytes, unix_time, unix_time_ms};
 pub mod http;
 pub mod packs;
 pub mod plan;
+pub mod showcase;
 
 use std::collections::BTreeMap;
 
@@ -30,6 +31,7 @@ use serde_json::Value;
 use files::Files;
 use packs::{Effect, PackFiles, PackSet};
 use plan::{Job, Plan};
+use showcase::{Background, News};
 
 /// The contract version this crate speaks.
 /// Omikuji refuses a module built against a different version.
@@ -108,6 +110,18 @@ pub trait GameModule {
     fn launch_params(_game: &Game, _game_dir: &str) -> Result<Effect> {
         Ok(Effect::default())
     }
+
+    /// The art the publisher's launcher shows behind the game.
+    /// `language` is the user's locale name, like `en_US` or `zh_CN`.
+    fn background(_game: &Game, _language: &str) -> Result<Option<Background>> {
+        Ok(None)
+    }
+
+    /// The banners and posts the publisher's launcher shows for the game.
+    /// `language` is the user's locale name, like `en_US` or `zh_CN`.
+    fn news(_game: &Game, _language: &str) -> Result<News> {
+        Ok(News::default())
+    }
 }
 
 /// Optional jobs a module supports.
@@ -180,6 +194,12 @@ pub enum Question {
     Abilities,
     LaunchParams {
         game_dir: String,
+    },
+    Background {
+        language: String,
+    },
+    News {
+        language: String,
     },
 }
 

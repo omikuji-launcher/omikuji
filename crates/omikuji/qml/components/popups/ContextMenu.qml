@@ -6,6 +6,7 @@ import QtQuick.Controls
 import QtQuick.Window
 import "../lib/Nav.js" as Nav
 import "../lib/MenuItems.js" as MenuItems
+import "../lib/Placement.js" as Placement
 
 Popup {
     id: root
@@ -14,6 +15,10 @@ Popup {
     property int itemWidth: 160
     // caller-supplied floor, long items still grow past it
     property int minWidth: 0
+    property var avoid: []
+
+    readonly property int edgeGap: 4
+    readonly property int avoidGap: Theme.space.sm
 
     // CloseOnPressOutside eats thee click before it reaches the trigger, callers check lastClosedAt to skip an immediate reopen
     property double lastClosedAt: 0
@@ -107,6 +112,14 @@ Popup {
         y = p.y
     }
 
+    function _obstacles() {
+        return avoid.filter(item => item.visible).map(item => item.mapToItem(null, Qt.rect(0, 0, item.width, item.height)))
+    }
+
+    function _windowArea(win) {
+        return Qt.rect(edgeGap, edgeGap, win.width - edgeGap * 2, win.height - edgeGap * 2)
+    }
+
     function openAbove(anchorItem) {
         if (!anchorItem) { open(); return }
         let win = anchorItem.Window.window
@@ -131,13 +144,9 @@ Popup {
         let z = Theme.uiScale
         let w = _computedWidth() * z
         let h = _computedHeight() * z
-        let nx = winX + 4
-        let ny = winY + 4
-        if (win) {
-            if (nx + w > win.width - 4) nx = win.width - w - 4
-            if (ny + h > win.height - 4) ny = win.height - h - 4
-        }
-        _moveTo(Math.max(4, nx), Math.max(4, ny))
+        let spot = Qt.rect(winX + 4, winY + 4, w, h)
+        if (win) spot = Placement.nearestFree(spot, _windowArea(win), _obstacles(), avoidGap)
+        _moveTo(spot.x, spot.y)
         open()
     }
 
@@ -192,10 +201,14 @@ Popup {
         let sub = _ensureSubmenu()
         if (!sub) return
         sub.items = items[_submenuIndex].submenu
-        let w = sub._computedWidth()
+        sub.avoid = avoid
+        let w = sub._computedWidth() * Theme.uiScale
+        let h = sub._computedHeight() * Theme.uiScale
         let win = _submenuAnchor.Window.window
-        let absRight = _submenuAnchor.mapToItem(null, _submenuAnchor.width + padding - 4, 0).x
-        _submenuSide = (win && absRight + w * Theme.uiScale > win.width - 4) ? -1 : 1
+        let right = _submenuAnchor.mapToItem(null, _submenuAnchor.width + padding - 4, -padding)
+        let spot = Qt.rect(right.x, right.y, w, h)
+        if (win) spot.y = Placement.clampInto(spot, _windowArea(win)).y
+        _submenuSide = !win || Placement.isFree(spot, _windowArea(win), _obstacles()) ? 1 : -1
         sub.openBeside(_submenuAnchor, _submenuSide)
     }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import omikuji 1.0
+import "../lib/Squircle.js" as SquircleShape
 
 Item {
     id: root
@@ -11,6 +12,12 @@ Item {
     property bool success: false
     property bool small: false
     property real radius: small ? Theme.radius.md : Theme.radius.lg
+    property bool pill: false
+    property real leadingInset: 0
+    property int fontSize: small ? Theme.type.label.size : Theme.type.subtitle.size
+
+    readonly property alias pressScale: bg.scale
+    readonly property real _radius: pill ? height / 2 : radius
 
     signal clicked()
 
@@ -29,18 +36,19 @@ Item {
     readonly property color _stateOn: _filled ? _fg : _accent
 
     implicitHeight: Theme.scaled(small ? 28 : 36)
-    implicitWidth: Math.max(Theme.scaled(small ? 0 : 72), content.implicitWidth + (small ? Theme.space.md : Theme.space.lg) * 2)
+    implicitWidth: Math.max(Theme.scaled(small ? 0 : 72), leadingInset + content.implicitWidth + (small ? Theme.space.md : Theme.space.lg) * 2)
     opacity: enabled ? 1 : 0.45
     Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard } }
 
     readonly property bool navigable: true
-    readonly property real navRingRadius: radius
+    readonly property real navRingRadius: _radius
     function navActivate() { clicked() }
 
     Squircle {
         id: bg
         anchors.fill: parent
-        radius: root.radius
+        radius: root._radius
+        smoothing: root.pill ? 0 : SquircleShape.DEFAULT_SMOOTHING
         fillColor: root._bg
         borderColor: root._outlined ? Theme.outlineStrong : "transparent"
         borderWidth: root._outlined ? 1 : 0
@@ -51,7 +59,8 @@ Item {
 
         Squircle {
             anchors.fill: parent
-            radius: root.radius
+            radius: root._radius
+            smoothing: bg.smoothing
             fillColor: Theme.alpha(root._stateOn, area.pressed ? 0.14 : (area.containsMouse ? 0.08 : 0.0))
             Behavior on fillColor { ColorAnimation { duration: Theme.dur.md } }
         }
@@ -59,6 +68,8 @@ Item {
         Row {
             id: content
             anchors.centerIn: parent
+            anchors.horizontalCenterOffset: root.leadingInset === 0 ? 0
+                : Math.max(0, root.leadingInset + Theme.space.sm - (parent.width - width) / 2)
             spacing: Theme.space.sm
 
             SvgIcon {
@@ -73,7 +84,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.text
                 color: root._fg
-                font.pixelSize: root.small ? Theme.type.label.size : Theme.type.subtitle.size
+                font.pixelSize: root.fontSize
                 font.weight: root.small ? Font.Medium : Font.DemiBold
                 visible: root.text !== ""
             }

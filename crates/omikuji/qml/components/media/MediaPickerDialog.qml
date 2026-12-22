@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls
 import omikuji 1.0
+import "../lib/Artwork.js" as Artwork
 
 DialogCard {
     id: root
@@ -16,8 +17,13 @@ DialogCard {
     property bool picking: false
     property int sgdbGameId: 0
 
-    readonly property real aspect: ({ coverart: 2 / 3, banner: 1920 / 620, icon: 1 })[kind] || 1
-    readonly property real minCellWidth: ({ coverart: 180, banner: 320, icon: 120 })[kind] || 180
+    readonly property real aspect: ({ coverart: 2 / 3, icon: 1 })[kind] || 1920 / 620
+    readonly property real minCellWidth: ({ coverart: 180, icon: 120 })[kind] || 320
+
+    property bool showAnimated: false
+    readonly property var animatedAssets: assets.filter(a => Artwork.isVideo(a.thumb))
+    readonly property var stillAssets: assets.filter(a => !Artwork.isVideo(a.thumb))
+    readonly property var shownAssets: showAnimated ? animatedAssets : stillAssets
 
     readonly property var gameOptions: root.games.map(g => ({
         label: g.verified ? qsTr("%1 (verified)").arg(g.name) : g.name,
@@ -39,19 +45,9 @@ DialogCard {
         root.sgdbGameId = 0
         root.errorText = ""
         root.picking = false
-        pickTimeout.stop()
         root.loading = true
         root.open()
         root.search(0)
-    }
-
-    Timer {
-        id: pickTimeout
-        interval: 20000
-        onTriggered: {
-            root.picking = false
-            root.errorText = qsTr("Couldn't download that image.")
-        }
     }
 
     function search(sgdbGameId_) {
@@ -67,9 +63,14 @@ DialogCard {
 
         function onMediaChanged(gameId) {
             if (!root.picking || gameId !== root.gameId) return
-            pickTimeout.stop()
             root.picking = false
             root.close()
+        }
+
+        function onMediaPickFailed(gameId, error) {
+            if (!root.picking || gameId !== root.gameId) return
+            root.picking = false
+            root.errorText = error
         }
 
         function onMediaCandidatesReady(gameId, kind, payload) {
@@ -91,6 +92,7 @@ DialogCard {
             if (data.games && data.games.length > 0) root.games = data.games
             root.sgdbGameId = data.sgdbGameId || 0
             root.assets = data.assets || []
+            root.showAnimated = root.animatedAssets.length > 0
         }
     }
 
@@ -115,10 +117,25 @@ DialogCard {
             }
         }
 
+        SegmentedControl {
+            id: motionPicker
+            y: matchPicker.visible ? matchPicker.height + Theme.space.md : 0
+            width: Math.min(parent.width, options.length * 120)
+            height: visible ? 36 : 0
+            visible: root.animatedAssets.length > 0 && root.stillAssets.length > 0
+            options: [qsTr("Animated"), qsTr("Static")]
+            currentIndex: root.showAnimated ? 0 : 1
+            onSelected: (index) => {
+                root.showAnimated = index === 0
+                artFlick.contentY = 0
+            }
+        }
+
         Flickable {
             id: artFlick
-            anchors.top: matchPicker.visible ? matchPicker.bottom : parent.top
-            anchors.topMargin: matchPicker.visible ? Theme.space.xl : 0
+            anchors.top: motionPicker.bottom
+            anchors.topMargin: motionPicker.visible ? Theme.space.md
+                : matchPicker.visible ? Theme.space.xl - Theme.space.md : 0
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.rightMargin: Theme.space.xs
@@ -138,11 +155,15 @@ DialogCard {
                 readonly property real cellWidth: (artFlick.width - spacing * (columns - 1)) / columns
 
                 Repeater {
-                    model: root.assets
+                    model: root.shownAssets
 
                     Item {
                         id: cell
                         required property var modelData
+                        readonly property bool lit: tapArea.containsMouse || InputMode.keyFocus(tapArea)
+                        readonly property bool inView: artFlick.visible
+                            && y + height > artFlick.contentY
+                            && y < artFlick.contentY + artFlick.height
 
                         width: grid.cellWidth
                         height: Math.round(grid.cellWidth / root.aspect)
@@ -155,14 +176,28 @@ DialogCard {
                             antialiasing: true
                         }
 
-                        Image {
-                            id: art
+                        Item {
                             anchors.fill: parent
-                            source: cell.modelData.thumb || cell.modelData.url
-                            fillMode: Image.PreserveAspectCrop
-                            asynchronous: true
-                            cache: false
-                            sourceSize.width: Math.round(grid.cellWidth * 2)
+
+                            Image {
+                                anchors.fill: parent
+                                visible: !root.showAnimated
+                                source: root.showAnimated ? "" : cell.modelData.thumb || cell.modelData.url
+                                fillMode: Image.PreserveAspectCrop
+                                asynchronous: true
+                                cache: false
+                                sourceSize.width: Math.round(grid.cellWidth * 2)
+                            }
+
+                            Loader {
+                                anchors.fill: parent
+                                active: root.showAnimated && cell.inView
+                                Component.onCompleted: setSource("LoopingVideo.qml", {
+                                    file: cell.modelData.thumb,
+                                    playing: Qt.binding(() => cell.lit)
+                                })
+                            }
+
                             layer.enabled: true
                             layer.smooth: true
                             layer.effect: RoundedRectMask {
@@ -175,7 +210,7 @@ DialogCard {
                             radius: cellBg.radius
                             color: "transparent"
                             antialiasing: true
-                            border.width: tapArea.containsMouse ? 3 : 0
+                            border.width: cell.lit ? 3 : 0
                             border.color: Theme.accent
                         }
 
@@ -206,7 +241,6 @@ DialogCard {
                                 if (!root.gameModel) return
                                 root.errorText = ""
                                 root.picking = true
-                                pickTimeout.restart()
                                 root.gameModel.pickMediaCandidate(
                                     root.gameId, root.kind, cell.modelData.url)
                             }

@@ -11,7 +11,9 @@ Item {
     property var gameModel: null
     property var actions: null
     property var wineTools: []
+    property bool wineToolsInMenu: false
     property string controllerKind: "xbox"
+    property alias avoid: menu.avoid
 
     readonly property bool sheetShown: sheet.shown
 
@@ -244,7 +246,8 @@ Item {
         function openFor(index, winX, winY) {
             const game = ctrl._prepare(index)
             if (!game) return
-            items = ctrl._itemsFor(index, game)
+            const gameItems = ctrl._itemsFor(index, game)
+            items = ctrl.wineToolsInMenu ? ctrl._withWineTools(gameItems, game) : gameItems
             openAtCursor(winX, winY)
         }
 

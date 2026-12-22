@@ -27,6 +27,8 @@ BuildRequires:  qt6-qttools-devel
 
 Requires:       qt6-qtbase
 Requires:       qt6-qtdeclarative
+Requires:       qt6-qtimageformats
+Requires:       qt6-qtmultimedia
 Requires:       qt6-qtsvg
 Requires:       qt6-qtwayland
 Recommends:     vulkan-loader

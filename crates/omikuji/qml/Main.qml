@@ -582,7 +582,18 @@ ApplicationWindow {
 
     FocusHalo {}
 
-    readonly property bool consoleActive: appSettings.consoleActive
+    readonly property bool consoleActive: appSettings.shell === "console"
+    property string windowedShell: "desktop"
+
+    function _rememberWindowedShell() {
+        if (!root.consoleActive) root.windowedShell = appSettings.shell
+    }
+
+    Connections {
+        target: appSettings
+        function onShellChanged() { root._rememberWindowedShell() }
+    }
+
     readonly property Item shell: shellLoader.item
     readonly property bool consoleOverlayShown: osk.shown || gameMenu.sheetShown
 
@@ -600,6 +611,7 @@ ApplicationWindow {
 
     onConsoleActiveChanged: root._applyWindowMode()
     Component.onCompleted: {
+        root._rememberWindowedShell()
         if (!trayBridge.startHidden()) root._applyWindowMode()
         root._offEditRequested = Nav.onEditRequested(item => {
             if (!root.consoleActive) return false
@@ -700,7 +712,12 @@ property real cardZoom: appSettings.cardZoom
         id: shellLoader
         anchors.fill: parent
         focus: true
-        sourceComponent: root.consoleActive ? consoleShell : desktopShell
+        sourceComponent: ({ console: consoleShell, showcase: showcaseShell })[appSettings.shell] || desktopShell
+    }
+
+    Component {
+        id: showcaseShell
+        ShowcaseShell { app: root }
     }
 
     Component {
@@ -872,6 +889,8 @@ property real cardZoom: appSettings.cardZoom
         gameModel: root.gameModelRef
         actions: root.gameActionsRef
         wineTools: root.wineTools
+        wineToolsInMenu: appSettings.shell === "showcase"
+        avoid: root.shell ? root.shell.menuObstacles : []
         controllerKind: gamepad.controllerKind
         onLogsRequested: (gid, gname) => root.openGameLogs(gid, gname)
         onConfigureRequested: (idx) => {

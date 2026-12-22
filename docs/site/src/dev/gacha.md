@@ -159,7 +159,7 @@ The plan lists one `Source` with the cdn as base url and every file name is appe
 
 ## How a job runs
 
-Most questions come from the UI. The install dialog asks `install_size`, `packs` and `pack_sizes`. The update check asks `check_for_update` with the installed version Omikuji has stored. Importing a folder asks `owns_install` for every edition and then `installed_version`.
+Most questions come from the UI. The install dialog asks `install_size`, `packs` and `pack_sizes`. The update check asks `check_for_update` with the installed version Omikuji has stored. Importing a folder asks `owns_install` for every edition and then `installed_version`. The showcase interface asks `background` and `news` when a game is selected and keeps the answers for half an hour.
 
 Installs, updates, repairs, imports and pack downloads all go through `plan`. Omikuji runs the plan in a fixed order:
 

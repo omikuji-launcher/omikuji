@@ -12,6 +12,7 @@ Item {
     required property var app
 
     readonly property Item pageArea: cardRow
+    readonly property var menuObstacles: []
 
     readonly property var appSettings: app.appSettingsRef
     readonly property var actions: app.gameActionsRef
@@ -104,7 +105,7 @@ Item {
         if (root.inTopBar) root._focusContent()
         else if (topBar.searchExpanded) root._closeSearch()
         else if (root.page !== "library") root._closePage()
-        else root.appSettings.applyConsoleActive(false)
+        else root.appSettings.applyShell(root.app.windowedShell)
     }
 
     function _secondary() {

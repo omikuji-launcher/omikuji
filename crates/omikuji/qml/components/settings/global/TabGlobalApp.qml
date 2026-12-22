@@ -85,6 +85,16 @@ Item {
                     onToggled: (val) => appSettings.applyShowTrayIcon(val)
                 }
             }
+
+            SettingsRow {
+                label: qsTr("Remember last selected category on start")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.rememberCategory : false
+                    onToggled: (val) => appSettings.applyRememberCategory(val)
+                }
+            }
         }
 
         SettingsSection {

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import omikuji 1.0
+import "../lib/CategoryFilter.js" as CF
 import "../lib/Nav.js" as Nav
 
 Item {
@@ -117,8 +118,7 @@ Item {
         for (let n = 0; n < next.length; n++) tabsModel.append(next[n])
 
         // the selection follows the category itself, since editing the list shifts indices
-        let idx = prev ? next.findIndex(t => t.kind === prev.kind && t.value === prev.value) : -1
-        if (idx < 0) idx = 0
+        const idx = CF.indexOfKey(next, prev ? CF.categoryKey(prev) : CF.startKey(appSettings))
         if (idx === root.currentIndex) return
         root.currentIndex = idx
         if (root.currentStore === "" && root.currentBottom === "") root.tabSelected(idx)
@@ -214,26 +214,7 @@ Item {
                     }
                 }
 
-                Item {
-                    width: 20
-                    height: 26
-                    anchors.right: parent.right
-                    anchors.top: parent.top
-                    anchors.rightMargin: -10
-                    anchors.topMargin: -13
-                    visible: navItem.badge
-                    scale: visible ? 1.0 : 0.0
-                    transformOrigin: Item.Bottom
-
-                    Behavior on scale {
-                        NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.emphasized; easing.overshoot: 1.6 }
-                    }
-
-                    SpiritFlame {
-                        anchors.fill: parent
-                        color: Theme.accent
-                    }
-                }
+                FlameBadge { shown: navItem.badge }
             }
 
             Text {
@@ -453,6 +434,7 @@ Item {
                         root.currentIndex = index
                         root.currentStore = ""
                         root.tabSelected(index)
+                        root.appSettings.applyLastCategory(CF.categoryKey(model))
                     }
                     onMenuRequested: (x, y) => root.categoryMenuRequested(model.sourceIndex, x, y)
                     onReorderMoved: (winY) => {

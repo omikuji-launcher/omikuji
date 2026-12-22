@@ -24,6 +24,8 @@ pub struct AppSettings {
     pub nav: NavSettings,
     pub tabs: TabsSettings,
     #[serde(default)]
+    pub showcase: ShowcaseSettings,
+    #[serde(default)]
     pub console_mode: ConsoleModeSettings,
     #[serde(default = "default_categories")]
     pub categories: Vec<CategoryEntry>,
@@ -48,6 +50,7 @@ pub struct AppState {
     pub last_seen_changelog: String,
     pub welcome_seen: bool,
     pub tours_done: Vec<String>,
+    pub last_category: String,
 }
 
 impl Default for AppSettings {
@@ -61,6 +64,7 @@ impl Default for AppSettings {
             legacy_theme: None,
             nav: NavSettings::default(),
             tabs: TabsSettings::default(),
+            showcase: ShowcaseSettings::default(),
             console_mode: ConsoleModeSettings::default(),
             categories: default_categories(),
             dialog_sizes: BTreeMap::new(),
@@ -224,6 +228,7 @@ pub struct BehaviorSettings {
     pub auto_check_updates_on_boot: bool,
     pub auto_queue_predownloads_on_boot: bool,
     pub show_tray_icon: bool,
+    pub remember_category: bool,
     pub double_click_launches: bool,
     pub discord_show_launcher: bool,
     pub notify_on_download_complete: bool,
@@ -245,6 +250,7 @@ impl Default for BehaviorSettings {
             auto_check_updates_on_boot: false,
             auto_queue_predownloads_on_boot: false,
             show_tray_icon: false,
+            remember_category: false,
             double_click_launches: false,
             discord_show_launcher: true,
             notify_on_download_complete: true,
@@ -304,6 +310,7 @@ pub struct LogRule {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default)]
 pub struct DisplaySettings {
+    pub shell: String,
     // browser-style ui zoom applied via a root Scale transform in Main.qml so every
     // padding/icon/font scales uniformly. bridge clamps this; Ctrl+/- steps by 0.1.
     // this sucks not gonna lie the scaling is so ass it blurs everything
@@ -331,6 +338,7 @@ pub struct DisplaySettings {
 impl Default for DisplaySettings {
     fn default() -> Self {
         Self {
+            shell: "desktop".into(),
             scale: 1.0,
             muted_icons: false,
             dimmed_text_opacity: 0.55,
@@ -386,10 +394,25 @@ impl Default for ThemeSettings {
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default)]
+pub struct ShowcaseSettings {
+    pub frosted_panels: bool,
+}
+
+impl Default for ShowcaseSettings {
+    fn default() -> Self {
+        Self {
+            frosted_panels: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(default)]
 pub struct ConsoleModeSettings {
     pub background: String,
     pub shader_backgrounds: bool,
-    pub active: bool,
+    #[serde(rename = "active", skip_serializing)]
+    legacy_active: bool,
     pub zoom: f64,
 }
 
@@ -398,7 +421,7 @@ impl Default for ConsoleModeSettings {
         Self {
             background: "wave".into(),
             shader_backgrounds: true,
-            active: false,
+            legacy_active: false,
             zoom: 1.0,
         }
     }
@@ -467,7 +490,8 @@ impl AppSettings {
                 Ok(mut settings) => {
                     let moved = settings.migrate_legacy_app_state();
                     let named = settings.migrate_category_auto_names();
-                    (settings, moved || named)
+                    let shell_moved = settings.migrate_console_active();
+                    (settings, moved || named || shell_moved)
                 }
                 Err(e) => {
                     tracing::warn!("couldn't parse {}: {} - using defaults", path.display(), e);
@@ -512,9 +536,17 @@ impl AppSettings {
         changed
     }
 
-    pub fn set_console_mode_active(active: bool) {
+    fn migrate_console_active(&mut self) -> bool {
+        let active = std::mem::take(&mut self.console_mode.legacy_active);
+        if active {
+            self.display.shell = "console".into();
+        }
+        active
+    }
+
+    pub fn set_shell(shell: &str) {
         let mut settings = Self::load();
-        settings.console_mode.active = active;
+        settings.display.shell = shell.into();
         let _ = settings.save();
     }
 

@@ -12,7 +12,7 @@ function outline(w, h, r, s, squareTopLeft) {
 
     var sm = Math.max(0, Math.min(1, s))
     var g = 0.55 + sm * 0.45
-    var reach = Math.min(rr * (1 + sm * 0.6), minSide / 2 * 0.82)
+    var reach = Math.min(rr * (1 + sm * 0.6), minSide / 2 * (sm > 0 ? 0.82 : 1))
     var m = reach * (1 - g)
 
     var pts = []

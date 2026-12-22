@@ -17,6 +17,8 @@ let
     qtbase
     qtdeclarative
     qtsvg
+    qtimageformats
+    qtmultimedia
     qtshadertools
     qttools
   ];

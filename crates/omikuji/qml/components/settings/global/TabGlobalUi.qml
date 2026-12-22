@@ -8,6 +8,10 @@ Item {
     property var appSettings: null
 
     readonly property int rowLabelWidth: 200
+    readonly property string shell: appSettings ? appSettings.shell : "desktop"
+    readonly property bool desktopShell: shell === "desktop"
+    readonly property bool showcaseShell: shell === "showcase"
+    readonly property bool consoleShell: shell === "console"
 
     implicitHeight: content.height
 
@@ -126,6 +130,81 @@ Item {
             width: parent.width
 
             SettingsRow {
+                label: qsTr("Interface")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3Dropdown {
+                    width: Theme.scaled(200)
+                    options: [
+                        { label: qsTr("Desktop"),  value: "desktop" },
+                        { label: qsTr("Showcase"), value: "showcase" },
+                        { label: qsTr("Console"),  value: "console" }
+                    ]
+                    currentIndex: Math.max(0, options.findIndex(o => o.value === root.shell))
+                    onSelected: (value) => appSettings.applyShell(value)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell
+                label: qsTr("Frosted panels")
+                description: qsTr("Blur the background behind panels")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.showcaseFrostedPanels : true
+                    onToggled: (val) => appSettings.applyShowcaseFrostedPanels(val)
+                }
+            }
+
+            SettingsRow {
+                visible: root.consoleShell
+                label: qsTr("Console zoom")
+                description: "Ctrl +, Ctrl -"
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3SpinBox {
+                    from: 70
+                    to: 200
+                    stepSize: 5
+                    value: appSettings ? Math.round(appSettings.consoleZoom * 100) : 100
+                    onMoved: (val) => appSettings.applyConsoleZoom(val / 100)
+                }
+            }
+
+            SettingsRow {
+                visible: root.consoleShell
+                label: qsTr("Shader backgrounds")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.consoleShaderBackgrounds : true
+                    onToggled: (val) => appSettings.applyConsoleShaderBackgrounds(val)
+                }
+            }
+
+            SettingsRow {
+                visible: root.consoleShell
+                label: qsTr("Background")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3Dropdown {
+                    width: Theme.scaled(200)
+                    enabled: appSettings ? appSettings.consoleShaderBackgrounds : true
+                    options: root._consoleBackgrounds
+                    currentIndex: Math.max(0, root._consoleBackgrounds.findIndex(o => o.value === (appSettings ? appSettings.consoleBackground : "")))
+                    onSelected: (value) => appSettings.applyConsoleBackground(value)
+                }
+            }
+
+            SettingsRow {
+                visible: !root.consoleShell
                 label: qsTr("UI zoom")
                 description: "Ctrl +, Ctrl -"
                 labelWidth: root.rowLabelWidth
@@ -142,6 +221,7 @@ Item {
             }
 
             SettingsRow {
+                visible: !root.consoleShell
                 label: qsTr("Card size")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -157,6 +237,7 @@ Item {
             }
 
             SettingsRow {
+                visible: !root.consoleShell
                 label: qsTr("Card spacing")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -172,6 +253,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Card shadow")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -182,6 +264,7 @@ Item {
             }
 
             SettingsRow {
+                visible: !root.consoleShell
                 label: qsTr("Card flow")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -224,6 +307,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Card style")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -238,6 +322,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Action bar style")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -252,6 +337,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Action bar height")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -267,6 +353,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Opaque action bar")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -277,6 +364,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Play button on cards")
                 description: qsTr("Show a play button on a library card while hovering it")
                 labelWidth: root.rowLabelWidth
@@ -299,6 +387,7 @@ Item {
             }
 
             SettingsRow {
+                visible: root.desktopShell
                 label: qsTr("Dim hidden games")
                 description: qsTr("Fade hidden games so they stand out while shown")
                 labelWidth: root.rowLabelWidth
@@ -386,52 +475,7 @@ Item {
         }
 
         SettingsSection {
-            label: qsTr("Console mode")
-            width: parent.width
-
-            SettingsRow {
-                label: qsTr("Console zoom")
-                description: "Ctrl +, Ctrl -"
-                labelWidth: root.rowLabelWidth
-                width: parent.width
-                contentRightMargin: 74
-
-                M3SpinBox {
-                    from: 70
-                    to: 200
-                    stepSize: 5
-                    value: appSettings ? Math.round(appSettings.consoleZoom * 100) : 100
-                    onMoved: (val) => appSettings.applyConsoleZoom(val / 100)
-                }
-            }
-
-            SettingsRow {
-                label: qsTr("Shader backgrounds")
-                labelWidth: root.rowLabelWidth
-                width: parent.width
-                M3Switch {
-                    checked: appSettings ? appSettings.consoleShaderBackgrounds : true
-                    onToggled: (val) => appSettings.applyConsoleShaderBackgrounds(val)
-                }
-            }
-
-            SettingsRow {
-                label: qsTr("Background")
-                labelWidth: root.rowLabelWidth
-                width: parent.width
-                contentRightMargin: 74
-
-                M3Dropdown {
-                    width: Theme.scaled(200)
-                    enabled: appSettings ? appSettings.consoleShaderBackgrounds : true
-                    options: root._consoleBackgrounds
-                    currentIndex: Math.max(0, root._consoleBackgrounds.findIndex(o => o.value === (appSettings ? appSettings.consoleBackground : "")))
-                    onSelected: (value) => appSettings.applyConsoleBackground(value)
-                }
-            }
-        }
-
-        SettingsSection {
+            visible: root.desktopShell
             label: qsTr("Interaction")
             width: parent.width
 

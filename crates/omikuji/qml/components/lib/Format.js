@@ -28,6 +28,11 @@ function formatEta(secs) {
     return Math.floor(secs) + "s"
 }
 
+function formatPlaytime(hours) {
+    const minutes = Math.round(hours * 60)
+    return minutes >= 60 ? Math.floor(minutes / 60) + "h " + (minutes % 60) + "m" : minutes + "m"
+}
+
 function backticksToRichText(raw, color, family) {
     if (!raw) return ""
     let hex = Qt.colorEqual(color, "transparent")
@@ -42,4 +47,18 @@ function backticksToRichText(raw, color, family) {
     return escaped.replace(/`([^`]+)`/g, function(_m, p1) {
         return '<span style="color:' + hex + '; font-family:' + family + '">' + p1 + '</span>'
     })
+}
+
+function activityLabel(activity) {
+    if (!activity) return ""
+    const pct = Math.round(activity.progress || 0)
+    const kindWord = activity.kind === "update" ? qsTr("Updating") : qsTr("Installing")
+    switch (activity.status) {
+    case "Paused": return qsTr("Paused")
+    case "Queued": return qsTr("%1 · Queued").arg(kindWord)
+    case "Verifying": return qsTr("Verifying · %1%").arg(pct)
+    case "Extracting": return qsTr("Extracting")
+    case "Patching": return qsTr("Patching")
+    default: return qsTr("%1 · %2%").arg(kindWord).arg(pct)
+    }
 }

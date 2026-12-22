@@ -172,8 +172,18 @@ FadePanel {
         return CF.gameVerdict(root.filterKind, root.filterValue, game, root._recentIds)
     }
 
-    onFilterKindChanged: root._refreshDerived()
-    onFilterValueChanged: root._recomputeEmpty()
+    function _clearBatch() {
+        if (root.actions) root.actions.clearBatch()
+    }
+
+    onFilterKindChanged: {
+        root._clearBatch()
+        root._refreshDerived()
+    }
+    onFilterValueChanged: {
+        root._clearBatch()
+        root._recomputeEmpty()
+    }
     onSearchTextChanged: root._recomputeEmpty()
     onShowHiddenChanged: root._recomputeEmpty()
     Component.onCompleted: root._refreshDerived()
@@ -208,7 +218,6 @@ FadePanel {
         actions: root.actions
         dimHidden: root.dimHidden
         searchText: root.searchText
-        filterKind: root.filterKind
         onGameClicked: (index, modifiers) => {
             if (root.actions) root._selectWith(index, modifiers)
             root.selectionChanged()

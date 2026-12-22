@@ -16,10 +16,17 @@ Item {
     property bool cardElevation: false
     property string searchText: ""
     property string cardFlow
+    property Component cardDelegate: null
+    property int cardBaseWidth: 180
 
     signal backClicked()
 
     readonly property bool refreshing: storeModel !== null && storeModel.isRefreshing
+
+    function localCover(appName) {
+        const path = gameModel ? gameModel.steam_local_library_image(appName) : ""
+        return path ? "file://" + path : ""
+    }
 
     Component.onCompleted: if (controller) controller.refresh()
     onVisibleChanged: if (visible && controller) controller.refresh()
@@ -53,44 +60,47 @@ Item {
         visible: rows.count > 0
         model: root.storeModel
         cardZoom: root.cardZoom
+        cardBaseWidth: root.cardBaseWidth
         cardSpacing: root.cardSpacing
         cardFlow: root.cardFlow
 
-        delegate: BaseCard {
-            id: steamCard
-            required property var modelData
-            required property int index
+        delegate: root.cardDelegate || tileCard
 
-            readonly property bool imported: modelData.cardState === "imported"
+        Component {
+            id: tileCard
 
-            width: cardGrid.cardWidth
-            height: styledHeight
-            cardStyle: root.cardStyle
-            elevation: root.cardElevation
+            BaseCard {
+                id: steamCard
+                required property var modelData
+                required property int index
 
-            title: modelData.title
-            imageSource: modelData.coverart
-            imageFallback: {
-                if (!root.gameModel) return ""
-                let local = root.gameModel.steam_local_library_image(modelData.appName)
-                return local ? "file://" + local : ""
-            }
-            leftIconName: "steam"
-            leftIconSize: 20
-            selected: imported
-            selectedBgTint: Theme.alpha(Theme.accent, 0.05)
-            clickable: false
-            cardVisible: CF.nameMatches(modelData.title, root.searchText)
+                readonly property bool imported: modelData.cardState === "imported"
 
-            function primaryAction() {
-                root.controller.activate(index, modelData)
-            }
+                width: cardGrid.cardWidth
+                height: styledHeight
+                cardStyle: root.cardStyle
+                elevation: root.cardElevation
 
-            actionComponent: Component {
-                StoreCardAction {
-                    icon: steamCard.imported ? "bookmark_check" : "add"
-                    primary: !steamCard.imported
-                    onClicked: steamCard.primaryAction()
+                title: modelData.title
+                imageSource: modelData.coverart
+                imageFallback: root.localCover(modelData.appName)
+                leftIconName: "steam"
+                leftIconSize: 20
+                selected: imported
+                selectedBgTint: Theme.alpha(Theme.accent, 0.05)
+                clickable: false
+                cardVisible: CF.nameMatches(modelData.title, root.searchText)
+
+                function primaryAction() {
+                    root.controller.activate(index, modelData)
+                }
+
+                actionComponent: Component {
+                    StoreCardAction {
+                        icon: steamCard.imported ? "bookmark_check" : "add"
+                        primary: !steamCard.imported
+                        onClicked: steamCard.primaryAction()
+                    }
                 }
             }
         }

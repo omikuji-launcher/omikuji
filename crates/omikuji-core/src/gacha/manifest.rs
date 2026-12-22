@@ -107,13 +107,12 @@ impl GachaManifest {
     }
 
     pub fn store_game(&self) -> StoreGame {
-        let art = |kind| Some(art::resolve_art(self, kind)).filter(|url| !url.is_empty());
         StoreGame {
             app_name: self.id.clone(),
             title: self.display_name.clone(),
-            banner: art("hero"),
-            coverart: art::cached_poster(self),
-            icon: art("icon"),
+            banner: art::cached_art(self, art::BANNER),
+            coverart: art::cached_art(self, art::POSTER),
+            icon: Some(art::resolve_art(self, "icon")).filter(|url| !url.is_empty()),
             is_installed: false,
             install_path: None,
         }

@@ -127,6 +127,12 @@ pub struct GameSession {
     pub state: ProcessState,
 }
 
+impl GameSession {
+    fn is_running(&self) -> bool {
+        matches!(self.state, ProcessState::Running { .. })
+    }
+}
+
 pub struct ProcessManager {
     sessions: Arc<Mutex<HashMap<ProcessId, GameSession>>>,
 }
@@ -318,8 +324,13 @@ impl ProcessManager {
         let sessions = self.sessions.lock().unwrap();
         sessions
             .values()
-            .find(|s| s.game_id == game_id && matches!(s.state, ProcessState::Running { .. }))
+            .find(|s| s.game_id == game_id && s.is_running())
             .cloned()
+    }
+
+    fn has_running(&self) -> bool {
+        let sessions = self.sessions.lock().unwrap();
+        sessions.values().any(GameSession::is_running)
     }
 }
 
@@ -559,6 +570,10 @@ pub async fn launch_game(config: &ResolvedLaunch) -> Result<ProcessId> {
 
 pub fn is_game_running(game_id: &str) -> bool {
     manager().find_by_game_id(game_id).is_some() || running_marked_ids().contains(game_id)
+}
+
+pub fn is_any_game_running() -> bool {
+    manager().has_running() || !running_marked_ids().is_empty()
 }
 
 pub fn on_stop_signal(action: impl FnOnce() + Send + 'static) {

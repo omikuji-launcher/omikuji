@@ -15,6 +15,8 @@ Item {
     property bool cardElevation: false
     property string searchText: ""
     property string cardFlow
+    property Component cardDelegate: null
+    property int cardBaseWidth: 180
 
     signal backClicked()
 
@@ -46,38 +48,45 @@ Item {
         anchors.fill: parent
         model: root.storeModel
         cardZoom: root.cardZoom
+        cardBaseWidth: root.cardBaseWidth
         cardSpacing: root.cardSpacing
         cardFlow: root.cardFlow
 
-        delegate: BaseCard {
-            id: gachaCard
-            required property var modelData
-            required property int index
+        delegate: root.cardDelegate || tileCard
 
-            width: cardGrid.cardWidth
-            height: styledHeight
-            cardStyle: root.cardStyle
-            elevation: root.cardElevation
+        Component {
+            id: tileCard
 
-            title: modelData.title
-            imageSource: modelData.coverart
-            placeholderTint: root.cardTintFor(modelData.appIdPrefix)
-            letter: modelData.letter
-            letterFontSize: 64
-            letterColor: Qt.rgba(1, 1, 1, 0.3)
-            leftIconName: "local_activity"
-            leftIconSize: 20
-            clickable: false
-            cardVisible: CF.nameMatches(modelData.title, root.searchText)
+            BaseCard {
+                id: gachaCard
+                required property var modelData
+                required property int index
 
-            function primaryAction() {
-                root.controller.activate(index, modelData)
-            }
+                width: cardGrid.cardWidth
+                height: styledHeight
+                cardStyle: root.cardStyle
+                elevation: root.cardElevation
 
-            actionComponent: Component {
-                StoreCardAction {
-                    icon: "add"
-                    onClicked: gachaCard.primaryAction()
+                title: modelData.title
+                imageSource: modelData.coverart
+                placeholderTint: root.cardTintFor(modelData.appIdPrefix)
+                letter: modelData.letter
+                letterFontSize: 64
+                letterColor: Qt.rgba(1, 1, 1, 0.3)
+                leftIconName: "local_activity"
+                leftIconSize: 20
+                clickable: false
+                cardVisible: CF.nameMatches(modelData.title, root.searchText)
+
+                function primaryAction() {
+                    root.controller.activate(index, modelData)
+                }
+
+                actionComponent: Component {
+                    StoreCardAction {
+                        icon: "add"
+                        onClicked: gachaCard.primaryAction()
+                    }
                 }
             }
         }

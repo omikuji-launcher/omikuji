@@ -17,6 +17,7 @@ Item {
     property bool blocked: false
 
     readonly property int _size: Theme.scaled(size)
+    readonly property int iconSize: Math.round(_size * 0.55)
     readonly property bool hovered: hoverArea.containsMouse
     readonly property bool lit: hovered || InputMode.keyFocus(btn)
 
@@ -77,7 +78,7 @@ Item {
     SvgIcon {
         anchors.centerIn: parent
         name: btn.icon
-        size: Math.round(btn._size * 0.55)
+        size: btn.iconSize
         color: btn.tonal ? Theme.secondary
             : btn.lit ? (btn.danger ? Theme.error : Theme.iconHover)
             : Theme.icon

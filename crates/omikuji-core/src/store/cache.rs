@@ -1,8 +1,11 @@
+use crate::archive_source::download_if_changed;
 use crate::fs_util::write_atomic;
 use crate::media;
+use anyhow::Result;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use std::path::{Path, PathBuf};
+use tokio::sync::Mutex;
 
 pub fn cache_dir(store: &str) -> PathBuf {
     crate::cache_dir().join(store)
@@ -63,6 +66,24 @@ pub fn save_library<T: Serialize>(store: &str, games: &[T]) {
     if let Err(e) = write_atomic(&library_path(store), body) {
         tracing::error!("{} library cache write failed: {}", store, e);
     }
+}
+
+pub fn cached_file(store: &str, app_name: &str, kind: &str, url: &str) -> Option<String> {
+    let path = image_path(store, app_name, kind, url);
+    path.exists().then(|| format!("file://{}", path.display()))
+}
+
+pub async fn fetch_file(store: &str, app_name: &str, kind: &str, url: &str) -> Result<bool> {
+    static ONE_AT_A_TIME: Mutex<()> = Mutex::const_new(());
+
+    let _turn = ONE_AT_A_TIME.lock().await;
+    let path = image_path(store, app_name, kind, url);
+    if path.exists() {
+        return Ok(false);
+    }
+    download_if_changed(url, &path, None).await?;
+    remove_stale_images(store, app_name, kind, &path);
+    Ok(true)
 }
 
 // transform is the vendor's url rewrite, epic thumbnails its cdn urls and gog takes them raw

@@ -10,7 +10,9 @@ Item {
     property real leftInset: 0
     property bool showAddButton: true
     property bool showDrawButton: false
+    property bool showConsoleButton: true
     property bool showSearch: true
+    property bool searchOnRight: false
     property bool showDisplayOptions: false
     property real zoomValue: 1.0
     property int spacingValue: 16
@@ -68,8 +70,8 @@ Item {
     FieldSurface {
         id: searchBar
         anchors.verticalCenter: parent.verticalCenter
-        x: (root.width - root.leftInset) / 2 - width / 2
-        width: Math.min(360, parent.width * 0.4)
+        x: root.searchOnRight ? buttons.x - width - (buttons.width > 0 ? Theme.space.md : 0) : (root.width - root.leftInset) / 2 - width / 2
+        width: Math.min(360, root.searchOnRight ? buttons.x - Theme.space.md * 2 : parent.width * 0.4)
         height: 34
         radius: Theme.radius.pill
         focused: searchInput.activeFocus
@@ -118,6 +120,7 @@ Item {
     }
 
     Row {
+        id: buttons
         anchors.right: parent.right
         anchors.rightMargin: 16
         anchors.verticalCenter: parent.verticalCenter
@@ -145,6 +148,7 @@ Item {
             size: 32
             rounded: true
             anchors.verticalCenter: parent.verticalCenter
+            visible: root.showConsoleButton
             onClicked: root.consoleModeClicked()
 
             Tooltip {

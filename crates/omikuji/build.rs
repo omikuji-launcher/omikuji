@@ -240,6 +240,7 @@ fn main() {
         .prop_at("auto_check_updates_on_boot", kushi::Kind::Bool, "behavior.auto_check_updates_on_boot")
         .prop_at("auto_queue_predownloads_on_boot", kushi::Kind::Bool, "behavior.auto_queue_predownloads_on_boot")
         .prop_at("show_tray_icon", kushi::Kind::Bool, "behavior.show_tray_icon")
+        .prop_at("remember_category", kushi::Kind::Bool, "behavior.remember_category")
         .prop_at("discord_show_launcher", kushi::Kind::Bool, "behavior.discord_show_launcher")
         .prop_at("notify_on_download_complete", kushi::Kind::Bool, "behavior.notify_on_download_complete")
         .prop_at("ignore_steam_runners", kushi::Kind::Bool, "behavior.ignore_steam_runners")
@@ -252,6 +253,7 @@ fn main() {
         .prop_at("gog_workers", kushi::Kind::I32, "download.gog.workers")
         .prop_at("gacha_connections", kushi::Kind::I32, "download.gacha.max_connections")
         .prop_at("gacha_patch_threads", kushi::Kind::I32, "download.gacha.patch_threads")
+        .prop_at("shell", kushi::Kind::QString, "display.shell")
         .prop_custom_apply("ui_scale", kushi::Kind::F64, "display.scale")
         .prop_at("muted_icons", kushi::Kind::Bool, "display.muted_icons")
         .prop_at("dimmed_text_opacity", kushi::Kind::F64, "display.dimmed_text_opacity")
@@ -270,9 +272,9 @@ fn main() {
         .prop_at("floating_bar_style", kushi::Kind::QString, "display.floating_bar_style")
         .prop_at("floating_bar_height", kushi::Kind::I32, "display.floating_bar_height")
         .prop_at("floating_bar_opaque", kushi::Kind::Bool, "display.floating_bar_opaque")
+        .prop_at("showcase_frosted_panels", kushi::Kind::Bool, "showcase.frosted_panels")
         .prop_at("console_background", kushi::Kind::QString, "console_mode.background")
         .prop_at("console_shader_backgrounds", kushi::Kind::Bool, "console_mode.shader_backgrounds")
-        .prop_at("console_active", kushi::Kind::Bool, "console_mode.active")
         .prop_custom_apply("console_zoom", kushi::Kind::F64, "console_mode.zoom")
         .prop_custom_apply("follow_system_colors", kushi::Kind::Bool, "theme.follow_system_colors")
         .prop_custom_apply("follow_system_font", kushi::Kind::Bool, "theme.follow_system_font")
@@ -290,6 +292,7 @@ fn main() {
         .prop_readonly("fill_fields", kushi::Kind::Bool, "theme.fill_fields")
         .prop_at("language", kushi::Kind::QString, "language")
         .prop_at("welcome_seen", kushi::Kind::Bool, "state.welcome_seen")
+        .prop_at("last_category", kushi::Kind::QString, "state.last_category")
         .qsignal("theme_changed")
         .json_accessor("categories", "Vec<CategoryEntry>", "categories", "categories_changed")
         .json_accessor("env_sets", "Vec<KvSet>", "env_sets", "env_sets_changed")
@@ -412,7 +415,8 @@ fn main() {
         .qrc_resources(&qrc_paths)
         .files(staged_bridges)
         .file(app_settings_bridge)
-        .file(download_model_bridge);
+        .file(download_model_bridge)
+        .cpp_file("src/threaded_animated_image.h");
 
     // link QtSvg, QIcon uses the image plugin system to load SVGs.
     // cxx-qt-build's qt_module("Svg") sets include paths but doesn't always add the shared lib to the runtime link
@@ -434,7 +438,7 @@ fn main() {
     let builder = builder.qt_module("DBus");
     println!("cargo:rustc-link-lib=Qt6DBus");
 
-    const CPP_SOURCES: [&str; 10] = [
+    const CPP_SOURCES: [&str; 11] = [
         "src/app_icon.cpp",
         "src/app_font.cpp",
         "src/tray_native.cpp",
@@ -445,6 +449,7 @@ fn main() {
         "src/input.cpp",
         "src/qt_log.cpp",
         "src/quick_item.cpp",
+        "src/threaded_animated_image.cpp",
     ];
     let qt_private_includes = qt_private_include_dirs();
     let builder = unsafe {

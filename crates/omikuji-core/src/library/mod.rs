@@ -58,6 +58,8 @@ pub struct Metadata {
     #[serde(default)]
     pub icon: String,
     #[serde(default)]
+    pub showcase_background: String,
+    #[serde(default)]
     pub favourite: bool,
     #[serde(default)]
     pub hidden: bool,
@@ -445,6 +447,7 @@ impl Metadata {
             banner: String::new(),
             coverart: String::new(),
             icon: String::new(),
+            showcase_background: String::new(),
             favourite: false,
             hidden: false,
             categories: Vec::new(),

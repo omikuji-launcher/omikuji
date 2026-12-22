@@ -5,6 +5,7 @@ pub mod manifest;
 pub mod module;
 pub mod plan;
 pub mod remote;
+pub mod showcase;
 pub mod state;
 pub mod strategies;
 pub mod wasm;

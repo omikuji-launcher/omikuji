@@ -222,9 +222,12 @@ theme = {
   };
 };
 
+display = {
+  shell = "desktop";
+};
+
 console_mode = {
   background = "wave";
-  active = false;
 };
 ```
 

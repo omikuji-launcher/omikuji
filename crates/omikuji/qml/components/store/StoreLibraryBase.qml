@@ -17,6 +17,8 @@ Item {
     property bool cardElevation: false
     property string searchText: ""
     property string cardFlow
+    property Component cardDelegate: null
+    property int cardBaseWidth: 180
     readonly property var activeDownloads: controller ? controller.activeDownloads : ({})
 
     property string iconName: ""
@@ -65,6 +67,7 @@ Item {
             id: cardGrid
             model: root.storeModel
             cardZoom: root.cardZoom
+            cardBaseWidth: root.cardBaseWidth
             cardSpacing: root.cardSpacing
             cardFlow: root.cardFlow
 
@@ -104,62 +107,68 @@ Item {
                 }
             }
 
-            delegate: BaseCard {
-                id: storeCard
-                required property var modelData
-                required property int index
+            delegate: root.cardDelegate || tileCard
 
-                width: cardGrid.cardWidth
-                height: styledHeight
-                cardStyle: root.cardStyle
-                elevation: root.cardElevation
+            Component {
+                id: tileCard
 
-                property bool isInstalled: modelData.isInstalled
-                property bool isDownloading: root.activeDownloads[modelData.downloadKey] !== undefined
-                property string cardState: modelData.cardState
+                BaseCard {
+                    id: storeCard
+                    required property var modelData
+                    required property int index
 
-                title: modelData.title
-                imageSource: modelData.coverart || ""
-                imageOpacity: isInstalled ? 1.0 : 0.6
-                leftIconName: root.iconName
-                leftIconSize: 20
-                selected: isInstalled
-                clickable: false
-                cardVisible: CF.nameMatches(modelData.title, root.searchText)
+                    width: cardGrid.cardWidth
+                    height: styledHeight
+                    cardStyle: root.cardStyle
+                    elevation: root.cardElevation
 
-                function primaryAction() {
-                    if (!isDownloading) root.controller.activate(index, modelData)
-                }
+                    property bool isInstalled: modelData.isInstalled
+                    property bool isDownloading: root.activeDownloads[modelData.downloadKey] !== undefined
+                    property string cardState: modelData.cardState
 
-                actionComponent: Component {
-                    StoreCardAction {
-                        icon: {
-                            if (storeCard.cardState === "uninstalled") return "add"
-                            if (storeCard.cardState === "needs-import") return "download"
-                            return "bookmark_check"
-                        }
-                        visible: !storeCard.isDownloading
-                        onClicked: storeCard.primaryAction()
+                    title: modelData.title
+                    imageSource: modelData.coverart || ""
+                    imageOpacity: isInstalled ? 1.0 : 0.6
+                    leftIconName: root.iconName
+                    leftIconSize: 20
+                    selected: isInstalled
+                    clickable: false
+                    cardVisible: CF.nameMatches(modelData.title, root.searchText)
+
+                    function primaryAction() {
+                        if (!isDownloading) root.controller.activate(index, modelData)
                     }
-                }
 
-                overlayComponent: isDownloading ? progressOverlay : null
+                    actionComponent: Component {
+                        StoreCardAction {
+                            icon: {
+                                if (storeCard.cardState === "uninstalled") return "add"
+                                if (storeCard.cardState === "needs-import") return "download"
+                                return "bookmark_check"
+                            }
+                            visible: !storeCard.isDownloading
+                            onClicked: storeCard.primaryAction()
+                        }
+                    }
 
-                SpotlightTarget {
-                    key: root.cardSpotlightKeys[storeCard.modelData.appName] || ""
-                    target: storeCard
-                    activate: () => storeCard.primaryAction()
-                }
+                    overlayComponent: isDownloading ? progressOverlay : null
 
-                Component {
-                    id: progressOverlay
+                    SpotlightTarget {
+                        key: root.cardSpotlightKeys[storeCard.modelData.appName] || ""
+                        target: storeCard
+                        activate: () => storeCard.primaryAction()
+                    }
 
-                    CardProgressOverlay {
-                        readonly property var download: root.activeDownloads[storeCard.modelData.downloadKey]
-                        bannerArea: storeCard.bannerArea
-                        bottomInset: storeCard.overlayBottomInset
-                        status: download ? download.status : ""
-                        progress: download ? download.progress : 0
+                    Component {
+                        id: progressOverlay
+
+                        CardProgressOverlay {
+                            readonly property var download: root.activeDownloads[storeCard.modelData.downloadKey]
+                            bannerArea: storeCard.bannerArea
+                            bottomInset: storeCard.overlayBottomInset
+                            status: download ? download.status : ""
+                            progress: download ? download.progress : 0
+                        }
                     }
                 }
             }

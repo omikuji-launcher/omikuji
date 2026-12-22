@@ -9,7 +9,8 @@ use fs_err as fs;
 use reqwest::blocking;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+use std::time::Duration;
 
 mod sources;
 
@@ -20,6 +21,7 @@ pub enum MediaType {
     Banner,
     Coverart,
     Icon,
+    ShowcaseBackground,
 }
 
 impl MediaType {
@@ -28,12 +30,14 @@ impl MediaType {
             MediaType::Banner => "banner",
             MediaType::Coverart => "coverart",
             MediaType::Icon => "icon",
+            MediaType::ShowcaseBackground => "showcase_background",
         }
     }
 
     pub fn extension(&self) -> &str {
         match self {
             MediaType::Icon => "png",
+            MediaType::ShowcaseBackground => "webp",
             _ => "jpg",
         }
     }
@@ -44,7 +48,7 @@ impl MediaType {
 
     fn sgdb_endpoint(&self) -> &'static str {
         match self {
-            MediaType::Banner => HERO_ENDPOINT,
+            MediaType::Banner | MediaType::ShowcaseBackground => HERO_ENDPOINT,
             MediaType::Coverart => GRID_ENDPOINT,
             MediaType::Icon => ICON_ENDPOINT,
         }
@@ -53,13 +57,18 @@ impl MediaType {
     fn sgdb_query(&self) -> &'static [(&'static str, &'static str)] {
         match self {
             MediaType::Coverart => &GRID_QUERY,
-            MediaType::Banner => &[],
+            MediaType::Banner | MediaType::ShowcaseBackground => &[],
             MediaType::Icon => &ICON_QUERY,
         }
     }
 }
 
-pub const ALL_TYPES: [MediaType; 3] = [MediaType::Banner, MediaType::Coverart, MediaType::Icon];
+pub const ALL_TYPES: [MediaType; 4] = [
+    MediaType::Banner,
+    MediaType::Coverart,
+    MediaType::Icon,
+    MediaType::ShowcaseBackground,
+];
 
 #[derive(Debug, Clone, Copy)]
 pub enum MediaSlot {
@@ -83,6 +92,8 @@ const HERO_ENDPOINT: &str = "heroes";
 const ICON_DIMENSION: &str = "512";
 const ICON_QUERY: [(&str, &str); 1] = [("dimensions", ICON_DIMENSION)];
 const GRID_QUERY: [(&str, &str); 1] = [("dimensions", "600x900")];
+const ANIMATED_HERO_QUERY: [(&str, &str); 2] = [("types", "animated"), ("mimes", "image/webp")];
+const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(10 * 60);
 const ICO_MIME: &str = "image/vnd.microsoft.icon";
 const BUILTIN_SGDB_API_KEY: &str = "b0e57477a2e9665d6e1789d72cf0f334";
 
@@ -194,7 +205,9 @@ pub fn media_path(game_id: &str, media_type: &MediaType) -> PathBuf {
 pub fn commit_pending(game_id: &str) {
     for media_type in ALL_TYPES {
         let pending = media_path_in(MediaSlot::Pending, game_id, &media_type);
-        if pending.is_file() {
+        if marks_removal(&pending) {
+            remove_media(game_id, &media_type);
+        } else if pending.is_file() {
             let live = media_path_in(MediaSlot::Live, game_id, &media_type);
             if let Err(e) = fs::rename(&pending, &live) {
                 tracing::error!("committing pending art: {e}");
@@ -202,6 +215,20 @@ pub fn commit_pending(game_id: &str) {
         }
     }
     sources::commit(game_id);
+}
+
+fn marks_removal(pending: &Path) -> bool {
+    pending.metadata().is_ok_and(|meta| meta.len() == 0)
+}
+
+pub fn queue_removal(game_id: &str, media_type: &MediaType) -> Result<()> {
+    let pending = media_path_in(MediaSlot::Pending, game_id, media_type);
+    if media_path(game_id, media_type).is_file() {
+        fs::write(pending, [])?;
+    } else if pending.is_file() {
+        fs::remove_file(pending)?;
+    }
+    Ok(())
 }
 
 pub fn has_pending(game_id: &str) -> bool {
@@ -219,17 +246,24 @@ pub fn discard_pending(game_id: &str) {
 
 pub fn resolve_image(game_id: &str, manual_override: &str, media_type: &MediaType) -> String {
     if !manual_override.is_empty() {
-        return to_qml_url(&TemplateVars::global().expand(manual_override));
+        return resolve_override(manual_override);
     }
 
     for slot in [MediaSlot::Pending, MediaSlot::Live] {
         let path = media_path_in(slot, game_id, media_type);
+        if marks_removal(&path) {
+            return String::new();
+        }
         if path.exists() {
             return format!("file://{}", path.to_string_lossy());
         }
     }
 
     String::new()
+}
+
+fn resolve_override(manual_override: &str) -> String {
+    to_qml_url(&TemplateVars::global().expand(manual_override))
 }
 
 fn to_qml_url(s: &str) -> String {
@@ -289,11 +323,7 @@ where
         match download_into(slot, game_id, &media_type, &url) {
             Ok(n) => {
                 tracing::debug!("sgdb {} wrote {} bytes -> {}", endpoint, n, dest.display());
-                match media_type {
-                    MediaType::Banner => result.banner = Some(dest.clone()),
-                    MediaType::Coverart => result.coverart = Some(dest.clone()),
-                    MediaType::Icon => result.icon = Some(dest.clone()),
-                }
+                result.record(&media_type, dest);
                 on_asset(&media_type);
             }
             Err(e) => tracing::error!("sgdb {} download failed: {}", endpoint, e),
@@ -383,6 +413,11 @@ fn sgdb_assets(endpoint: &str, game_id: u64, query: &[(&str, &str)]) -> Result<V
 pub fn sgdb_assets_for(media_type: &MediaType, game_id: u64) -> Result<Vec<SgdbAsset>> {
     match media_type {
         MediaType::Icon => sgdb_icon_assets(game_id),
+        MediaType::ShowcaseBackground => {
+            let mut assets = sgdb_assets(HERO_ENDPOINT, game_id, &ANIMATED_HERO_QUERY)?;
+            assets.extend(sgdb_assets(HERO_ENDPOINT, game_id, &[])?);
+            Ok(assets)
+        }
         _ => sgdb_assets(media_type.sgdb_endpoint(), game_id, media_type.sgdb_query()),
     }
 }
@@ -408,8 +443,12 @@ fn sgdb_icon_assets(game_id: u64) -> Result<Vec<SgdbAsset>> {
     sgdb_assets(ICON_ENDPOINT, game_id, &[])
 }
 
-fn download_blocking(url: &str, dest: &PathBuf) -> Result<usize> {
-    let resp = blocking::get(url).with_context(|| format!("downloading {}", url))?;
+fn download_blocking(url: &str, dest: &Path) -> Result<usize> {
+    let resp = http::blocking_client()
+        .get(url)
+        .timeout(DOWNLOAD_TIMEOUT)
+        .send()
+        .with_context(|| format!("downloading {}", url))?;
 
     let resp = resp.check()?;
 
@@ -418,7 +457,7 @@ fn download_blocking(url: &str, dest: &PathBuf) -> Result<usize> {
         anyhow::bail!("empty response from {}", url);
     }
 
-    fs::write(dest, &bytes)?;
+    write_atomic(dest, &bytes)?;
     Ok(bytes.len())
 }
 
@@ -442,6 +481,17 @@ pub struct FetchResult {
     pub banner: Option<PathBuf>,
     pub coverart: Option<PathBuf>,
     pub icon: Option<PathBuf>,
+}
+
+impl FetchResult {
+    fn record(&mut self, media_type: &MediaType, path: PathBuf) {
+        match media_type {
+            MediaType::Banner => self.banner = Some(path),
+            MediaType::Coverart => self.coverart = Some(path),
+            MediaType::Icon => self.icon = Some(path),
+            MediaType::ShowcaseBackground => {}
+        }
+    }
 }
 
 pub fn fetch_steam_media_blocking_with<F>(
@@ -470,11 +520,7 @@ where
 
         match download_into(slot, appid, &media_type, &url) {
             Ok(_) => {
-                match media_type {
-                    MediaType::Banner => result.banner = Some(dest),
-                    MediaType::Coverart => result.coverart = Some(dest),
-                    MediaType::Icon => result.icon = Some(dest),
-                }
+                result.record(&media_type, dest);
                 on_asset(&media_type);
             }
             Err(e) => tracing::error!("steam {} download failed: {}", media_type.suffix(), e),
@@ -484,22 +530,24 @@ where
     result
 }
 
-pub fn remove_cached_media(game_id: &str) {
-    for media_type in ALL_TYPES {
-        let path = media_path(game_id, &media_type);
-        if path.exists() {
-            if let Err(e) = fs::remove_file(&path) {
-                tracing::warn!("failed to remove cached {}: {}", media_type.suffix(), e);
-            } else {
-                tracing::debug!(
-                    "removed cached {} for game {}",
-                    media_type.suffix(),
-                    game_id
-                );
-            }
+fn remove_media(game_id: &str, media_type: &MediaType) {
+    for slot in [MediaSlot::Pending, MediaSlot::Live] {
+        let path = media_path_in(slot, game_id, media_type);
+        if path.exists()
+            && let Err(e) = fs::remove_file(&path)
+        {
+            tracing::warn!("failed to remove {}: {e}", media_type.suffix());
         }
     }
-    sources::forget(game_id);
+    if let MediaType::Icon = media_type {
+        sources::forget(game_id);
+    }
+}
+
+pub fn remove_cached_media(game_id: &str) {
+    for media_type in ALL_TYPES {
+        remove_media(game_id, &media_type);
+    }
 }
 
 pub fn copy_cached_media(from_id: &str, to_id: &str) {
@@ -514,7 +562,7 @@ pub fn copy_cached_media(from_id: &str, to_id: &str) {
     sources::copy(from_id, to_id);
 }
 
-pub fn fetch_cached_image(cache_path: &std::path::Path, url: &str, key: String) -> Option<String> {
+pub fn fetch_cached_image(cache_path: &Path, url: &str, key: String) -> Option<String> {
     static INFLIGHT: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 
     if cache_path.exists() {

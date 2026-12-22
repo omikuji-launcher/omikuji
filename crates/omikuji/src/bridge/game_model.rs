@@ -115,8 +115,16 @@ pub mod qobject {
         );
 
         #[qsignal]
+        #[cxx_name = "mediaPickFailed"]
+        fn media_pick_failed(self: Pin<&mut GameModel>, game_id: &QString, error: &QString);
+
+        #[qsignal]
         #[cxx_name = "packSizesReady"]
         fn pack_sizes_ready(self: Pin<&mut GameModel>, game_id: &QString, payload: &QString);
+
+        #[qsignal]
+        #[cxx_name = "showcaseChanged"]
+        fn showcase_changed(self: Pin<&mut GameModel>, game_id: &QString);
 
         #[qsignal]
         #[cxx_name = "prepareOutput"]
@@ -315,6 +323,9 @@ pub mod qobject {
         fn is_running(self: &GameModel, index: i32) -> bool;
 
         #[qinvokable]
+        fn is_any_running(self: &GameModel) -> bool;
+
+        #[qinvokable]
         fn is_launching(self: &GameModel, index: i32) -> bool;
 
         #[qinvokable]
@@ -363,6 +374,10 @@ pub mod qobject {
             kind: &QString,
             url: &QString,
         );
+
+        #[qinvokable]
+        #[cxx_name = "removeMedia"]
+        fn remove_media(self: Pin<&mut GameModel>, game_id: &QString, kind: &QString);
 
         #[qinvokable]
         #[cxx_name = "applyDefaultsToExistingGames"]
@@ -705,6 +720,15 @@ pub mod qobject {
         fn fetch_gacha_pack_sizes(self: Pin<&mut GameModel>, game_id: &QString);
 
         #[qinvokable]
+        fn gacha_showcase(self: &GameModel, game_id: &QString, language: &QString) -> QString;
+
+        #[qinvokable]
+        fn refresh_gacha_showcase(self: Pin<&mut GameModel>, game_id: &QString, language: &QString);
+
+        #[qinvokable]
+        fn fetch_gacha_video(self: Pin<&mut GameModel>, game_id: &QString, language: &QString);
+
+        #[qinvokable]
         fn gacha_launch_controls(self: &GameModel) -> QString;
 
         #[qinvokable]
@@ -893,6 +917,7 @@ const ROLE_FAVOURITE: i32 = 0x010A;
 const ROLE_CATEGORIES: i32 = 0x010B;
 const ROLE_RUNNER_TYPE: i32 = 0x010C;
 const ROLE_HIDDEN: i32 = 0x010D;
+const ROLE_SHOWCASE_BACKGROUND: i32 = 0x010E;
 
 #[derive(Clone, Copy, PartialEq, Default)]
 enum SortMode {
@@ -1117,6 +1142,7 @@ game_fields! {
     "meta.banner" => str, metadata.banner,
     "meta.coverart" => str, metadata.coverart,
     "meta.icon" => str, metadata.icon,
+    "meta.showcase_background" => str, metadata.showcase_background,
     "meta.favourite" => bool, metadata.favourite,
     "meta.hidden" => bool, metadata.hidden,
     "meta.categories" => json, metadata.categories,
@@ -1329,6 +1355,14 @@ impl qobject::GameModel {
                     media::resolve_image(&game.metadata.id, &game.metadata.icon, &MediaType::Icon);
                 QVariant::from(&QString::from(&*path))
             }
+            ROLE_SHOWCASE_BACKGROUND => {
+                let path = media::resolve_image(
+                    &game.metadata.id,
+                    &game.metadata.showcase_background,
+                    &MediaType::ShowcaseBackground,
+                );
+                QVariant::from(&QString::from(&*path))
+            }
             ROLE_FAVOURITE => QVariant::from(&game.metadata.favourite),
             ROLE_HIDDEN => QVariant::from(&game.metadata.hidden),
             ROLE_RUNNER_TYPE => QVariant::from(&QString::from(game.runner.runner_type.as_str())),
@@ -1356,6 +1390,10 @@ impl qobject::GameModel {
         hash.insert_clone(&ROLE_HIDDEN, &QByteArray::from("hidden"));
         hash.insert_clone(&ROLE_CATEGORIES, &QByteArray::from("categories"));
         hash.insert_clone(&ROLE_RUNNER_TYPE, &QByteArray::from("runnerType"));
+        hash.insert_clone(
+            &ROLE_SHOWCASE_BACKGROUND,
+            &QByteArray::from("showcaseBackground"),
+        );
         hash
     }
 
@@ -2088,6 +2126,10 @@ impl qobject::GameModel {
         process::is_game_running(&game.metadata.id)
     }
 
+    fn is_any_running(&self) -> bool {
+        process::is_any_game_running()
+    }
+
     fn is_launching(&self, index: i32) -> bool {
         let idx = index as usize;
         let Some(game) = self.library.game.get(idx) else {
@@ -2232,13 +2274,30 @@ impl qobject::GameModel {
         let url = url.to_string();
 
         let qt_thread = self.as_mut().qt_thread();
-        let mut on_asset = media_changed_notifier(qt_thread, id.clone());
+        let mut on_asset = media_changed_notifier(qt_thread.clone(), id.clone());
         std::thread::spawn(move || {
             match media::download_into(media::MediaSlot::Pending, &id, &media_type, &url) {
                 Ok(_) => on_asset(&media_type),
-                Err(e) => tracing::error!("pick_media_candidate: {} failed: {}", url, e),
+                Err(e) => {
+                    tracing::error!("pick_media_candidate: {e:#}");
+                    let _ = qt_thread.queue(move |obj: Pin<&mut qobject::GameModel>| {
+                        obj.media_pick_failed(&QString::from(&id), &QString::from(&e.to_string()));
+                    });
+                }
             }
         });
+    }
+
+    fn remove_media(self: Pin<&mut Self>, game_id: &QString, kind: &QString) {
+        let kind = kind.to_string();
+        let Some(media_type) = MediaType::from_suffix(&kind) else {
+            tracing::warn!("remove_media: unknown kind '{}'", kind);
+            return;
+        };
+        let id = game_id.to_string();
+        if ok_bool("remove_media", media::queue_removal(&id, &media_type)) {
+            self.notify_media_row(&id);
+        }
     }
 
     fn resolve_media(

@@ -19,6 +19,7 @@ QtObject {
     readonly property bool multiSelection: root.selectionCount > 1
     property bool isRunning: false
     property bool isLaunching: false
+    property bool anyRunning: false
     property var downloadActivity: null
 
     readonly property bool hasSelection: root.selectionValid()
@@ -71,6 +72,10 @@ QtObject {
         root.selectedIds = ids
     }
 
+    function clearBatch() {
+        if (root.multiSelection) root.select(root.selectedIndex)
+    }
+
     function selectedIdsInOrder() {
         return Object.keys(root.selectedIds)
             .map(id => ({ id: id, at: root.gameModel.index_of_id(id) }))
@@ -100,6 +105,7 @@ QtObject {
         let valid = root.selectionValid()
         root.isRunning = valid && root.gameModel.is_running(root.selectedIndex)
         root.isLaunching = valid && root.gameModel.is_launching(root.selectedIndex)
+        root.anyRunning = root.gameModel !== null && root.gameModel.is_any_running()
     }
 
     function resyncSelection() {

@@ -38,7 +38,7 @@ Item {
 
     onSearchTextChanged: _restart()
     Component.onCompleted: {
-        _loadCategories()
+        _loadCategories(CF.startKey(appSettingsRef))
         Qt.callLater(_settleCamera)
     }
 
@@ -47,7 +47,7 @@ Item {
         actions.select(id === "" ? -1 : gameModelRef.index_of_id(id))
     }
 
-    function _loadCategories() {
+    function _loadCategories(key) {
         let arr = []
         if (appSettingsRef) {
             try { arr = JSON.parse(appSettingsRef.categoriesJson()) } catch (e) { arr = [] }
@@ -57,20 +57,13 @@ Item {
             enabled = [{ kind: "all", value: "", name: qsTr("Library") }]
         }
         _categories = enabled
-        if (_categoryIndex >= _categories.length) _categoryIndex = 0
+        _categoryIndex = CF.indexOfKey(_categories, key)
         _refilter()
     }
 
     function _matches(g) {
-        if (!g) return false
-        if (!CF.nameMatches(g.name, searchText)) return false
-
-        let cat = _currentCategory
-        let kind = cat.kind || "all"
-        if (CF.hiddenSplit(kind, g.hidden === true, appSettingsRef.showHidden)) return false
-        let verdict = CF.cardVerdict(kind, g.hidden === true, g.favourite === true)
-        if (verdict !== null) return verdict
-        return CF.gameVerdict(kind, cat.value || "", g, _recentIds)
+        return CF.nameMatches(g.name, searchText)
+            && CF.accepts(_currentCategory, g, appSettingsRef.showHidden, _recentIds)
     }
 
     function matchedIds() {
@@ -109,13 +102,14 @@ Item {
     function _selectCategory(i) {
         if (i < 0 || i >= _categories.length || i === _categoryIndex) return
         _categoryIndex = i
+        appSettingsRef.applyLastCategory(CF.categoryKey(_currentCategory))
         _restart()
     }
     function stepCategory(delta) {
         _selectCategory((_categoryIndex + delta + _categories.length) % _categories.length)
     }
 
-    readonly property bool reorderActive: appSettingsRef.cardSort === "custom" && searchText === "" && _currentCategory.kind === "all"
+    readonly property bool reorderActive: appSettingsRef.cardSort === "custom" && searchText === ""
     readonly property bool reordering: keyReorder.lifted
     property string _liftedId: ""
 
@@ -157,7 +151,7 @@ Item {
     Connections {
         target: row.appSettingsRef
         ignoreUnknownSignals: true
-        function onChanged() { row._loadCategories() }
+        function onCategoriesChanged() { row._loadCategories(CF.categoryKey(row._currentCategory)) }
         function onShowHiddenChanged() { row._refilter() }
     }
 

@@ -12,6 +12,7 @@ Item {
     required property var app
 
     readonly property Item pageArea: contentArea
+    readonly property var menuObstacles: []
 
     readonly property var appSettings: app.appSettingsRef
     readonly property var gameModel: app.gameModelRef
@@ -31,7 +32,7 @@ Item {
     }
 
     function releaseForLaunch() {
-        for (let i = 0; i < storePanels.count; i++) storePanels.itemAt(i).keepAlive = false
+        pages.releaseForLaunch()
     }
 
     function _focusContent() {
@@ -201,7 +202,7 @@ Item {
         showCardPlayButton: inLibrary
 
         onAddClicked: root.app.openAddMenu()
-        onConsoleModeClicked: root.appSettings.applyConsoleActive(true)
+        onConsoleModeClicked: root.appSettings.applyShell("console")
         onDrawClicked: root.app.openOmikujiDraw()
         onZoomMoved: (v) => root.appSettings.applyCardZoom(v)
         onSpacingMoved: (v) => root.appSettings.applyCardSpacing(v)
@@ -254,36 +255,11 @@ Item {
             }
         }
 
-        Repeater {
-            id: storePanels
-            model: root.app.stores.length
-
-            StorePanel {
-                id: storePanel
-                required property int index
-                viewName: root.app.stores[index].name.toLowerCase()
-                currentView: root.app.currentView
-                unloadIdle: root.appSettings.unloadStorePages
-                onIdleUnloaded: root.gameModel.trim_heap()
-                sourceComponent: StoreView {
-                    app: root.app
-                    store: storePanel.viewName
-                    searchText: topBar.searchText
-                }
-            }
-        }
-
-        FadePanel {
-            id: downloadsPanel
-            shown: root.app.currentView === "downloads"
-
-            DownloadsPage {
-                anchors.fill: parent
-                downloadModel: root.app.downloadModelRef
-                pageVisible: root.app.currentView === "downloads"
-                onCancelRequested: (id, displayName) => root.app.confirmCancelDownload(id, displayName)
-                onPauseRequested: (id, displayName) => root.app.pauseDownload(id, displayName)
-            }
+        AppPages {
+            id: pages
+            anchors.fill: parent
+            app: root.app
+            searchText: topBar.searchText
         }
     }
 

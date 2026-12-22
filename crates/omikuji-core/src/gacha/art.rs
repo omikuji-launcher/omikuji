@@ -13,11 +13,12 @@ use crate::settings;
 use crate::store::cache;
 
 pub const POSTER: &str = "grid";
-const POSTER_FETCHES: usize = 4;
-const POSTER_ATTEMPTS: u32 = 3;
+pub const BANNER: &str = "hero";
+const ART_FETCHES: usize = 4;
+const ART_ATTEMPTS: u32 = 3;
 
 const KINDS: &[(&str, MediaType)] = &[
-    ("hero", MediaType::Banner),
+    (BANNER, MediaType::Banner),
     (POSTER, MediaType::Coverart),
     ("icon", MediaType::Icon),
 ];
@@ -33,37 +34,39 @@ pub fn resolve_art(manifest: &GachaManifest, kind: &str) -> String {
     asset_url(&manifest.game_slug, kind)
 }
 
-fn poster_path(manifest: &GachaManifest) -> PathBuf {
-    cache::cache_dir("gacha").join(format!("{}_{POSTER}.img", manifest.game_slug))
+fn cached_path(manifest: &GachaManifest, kind: &str) -> PathBuf {
+    cache::cache_dir("gacha").join(format!("{}_{kind}.img", manifest.game_slug))
 }
 
-pub fn cached_poster(manifest: &GachaManifest) -> Option<String> {
-    let path = poster_path(manifest);
+pub fn cached_art(manifest: &GachaManifest, kind: &str) -> Option<String> {
+    let path = cached_path(manifest, kind);
     let modified = path.metadata().ok()?.modified().ok()?;
     let version = modified.duration_since(UNIX_EPOCH).ok()?.as_millis();
     Some(format!("file://{}?{version}", path.display()))
 }
 
-pub async fn refresh_posters(on_updated: impl Fn(&GachaManifest)) {
+pub async fn refresh_card_art(on_updated: impl Fn(&GachaManifest)) {
     stream::iter(manifest::load_all())
-        .for_each_concurrent(POSTER_FETCHES, |manifest| {
+        .for_each_concurrent(ART_FETCHES, |manifest| {
             let on_updated = &on_updated;
             async move {
-                match http::with_retries(POSTER_ATTEMPTS, |_| refresh_poster(&manifest)).await {
-                    Ok(true) => on_updated(&manifest),
-                    Ok(false) => {}
-                    Err(e) => tracing::warn!("{} poster: {e:#}", manifest.game_slug),
+                for kind in [POSTER, BANNER] {
+                    match http::with_retries(ART_ATTEMPTS, |_| refresh_art(&manifest, kind)).await {
+                        Ok(true) => on_updated(&manifest),
+                        Ok(false) => {}
+                        Err(e) => tracing::warn!("{} {kind}: {e:#}", manifest.game_slug),
+                    }
                 }
             }
         })
         .await;
 }
 
-async fn refresh_poster(manifest: &GachaManifest) -> Result<bool> {
-    let path = poster_path(manifest);
+async fn refresh_art(manifest: &GachaManifest, kind: &str) -> Result<bool> {
+    let path = cached_path(manifest, kind);
     let revision_file = path.with_extension("etag");
     let stored = stored_revision(&path, &revision_file);
-    let url = resolve_art(manifest, POSTER);
+    let url = resolve_art(manifest, kind);
     let Some(revision) = download_if_changed(&url, &path, stored.as_deref()).await? else {
         return Ok(false);
     };

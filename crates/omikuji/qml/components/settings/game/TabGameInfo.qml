@@ -126,7 +126,8 @@ Item {
                 model: [
                     { kind: "banner",   label: qsTr("Banner Override") },
                     { kind: "coverart", label: qsTr("Cover Art Override") },
-                    { kind: "icon",     label: qsTr("Icon Override") }
+                    { kind: "icon",     label: qsTr("Icon Override") },
+                    { kind: "showcase_background", label: qsTr("Showcase Background") }
                 ]
 
                 ImageOverrideField {
