@@ -160,6 +160,18 @@ Item {
             }
 
             SettingsRow {
+                visible: root.showcaseShell
+                label: qsTr("Window buttons")
+                description: qsTr("Minimize and close")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.showcaseWindowButtons : true
+                    onToggled: (val) => appSettings.applyShowcaseWindowButtons(val)
+                }
+            }
+
+            SettingsRow {
                 visible: root.consoleShell
                 label: qsTr("Console zoom")
                 description: "Ctrl +, Ctrl -"

@@ -273,6 +273,7 @@ fn main() {
         .prop_at("floating_bar_height", kushi::Kind::I32, "display.floating_bar_height")
         .prop_at("floating_bar_opaque", kushi::Kind::Bool, "display.floating_bar_opaque")
         .prop_at("showcase_frosted_panels", kushi::Kind::Bool, "showcase.frosted_panels")
+        .prop_at("showcase_window_buttons", kushi::Kind::Bool, "showcase.window_buttons")
         .prop_at("console_background", kushi::Kind::QString, "console_mode.background")
         .prop_at("console_shader_backgrounds", kushi::Kind::Bool, "console_mode.shader_backgrounds")
         .prop_custom_apply("console_zoom", kushi::Kind::F64, "console_mode.zoom")

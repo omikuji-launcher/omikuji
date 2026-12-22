@@ -11,7 +11,7 @@ Item {
     required property var app
 
     readonly property Item pageArea: pages
-    readonly property var menuObstacles: [strip, playButton, appButtons]
+    readonly property var menuObstacles: [strip, playButton, appButtons, minimizeButton, closeButton]
     readonly property var actions: app.gameActionsRef
     readonly property bool inLibrary: app.currentView === "library"
     readonly property int edge: 20
@@ -60,7 +60,7 @@ Item {
         host: null
         scope: root
         active: true
-        sections: root.inLibrary ? [strip, playButton, news, appButtons] : [pageHeader, pages]
+        sections: root.inLibrary ? [strip, playButton, news, appButtons, minimizeButton, closeButton] : [pageHeader, pages]
     }
 
     Keys.onPressed: (event) => {
@@ -132,6 +132,27 @@ Item {
         }
     }
 
+    component WindowButton: ShowcasePanel {
+        id: windowButton
+
+        property alias icon: glyph.icon
+        property alias label: glyph.label
+        signal clicked()
+
+        padding: 0
+        radius: Theme.radius.md
+        width: glyph.width
+        height: glyph.height
+
+        AppButton {
+            id: glyph
+            size: 40
+            rounded: false
+            squircle: true
+            onClicked: windowButton.clicked()
+        }
+    }
+
     Item {
         anchors.fill: parent
         enabled: root.inLibrary
@@ -193,13 +214,41 @@ Item {
             }
         }
 
-        ShowcaseGameStrip {
-            id: strip
+        WindowButton {
+            id: minimizeButton
+            backdrop: blurLoader.item
+            anchors.right: closeButton.left
+            anchors.rightMargin: Theme.space.sm
+            y: root.edge
+            visible: closeButton.visible
+            icon: "remove"
+            label: qsTr("Minimize")
+            onClicked: root.app.showMinimized()
+        }
+
+        WindowButton {
+            id: closeButton
             backdrop: blurLoader.item
             anchors.right: parent.right
             anchors.rightMargin: root.edge
-            y: Math.round((playButton.y - height) / 2)
-            availableHeight: playButton.y - root.edge * 2
+            y: root.edge
+            visible: root.app.appSettingsRef.showcaseWindowButtons
+            icon: "close"
+            label: qsTr("Close")
+            onClicked: root.app.close()
+        }
+
+        ShowcaseGameStrip {
+            id: strip
+
+            readonly property real topLimit: closeButton.visible
+                ? closeButton.y + closeButton.height + Theme.space.md : root.edge
+
+            backdrop: blurLoader.item
+            anchors.right: parent.right
+            anchors.rightMargin: root.edge
+            y: Math.max(topLimit, Math.round((playButton.y - height) / 2))
+            availableHeight: playButton.y - root.edge - topLimit
             gameModel: root.app.gameModelRef
             actions: root.actions
             appSettings: root.app.appSettingsRef

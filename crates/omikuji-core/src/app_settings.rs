@@ -396,12 +396,14 @@ impl Default for ThemeSettings {
 #[serde(default)]
 pub struct ShowcaseSettings {
     pub frosted_panels: bool,
+    pub window_buttons: bool,
 }
 
 impl Default for ShowcaseSettings {
     fn default() -> Self {
         Self {
             frosted_panels: true,
+            window_buttons: true,
         }
     }
 }
