@@ -346,7 +346,7 @@ Item {
             }
 
             SpinRow {
-                label: qsTr("HoYo patch threads")
+                label: qsTr("Patch threads")
                 description: qsTr("Patches applied at once after an update")
                 width: parent.width
                 from: 1

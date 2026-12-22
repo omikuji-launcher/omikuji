@@ -5684,8 +5684,8 @@ Search for community scripts, or use a local file.</source>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
-        <source>HoYo patch threads</source>
-        <translation>HoYo 补丁线程</translation>
+        <source>Patch threads</source>
+        <translation>补丁线程</translation>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="350"/>

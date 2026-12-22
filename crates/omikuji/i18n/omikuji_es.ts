@@ -5592,7 +5592,7 @@ Busca scripts de la comunidad, o usa un script local.</translation>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
-        <source>HoYo patch threads</source>
+        <source>Patch threads</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

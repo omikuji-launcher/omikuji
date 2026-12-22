@@ -43,8 +43,6 @@ pub struct GachaManifest {
 
     #[serde(default)]
     pub category: String,
-    #[serde(default)]
-    pub launch_patch: String,
 
     #[serde(default)]
     pub anti_cheat: String,
@@ -408,7 +406,6 @@ mod tests {
                 strategy_config: Table::new(),
             }],
             category: "Test".into(),
-            launch_patch: String::new(),
             anti_cheat: String::new(),
             runner: String::new(),
             telemetry_block: vec![],

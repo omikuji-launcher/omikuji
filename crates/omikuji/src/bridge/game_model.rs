@@ -1154,7 +1154,6 @@ game_fields! {
     "source.comet" => bool, source.comet,
     "source.cloud_saves" => bool readonly, source.cloud_saves,
     "source.save_path" => str, source.save_path,
-    "source.patch" => str readonly, source.patch,
 
     "runner.type" => choice, runner.runner_type,
 

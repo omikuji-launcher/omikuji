@@ -5812,8 +5812,8 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
-        <source>HoYo patch threads</source>
-        <translation>Wątki łatek HoYo</translation>
+        <source>Patch threads</source>
+        <translation>Wątki łatek</translation>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="350"/>

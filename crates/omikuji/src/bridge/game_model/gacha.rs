@@ -366,7 +366,6 @@ impl super::qobject::GameModel {
             source: SourceConfig {
                 kind: SourceKind::Gacha,
                 app_id: app_id.clone(),
-                patch: manifest.launch_patch.clone(),
                 ..SourceConfig::default()
             },
             runner: RunnerConfig {

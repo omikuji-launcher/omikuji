@@ -118,9 +118,6 @@ pub struct SourceConfig {
     // populated on first cloud_saves toggle via `legendary sync-saves --accept-path`
     #[serde(default)]
     pub save_path: String,
-    // patch wrapper at launch, set at import time.
-    #[serde(default)]
-    pub patch: String,
     // store dlc ids the user installed; updates must re-send these or gogdl drops the files apparently? i genuinely dont fully know
     #[serde(default)]
     pub dlcs: Vec<String>,
@@ -138,7 +135,6 @@ impl Default for SourceConfig {
             eos_overlay: false,
             cloud_saves: false,
             save_path: String::new(),
-            patch: String::new(),
             dlcs: Vec::new(),
             predownload_dismissed: String::new(),
             comet: true,

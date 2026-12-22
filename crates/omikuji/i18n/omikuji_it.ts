@@ -5540,7 +5540,7 @@ Search for community scripts, or use a local file.</source>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
-        <source>HoYo patch threads</source>
+        <source>Patch threads</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
