@@ -12,6 +12,7 @@ Row {
     property bool drawAvailable: true
     readonly property string searchText: searchField.text
     readonly property Item searchInput: searchField
+    readonly property Item searchButton: searchIcon
 
     spacing: 20
 
@@ -133,6 +134,7 @@ Row {
     }
 
     ConsoleIconButton {
+        id: searchIcon
         anchors.verticalCenter: parent.verticalCenter
         icon: "search"
         active: bar.searchExpanded

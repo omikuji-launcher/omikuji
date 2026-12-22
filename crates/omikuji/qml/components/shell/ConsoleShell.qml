@@ -67,16 +67,32 @@ Item {
 
     function _focusContent() {
         switch (root.page) {
-        case "library": cardRow.focusList(); break
+        case "library":
+            root._pageOpener = null
+            cardRow.focusList()
+            break
         case "store": storePage.focusContent(); break
         default: if (!Nav.focusFirst(downloadsPage)) downloadsPage.forceActiveFocus()
         }
     }
 
+    property Item _pageOpener: null
+
+    function _openPage(open) {
+        root._pageOpener = root.inTopBar ? root.focusOwner : null
+        open()
+    }
+
+    function _closePage() {
+        const opener = root._pageOpener
+        root.app.showLibrary()
+        Qt.callLater(Nav.focusFirst, opener)
+    }
+
     function _openSearch() {
         if (root.page === "downloads") root.app.showLibrary()
         topBar.openSearch()
-        root.app.editText(topBar.searchInput)
+        Qt.callLater(root.app.editText, topBar.searchInput)
     }
 
     function _closeSearch() {
@@ -87,7 +103,7 @@ Item {
     function _back() {
         if (root.inTopBar) root._focusContent()
         else if (topBar.searchExpanded) root._closeSearch()
-        else if (root.page !== "library") root.app.showLibrary()
+        else if (root.page !== "library") root._closePage()
         else root.appSettings.applyConsoleActive(false)
     }
 
@@ -244,12 +260,12 @@ Item {
         downloadsActive: root.downloadModel.activeCount > 0
 
         onSearchClicked: root._openSearch()
-        onDownloadsClicked: root.app.openDownloads()
-        onStoreClicked: root.app.openFirstStore()
+        onDownloadsClicked: root._openPage(root.app.openDownloads)
+        onStoreClicked: root._openPage(root.app.openFirstStore)
         storesAvailable: root.app.shownStores.length > 0
         drawAvailable: root.page === "library"
         onSearchSubmitted: root._focusContent()
-        onSearchClosed: root._focusContent()
+        onSearchClosed: Nav.focusFirst(topBar.searchButton)
         onAppIconClicked: root.app.openGlobalSettings()
         onQuickSettingsClicked: quickSettings.open()
         onAddClicked: root.app.openAddMenu()
