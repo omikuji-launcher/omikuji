@@ -52,7 +52,7 @@ pub struct Pack {
     pub effect: Effect,
 }
 
-/// Launch arguments and environment variables a pack adds to the game.
+/// Launch arguments and environment variables a pack or a launch adds to the game.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Effect {
     #[serde(default)]

@@ -47,6 +47,7 @@ fn ask(body: &str) -> String {
             slug: String::new(),
             edition: String::new(),
             data_folder: String::new(),
+            exe: String::new(),
             config: Value::Null,
         },
         question: Question::PackSizes,

@@ -21,11 +21,12 @@ struct IndexFile {
 const INDEX_SCHEMA_VERSION: u32 = 3;
 
 pub async fn ensure_all_fetched() -> Result<u32> {
-    let base = settings::get().assets.fetch_url.trim().to_string();
-    if base.is_empty() {
-        return Err(anyhow!("assets.fetch_url in settings.toml is empty"));
-    }
-    let root = format!("{}/gacha", base.trim_end_matches('/'));
+    let base = settings::get()
+        .assets
+        .base()
+        .ok_or_else(|| anyhow!("assets.fetch_url in settings.toml is empty"))?
+        .to_string();
+    let root = http::join_url(&base, "gacha");
 
     super::state::flatten_publisher_dirs_once();
     let client = http::client();

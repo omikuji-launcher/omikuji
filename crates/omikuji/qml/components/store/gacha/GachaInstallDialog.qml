@@ -697,7 +697,7 @@ DialogCard {
                     label: modelData.label
                     description: modelData.description !== ""
                         ? modelData.description
-                        : (modelData.companion
+                        : (modelData.companion && modelData.companion.repo
                             ? modelData.companion.repo.replace(/^https?:\/\//, "")
                             : "")
                     checked: root.acceptedOptions[modelData.id] === true

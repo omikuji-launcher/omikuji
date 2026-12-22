@@ -28,7 +28,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use files::Files;
-use packs::{PackFiles, PackSet};
+use packs::{Effect, PackFiles, PackSet};
 use plan::{Job, Plan};
 
 /// The contract version this crate speaks.
@@ -39,7 +39,7 @@ pub const API_VERSION: u32 = 1;
 ///
 /// Each method answers one [`Question`].
 /// The ones with a default body are optional.
-/// The [`folder`] functions only work in [`check_for_update`](Self::check_for_update), [`plan`](Self::plan), [`installed_version`](Self::installed_version), [`pack_files`](Self::pack_files) and [`owns_install`](Self::owns_install).
+/// The [`folder`] functions only work in [`check_for_update`](Self::check_for_update), [`plan`](Self::plan), [`installed_version`](Self::installed_version), [`pack_files`](Self::pack_files), [`owns_install`](Self::owns_install) and [`launch_params`](Self::launch_params).
 /// The other methods get no game folder and fail when they try to read it.
 /// [`packs`](Self::packs), [`installed_version`](Self::installed_version), [`pack_files`](Self::pack_files), [`owns_install`](Self::owns_install) and [`abilities`](Self::abilities) also run without network.
 pub trait GameModule {
@@ -101,6 +101,13 @@ pub trait GameModule {
     fn abilities(_game: &Game) -> Abilities {
         Abilities::default()
     }
+
+    /// Launch arguments and environment variables for this launch only.
+    /// `game_dir` is the game folder as Windows sees it inside the prefix, like `D:\Games\Name`.
+    /// Omikuji puts the arguments before the game's own and never saves any of it, so the user's own settings win.
+    fn launch_params(_game: &Game, _game_dir: &str) -> Result<Effect> {
+        Ok(Effect::default())
+    }
 }
 
 /// Optional jobs a module supports.
@@ -122,6 +129,9 @@ pub struct Game {
     pub edition: String,
     /// The edition's data folder relative to the game folder.
     pub data_folder: String,
+    /// The edition's game executable relative to the game folder.
+    #[serde(default)]
+    pub exe: String,
     /// The manifest's `strategy_config` for this edition.
     pub config: Value,
 }
@@ -168,6 +178,9 @@ pub enum Question {
     PackFiles,
     OwnsInstall,
     Abilities,
+    LaunchParams {
+        game_dir: String,
+    },
 }
 
 /// The answer to [`GameModule::install_size`].

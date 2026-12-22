@@ -2,7 +2,8 @@ use anyhow::Result;
 use std::path::PathBuf;
 
 use crate::fs_util::is_executable;
-use crate::library::{Game, RunnerType};
+use crate::gacha::strategies;
+use crate::library::{Game, RunnerType, SourceKind};
 use crate::template_vars::TemplateVars;
 
 mod assemble;
@@ -56,7 +57,12 @@ impl std::fmt::Display for StoreSignedOut {
 impl std::error::Error for StoreSignedOut {}
 
 pub fn prepare_launch(game: &Game) -> Result<ResolvedLaunch> {
-    let game = &options::applied(game);
+    let mut game = options::applied(game).into_owned();
+    if game.source.kind == SourceKind::Gacha {
+        strategies::refresh_companion(&game);
+        strategies::launch_params(&game).apply_under(&mut game.launch);
+    }
+    let game = &game;
     let config = assemble_launch(game, EnvPurpose::Session)?;
     reject_slop_env(&config)?;
     run_pre_launch_script(game, &config);

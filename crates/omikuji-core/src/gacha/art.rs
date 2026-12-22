@@ -13,16 +13,10 @@ const KINDS: &[(&str, MediaType)] = &[
 ];
 
 fn asset_url(game_slug: &str, kind: &str) -> String {
-    let base = settings::get().assets.fetch_url.trim().to_string();
-    if base.is_empty() {
-        return String::new();
-    }
-    format!(
-        "{}/gacha/{}/{}.png",
-        base.trim_end_matches('/'),
-        game_slug,
-        kind
-    )
+    settings::get()
+        .assets
+        .url(&format!("gacha/{game_slug}/{kind}.png"))
+        .unwrap_or_default()
 }
 
 pub fn resolve_art(manifest: &GachaManifest, kind: &str) -> String {

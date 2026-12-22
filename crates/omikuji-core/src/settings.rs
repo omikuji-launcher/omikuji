@@ -4,6 +4,7 @@
 // different lifecycle, different audience. different mind. alpha or beta. your choice mate.
 
 use crate::config_root::{self, SETTINGS_FILE};
+use crate::http;
 use crate::string_enum::string_enum;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -173,6 +174,14 @@ impl Default for AssetsSettings {
 }
 
 impl AssetsSettings {
+    pub fn base(&self) -> Option<&str> {
+        Some(self.fetch_url.trim()).filter(|base| !base.is_empty())
+    }
+
+    pub fn url(&self, path: &str) -> Option<String> {
+        self.base().map(|base| http::join_url(base, path))
+    }
+
     fn follow_dist(&mut self) -> bool {
         let moved = self.fetch_url == MAIN_ASSETS_URL;
         if moved {

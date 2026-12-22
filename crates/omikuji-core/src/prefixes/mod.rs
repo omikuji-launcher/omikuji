@@ -276,6 +276,31 @@ pub fn wine_path_to_host(prefix: &Path, win_path: &str) -> Option<PathBuf> {
     Some(fs_util::resolve_windows_path(&root, &win_path[2..]))
 }
 
+pub fn host_path_in_prefix(prefix: &Path, path: &Path) -> String {
+    let path = fs_err::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let mapped = fs_err::read_dir(prefix.join("dosdevices"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name().to_string_lossy().to_ascii_uppercase();
+            let letter = name
+                .strip_suffix(':')
+                .filter(|letter| letter.len() == 1)?
+                .to_string();
+            let target = fs_err::canonicalize(entry.path()).ok()?;
+            let rest = path.strip_prefix(&target).ok()?.to_path_buf();
+            Some((target.components().count(), letter, rest))
+        })
+        .max_by_key(|(depth, ..)| *depth);
+    match mapped {
+        Some((_, letter, rest)) => {
+            format!("{letter}:\\{}", rest.to_string_lossy().replace('/', "\\"))
+        }
+        None => host_path_to_wine(&path),
+    }
+}
+
 pub fn host_path_to_wine(path: &Path) -> String {
     format!("Z:{}", path.to_string_lossy().replace('/', "\\"))
 }

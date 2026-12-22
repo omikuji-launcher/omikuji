@@ -425,29 +425,15 @@ fn do_spawn_launch(game: &Game) -> bool {
         );
     }
 
-    if game.launch.pre_launch_script.is_empty() {
-        match launch::build_launch(game) {
-            Ok(config) => {
-                spawn_launch_thread(config);
-                true
-            }
-            Err(e) => {
-                tracing::error!("failed to build launch config: {}", e);
-                notify_launch_failed(game.metadata.id.clone(), &e);
-                false
-            }
+    let game = game.clone();
+    std::thread::spawn(move || match launch::prepare_launch(&game) {
+        Ok(config) => spawn_launch_thread(config),
+        Err(e) => {
+            tracing::error!("failed to build launch config: {}", e);
+            notify_launch_failed(game.metadata.id.clone(), &e);
         }
-    } else {
-        let game = game.clone();
-        std::thread::spawn(move || match launch::prepare_launch(&game) {
-            Ok(config) => spawn_launch_thread(config),
-            Err(e) => {
-                tracing::error!("failed to build launch config: {}", e);
-                notify_launch_failed(game.metadata.id.clone(), &e);
-            }
-        });
-        true
-    }
+    });
+    true
 }
 
 fn spawn_launch_thread(config: launch::ResolvedLaunch) {

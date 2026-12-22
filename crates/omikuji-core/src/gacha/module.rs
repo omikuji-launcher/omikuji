@@ -137,6 +137,11 @@ impl GameModule<'_> {
         }))
     }
 
+    pub async fn launch_params(&self, root: &Path, game_dir: String) -> Result<Effect> {
+        self.ask(Question::LaunchParams { game_dir }, Some(root))
+            .await
+    }
+
     pub async fn plan(&self, job: &Job, root: &Path, round: u32) -> Result<Option<Plan>> {
         let question = Question::Plan {
             job: job.clone(),
@@ -180,6 +185,7 @@ impl GameModule<'_> {
                 slug: manifest.game_slug.clone(),
                 edition: edition.id.clone(),
                 data_folder: edition.data_folder.clone(),
+                exe: edition.exe_name.clone(),
                 config: manifest.strategy_config(edition)?,
             },
             module: wasm::load(name).with_context(|| format!("module {name}"))?,

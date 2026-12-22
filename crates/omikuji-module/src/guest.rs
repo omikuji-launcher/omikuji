@@ -179,6 +179,7 @@ fn respond<M: GameModule>(call: &[u8]) -> Result<Vec<u8>> {
         Question::PackFiles => reply(M::pack_files(&game)?),
         Question::OwnsInstall => reply(M::owns_install(&game)?),
         Question::Abilities => reply(M::abilities(&game)),
+        Question::LaunchParams { game_dir } => reply(M::launch_params(&game, &game_dir)?),
     }
 }
 

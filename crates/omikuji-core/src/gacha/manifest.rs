@@ -9,13 +9,16 @@ use super::art;
 use super::module::Effect;
 use super::strategies;
 use crate::archive_source;
+use crate::fs_util::write_atomic;
 use crate::gachas_dir;
 use crate::library::{CompanionWhen, LaunchConfig};
+use crate::settings;
 use crate::store::StoreGame;
 
 pub const SCHEMA_VERSION: u32 = 2;
 pub const MANIFEST_FILE: &str = "manifest.toml";
 pub const LEGACY_MANIFEST_FILE: &str = "manifest.json";
+const COMPANION_REVISION: &str = "revision";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GachaManifest {
@@ -69,6 +72,13 @@ pub struct GachaManifest {
 }
 
 impl GachaManifest {
+    pub fn companion_at(&self, exe: &Path) -> Option<&ManifestCompanion> {
+        self.options
+            .iter()
+            .filter_map(|option| option.companion.as_ref())
+            .find(|companion| companion.exe_path() == exe)
+    }
+
     pub fn parse(text: &str) -> Result<Self> {
         let mut manifest: Self = toml::from_str(text)?;
         if manifest.schema_version != SCHEMA_VERSION {
@@ -207,6 +217,22 @@ impl LaunchEffect {
             && self.env.iter().all(|(k, v)| launch.env.get(k) == Some(v))
     }
 
+    pub fn apply_under(&self, launch: &mut LaunchConfig) {
+        let args: Vec<String> = self
+            .args
+            .iter()
+            .filter(|arg| !launch.args.contains(arg))
+            .cloned()
+            .collect();
+        launch.args.splice(0..0, args);
+        for (key, value) in &self.env {
+            launch
+                .env
+                .entry(key.clone())
+                .or_insert_with(|| value.clone());
+        }
+    }
+
     pub fn apply(&self, launch: &mut LaunchConfig) {
         for arg in &self.args {
             if !launch.args.contains(arg) {
@@ -227,9 +253,17 @@ impl LaunchEffect {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum CompanionSource {
+    Release { repo: String },
+    Assets { file: String },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ManifestCompanion {
     pub name: String,
-    pub repo: String,
+    #[serde(flatten)]
+    pub source: CompanionSource,
     pub exe: String,
     #[serde(default)]
     pub args: Vec<String>,
@@ -255,11 +289,39 @@ impl ManifestCompanion {
         launch.companion_delay = self.delay;
     }
 
-    pub async fn install(&self) -> Result<PathBuf> {
-        let link = archive_source::RepoLink::parse(&self.repo)
-            .ok_or_else(|| anyhow!("unusable repo link: {}", self.repo))?;
-        archive_source::install_asset(&link.releases_api_url(), &self.exe, &self.install_dir())
-            .await
+    pub async fn ensure(&self) -> Result<PathBuf> {
+        let exe = self.exe_path();
+        let revision_file = self.install_dir().join(COMPANION_REVISION);
+        let installed = exe
+            .exists()
+            .then(|| fs_err::read_to_string(&revision_file).ok())
+            .flatten()
+            .filter(|revision| !revision.is_empty());
+        let fresh = match &self.source {
+            CompanionSource::Release { repo } => {
+                let link = archive_source::RepoLink::parse(repo)
+                    .ok_or_else(|| anyhow!("unusable repo link: {repo}"))?;
+                let (tag, url) =
+                    archive_source::latest_asset(&link.releases_api_url(), &self.exe).await?;
+                if installed.as_deref() == Some(tag.as_str()) {
+                    None
+                } else {
+                    archive_source::download_if_changed(&url, &exe, None).await?;
+                    Some(tag)
+                }
+            }
+            CompanionSource::Assets { file } => {
+                let url = settings::get()
+                    .assets
+                    .url(file)
+                    .ok_or_else(|| anyhow!("assets.fetch_url in settings.toml is empty"))?;
+                archive_source::download_if_changed(&url, &exe, installed.as_deref()).await?
+            }
+        };
+        if let Some(revision) = fresh {
+            write_atomic(&revision_file, revision)?;
+        }
+        Ok(exe)
     }
 }
 

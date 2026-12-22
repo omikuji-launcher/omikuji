@@ -341,7 +341,7 @@ impl super::qobject::GameModel {
 
         if let Some(spec) = companion {
             tokio::spawn(async move {
-                match spec.install().await {
+                match spec.ensure().await {
                     Ok(path) => tracing::info!("fetched {} to {}", spec.name, path.display()),
                     Err(e) => tracing::error!("couldn't fetch {}: {:#}", spec.name, e),
                 }

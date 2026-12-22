@@ -4,7 +4,8 @@
 
 use anyhow::{Result, anyhow};
 use fs_err as fs;
-use reqwest::Url;
+use reqwest::header::{ETAG, IF_NONE_MATCH};
+use reqwest::{StatusCode, Url};
 use serde::{Deserialize, Serialize};
 use std::io::{self, Cursor, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
@@ -12,7 +13,7 @@ use std::path::{Path, PathBuf};
 use crate::archive::{self, ArchiveKind};
 use crate::components_config::{ArchiveSource, SourceCategory};
 use crate::event_queue::EventQueue;
-use crate::fs_util::write_atomic;
+use crate::fs_util::{create_parent, write_atomic};
 use crate::http::{self, GITHUB_API_HOST, ResponseExt};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -259,31 +260,51 @@ pub async fn find_release(
     Ok(None)
 }
 
-pub async fn install_asset(api_url: &str, asset_name: &str, dest_dir: &Path) -> Result<PathBuf> {
+pub async fn latest_asset(api_url: &str, asset_name: &str) -> Result<(String, String)> {
     let releases = fetch_releases(api_url).await?;
-    let asset = releases
+    releases
         .iter()
-        .filter_map(|r| r.get("assets").and_then(|v| v.as_array()))
-        .flatten()
-        .find(|a| a.get("name").and_then(|v| v.as_str()) == Some(asset_name))
-        .ok_or_else(|| anyhow!("no asset named {} at {}", asset_name, api_url))?;
-    let url = asset
-        .get("browser_download_url")
-        .and_then(|v| v.as_str())
-        .ok_or_else(|| anyhow!("asset {} has no download url", asset_name))?;
+        .find_map(|release| {
+            let url = release
+                .get("assets")?
+                .as_array()?
+                .iter()
+                .find(|a| a.get("name").and_then(|v| v.as_str()) == Some(asset_name))?
+                .get("browser_download_url")?
+                .as_str()?;
+            let tag = release
+                .get("tag_name")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default();
+            Some((tag.to_string(), url.to_string()))
+        })
+        .ok_or_else(|| anyhow!("no asset named {} at {}", asset_name, api_url))
+}
 
-    let bytes = http::client()
-        .get(url)
-        .send()
-        .await?
-        .check()?
-        .bytes()
-        .await?;
-
-    fs::create_dir_all(dest_dir)?;
-    let dest = dest_dir.join(asset_name);
-    write_atomic(&dest, &bytes)?;
-    Ok(dest)
+pub async fn download_if_changed(
+    url: &str,
+    dest: &Path,
+    etag: Option<&str>,
+) -> Result<Option<String>> {
+    let mut request = http::client().get(url);
+    if let Some(etag) = etag {
+        request = request.header(IF_NONE_MATCH, etag);
+    }
+    let response = request.send().await?;
+    if response.status() == StatusCode::NOT_MODIFIED {
+        return Ok(None);
+    }
+    let response = response.check()?;
+    let etag = response
+        .headers()
+        .get(ETAG)
+        .and_then(|value| value.to_str().ok())
+        .unwrap_or_default()
+        .to_string();
+    let bytes = response.bytes().await?;
+    create_parent(dest)?;
+    write_atomic(dest, &bytes)?;
+    Ok(Some(etag))
 }
 
 pub async fn install_version(
