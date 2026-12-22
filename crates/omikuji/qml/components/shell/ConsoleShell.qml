@@ -42,7 +42,8 @@ Item {
         return { button: "south", label: qsTr("Launch"), tone: actions.hasSelection ? "" : "muted" }
     }
 
-    readonly property var backHint: ({ button: "east", label: qsTr("Back") })
+    readonly property bool canGoBack: !app.consoleLocked || inTopBar || topBar.searchExpanded || page !== "library"
+    readonly property var backHint: canGoBack ? [{ button: "east", label: qsTr("Back") }] : []
     readonly property bool overlayShown: app.consoleOverlayShown || quickSettings.shown || storePage.sheetShown
     readonly property real hintInset: hintBar.height + hintBar.anchors.bottomMargin * 2
 
@@ -51,11 +52,11 @@ Item {
             return [{ button: "south", label: qsTr("Drop") }, { button: "east", label: qsTr("Cancel") }, { button: "dpad", label: qsTr("Move") }]
         }
         if (focusOwner === cardRow.list) {
-            return [launchHint, backHint, { button: "west", label: qsTr("Options"), tone: actions.hasSelection ? "" : "muted" },
+            return [launchHint, ...backHint, { button: "west", label: qsTr("Options"), tone: actions.hasSelection ? "" : "muted" },
                 { button: "north", label: qsTr("Menu") }, { button: "dpad", label: qsTr("Navigate") }]
         }
         const own = focusOwner && focusOwner.hints ? focusOwner.hints : []
-        return own.concat([backHint])
+        return own.concat(backHint)
     }
 
     function drawPool(tied) {
@@ -105,7 +106,7 @@ Item {
         if (root.inTopBar) root._focusContent()
         else if (topBar.searchExpanded) root._closeSearch()
         else if (root.page !== "library") root._closePage()
-        else root.appSettings.applyShell(root.app.windowedShell)
+        else if (!root.app.consoleLocked) root.appSettings.applyShell(root.app.windowedShell)
     }
 
     function _secondary() {
@@ -279,6 +280,8 @@ Item {
         z: 10
         appSettings: root.appSettings
         controllerKind: root.app.gamepadRef.controllerKind
+        canQuit: root.app.consoleLocked
+        onQuitRequested: root.app.quit()
     }
 
     ConsoleHintBar {

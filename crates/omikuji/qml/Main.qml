@@ -52,7 +52,7 @@ ApplicationWindow {
         onShow_window_requested: root.showFromTray()
         onToggle_window_requested: root.toggleFromTray()
         onLaunch_game_requested: (gameId) => root.launchFromTray(gameId)
-        onQuit_requested: trayBridge.quitApp()
+        onQuit_requested: root.quit()
 
         Component.onCompleted: {
             initThread()
@@ -94,6 +94,10 @@ ApplicationWindow {
 
     property bool hiddenForLaunch: false
     onVisibleChanged: if (visible) hiddenForLaunch = false
+
+    function quit() {
+        trayBridge.quitApp()
+    }
 
     function showFromTray() {
         if (root.consoleActive) root.showFullScreen()
@@ -582,7 +586,9 @@ ApplicationWindow {
 
     FocusHalo {}
 
-    readonly property bool consoleActive: appSettings.shell === "console"
+    readonly property bool consoleLocked: appSettings.consoleLocked()
+    readonly property string shellName: consoleLocked ? "console" : appSettings.shell
+    readonly property bool consoleActive: shellName === "console"
     property string windowedShell: "desktop"
 
     function _rememberWindowedShell() {
@@ -712,7 +718,7 @@ property real cardZoom: appSettings.cardZoom
         id: shellLoader
         anchors.fill: parent
         focus: true
-        sourceComponent: ({ console: consoleShell, showcase: showcaseShell })[appSettings.shell] || desktopShell
+        sourceComponent: ({ console: consoleShell, showcase: showcaseShell })[root.shellName] || desktopShell
     }
 
     Component {
@@ -889,7 +895,7 @@ property real cardZoom: appSettings.cardZoom
         gameModel: root.gameModelRef
         actions: root.gameActionsRef
         wineTools: root.wineTools
-        wineToolsInMenu: appSettings.shell === "showcase"
+        wineToolsInMenu: root.shellName === "showcase"
         avoid: root.shell ? root.shell.menuObstacles : []
         controllerKind: gamepad.controllerKind
         onLogsRequested: (gid, gname) => root.openGameLogs(gid, gname)

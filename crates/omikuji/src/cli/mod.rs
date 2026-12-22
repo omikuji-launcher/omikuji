@@ -1,5 +1,4 @@
 use clap::{Parser, Subcommand};
-use omikuji_core::app_settings::AppSettings;
 use omikuji_core::i18n::{Phrase, Text};
 use omikuji_core::library::{Game, Library, id_from_slug_id};
 use omikuji_core::process::{ErrorAction, ErrorNotification};
@@ -42,13 +41,13 @@ pub enum Cmd {
     },
     #[command(about = "List the games in the library")]
     List,
-    #[command(about = "Open omikuji in console (big picture) mode")]
+    #[command(about = "Open omikuji locked in console (big picture) mode")]
     Console,
 }
 
 pub enum CliAction {
     Exit(i32),
-    Gui { silent: bool },
+    Gui { silent: bool, console: bool },
     RunExe(String),
 }
 
@@ -60,18 +59,24 @@ pub fn dispatch() -> CliAction {
             let handle = std::thread::spawn(move || run_game(&target, notify_gui));
             match handle.join().unwrap_or(1) {
                 0 => CliAction::Exit(0),
-                _ if notify_gui => CliAction::Gui { silent: false },
+                _ if notify_gui => CliAction::Gui {
+                    silent: false,
+                    console: false,
+                },
                 code => CliAction::Exit(code),
             }
         }
         Some(Cmd::List) => CliAction::Exit(list_games()),
-        Some(Cmd::Console) => {
-            AppSettings::set_shell("console");
-            CliAction::Gui { silent: false }
-        }
+        Some(Cmd::Console) => CliAction::Gui {
+            silent: false,
+            console: true,
+        },
         None => match cli.file {
             Some(file) => CliAction::RunExe(file),
-            None => CliAction::Gui { silent: cli.silent },
+            None => CliAction::Gui {
+                silent: cli.silent,
+                console: false,
+            },
         },
     }
 }

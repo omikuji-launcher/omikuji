@@ -8,7 +8,8 @@ Item {
     property var appSettings: null
 
     readonly property int rowLabelWidth: 200
-    readonly property string shell: appSettings ? appSettings.shell : "desktop"
+    readonly property bool consoleLocked: appSettings ? appSettings.consoleLocked() : false
+    readonly property string shell: consoleLocked ? "console" : appSettings ? appSettings.shell : "desktop"
     readonly property bool desktopShell: shell === "desktop"
     readonly property bool showcaseShell: shell === "showcase"
     readonly property bool consoleShell: shell === "console"
@@ -130,6 +131,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                visible: !root.consoleLocked
                 label: qsTr("Interface")
                 labelWidth: root.rowLabelWidth
                 width: parent.width

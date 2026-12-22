@@ -11,6 +11,7 @@ use omikuji_core::app_settings::{
 use omikuji_core::fs_watcher::FileWatcher;
 use omikuji_core::settings::ApiKey;
 use std::collections::BTreeMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 unsafe extern "C" {
@@ -24,6 +25,12 @@ include!(concat!(env!("OUT_DIR"), "/icon_names.rs"));
 
 const ZOOM_MIN: f64 = 0.7;
 const ZOOM_MAX: f64 = 2.0;
+
+static CONSOLE_LOCKED: AtomicBool = AtomicBool::new(false);
+
+pub fn set_console_locked(locked: bool) {
+    CONSOLE_LOCKED.store(locked, Ordering::Relaxed);
+}
 
 impl qobject::AppSettingsBridge {
     fn persist(mut self: Pin<&mut Self>) {
@@ -92,6 +99,10 @@ impl qobject::AppSettingsBridge {
 
     fn reload_extras(mut self: Pin<&mut Self>, _s: &AppSettings) {
         self.as_mut().theme_changed();
+    }
+
+    fn console_locked(&self) -> bool {
+        CONSOLE_LOCKED.load(Ordering::Relaxed)
     }
 
     fn available_icons_json(&self) -> cxx_qt_lib::QString {

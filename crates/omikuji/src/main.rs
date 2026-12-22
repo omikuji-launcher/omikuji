@@ -57,8 +57,9 @@ async fn main() {
 
     let qml_rel = match &action {
         cli::CliAction::Exit(code) => std::process::exit(*code),
-        cli::CliAction::Gui { silent } => {
+        cli::CliAction::Gui { silent, console } => {
             bridge::tray::set_start_hidden(*silent);
+            bridge::app_settings::set_console_locked(*console);
             "qml/Main.qml"
         }
         cli::CliAction::RunExe(exe) => {
@@ -83,8 +84,11 @@ async fn main() {
         None => format!("qrc:/qt/qml/omikuji/{qml_rel}"),
     };
 
-    if let cli::CliAction::Gui { silent } = action {
+    if let cli::CliAction::Gui { silent, console } = action {
         if !single_instance::check(silent).await {
+            if console {
+                AppSettings::set_shell("console");
+            }
             return;
         }
         app_log::start_session();

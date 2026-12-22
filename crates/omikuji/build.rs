@@ -308,6 +308,7 @@ fn main() {
         .raw_field("watchers", "Vec<FileWatcher>", "Vec::new()")
         .raw_field("suppress_reload_until", "Option<Instant>", "None")
         .custom_invokable("initWatcher", "fn init_watcher(self: Pin<&mut AppSettingsBridge>);")
+        .custom_invokable("consoleLocked", "fn console_locked(self: &AppSettingsBridge) -> bool;")
         .custom_invokable("availableIconsJson", "fn available_icons_json(self: &AppSettingsBridge) -> QString;")
         .custom_invokable("colorOverride", "fn color_override(self: &AppSettingsBridge, token: &QString) -> QString;")
         .custom_invokable("setColorOverride", "fn set_color_override(self: Pin<&mut AppSettingsBridge>, token: &QString, hex: &QString);")
