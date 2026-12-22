@@ -26,7 +26,7 @@ function gameVerdict(kind, value, game, recentIds) {
     switch (kind) {
     case "recent": return recentIds[game.gameId] === true
     case "runner": return RG.runnerBucket(game.runnerType) === value
-    case "tag":    return tagsOf(game).indexOf(value) !== -1
+    case "tag":    return hasTag(tagsOf(game), value)
     default:       return true
     }
 }
@@ -51,6 +51,11 @@ function startKey(settings) {
 
 function tagsOf(game) {
     try { return JSON.parse(game.categories || "[]") } catch (e) { return [] }
+}
+
+function hasTag(tags, tag) {
+    const wanted = tag.toLowerCase()
+    return tags.some(t => t.toLowerCase() === wanted)
 }
 
 function computeRecent(model) {

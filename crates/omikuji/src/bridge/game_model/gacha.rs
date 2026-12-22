@@ -351,16 +351,16 @@ impl super::qobject::GameModel {
             return QString::default();
         }
 
-        let category = if manifest.category.is_empty() {
-            "Gacha".to_string()
-        } else {
-            manifest.category.clone()
-        };
+        let categories = [manifest.category.as_str(), "Gacha"]
+            .into_iter()
+            .filter(|category| !category.is_empty())
+            .map(String::from)
+            .collect();
         let game_id = generate_id();
 
         let mut game = Game {
             metadata: Metadata {
-                categories: vec![category],
+                categories,
                 ..Metadata::new(game_id.clone(), display_s.clone(), exe)
             },
             source: SourceConfig {

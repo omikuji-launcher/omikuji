@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import omikuji 1.0
 import QtQuick.Layouts
+import "../lib/CategoryFilter.js" as CF
 
 DialogCard {
     sizeKey: "game_categories"
@@ -27,9 +28,7 @@ DialogCard {
     }
 
     function _tagsOf(id) {
-        const g = root._gameOf(id)
-        try { return JSON.parse((g && g.categories) || "[]") }
-        catch (e) { return [] }
+        return CF.tagsOf(root._gameOf(id))
     }
 
     function show(ids) {
@@ -39,7 +38,7 @@ DialogCard {
         root.gameName = ids.length === 1
             ? (root._gameOf(ids[0]).name || "")
             : qsTr("%n game(s)", "", ids.length)
-        root.sharedTags = tagLists[0].filter(tag => tagLists.every(tags => tags.indexOf(tag) >= 0))
+        root.sharedTags = tagLists[0].filter(tag => tagLists.every(tags => CF.hasTag(tags, tag)))
         root.selectedTags = root.sharedTags.slice()
         _loadCategories()
         open()
@@ -59,21 +58,19 @@ DialogCard {
     }
 
     function _toggleTag(value) {
-        let current = root.selectedTags.slice()
-        let idx = current.indexOf(value)
-        if (idx === -1) current.push(value)
-        else current.splice(idx, 1)
-        root.selectedTags = current
+        root.selectedTags = CF.hasTag(root.selectedTags, value)
+            ? root.selectedTags.filter(tag => !CF.hasTag([value], tag))
+            : root.selectedTags.concat(value)
     }
 
     function _save() {
         if (!gameModel) return
-        const added = root.selectedTags.filter(tag => root.sharedTags.indexOf(tag) < 0)
-        const removed = root.sharedTags.filter(tag => root.selectedTags.indexOf(tag) < 0)
+        const added = root.selectedTags.filter(tag => !CF.hasTag(root.sharedTags, tag))
+        const removed = root.sharedTags.filter(tag => !CF.hasTag(root.selectedTags, tag))
         for (const id of root.gameIds) {
-            const tags = root._tagsOf(id).filter(tag => removed.indexOf(tag) < 0)
+            const tags = root._tagsOf(id).filter(tag => !CF.hasTag(removed, tag))
             for (const tag of added) {
-                if (tags.indexOf(tag) < 0) tags.push(tag)
+                if (!CF.hasTag(tags, tag)) tags.push(tag)
             }
             gameModel.update_game_field(gameModel.index_of_id(id),"meta.categories", JSON.stringify(tags))
             gameModel.save_game(id)
@@ -135,7 +132,7 @@ DialogCard {
                         width: parent.width
                         icon: modelData.icon
                         text: modelData.name
-                        checked: root.selectedTags.indexOf(modelData.value) !== -1
+                        checked: CF.hasTag(root.selectedTags, modelData.value)
                         onToggled: root._toggleTag(modelData.value)
                     }
                 }
