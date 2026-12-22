@@ -724,6 +724,13 @@ pub mod qobject {
         );
 
         #[qinvokable]
+        fn gacha_display_name(
+            self: &GameModel,
+            manifest_id: &QString,
+            edition_id: &QString,
+        ) -> QString;
+
+        #[qinvokable]
         fn gacha_pack_picker(
             self: &GameModel,
             manifest_id: &QString,

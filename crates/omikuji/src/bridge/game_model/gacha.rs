@@ -193,6 +193,15 @@ impl super::qobject::GameModel {
         });
     }
 
+    pub fn gacha_display_name(&self, manifest_id: &QString, edition_id: &QString) -> QString {
+        TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
+            .map(|owned| {
+                let target = owned.target();
+                QString::from(&target.manifest.display_name_for(target.edition))
+            })
+            .unwrap_or_default()
+    }
+
     pub fn gacha_pack_picker(&self, manifest_id: &QString, edition_id: &QString) -> QString {
         let picker = TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
             .ok()

@@ -90,7 +90,7 @@ DialogCard {
 
     readonly property string displayName: root.manifest ? root.manifest.display_name : ""
     readonly property string installFolderName:
-        root.manifest ? (root.manifest.install_folder_name || "") : ""
+        gameModel && editionId !== "" ? Paths.folderName(gameModel.gacha_display_name(manifestId, editionId)) : ""
     readonly property var editions:
         root.manifest && root.manifest.editions ? root.manifest.editions : []
     readonly property var pickerPacks: packPicker ? packPicker.packs : []
@@ -170,7 +170,6 @@ DialogCard {
     onEditionIdChanged: {
         if (root.manifest) loadPackPicker()
         if (root.shown) sizeFetchDebounce.restart()
-        refreshExisting()
     }
     onPackPicksChanged: if (root.shown) sizeFetchDebounce.restart()
     onPacksContextChanged: packPicks = defaultPacks()

@@ -41,8 +41,6 @@ pub struct GachaManifest {
     pub data_folder: String,
     pub editions: Vec<ManifestEdition>,
 
-    pub install_folder_name: String,
-
     #[serde(default)]
     pub category: String,
     #[serde(default)]
@@ -415,7 +413,6 @@ mod tests {
                 effect: LaunchEffect::default(),
                 strategy_config: Table::new(),
             }],
-            install_folder_name: "Test Game".into(),
             category: "Test".into(),
             launch_patch: String::new(),
             anti_cheat: String::new(),
