@@ -3,6 +3,7 @@ use std::collections::HashSet;
 use anyhow::{Context, Result, anyhow, bail};
 use reqwest::Client;
 use serde::Deserialize;
+use tokio::sync::Mutex;
 use tokio::task;
 
 use super::manifest::{GachaManifest, LEGACY_MANIFEST_FILE, MANIFEST_FILE};
@@ -20,7 +21,25 @@ struct IndexFile {
 
 const INDEX_SCHEMA_VERSION: u32 = 3;
 
+static LAST_FETCHED: Mutex<u32> = Mutex::const_new(0);
+
 pub async fn ensure_all_fetched() -> Result<u32> {
+    let mut fetched = match LAST_FETCHED.try_lock() {
+        Ok(fetched) => fetched,
+        Err(_) => {
+            let fetched = LAST_FETCHED.lock().await;
+            if *fetched > 0 {
+                return Ok(*fetched);
+            }
+            fetched
+        }
+    };
+    *fetched = 0;
+    *fetched = fetch_all().await?;
+    Ok(*fetched)
+}
+
+async fn fetch_all() -> Result<u32> {
     let base = settings::get()
         .assets
         .base()
