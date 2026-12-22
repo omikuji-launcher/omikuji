@@ -99,7 +99,7 @@ Item {
             { file: feed.background, moving: false },
             { file: strip.currentBanner, moving: false }
         ]
-        playing: root.inLibrary && !root.actions.anyRunning
+        playing: root.inLibrary && (root.Window.active || !root.actions.anyRunning)
     }
 
     Loader {
