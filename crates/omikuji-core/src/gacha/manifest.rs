@@ -346,7 +346,6 @@ fn inherit(own: &mut String, fallback: &str) {
 
 pub fn load_all() -> Vec<GachaManifest> {
     use std::collections::HashMap;
-    super::state::flatten_publisher_dirs_once();
     let mut by_id: HashMap<String, GachaManifest> = HashMap::new();
     for m in walk_manifests(&gachas_dir()) {
         by_id.insert(m.id.clone(), m);

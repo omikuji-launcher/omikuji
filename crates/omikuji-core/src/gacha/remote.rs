@@ -47,7 +47,6 @@ async fn fetch_all() -> Result<u32> {
         .to_string();
     let root = http::join_url(&base, "gacha");
 
-    super::state::flatten_publisher_dirs_once();
     let client = http::client();
     let index = fetch_index(client, &root).await?;
 
