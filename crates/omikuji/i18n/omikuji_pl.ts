@@ -3897,136 +3897,141 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="44"/>
+        <source>Stopped everything running in this prefix</source>
+        <translation>Zatrzymano wszystko, co działało w tym prefiksie</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
         <source>Running %1</source>
         <translation>Uruchomiono %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
         <source>Couldn&apos;t run executable</source>
         <translation>Nie udało się uruchomić pliku wykonywalnego</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
         <source>`%1` failed: %2</source>
         <translation>Błąd `%1`: %2</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
         <source>Download failed</source>
         <translation>Pobieranie nie powiodło się</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
         <source>Couldn&apos;t load game</source>
         <translation>Nie udało się wczytać gry</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
         <source>Remove failed</source>
         <translation>Usuwanie nie powiodło się</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
         <source>Couldn&apos;t delete the game&apos;s library file: %1</source>
         <translation>Nie udało się usunąć pliku gry z biblioteki: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
         <source>Uninstalling...</source>
         <translation>Odinstalowywanie…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
         <source>Uninstalled</source>
         <translation>Odinstalowano</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
         <source>Uninstall failed</source>
         <translation>Odinstalowanie nie powiodło się</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
         <source>Could not remove the DLC: %1</source>
         <translation>Nie udało się usunąć DLC: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
         <source>Couldn&apos;t remove %1</source>
         <translation>Nie udało się usunąć %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
         <source>Checking for updates...</source>
         <translation>Sprawdzanie aktualizacji…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
         <source>You&apos;re on the latest version</source>
         <translation>Masz najnowszą wersję</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
         <source>Enabling for %1…</source>
         <translation>Włączanie dla %1…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
         <source>Disabling for %1…</source>
         <translation>Wyłączanie dla %1…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
         <source>Enabled for %1</source>
         <translation>Włączono dla %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
         <source>Disabled for %1</source>
         <translation>Wyłączono dla %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
         <source>Enabling failed: %1</source>
         <translation>Włączanie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
         <source>Disabling failed: %1</source>
         <translation>Wyłączanie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
         <source>Cloud Saves</source>
         <translation>Zapisy w chmurze</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
         <source>Discovering save path for %1…</source>
         <translation>Wyszukiwanie ścieżki zapisów dla %1…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
         <source>Save path resolved: %1</source>
         <translation>Znaleziono ścieżkę zapisów: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
         <source>No cloud save path found. Enter one manually below if the game supports Epic cloud saves.</source>
         <translation>Nie znaleziono ścieżki zapisów w chmurze. Wpisz ją ręcznie poniżej, jeśli gra obsługuje zapisy w chmurze Epic.</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
         <source>Discovery failed: %1</source>
         <translation>Wyszukiwanie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
         <source>Gachas</source>
         <translation>Gacha</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="71"/>
         <source>Couldn&apos;t fetch manifests. Existing cached games still work.</source>
         <translation>Nie udało się pobrać manifestów. Gry zapisane w pamięci podręcznej nadal działają.</translation>
     </message>

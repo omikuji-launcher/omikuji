@@ -2,10 +2,10 @@ use crate::launch::{
     EnvPurpose, ProtonVerb, WineVariant, build_env, resolve_prefix, resolve_wine_exe, wine_command,
 };
 use crate::library::Game;
-use crate::runners;
 use crate::store::steam::local::with_steam_wine;
 use crate::template_vars::TemplateVars;
-use anyhow::{Result, anyhow};
+use crate::{process, runners};
+use anyhow::{Result, anyhow, bail};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -119,10 +119,24 @@ impl RunTarget {
     }
 }
 
+pub enum Invoked {
+    Spawned,
+    StoppedPrefix,
+}
+
 pub fn run(game: &Game, tool: WineTool) -> Result<Child> {
     let mut cmd = build_wine_command(game, &tool)?;
     cmd.spawn()
         .map_err(|e| anyhow!("failed to spawn wine tool: {}", e))
+}
+
+pub fn invoke(game: &Game, tool: WineTool) -> Result<Invoked> {
+    if matches!(tool, WineTool::KillWineserver) {
+        let effective = with_steam_wine(game)?;
+        process::stop_prefix(&resolve_prefix(effective.as_ref().unwrap_or(game)));
+        return Ok(Invoked::StoppedPrefix);
+    }
+    run(game, tool).map(|_| Invoked::Spawned)
 }
 
 pub fn run_streamed<F: FnMut(&str)>(game: &Game, tool: WineTool, mut on_line: F) -> Result<()> {
@@ -201,7 +215,7 @@ pub fn build_wine_command(game: &Game, tool: &WineTool) -> Result<Command> {
     let env = vars.expand_env(env);
     let args: Vec<String> = args.into_iter().map(|a| vars.expand(&a)).collect();
 
-    let verb = (variant == WineVariant::Proton && !matches!(tool, WineTool::KillWineserver))
+    let verb = (variant == WineVariant::Proton)
         .then(|| ProtonVerb::for_prefix(&resolve_prefix(g), ProtonVerb::Run));
     let cmd = wine_command(&program, &env, variant, verb, &args);
 
@@ -257,21 +271,7 @@ fn build_command(
             }
             _ => Ok((wine_exe.to_path_buf(), args.clone())),
         },
-        WineTool::KillWineserver => {
-            if variant == WineVariant::Proton {
-                // wineboot -k tears down the session cleanly; invoking wineserver directly races with umu's lifecycle
-                Ok((wine_exe.to_path_buf(), vec!["wineboot".into(), "-k".into()]))
-            } else {
-                let parent = wine_exe.parent().unwrap_or(Path::new("."));
-                let ws = parent.join("wineserver");
-                let bin = if ws.exists() {
-                    ws
-                } else {
-                    PathBuf::from("wineserver")
-                };
-                Ok((bin, vec!["-k".into()]))
-            }
-        }
+        WineTool::KillWineserver => bail!("stopping a prefix is not a wine command"),
     }
 }
 

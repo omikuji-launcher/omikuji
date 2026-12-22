@@ -46,17 +46,45 @@ pub(super) fn session_pids(sid: u32) -> Vec<u32> {
 }
 
 #[cfg(target_os = "linux")]
+pub(super) fn env_var(pid: u32, key: &str) -> Option<String> {
+    let environ = fs::read(format!("/proc/{pid}/environ")).ok()?;
+    let key = format!("{key}=");
+    environ
+        .split(|b| *b == 0)
+        .find_map(|var| var.strip_prefix(key.as_bytes()))
+        .map(|value| String::from_utf8_lossy(value).into_owned())
+}
+
+#[cfg(target_os = "linux")]
 fn marked_processes() -> Vec<(u32, String)> {
-    let key = format!("{GAME_ID_VAR}=");
     proc_pids()
-        .filter_map(|pid| {
-            let environ = fs::read(format!("/proc/{pid}/environ")).ok()?;
-            let id = environ
-                .split(|b| *b == 0)
-                .find_map(|var| var.strip_prefix(key.as_bytes()))?;
-            Some((pid, String::from_utf8_lossy(id).into_owned()))
+        .filter_map(|pid| Some((pid, env_var(pid, GAME_ID_VAR)?)))
+        .collect()
+}
+
+#[cfg(target_os = "linux")]
+pub(super) fn prefix_pids(prefix: &Path) -> Vec<u32> {
+    let roots: Vec<PathBuf> = [prefix.to_path_buf(), prefix.join("pfx")]
+        .iter()
+        .filter_map(|root| fs::canonicalize(root).ok())
+        .collect();
+    proc_pids()
+        .filter(|pid| {
+            env_var(*pid, "WINEPREFIX")
+                .and_then(|value| fs::canonicalize(value).ok())
+                .is_some_and(|value| roots.contains(&value))
         })
         .collect()
+}
+
+pub(super) fn is_wineserver(pid: u32) -> bool {
+    fs::read_to_string(format!("/proc/{pid}/comm")).is_ok_and(|comm| comm.trim() == "wineserver")
+}
+
+pub(super) fn exe_of(pid: u32) -> Option<PathBuf> {
+    fs::read_link(format!("/proc/{pid}/exe"))
+        .ok()
+        .filter(|exe| exe.exists())
 }
 
 pub(super) fn marker_pids(game_id: &str) -> Vec<u32> {
@@ -80,6 +108,16 @@ pub(super) fn marker_pids(_game_id: &str) -> Vec<u32> {
 
 #[cfg(not(target_os = "linux"))]
 fn marked_processes() -> Vec<(u32, String)> {
+    Vec::new()
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(super) fn env_var(_pid: u32, _key: &str) -> Option<String> {
+    None
+}
+
+#[cfg(not(target_os = "linux"))]
+pub(super) fn prefix_pids(_prefix: &Path) -> Vec<u32> {
     Vec::new()
 }
 

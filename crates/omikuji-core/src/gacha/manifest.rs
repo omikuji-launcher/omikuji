@@ -276,6 +276,8 @@ pub struct ManifestEdition {
     pub module: String,
     #[serde(default)]
     pub uses_temp_dir: Option<bool>,
+    #[serde(flatten)]
+    pub effect: LaunchEffect,
 
     #[serde(default)]
     pub strategy_config: Table,
@@ -348,6 +350,7 @@ mod tests {
                 data_folder: "Game_Data".into(),
                 module: String::new(),
                 uses_temp_dir: None,
+                effect: LaunchEffect::default(),
                 strategy_config: Table::new(),
             }],
             install_folder_name: "Test Game".into(),

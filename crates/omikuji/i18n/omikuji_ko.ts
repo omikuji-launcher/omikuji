@@ -3772,136 +3772,141 @@ Omikuji가 이 게임들을 마이그레이션할까요? 마이그레이션하�
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="44"/>
+        <source>Stopped everything running in this prefix</source>
+        <translation>이 프리픽스에서 실행 중인 모든 것을 중지했습니다</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
         <source>Running %1</source>
         <translation>%1 실행 중</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
         <source>Couldn&apos;t run executable</source>
         <translation>실행 파일을 실행할 수 없음</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
         <source>`%1` failed: %2</source>
         <translation>`%1` 실패: %2</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
         <source>Download failed</source>
         <translation>다운로드 실패</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
         <source>Couldn&apos;t load game</source>
         <translation>게임을 불러올 수 없음</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
         <source>Remove failed</source>
         <translation>제거 실패</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
         <source>Couldn&apos;t delete the game&apos;s library file: %1</source>
         <translation>게임의 라이브러리 파일을 삭제할 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
         <source>Uninstalling...</source>
         <translation>설치 제거 중...</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
         <source>Uninstalled</source>
         <translation>설치 제거됨</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
         <source>Uninstall failed</source>
         <translation>설치 제거 실패</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
         <source>Could not remove the DLC: %1</source>
         <translation>DLC를 제거할 수 없습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
         <source>Couldn&apos;t remove %1</source>
         <translation>%1을(를) 제거할 수 없음</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
         <source>Checking for updates...</source>
         <translation>업데이트 확인 중...</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
         <source>You&apos;re on the latest version</source>
         <translation>최신 버전입니다</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
         <source>Enabling for %1…</source>
         <translation>%1에 활성화하는 중…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
         <source>Disabling for %1…</source>
         <translation>%1에서 비활성화하는 중…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
         <source>Enabled for %1</source>
         <translation>%1에 활성화됨</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
         <source>Disabled for %1</source>
         <translation>%1에서 비활성화됨</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
         <source>Enabling failed: %1</source>
         <translation>활성화 실패: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
         <source>Disabling failed: %1</source>
         <translation>비활성화 실패: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
         <source>Cloud Saves</source>
         <translation>클라우드 저장</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
         <source>Discovering save path for %1…</source>
         <translation>%1의 저장 경로를 찾는 중…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
         <source>Save path resolved: %1</source>
         <translation>저장 경로를 찾았습니다: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
         <source>No cloud save path found. Enter one manually below if the game supports Epic cloud saves.</source>
         <translation>클라우드 저장 경로를 찾지 못했습니다. 게임이 Epic 클라우드 저장을 지원한다면 아래에 직접 입력하세요.</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
         <source>Discovery failed: %1</source>
         <translation>경로 찾기 실패: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
         <source>Gachas</source>
         <translation>가챠</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="71"/>
         <source>Couldn&apos;t fetch manifests. Existing cached games still work.</source>
         <translation>매니페스트를 가져올 수 없습니다. 캐시된 게임은 계속 사용할 수 있습니다.</translation>
     </message>

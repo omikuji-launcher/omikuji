@@ -321,6 +321,7 @@ impl super::qobject::GameModel {
             graphics: GraphicsConfig::default(),
             system: SystemConfig::default(),
         };
+        edition.effect.apply(&mut game.launch);
         let accepted = csv_ids(options_csv);
         let companion = manifest.apply_options(&accepted, &mut game.launch).cloned();
         if let Err(e) =

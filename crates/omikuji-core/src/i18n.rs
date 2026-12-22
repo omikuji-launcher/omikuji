@@ -41,6 +41,7 @@ phrases! {
     ToolFailed => QT_TRANSLATE_NOOP!("Phrase", "%1 failed"),
     ToolStarting => QT_TRANSLATE_NOOP!("Phrase", "%1 is already starting"),
     ToolOpened => QT_TRANSLATE_NOOP!("Phrase", "Opened %1"),
+    PrefixStopped => QT_TRANSLATE_NOOP!("Phrase", "Stopped everything running in this prefix"),
     ExeRunning => QT_TRANSLATE_NOOP!("Phrase", "Running %1"),
     ExeRunFailed => QT_TRANSLATE_NOOP!("Phrase", "Couldn't run executable"),
     ExeFailed => QT_TRANSLATE_NOOP!("Phrase", "`%1` failed: %2"),

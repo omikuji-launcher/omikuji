@@ -3767,136 +3767,141 @@ Would you like Omikuji to migrate these games for you? They&apos;ll behave like 
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="44"/>
-        <source>Running %1</source>
+        <source>Stopped everything running in this prefix</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
-        <source>Couldn&apos;t run executable</source>
+        <source>Running %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
-        <source>`%1` failed: %2</source>
+        <source>Couldn&apos;t run executable</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
-        <source>Download failed</source>
+        <source>`%1` failed: %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
-        <source>Couldn&apos;t load game</source>
+        <source>Download failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
-        <source>Remove failed</source>
+        <source>Couldn&apos;t load game</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
-        <source>Couldn&apos;t delete the game&apos;s library file: %1</source>
+        <source>Remove failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
-        <source>Uninstalling...</source>
+        <source>Couldn&apos;t delete the game&apos;s library file: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
-        <source>Uninstalled</source>
+        <source>Uninstalling...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
-        <source>Uninstall failed</source>
+        <source>Uninstalled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
-        <source>Could not remove the DLC: %1</source>
+        <source>Uninstall failed</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
-        <source>Couldn&apos;t remove %1</source>
+        <source>Could not remove the DLC: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
-        <source>Checking for updates...</source>
+        <source>Couldn&apos;t remove %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
-        <source>You&apos;re on the latest version</source>
+        <source>Checking for updates...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
-        <source>Enabling for %1…</source>
+        <source>You&apos;re on the latest version</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
-        <source>Disabling for %1…</source>
+        <source>Enabling for %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
-        <source>Enabled for %1</source>
+        <source>Disabling for %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
-        <source>Disabled for %1</source>
+        <source>Enabled for %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
-        <source>Enabling failed: %1</source>
+        <source>Disabled for %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
-        <source>Disabling failed: %1</source>
+        <source>Enabling failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
-        <source>Cloud Saves</source>
+        <source>Disabling failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
-        <source>Discovering save path for %1…</source>
+        <source>Cloud Saves</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
-        <source>Save path resolved: %1</source>
+        <source>Discovering save path for %1…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
-        <source>No cloud save path found. Enter one manually below if the game supports Epic cloud saves.</source>
+        <source>Save path resolved: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
-        <source>Discovery failed: %1</source>
+        <source>No cloud save path found. Enter one manually below if the game supports Epic cloud saves.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
-        <source>Gachas</source>
+        <source>Discovery failed: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
+        <source>Gachas</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="71"/>
         <source>Couldn&apos;t fetch manifests. Existing cached games still work.</source>
         <translation type="unfinished"></translation>
     </message>

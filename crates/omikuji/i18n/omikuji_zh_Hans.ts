@@ -3773,136 +3773,141 @@ Would you like Omikuji to migrate these games for you? They&apos;ll behave like 
     </message>
     <message>
         <location filename="../../omikuji-core/src/i18n.rs" line="44"/>
+        <source>Stopped everything running in this prefix</source>
+        <translation>已停止此前缀中运行的所有内容</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
         <source>Running %1</source>
         <translation>正在运行 %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
         <source>Couldn&apos;t run executable</source>
         <translation>无法运行可执行文件</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
         <source>`%1` failed: %2</source>
         <translation>`%1` 失败：%2</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
         <source>Download failed</source>
         <translation>下载失败</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
         <source>Couldn&apos;t load game</source>
         <translation>无法加载游戏</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
         <source>Remove failed</source>
         <translation>移除失败</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
         <source>Couldn&apos;t delete the game&apos;s library file: %1</source>
         <translation>无法删除游戏的游戏库文件：%1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
         <source>Uninstalling...</source>
         <translation>正在卸载...</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
         <source>Uninstalled</source>
         <translation>已卸载</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
         <source>Uninstall failed</source>
         <translation>卸载失败</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
         <source>Could not remove the DLC: %1</source>
         <translation>无法移除该 DLC：%1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
         <source>Couldn&apos;t remove %1</source>
         <translation>无法移除 %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
         <source>Checking for updates...</source>
         <translation>正在检查更新...</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
         <source>You&apos;re on the latest version</source>
         <translation>已是最新版本</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
         <source>Enabling for %1…</source>
         <translation>正在为 %1 启用…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
         <source>Disabling for %1…</source>
         <translation>正在为 %1 禁用…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
         <source>Enabled for %1</source>
         <translation>已为 %1 启用</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
         <source>Disabled for %1</source>
         <translation>已为 %1 禁用</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
         <source>Enabling failed: %1</source>
         <translation>启用失败：%1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
         <source>Disabling failed: %1</source>
         <translation>禁用失败：%1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
         <source>Cloud Saves</source>
         <translation>云存档</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
         <source>Discovering save path for %1…</source>
         <translation>正在查找 %1 的存档路径…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
         <source>Save path resolved: %1</source>
         <translation>已找到存档路径：%1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
         <source>No cloud save path found. Enter one manually below if the game supports Epic cloud saves.</source>
         <translation>未找到云存档路径。如果该游戏支持 Epic 云存档，请在下方手动输入。</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
         <source>Discovery failed: %1</source>
         <translation>查找失败：%1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
         <source>Gachas</source>
         <translation>抽卡游戏</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="71"/>
         <source>Couldn&apos;t fetch manifests. Existing cached games still work.</source>
         <translation>无法获取清单。已缓存的游戏仍可正常使用。</translation>
     </message>

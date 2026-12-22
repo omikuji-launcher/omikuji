@@ -144,7 +144,7 @@ impl qobject::OfudaBridge {
         };
         let game = prefix_game(path, runner);
         std::thread::spawn(move || {
-            if let Err(e) = wine_tools::run(&game, tool) {
+            if let Err(e) = wine_tools::invoke(&game, tool) {
                 tracing::error!("ofuda run_tool failed: {e}");
             }
         });

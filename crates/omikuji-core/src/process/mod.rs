@@ -9,10 +9,12 @@ use crate::{discord, dll_packs, game_logs, log_files, runners};
 use anyhow::Result;
 use fs_err::OpenOptions;
 use nix::fcntl::{Flock, FlockArg};
+use nix::sys::signal::{Signal, kill};
+use nix::unistd::Pid;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::os::fd::OwnedFd;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::SyncSender;
@@ -28,7 +30,10 @@ mod procfs;
 pub(crate) use detached::own_session;
 pub use detached::spawn_detached;
 pub(crate) use procfs::open_files_under;
-use procfs::{marker_pids, running_marked_ids, session_has_live_process, session_pids};
+use procfs::{
+    env_var, exe_of, is_wineserver, marker_pids, prefix_pids, running_marked_ids,
+    session_has_live_process, session_pids,
+};
 
 pub const GAME_ID_VAR: &str = "OMIKUJI_GAME_ID";
 
@@ -607,12 +612,9 @@ pub fn stop_game(game_id: &str) -> bool {
 
     #[cfg(unix)]
     {
-        use nix::sys::signal::{Signal, kill};
-        use nix::unistd::Pid;
-
         if is_steam {
             if let Some(pid) = session_pid {
-                let _ = kill(Pid::from_raw(pid as i32), Signal::SIGTERM);
+                send(pid, Signal::SIGTERM);
             }
             return true;
         }
@@ -632,7 +634,7 @@ pub fn stop_game(game_id: &str) -> bool {
             let term_pids = gather();
             tracing::debug!("SIGTERM to {} tracked pids", term_pids.len());
             for p in &term_pids {
-                let _ = kill(Pid::from_raw(*p as i32), Signal::SIGTERM);
+                send(*p, Signal::SIGTERM);
             }
 
             for _ in 0..30 {
@@ -650,7 +652,7 @@ pub fn stop_game(game_id: &str) -> bool {
                 kill_pids.len()
             );
             for p in &kill_pids {
-                let _ = kill(Pid::from_raw(*p as i32), Signal::SIGKILL);
+                send(*p, Signal::SIGKILL);
             }
         });
     }
@@ -662,4 +664,29 @@ pub fn stop_game(game_id: &str) -> bool {
     }
 
     true
+}
+
+pub fn stop_prefix(prefix: &Path) {
+    let (servers, clients): (Vec<u32>, Vec<u32>) = prefix_pids(prefix)
+        .into_iter()
+        .partition(|pid| is_wineserver(*pid));
+    // since wineserver -w alone doesnt fucking work
+    for pid in clients {
+        send(pid, Signal::SIGKILL);
+    }
+    for server in servers {
+        if let (Some(exe), Some(wineprefix)) = (exe_of(server), env_var(server, "WINEPREFIX")) {
+            let _ = Command::new(exe)
+                .arg("-k")
+                .env("WINEPREFIX", wineprefix)
+                .status();
+        }
+    }
+    for pid in prefix_pids(prefix) {
+        send(pid, Signal::SIGKILL);
+    }
+}
+
+fn send(pid: u32, signal: Signal) {
+    let _ = kill(Pid::from_raw(pid as i32), signal);
 }

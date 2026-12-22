@@ -11,7 +11,7 @@ use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction};
 use omikuji_core::store::steam::local::with_steam_wine;
 use omikuji_core::template_vars::TemplateVars;
-use omikuji_core::wine_tools::{self, RunTarget, WineTool};
+use omikuji_core::wine_tools::{self, Invoked, RunTarget, WineTool};
 use omikuji_core::{
     anyhow, game_logs, launch, log_files, notifications, prefixes, runners, updates,
 };
@@ -212,9 +212,12 @@ impl super::qobject::GameModel {
         // prefix-init and umu-run startup can be slow, detach so the ui doesnt block
         std::thread::spawn(move || {
             let _guard = guard;
-            match wine_tools::run(&game, t) {
-                Ok(_child) => {
+            match wine_tools::invoke(&game, t) {
+                Ok(Invoked::Spawned) => {
                     notifications::info(display_name, Phrase::ToolOpened.with([tool_label]));
+                }
+                Ok(Invoked::StoppedPrefix) => {
+                    notifications::info(display_name, Phrase::PrefixStopped);
                 }
                 Err(e) => {
                     process::notify_error(process::ErrorNotification {

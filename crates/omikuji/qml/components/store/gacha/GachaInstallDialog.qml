@@ -167,11 +167,11 @@ DialogCard {
     onInstallPathChanged: { refreshFreeSpace(); refreshExisting() }
     onEffectiveInstallPathChanged: refreshExisting()
     onTempPathChanged: { refreshFreeSpace(); refreshExisting() }
-    onEditionIndexChanged: {
+    onEditionIdChanged: {
+        if (root.manifest) loadPackPicker()
         if (root.shown) sizeFetchDebounce.restart()
         refreshExisting()
     }
-    onEditionIdChanged: if (root.manifest) loadPackPicker()
     onPackPicksChanged: if (root.shown) sizeFetchDebounce.restart()
     onPacksContextChanged: packPicks = defaultPacks()
 
