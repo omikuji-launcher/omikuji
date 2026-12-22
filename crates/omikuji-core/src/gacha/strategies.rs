@@ -392,5 +392,5 @@ pub fn apply_pack_effects(
 }
 
 pub fn resolve_poster(manifest: &GachaManifest) -> String {
-    art::resolve_art(manifest, "grid")
+    art::cached_poster(manifest).unwrap_or_else(|| art::resolve_art(manifest, art::POSTER))
 }

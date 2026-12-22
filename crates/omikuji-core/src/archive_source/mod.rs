@@ -281,6 +281,13 @@ pub async fn latest_asset(api_url: &str, asset_name: &str) -> Result<(String, St
         .ok_or_else(|| anyhow!("no asset named {} at {}", asset_name, api_url))
 }
 
+pub fn stored_revision(file: &Path, revision_file: &Path) -> Option<String> {
+    file.exists()
+        .then(|| fs::read_to_string(revision_file).ok())
+        .flatten()
+        .filter(|revision| !revision.is_empty())
+}
+
 pub async fn download_if_changed(
     url: &str,
     dest: &Path,

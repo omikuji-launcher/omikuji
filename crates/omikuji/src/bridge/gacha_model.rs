@@ -1,8 +1,8 @@
 use super::store_model::{self, Role};
 use cxx_qt::{CxxQtType, Threading};
-use cxx_qt_lib::{QByteArray, QModelIndex, QString, QVariant};
+use cxx_qt_lib::{QByteArray, QList, QModelIndex, QString, QVariant};
 use omikuji_core::gacha::manifest::{self, GachaManifest};
-use omikuji_core::gacha::remote;
+use omikuji_core::gacha::{art, remote};
 use omikuji_core::i18n::Phrase;
 use omikuji_core::store::{CardState, StoreGame};
 use omikuji_core::{background, notifications};
@@ -23,6 +23,8 @@ pub mod qobject {
         type QByteArray = cxx_qt_lib::QByteArray;
         include!("cxx-qt-lib/qhash.h");
         type QHash_i32_QByteArray = cxx_qt_lib::QHash<cxx_qt_lib::QHashPair_i32_QByteArray>;
+        include!("cxx-qt-lib/qlist.h");
+        type QList_i32 = cxx_qt_lib::QList<i32>;
     }
 
     extern "RustQt" {
@@ -61,6 +63,24 @@ pub mod qobject {
         #[cxx_name = "endResetModel"]
         #[inherit]
         fn end_reset_model(self: Pin<&mut GachaModel>);
+
+        #[cxx_name = "index"]
+        #[inherit]
+        fn model_index(
+            self: &GachaModel,
+            row: i32,
+            column: i32,
+            parent: &QModelIndex,
+        ) -> QModelIndex;
+
+        #[cxx_name = "dataChanged"]
+        #[inherit]
+        fn data_changed(
+            self: Pin<&mut GachaModel>,
+            top_left: &QModelIndex,
+            bottom_right: &QModelIndex,
+            roles: &QList_i32,
+        );
     }
 
     impl cxx_qt::Threading for GachaModel {}
@@ -173,7 +193,31 @@ impl qobject::GachaModel {
                     obj.as_mut().set_is_fetching(false);
                     obj.as_mut().refresh();
                 });
+                if fetched > 0 {
+                    background::detach(async move {
+                        art::refresh_posters(|manifest| {
+                            let id = manifest.id.clone();
+                            let _ = qt_thread.queue(move |obj: Pin<&mut qobject::GachaModel>| {
+                                obj.update_poster(&id);
+                            });
+                        })
+                        .await;
+                        let _ = qt_thread.queue(|obj: Pin<&mut qobject::GachaModel>| obj.refresh());
+                    });
+                }
             },
         );
+    }
+
+    fn update_poster(mut self: Pin<&mut Self>, manifest_id: &str) {
+        let rust = self.as_mut().rust_mut().get_mut();
+        let Some(row) = rust.manifests.iter().position(|m| m.id == manifest_id) else {
+            return;
+        };
+        rust.games[row].coverart = art::cached_poster(&rust.manifests[row]);
+        let index = self
+            .as_ref()
+            .model_index(row as i32, 0, &QModelIndex::default());
+        self.data_changed(&index, &index, &QList::default());
     }
 }

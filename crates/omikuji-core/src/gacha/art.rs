@@ -1,14 +1,24 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::time::UNIX_EPOCH;
 
-use super::manifest::GachaManifest;
+use anyhow::Result;
+use futures_util::{StreamExt, stream};
+
+use super::manifest::{self, GachaManifest};
+use crate::archive_source::{download_if_changed, stored_revision};
 use crate::fs_util::write_atomic;
 use crate::http::{self, ResponseExt};
 use crate::media::{MediaSlot, MediaType, media_path_in};
 use crate::settings;
+use crate::store::cache;
+
+pub const POSTER: &str = "grid";
+const POSTER_FETCHES: usize = 4;
+const POSTER_ATTEMPTS: u32 = 3;
 
 const KINDS: &[(&str, MediaType)] = &[
     ("hero", MediaType::Banner),
-    ("grid", MediaType::Coverart),
+    (POSTER, MediaType::Coverart),
     ("icon", MediaType::Icon),
 ];
 
@@ -21,6 +31,44 @@ fn asset_url(game_slug: &str, kind: &str) -> String {
 
 pub fn resolve_art(manifest: &GachaManifest, kind: &str) -> String {
     asset_url(&manifest.game_slug, kind)
+}
+
+fn poster_path(manifest: &GachaManifest) -> PathBuf {
+    cache::cache_dir("gacha").join(format!("{}_{POSTER}.img", manifest.game_slug))
+}
+
+pub fn cached_poster(manifest: &GachaManifest) -> Option<String> {
+    let path = poster_path(manifest);
+    let modified = path.metadata().ok()?.modified().ok()?;
+    let version = modified.duration_since(UNIX_EPOCH).ok()?.as_millis();
+    Some(format!("file://{}?{version}", path.display()))
+}
+
+pub async fn refresh_posters(on_updated: impl Fn(&GachaManifest)) {
+    stream::iter(manifest::load_all())
+        .for_each_concurrent(POSTER_FETCHES, |manifest| {
+            let on_updated = &on_updated;
+            async move {
+                match http::with_retries(POSTER_ATTEMPTS, |_| refresh_poster(&manifest)).await {
+                    Ok(true) => on_updated(&manifest),
+                    Ok(false) => {}
+                    Err(e) => tracing::warn!("{} poster: {e:#}", manifest.game_slug),
+                }
+            }
+        })
+        .await;
+}
+
+async fn refresh_poster(manifest: &GachaManifest) -> Result<bool> {
+    let path = poster_path(manifest);
+    let revision_file = path.with_extension("etag");
+    let stored = stored_revision(&path, &revision_file);
+    let url = resolve_art(manifest, POSTER);
+    let Some(revision) = download_if_changed(&url, &path, stored.as_deref()).await? else {
+        return Ok(false);
+    };
+    write_atomic(&revision_file, revision)?;
+    Ok(true)
 }
 
 pub fn fetch_into_library_cache(
@@ -42,7 +90,7 @@ pub fn fetch_into_library_cache(
     }
 }
 
-fn download_to(url: &str, dest: &Path) -> anyhow::Result<()> {
+fn download_to(url: &str, dest: &Path) -> Result<()> {
     let resp = http::blocking_client().get(url).send()?.check()?;
     write_atomic(dest, &resp.bytes()?)?;
     Ok(())

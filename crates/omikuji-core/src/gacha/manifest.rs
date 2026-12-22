@@ -112,7 +112,7 @@ impl GachaManifest {
             app_name: self.id.clone(),
             title: self.display_name.clone(),
             banner: art("hero"),
-            coverart: art("grid"),
+            coverart: art::cached_poster(self),
             icon: art("icon"),
             is_installed: false,
             install_path: None,
@@ -290,11 +290,7 @@ impl ManifestCompanion {
     pub async fn ensure(&self) -> Result<PathBuf> {
         let exe = self.exe_path();
         let revision_file = self.install_dir().join(COMPANION_REVISION);
-        let installed = exe
-            .exists()
-            .then(|| fs_err::read_to_string(&revision_file).ok())
-            .flatten()
-            .filter(|revision| !revision.is_empty());
+        let installed = archive_source::stored_revision(&exe, &revision_file);
         let fresh = match &self.source {
             CompanionSource::Release { repo } => {
                 let link = archive_source::RepoLink::parse(repo)
