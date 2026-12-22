@@ -17,7 +17,7 @@ Item {
     property int fontSize: small ? Theme.type.label.size : Theme.type.subtitle.size
 
     readonly property alias pressScale: bg.scale
-    readonly property real _radius: pill ? height / 2 : radius
+    readonly property real cornerRadius: pill ? Math.min(height / 2, Theme.radius.pill) : radius
 
     signal clicked()
 
@@ -41,13 +41,13 @@ Item {
     Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard } }
 
     readonly property bool navigable: true
-    readonly property real navRingRadius: _radius
+    readonly property real navRingRadius: cornerRadius
     function navActivate() { clicked() }
 
     Squircle {
         id: bg
         anchors.fill: parent
-        radius: root._radius
+        radius: root.cornerRadius
         smoothing: root.pill ? 0 : SquircleShape.DEFAULT_SMOOTHING
         fillColor: root._bg
         borderColor: root._outlined ? Theme.outlineStrong : "transparent"
@@ -59,7 +59,7 @@ Item {
 
         Squircle {
             anchors.fill: parent
-            radius: root._radius
+            radius: root.cornerRadius
             smoothing: bg.smoothing
             fillColor: Theme.alpha(root._stateOn, area.pressed ? 0.14 : (area.containsMouse ? 0.08 : 0.0))
             Behavior on fillColor { ColorAnimation { duration: Theme.dur.md } }

@@ -12,6 +12,7 @@ Item {
     property bool danger: false
     property bool tonal: false
     property bool squircle: false
+    property real radius: rounded ? _size / 2 : (squircle ? Theme.radius.md : 8)
     property string tooltip: ""
     // blocked: looks disabled and swallows clicks but still hovers, Item.enabled would kill hover events
     property bool blocked: false
@@ -41,7 +42,7 @@ Item {
     Behavior on opacity { NumberAnimation { duration: Theme.dur.md } }
 
     readonly property bool navigable: !blocked
-    readonly property real navRingRadius: rounded ? _size / 2 : (squircle ? Theme.radius.md : 8)
+    readonly property real navRingRadius: radius
     function navActivate() { clicked() }
 
     Item {
@@ -55,7 +56,7 @@ Item {
         Rectangle {
             anchors.fill: parent
             visible: !btn.squircle
-            radius: btn.rounded ? btn._size / 2 : 8
+            radius: btn.radius
             color: btn.fill
 
             Behavior on color {
@@ -66,7 +67,7 @@ Item {
         Squircle {
             anchors.fill: parent
             visible: btn.squircle
-            radius: btn.rounded ? btn._size / 2 : Theme.radius.md
+            radius: btn.radius
             fillColor: btn.fill
 
             Behavior on fillColor {

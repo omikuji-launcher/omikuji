@@ -40,7 +40,7 @@ Item {
         anchors.fill: parent
         offset.y: 4
         blur: 20
-        radius: height / 2
+        radius: button.cornerRadius
         color: Theme.shadow
         scale: button.pressScale
     }
@@ -51,7 +51,7 @@ Item {
         scale: button.pressScale
         layer.enabled: visible
         layer.textureSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
-        layer.effect: RoundedRectMask { radius: root.height / 2 }
+        layer.effect: RoundedRectMask { radius: button.cornerRadius }
 
         Rectangle {
             anchors.fill: parent
@@ -73,7 +73,8 @@ Item {
         anchors.fill: parent
         pill: true
         leadingInset: menuButton.x + menuButton.width
-        fontSize: Theme.type.headline.size
+        fontSize: root.playState === PlayState.Activity ? Theme.type.headline.size
+            : Math.round(Theme.type.display.size * 1.35)
         variant: root.playState === PlayState.Activity ? "text" : "filled"
         danger: root.playState === PlayState.Stop
         enabled: !root.blocked
@@ -87,7 +88,7 @@ Item {
 
         Rectangle {
             anchors.fill: menuButton
-            radius: width / 2
+            radius: menuButton.radius
             color: root.surface
         }
 
@@ -98,7 +99,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             icon: "menu"
             size: 42
-            rounded: true
+            radius: Math.max(0, button.cornerRadius - menuButton.x)
             onClicked: {
                 const p = menuButton.mapToItem(null, 0, 0)
                 root.menuRequested(root.actions.selectedIndex, p.x, p.y)
