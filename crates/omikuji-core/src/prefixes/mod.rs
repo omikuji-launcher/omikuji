@@ -276,6 +276,17 @@ pub fn wine_path_to_host(prefix: &Path, win_path: &str) -> Option<PathBuf> {
     Some(fs_util::resolve_windows_path(&root, &win_path[2..]))
 }
 
+pub fn user_folder(prefix: &Path) -> Option<PathBuf> {
+    let last_used = |user: &Path| user.join("AppData/Local/Temp").metadata()?.modified();
+    fs_err::read_dir(prefix.join("drive_c/users"))
+        .ok()?
+        .flatten()
+        .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_dir()))
+        .map(|entry| entry.path())
+        .filter(|user| !user.ends_with("Public"))
+        .max_by_key(|user| last_used(user).ok())
+}
+
 pub fn host_path_in_prefix(prefix: &Path, path: &Path) -> String {
     let path = fs_err::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let mapped = fs_err::read_dir(prefix.join("dosdevices"))

@@ -14,6 +14,7 @@ Where omikuji keeps its data.
 [paths]
 library_dir = "/home/reakjra/.local/share/omikuji/library"
 gachas_dir = "/home/reakjra/.local/share/omikuji/gachas"
+pulls_history_dir = "/home/reakjra/.local/share/omikuji/gachas/pulls_history"
 components_dir = "/home/reakjra/.local/share/omikuji/components"
 runners_dir = "/home/reakjra/.local/share/omikuji/components/runners"
 layers_dir = "/home/reakjra/.local/share/omikuji/components/layers"

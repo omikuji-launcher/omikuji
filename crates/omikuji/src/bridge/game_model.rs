@@ -123,6 +123,15 @@ pub mod qobject {
         fn pack_sizes_ready(self: Pin<&mut GameModel>, game_id: &QString, payload: &QString);
 
         #[qsignal]
+        #[cxx_name = "pullsHistoryRefreshed"]
+        fn pulls_history_refreshed(
+            self: Pin<&mut GameModel>,
+            game_id: &QString,
+            account: &QString,
+            error: &QString,
+        );
+
+        #[qsignal]
         #[cxx_name = "showcaseChanged"]
         fn showcase_changed(self: Pin<&mut GameModel>, game_id: &QString);
 
@@ -718,6 +727,12 @@ pub mod qobject {
 
         #[qinvokable]
         fn fetch_gacha_pack_sizes(self: Pin<&mut GameModel>, game_id: &QString);
+
+        #[qinvokable]
+        fn pulls_history(self: &GameModel, game_id: &QString, account: &QString) -> QString;
+
+        #[qinvokable]
+        fn refresh_pulls_history(self: Pin<&mut GameModel>, game_id: &QString);
 
         #[qinvokable]
         fn gacha_showcase(self: &GameModel, game_id: &QString, language: &QString) -> QString;

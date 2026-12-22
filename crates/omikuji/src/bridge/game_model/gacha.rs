@@ -6,6 +6,7 @@ use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
 use omikuji_core::gacha::module::TargetBuf;
+use omikuji_core::gacha::pulls_history;
 use omikuji_core::gacha::showcase::Showcase;
 use omikuji_core::gacha::{controls, strategies};
 use omikuji_core::library::{Game, Library, SourceKind, generate_id};
@@ -133,6 +134,42 @@ impl super::qobject::GameModel {
                     });
                 }
                 Err(e) => tracing::warn!("pack sizes for {gid}: {e}"),
+            },
+        );
+    }
+
+    pub fn pulls_history(&self, game_id: &QString, account: &QString) -> QString {
+        let view = self
+            .library
+            .game(&game_id.to_string())
+            .and_then(|game| pulls_history::view(game, &account.to_string()));
+        QString::from(&serde_json::to_string(&view).unwrap_or_default())
+    }
+
+    pub fn refresh_pulls_history(mut self: Pin<&mut Self>, game_id: &QString) {
+        let gid = game_id.to_string();
+        let Some(game) = self.library.game(&gid).cloned() else {
+            return;
+        };
+        let qt_thread = self.as_mut().qt_thread();
+        background::spawn(
+            move || async move {
+                pulls_history::refresh(&game)
+                    .await
+                    .map_err(|e| format!("{e:#}"))
+            },
+            move |result| {
+                let (account, error) = match result {
+                    Ok(account) => (account.unwrap_or_default(), String::new()),
+                    Err(e) => (String::new(), e),
+                };
+                let _ = qt_thread.queue(move |m: Pin<&mut super::qobject::GameModel>| {
+                    m.pulls_history_refreshed(
+                        &QString::from(&gid),
+                        &QString::from(&account),
+                        &QString::from(&error),
+                    );
+                });
             },
         );
     }

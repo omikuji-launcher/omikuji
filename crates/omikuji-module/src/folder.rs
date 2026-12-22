@@ -31,4 +31,7 @@ pub struct Entry {
     pub dir: bool,
     /// The size in bytes for files.
     pub size: u64,
+    /// When it last changed in seconds since the unix epoch.
+    #[serde(default)]
+    pub modified: u64,
 }

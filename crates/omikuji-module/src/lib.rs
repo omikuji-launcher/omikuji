@@ -18,7 +18,9 @@ pub use guest::{random_bytes, unix_time, unix_time_ms};
 pub mod http;
 pub mod packs;
 pub mod plan;
+pub mod pulls;
 pub mod showcase;
+pub mod user_folder;
 
 use std::collections::BTreeMap;
 
@@ -31,6 +33,7 @@ use serde_json::Value;
 use files::Files;
 use packs::{Effect, PackFiles, PackSet};
 use plan::{Job, Plan};
+use pulls::{PullsHistory, SavedPulls};
 use showcase::{Background, News};
 
 /// The contract version this crate speaks.
@@ -41,7 +44,7 @@ pub const API_VERSION: u32 = 1;
 ///
 /// Each method answers one [`Question`].
 /// The ones with a default body are optional.
-/// The [`folder`] functions only work in [`check_for_update`](Self::check_for_update), [`plan`](Self::plan), [`installed_version`](Self::installed_version), [`pack_files`](Self::pack_files), [`owns_install`](Self::owns_install) and [`launch_params`](Self::launch_params).
+/// The [`folder`] functions only work in [`check_for_update`](Self::check_for_update), [`plan`](Self::plan), [`installed_version`](Self::installed_version), [`pack_files`](Self::pack_files), [`owns_install`](Self::owns_install), [`launch_params`](Self::launch_params) and [`pulls_history`](Self::pulls_history).
 /// The other methods get no game folder and fail when they try to read it.
 /// [`packs`](Self::packs), [`installed_version`](Self::installed_version), [`pack_files`](Self::pack_files), [`owns_install`](Self::owns_install) and [`abilities`](Self::abilities) also run without network.
 pub trait GameModule {
@@ -122,16 +125,31 @@ pub trait GameModule {
     fn news(_game: &Game, _language: &str) -> Result<News> {
         Ok(News::default())
     }
+
+    /// Every pull the publisher still remembers.
+    /// `None` means the game left no usable link behind and the user has to open the history in the game first.
+    /// Omikuji only asks when [`Abilities::pulls_history`] is on.
+    /// It can read [`user_folder`] too.
+    fn pulls_history(_game: &Game, _saved: &SavedPulls) -> Result<Option<PullsHistory>> {
+        Ok(None)
+    }
 }
 
 /// Optional jobs a module supports.
 /// Omikuji only offers the matching buttons when they are on.
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Abilities {
     /// Plans [`Job::Import`] for a game folder Omikuji didn't install.
     pub import: bool,
     /// Plans [`Job::Repair`].
     pub repair: bool,
+    /// Answers [`GameModule::pulls_history`].
+    #[serde(default)]
+    pub pulls_history: bool,
+    /// The game's color for each rarity in the pull history, like `#b48cff`.
+    /// Rarities without a color stay gray.
+    #[serde(default)]
+    pub rarity_colors: BTreeMap<u8, String>,
 }
 
 /// The game a question is about.
@@ -200,6 +218,10 @@ pub enum Question {
     },
     News {
         language: String,
+    },
+    PullsHistory {
+        #[serde(default)]
+        saved: SavedPulls,
     },
 }
 

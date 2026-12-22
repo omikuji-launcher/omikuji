@@ -182,6 +182,7 @@ fn respond<M: GameModule>(call: &[u8]) -> Result<Vec<u8>> {
         Question::LaunchParams { game_dir } => reply(M::launch_params(&game, &game_dir)?),
         Question::Background { language } => reply(M::background(&game, &language)?),
         Question::News { language } => reply(M::news(&game, &language)?),
+        Question::PullsHistory { saved } => reply(M::pulls_history(&game, &saved)?),
     }
 }
 

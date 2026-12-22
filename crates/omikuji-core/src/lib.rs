@@ -59,6 +59,10 @@ pub fn gachas_dir() -> PathBuf {
     settings::expand(&settings::get().paths.gachas_dir)
 }
 
+pub fn pulls_history_dir() -> PathBuf {
+    settings::expand(&settings::get().paths.pulls_history_dir)
+}
+
 pub fn components_dir() -> PathBuf {
     settings::expand(&settings::get().paths.components_dir)
 }

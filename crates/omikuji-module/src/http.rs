@@ -26,6 +26,9 @@ pub struct Request {
     pub url: String,
     #[serde(default)]
     pub headers: BTreeMap<String, String>,
+    /// How long Omikuji waits before it sends the request.
+    #[serde(default)]
+    pub wait_ms: u64,
     #[serde(skip)]
     pub body: Vec<u8>,
 }
@@ -48,6 +51,7 @@ impl Request {
             method,
             url: url.into(),
             headers: BTreeMap::new(),
+            wait_ms: 0,
             body: Vec::new(),
         }
     }
@@ -77,6 +81,13 @@ impl Request {
         self
     }
 
+    /// Waits before the request goes out, for servers that limit how fast they can be asked.
+    /// Omikuji waits 10 seconds at most.
+    pub fn wait_ms(mut self, wait_ms: u64) -> Self {
+        self.wait_ms = wait_ms;
+        self
+    }
+
     pub fn body(mut self, body: impl Into<Vec<u8>>) -> Self {
         self.body = body.into();
         self
@@ -88,6 +99,11 @@ impl Request {
     pub fn send(self) -> Result<Response> {
         guest::fetch(&self)
     }
+}
+
+/// The url without its query, which can hold keys that don't belong in an error message.
+pub fn without_query(url: &str) -> &str {
+    url.split('?').next().unwrap_or(url)
 }
 
 /// Encodes text the way html forms do.
@@ -108,13 +124,14 @@ impl Response {
     /// Fails unless the status is 2xx.
     pub fn check(self) -> Result<Self> {
         if !(200..300).contains(&self.status) {
-            bail!("{} answered {}", self.url, self.status);
+            bail!("{} answered {}", without_query(&self.url), self.status);
         }
         Ok(self)
     }
 
     /// Parses the body as json.
     pub fn json<T: DeserializeOwned>(&self) -> Result<T> {
-        serde_json::from_slice(&self.body).with_context(|| format!("bad json from {}", self.url))
+        serde_json::from_slice(&self.body)
+            .with_context(|| format!("bad json from {}", without_query(&self.url)))
     }
 }

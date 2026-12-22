@@ -1,0 +1,282 @@
+use std::collections::BTreeMap;
+use std::io::ErrorKind;
+use std::path::PathBuf;
+use std::time::SystemTime;
+
+use anyhow::{Context, Result, bail};
+use omikuji_module::pulls::{Banner, BannerPulls, Pull, PullsHistory, SavedPulls};
+use serde::{Deserialize, Serialize};
+
+use super::module::{Abilities, TargetBuf};
+use super::strategies;
+use crate::fs_util::write_atomic;
+use crate::launch::effective_prefix;
+use crate::library::Game;
+use crate::prefixes::user_folder;
+use crate::pulls_history_dir;
+
+#[derive(Default, Serialize, Deserialize)]
+pub struct SavedHistory {
+    pub banners: Vec<SavedBanner>,
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct SavedBanner {
+    #[serde(flatten)]
+    pub banner: Banner,
+    pub pulls: Vec<SavedPull>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct SavedPull {
+    #[serde(flatten)]
+    pub pull: Pull,
+    #[serde(default)]
+    pub older_missing: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub struct Pity {
+    pub pulls: u32,
+    pub exact: bool,
+}
+
+impl Pity {
+    fn zero(exact: bool) -> Self {
+        Self { pulls: 0, exact }
+    }
+}
+
+#[derive(Serialize)]
+pub struct BannerTable {
+    #[serde(flatten)]
+    pub banner: Banner,
+    pub pity: Pity,
+    pub rows: Vec<PullRow>,
+}
+
+#[derive(Serialize)]
+pub struct PullRow {
+    #[serde(flatten)]
+    pub pull: Pull,
+    pub number: usize,
+    pub pity: Option<Pity>,
+}
+
+#[derive(Default, Serialize)]
+pub struct HistoryView {
+    pub account: String,
+    pub accounts: Vec<String>,
+    pub banners: Vec<BannerTable>,
+    pub rarity_colors: BTreeMap<u8, String>,
+    pub error: String,
+}
+
+pub fn view(game: &Game, account: &str) -> Option<HistoryView> {
+    let owned = TargetBuf::for_game(game).ok()?;
+    let target = owned.target();
+    let Abilities {
+        pulls_history: true,
+        rarity_colors,
+        ..
+    } = strategies::abilities(target)
+    else {
+        return None;
+    };
+    let slug = &target.manifest.game_slug;
+    let accounts = accounts_by_last_refresh(slug);
+    let Some(account) = accounts
+        .iter()
+        .find(|known| *known == account)
+        .or(accounts.first())
+        .cloned()
+    else {
+        return Some(HistoryView::default());
+    };
+    let (banners, error) = match SavedHistory::load(slug, &account) {
+        Ok(saved) => (saved.into_tables(), String::new()),
+        Err(e) => (Vec::new(), format!("{e:#}")),
+    };
+    Some(HistoryView {
+        account,
+        accounts,
+        banners,
+        rarity_colors,
+        error,
+    })
+}
+
+pub async fn refresh(game: &Game) -> Result<Option<String>> {
+    let owned = TargetBuf::for_game(game)?;
+    let target = owned.target();
+    let root = strategies::install_root_for(&game.source.app_id, &game.metadata.exe)
+        .context("can't find the game folder")?;
+    let user_folder = effective_prefix(game).and_then(|prefix| user_folder(&prefix));
+    let slug = &target.manifest.game_slug;
+    let Some(PullsHistory { account, banners }) = target
+        .module()
+        .pulls_history(&root, user_folder, newest_saved(slug))
+        .await?
+    else {
+        return Ok(None);
+    };
+    let mut saved = SavedHistory::load(slug, &account)?;
+    saved.merge(banners);
+    let path = history_path(slug, &account)?;
+    write_atomic(&path, serde_json::to_vec_pretty(&saved)?)?;
+    Ok(Some(account))
+}
+
+fn newest_saved(game_slug: &str) -> SavedPulls {
+    let newest = accounts_by_last_refresh(game_slug)
+        .into_iter()
+        .filter_map(|account| {
+            let saved = SavedHistory::load(game_slug, &account).ok()?;
+            let banners = saved.banners.into_iter().filter_map(|saved| {
+                let newest = saved.pulls.into_iter().next()?;
+                Some((saved.banner.id, newest.pull.time))
+            });
+            Some((account, banners.collect()))
+        })
+        .collect();
+    SavedPulls { newest }
+}
+
+fn accounts_by_last_refresh(game_slug: &str) -> Vec<String> {
+    let Ok(files) = fs_err::read_dir(pulls_history_dir()) else {
+        return Vec::new();
+    };
+    let mut accounts: Vec<(SystemTime, String)> = files
+        .flatten()
+        .filter_map(|file| {
+            let name = file.file_name().into_string().ok()?;
+            let account = name
+                .strip_prefix(game_slug)?
+                .strip_prefix('_')?
+                .strip_suffix(".json")?;
+            let refreshed = file.metadata().and_then(|meta| meta.modified()).ok()?;
+            Some((refreshed, account.to_string()))
+        })
+        .collect();
+    accounts.sort_by(|a, b| b.cmp(a));
+    accounts.into_iter().map(|(_, account)| account).collect()
+}
+
+fn history_path(game_slug: &str, account: &str) -> Result<PathBuf> {
+    let valid = |c: char| c.is_ascii_alphanumeric() || "-_".contains(c);
+    if account.is_empty() || !account.chars().all(valid) {
+        bail!("the module answered with an invalid account id");
+    }
+    Ok(pulls_history_dir().join(format!("{game_slug}_{account}.json")))
+}
+
+impl SavedHistory {
+    pub fn load(game_slug: &str, account: &str) -> Result<Self> {
+        let path = history_path(game_slug, account)?;
+        match fs_err::read(&path) {
+            Ok(body) => serde_json::from_slice(&body)
+                .with_context(|| format!("can't read {}", path.display())),
+            Err(e) if e.kind() == ErrorKind::NotFound => Ok(Self::default()),
+            Err(e) => Err(e.into()),
+        }
+    }
+
+    pub fn into_tables(self) -> Vec<BannerTable> {
+        self.banners
+            .into_iter()
+            .filter(|banner| !banner.pulls.is_empty())
+            .map(SavedBanner::into_table)
+            .collect()
+    }
+
+    pub fn merge(&mut self, fetched: Vec<BannerPulls>) {
+        for BannerPulls { banner, pulls } in fetched {
+            match self.banners.iter_mut().find(|b| b.banner.id == banner.id) {
+                Some(saved) => {
+                    saved.banner = banner;
+                    saved.add(pulls);
+                }
+                None => {
+                    let mut saved = SavedBanner {
+                        banner,
+                        pulls: Vec::new(),
+                    };
+                    saved.add(pulls);
+                    self.banners.push(saved);
+                }
+            }
+        }
+    }
+}
+
+impl SavedBanner {
+    fn add(&mut self, fetched: Vec<Pull>) {
+        let new = (0..fetched.len())
+            .find(|&start| self.continues(&fetched[start..]))
+            .unwrap_or(fetched.len());
+        let overlaps = new < fetched.len();
+        let mut pulls: Vec<SavedPull> = fetched
+            .into_iter()
+            .take(new)
+            .map(|pull| SavedPull {
+                pull,
+                older_missing: false,
+            })
+            .collect();
+        if let Some(oldest) = pulls.last_mut() {
+            oldest.older_missing = !overlaps;
+        }
+        self.pulls.splice(0..0, pulls);
+    }
+
+    fn continues(&self, fetched: &[Pull]) -> bool {
+        !self.pulls.is_empty()
+            && self
+                .pulls
+                .iter()
+                .zip(fetched)
+                .all(|(saved, pull)| saved.pull.item == pull.item && saved.pull.time == pull.time)
+    }
+
+    fn into_table(self) -> BannerTable {
+        let mut since_top = Pity::zero(true);
+        let mut bundle = 0;
+        let mut top_in_bundle = false;
+        let mut rows = Vec::with_capacity(self.pulls.len());
+        for (saved, number) in self.pulls.into_iter().rev().zip(1..) {
+            let SavedPull {
+                pull,
+                older_missing,
+            } = saved;
+            if older_missing {
+                since_top = Pity::zero(false);
+                bundle = 0;
+                top_in_bundle = false;
+            }
+            let pity = (!pull.skips_pity).then(|| Pity {
+                pulls: since_top.pulls + 1,
+                ..since_top
+            });
+            if let Some(pity) = pity {
+                bundle += 1;
+                top_in_bundle |= pull.rarity == self.banner.top_rarity;
+                if bundle >= self.banner.pulls_per_pity {
+                    since_top = if top_in_bundle {
+                        Pity::zero(true)
+                    } else {
+                        pity
+                    };
+                    bundle = 0;
+                    top_in_bundle = false;
+                }
+            }
+            rows.push(PullRow { pull, number, pity });
+        }
+        rows.reverse();
+        BannerTable {
+            banner: self.banner,
+            pity: since_top,
+            rows,
+        }
+    }
+}

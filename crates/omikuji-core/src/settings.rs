@@ -101,6 +101,7 @@ pub struct SteamSettings {
 pub struct PathsSettings {
     pub library_dir: String,
     pub gachas_dir: String,
+    pub pulls_history_dir: String,
     pub components_dir: String,
     pub runners_dir: String,
     pub layers_dir: String,
@@ -125,6 +126,7 @@ impl Default for PathsSettings {
         Self {
             library_dir: s("library"),
             gachas_dir: s("gachas"),
+            pulls_history_dir: s("gachas/pulls_history"),
             components_dir: s("components"),
             runners_dir: s("components/runners"),
             layers_dir: s("components/layers"),

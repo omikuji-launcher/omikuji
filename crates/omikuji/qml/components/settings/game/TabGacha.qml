@@ -209,6 +209,13 @@ Item {
             }
         }
 
+        PullsHistorySection {
+            width: parent.width
+            visible: supported
+            gameModel: root.gameModel
+            gameId: root.gameId
+        }
+
         NoteChip {
             width: parent.width
             visible: root.errorText !== ""

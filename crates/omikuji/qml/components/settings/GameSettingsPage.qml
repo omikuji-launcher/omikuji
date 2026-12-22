@@ -57,9 +57,13 @@ Item {
         }
         return base
     }
-    readonly property bool hasGachaTab: root.config["source.kind"] === "gacha"
+    readonly property bool isGacha: root.config["source.kind"] === "gacha"
         && gameModel !== null && gameId !== ""
-        && ((JSON.parse(gameModel.gacha_packs(gameId) || "{}").packs || []).length > 0
+    readonly property bool hasPullsHistory: isGacha
+        && JSON.parse(gameModel.pulls_history(gameId, "")) !== null
+    readonly property bool hasGachaTab: isGacha
+        && (hasPullsHistory
+            || (JSON.parse(gameModel.gacha_packs(gameId) || "{}").packs || []).length > 0
             || JSON.parse(gameModel.gacha_launch_controls() || "[]").length > 0)
     property int currentTabIndex: 0
     readonly property string currentKind:

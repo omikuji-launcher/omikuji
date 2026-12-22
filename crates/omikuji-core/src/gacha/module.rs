@@ -1,10 +1,11 @@
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{Context, Result, bail};
 use omikuji_module::files::Files;
 pub use omikuji_module::packs::{Effect, Pack, PackFiles, PackKind, PackSet};
+use omikuji_module::pulls::{PullsHistory, SavedPulls};
 use omikuji_module::showcase::{Background, News};
 pub use omikuji_module::{Abilities, InstallSize};
 use omikuji_module::{Call, Game, Question, Update};
@@ -151,6 +152,17 @@ impl GameModule<'_> {
         self.ask(Question::News { language }, None).await
     }
 
+    pub async fn pulls_history(
+        &self,
+        root: &Path,
+        user_folder: Option<PathBuf>,
+        saved: SavedPulls,
+    ) -> Result<Option<PullsHistory>> {
+        let mut caller = self.caller(Some(root), Some(Handle::current()))?;
+        caller.host = caller.host.with_user_folder(user_folder);
+        caller.ask_blocking(Question::PullsHistory { saved }).await
+    }
+
     pub async fn plan(&self, job: &Job, root: &Path, round: u32) -> Result<Option<Plan>> {
         let question = Question::Plan {
             job: job.clone(),
@@ -198,7 +210,7 @@ impl GameModule<'_> {
                 config: manifest.strategy_config(edition)?,
             },
             module: wasm::load(name).with_context(|| format!("module {name}"))?,
-            host: Arc::new(ModuleHost::new(name, root, runtime)),
+            host: ModuleHost::new(name, root, runtime),
         })
     }
 
@@ -207,8 +219,9 @@ impl GameModule<'_> {
         question: Question,
         root: Option<&Path>,
     ) -> Result<T> {
-        let caller = self.caller(root, Some(Handle::current()))?;
-        task::spawn_blocking(move || caller.ask(question)).await?
+        self.caller(root, Some(Handle::current()))?
+            .ask_blocking(question)
+            .await
     }
 
     fn ask_here<T: DeserializeOwned>(&self, question: Question, root: Option<&Path>) -> Result<T> {
@@ -219,7 +232,7 @@ impl GameModule<'_> {
 struct Caller {
     game: Game,
     module: Arc<Module>,
-    host: Arc<ModuleHost>,
+    host: ModuleHost,
 }
 
 impl Caller {
@@ -232,8 +245,15 @@ impl Caller {
 
     fn ask<T: DeserializeOwned>(&self, question: Question) -> Result<T> {
         self.module
-            .ask(self.host.clone(), &self.call(question))
+            .ask(Arc::new(self.host.clone()), &self.call(question))
             .with_context(|| format!("module {}", self.host.name()))
+    }
+
+    async fn ask_blocking<T: DeserializeOwned + Send + 'static>(
+        self,
+        question: Question,
+    ) -> Result<T> {
+        task::spawn_blocking(move || self.ask(question)).await?
     }
 }
 
@@ -242,7 +262,8 @@ impl Worker for Caller {
         let call = self.call(Question::Unpack {
             chunk: chunk.to_string(),
         });
-        self.module.unpack(self.host.clone(), &call, &packed)
+        self.module
+            .unpack(Arc::new(self.host.clone()), &call, &packed)
     }
 
     fn build(&self, id: &str, files: Files, workshop: Workshop) -> Result<()> {
@@ -250,7 +271,8 @@ impl Worker for Caller {
             id: id.to_string(),
             files,
         });
-        self.module.build(self.host.clone(), &call, workshop)
+        self.module
+            .build(Arc::new(self.host.clone()), &call, workshop)
     }
 }
 

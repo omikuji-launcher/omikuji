@@ -2,15 +2,18 @@ use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::StreamExt;
 use omikuji_module::folder::{Check, Entry, FileRead};
-use omikuji_module::http::{Method as HttpMethod, Request, Response};
+use omikuji_module::http::{Method as HttpMethod, Request, Response, without_query};
+use omikuji_module::plan::Range;
+use omikuji_module::user_folder;
 use omikuji_module_host::{Host, Limits, Module, Runtime};
 use reqwest::Method;
 use tokio::runtime::Handle;
+use tokio::time::sleep;
 
 use super::checksum;
 use crate::fs_util::{sanitize_rel, write_atomic};
@@ -18,6 +21,7 @@ use crate::http;
 use crate::{cache_dir, gachas_dir};
 
 const FETCH_TIMEOUT: Duration = Duration::from_secs(60);
+const MAX_WAIT_MS: u64 = 10_000;
 const MAX_BODY: usize = 64 << 20;
 
 type Loaded = HashMap<PathBuf, (SystemTime, Arc<Module>)>;
@@ -71,9 +75,11 @@ fn remember(path: PathBuf, modified: SystemTime, module: Arc<Module>) {
     LOADED.lock().unwrap().insert(path, (modified, module));
 }
 
+#[derive(Clone)]
 pub struct ModuleHost {
     name: String,
     root: Option<PathBuf>,
+    user_folder: Option<PathBuf>,
     runtime: Option<Handle>,
 }
 
@@ -82,8 +88,14 @@ impl ModuleHost {
         Self {
             name: name.to_string(),
             root: root.map(Path::to_path_buf),
+            user_folder: None,
             runtime,
         }
+    }
+
+    pub fn with_user_folder(mut self, user_folder: Option<PathBuf>) -> Self {
+        self.user_folder = user_folder;
+        self
     }
 
     pub fn name(&self) -> &str {
@@ -92,6 +104,16 @@ impl ModuleHost {
 
     fn root(&self) -> Result<&Path> {
         self.root.as_deref().context("no game folder to look at")
+    }
+
+    fn locate<'a>(&self, path: &'a str) -> Result<(&Path, &'a str)> {
+        match path.strip_prefix(user_folder::MARKER) {
+            Some(path) => {
+                let root = self.user_folder.as_deref();
+                Ok((root.context("no user folder to look at")?, path))
+            }
+            None => Ok((self.root()?, path)),
+        }
     }
 }
 
@@ -105,11 +127,13 @@ impl Host for ModuleHost {
     }
 
     fn read_game_file(&self, read: FileRead) -> Result<Option<Vec<u8>>> {
-        read_inside(self.root()?, &read)
+        let (root, path) = self.locate(&read.path)?;
+        read_inside(root, path, read.range)
     }
 
     fn list_game_dir(&self, path: &str) -> Result<Option<Vec<Entry>>> {
-        list_inside(self.root()?, path)
+        let (root, path) = self.locate(path)?;
+        list_inside(root, path)
     }
 
     fn game_file_matches(&self, check: Check) -> Result<Option<bool>> {
@@ -131,22 +155,22 @@ fn inside(root: &Path, path: &str) -> Result<Option<PathBuf>> {
     }
     let real = fs_err::canonicalize(&wanted)?;
     if !real.starts_with(fs_err::canonicalize(root)?) {
-        bail!("{path} leads outside the game folder");
+        bail!("{path} leads outside its folder");
     }
     Ok(Some(real))
 }
 
-fn read_inside(root: &Path, read: &FileRead) -> Result<Option<Vec<u8>>> {
-    let Some(real) = inside(root, &read.path)?.filter(|real| real.is_file()) else {
+fn read_inside(root: &Path, path: &str, range: Option<Range>) -> Result<Option<Vec<u8>>> {
+    let Some(real) = inside(root, path)?.filter(|real| real.is_file()) else {
         return Ok(None);
     };
     let mut file = fs_err::File::open(real)?;
-    let (start, len) = match read.range {
+    let (start, len) = match range {
         Some(range) => (range.start, range.len),
         None => (0, file.metadata()?.len()),
     };
     if len > MAX_BODY as u64 {
-        bail!("{} asks for more than {MAX_BODY} bytes", read.path);
+        bail!("{path} asks for more than {MAX_BODY} bytes");
     }
     file.seek(SeekFrom::Start(start))?;
     let mut body = Vec::new();
@@ -166,6 +190,11 @@ fn list_inside(root: &Path, path: &str) -> Result<Option<Vec<Entry>>> {
                 name: entry.file_name().into_string().ok()?,
                 dir: meta.is_dir(),
                 size: meta.len(),
+                modified: meta
+                    .modified()
+                    .ok()
+                    .and_then(|at| at.duration_since(UNIX_EPOCH).ok())
+                    .map_or(0, |at| at.as_secs()),
             })
         })
         .collect();
@@ -174,13 +203,17 @@ fn list_inside(root: &Path, path: &str) -> Result<Option<Vec<Entry>>> {
 }
 
 async fn fetch(request: Request) -> Result<Response> {
+    let address = without_query(&request.url).to_string();
     if !request.url.starts_with("https://") {
-        bail!("modules can only fetch https urls, not {}", request.url);
+        bail!("modules can only fetch https urls, not {address}");
     }
     let method = match request.method {
         HttpMethod::Get => Method::GET,
         HttpMethod::Post => Method::POST,
     };
+    sleep(Duration::from_millis(request.wait_ms.min(MAX_WAIT_MS))).await;
+    let unreachable =
+        |e: reqwest::Error| anyhow!(e.without_url()).context(format!("can't reach {address}"));
     let mut builder = http::client()
         .request(method, &request.url)
         .timeout(FETCH_TIMEOUT)
@@ -188,14 +221,14 @@ async fn fetch(request: Request) -> Result<Response> {
     for (name, value) in &request.headers {
         builder = builder.header(name, value);
     }
-    let response = builder.send().await?;
+    let response = builder.send().await.map_err(unreachable)?;
     let status = response.status().as_u16();
     let mut body = Vec::new();
     let mut stream = response.bytes_stream();
     while let Some(chunk) = stream.next().await {
-        body.extend_from_slice(&chunk?);
+        body.extend_from_slice(&chunk.map_err(unreachable)?);
         if body.len() > MAX_BODY {
-            bail!("{} sent more than {MAX_BODY} bytes", request.url);
+            bail!("{address} sent more than {MAX_BODY} bytes");
         }
     }
     Ok(Response {
@@ -209,7 +242,6 @@ async fn fetch(request: Request) -> Result<Response> {
 mod tests {
     use super::{list_inside, read_inside};
     use fs_err::os::unix::fs::symlink;
-    use omikuji_module::folder::FileRead;
     use tempfile::tempdir;
 
     #[test]
@@ -221,13 +253,7 @@ mod tests {
         fs_err::write(tmp.path().join("secret"), "no").unwrap();
         symlink(tmp.path().join("secret"), root.join("link")).unwrap();
 
-        let read = |path: &str| {
-            let read = FileRead {
-                path: path.to_string(),
-                range: None,
-            };
-            read_inside(&root, &read)
-        };
+        let read = |path: &str| read_inside(&root, path, None);
         assert_eq!(read("data/list").unwrap().unwrap(), b"ok");
         assert!(read("missing").unwrap().is_none());
         assert!(read("../secret").unwrap().is_none());
