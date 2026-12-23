@@ -21,6 +21,8 @@ A QtQuick based games/apps launcher for Linux. Built 'cause I couldn't bear havi
 | Library                                          | Edit Game                                                 |
 |:---|:---|
 | <img src="docs/screenshots/main_library.png"/>   | <img src="docs/screenshots/edit_page.png"/>               |
+| Showcase Mode                                    | Pull History                                              |
+| <img src="docs/screenshots/showcase.webp"/>      | <img src="docs/site/src/user/ss/pull_history.png"/>       |
 | Epic Games Store                                 | Epic Install Dialog                                       |
 | <img src="docs/screenshots/epic_games_store.png"/> | <img src="docs/screenshots/epic_games_store_download.png"/> |
 | Gacha Store                                      | Gacha Install Dialog                                      |
