@@ -205,28 +205,31 @@ Item {
             { text: qsTr("Logs"), submenu: logs },
             { text: qsTr("Configure"), action: "configure" },
             shared.categories,
-            { text: qsTr("Browse files"), action: "browse" },
             shared.favorite,
             shared.hide,
-            shared.shortcuts,
-            { text: qsTr("Duplicate"), action: "duplicate" }
+            shared.shortcuts
         ]
         if (InputMode.keyboard && ctrl._onMove) {
             built.push({ text: qsTr("Move"), action: "move" })
         }
+        const manage = [
+            { text: qsTr("Browse files"), action: "browse" },
+            { text: qsTr("Duplicate"), action: "duplicate" }
+        ]
         if (isEpic || isGog || isNile || isGacha) {
-            built.push({ text: qsTr("Check for updates"), action: "check_update", accent: true })
+            manage.push({ text: qsTr("Check for updates"), action: "check_update", accent: true })
         }
         if (ctrl.gameModel.game_supports_repair(game.gameId)) {
-            built.push({ text: qsTr("Repair"), action: "repair", accent: true })
+            manage.push({ text: qsTr("Repair"), action: "repair", accent: true })
         }
         if (isEpic) {
-            built.push({ text: qsTr("Uninstall (Epic Games)"), action: "uninstall_store", danger: true })
+            manage.push({ text: qsTr("Uninstall (Epic Games)"), action: "uninstall_store", danger: true })
         } else if (isGog) {
-            built.push({ text: qsTr("Uninstall (GOG)"), action: "uninstall_store", danger: true })
+            manage.push({ text: qsTr("Uninstall (GOG)"), action: "uninstall_store", danger: true })
         } else if (isNile) {
-            built.push({ text: qsTr("Uninstall (Amazon)"), action: "uninstall_store", danger: true })
+            manage.push({ text: qsTr("Uninstall (Amazon)"), action: "uninstall_store", danger: true })
         }
+        built.push({ text: qsTr("Manage"), submenu: manage, accent: true })
         built.push(ctrl._removeItem(qsTr("Remove")))
         return built
     }

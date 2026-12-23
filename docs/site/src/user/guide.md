@@ -149,7 +149,7 @@ Also, for most games it'll detect the installed game version automatically.
 
 For games with packs, the packs already on disk are detected: voice packs found on disk are locked in the list, and for Wuthering Waves an installed texture pack is preselected. Picking packs that aren't on disk queues them for download right after the import.
 
-Regarding repairs, `HoYo` and `Kuro` games support them.
+Regarding repairs, most gacha games support them but some may not.
 
 ### Downloads
 
@@ -462,23 +462,27 @@ Right clicking on a game card will open a context menu. Its entries are:
 
 \- **Categories**: opens the game categories dialog.
 
-\- **Browse Files**: opens the game files in the file manager.
-
 \- **Add to favorites / Remove from favorites**: adds/removes the game from the favorites list.
 
 \- **Hide/Unhide**: hides/unhides the game from the library.
 
 \- **Shortcuts**: opens the game shortcuts subdialog. `Create desktop shortcut`, `Create application menu shortcut`, `Create Steam shortcut`. If they already exist, it'll be `Remove`.
 
-\- **Duplicate**: duplicates the game entry.
+\- **Manage**: see [Manage](#manage).
 
 \- **Remove**: removes the game entry. Hold `shift` and it becomes `Remove + prefix`, it will open a dialog to confirm. It will remove the game entry from the library and delete the game prefix.
 
-### HoYo & Kuro Games
+### Manage
 
-\- **Repair**: repairs the game installation.
+\- **Browse Files**: opens the game files in the file manager.
 
-### Epic Games / GOG / Amazon Games
+\- **Duplicate**: duplicates the game entry.
+
+#### Gacha Games
+
+\- **Repair**: repairs the game installation. Most gacha games support it but some may not.
+
+#### Epic Games / GOG / Amazon Games
 
 \- **Check for updates**: checks for updates for the game and queues them in the downloads page if present.
 
@@ -752,9 +756,9 @@ Yes, they're picked up automatically, no configuration needed. The runner dropdo
 
 Several ways: 
 
-\- **Epic Games / GOG**: Right click on the game in the library and select "Check for updates". Or you can enable the toggles that check for updates on game launch.
+\- **Epic Games / GOG**: Right click on the game in the library and select "Manage -> Check for updates". Or you can enable the toggles that check for updates on game launch.
 
-\- **Amazon Games**: Right click on the game in the library and select "Check for updates". There's no on-launch toggle for Amazon Games.
+\- **Amazon Games**: Right click on the game in the library and select "Manage -> Check for updates". There's no on-launch toggle for Amazon Games.
 
 \- **Gacha**: Gachas are *always* checked on launch. 
 

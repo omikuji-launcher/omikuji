@@ -40,6 +40,14 @@ Popup {
 
     function _moveKey(step) {
         _keyIndex = MenuItems.step(items, _keyIndex, step)
+        Nav.ensureVisible(menuFlick, itemRepeater.itemAt(_keyIndex), 0)
+    }
+
+    function _hover(index, row) {
+        if (InputMode.keyboard) return
+        _keyIndex = index
+        if (items[index].submenu) _scheduleSubmenu(index, row)
+        else _closeSubmenu()
     }
 
     function _activate(index, shiftHeld) {
@@ -56,7 +64,12 @@ Popup {
     padding: 8
     margins: 0
     width: itemWidth + padding * 2
+    height: _computedHeight()
     focus: true
+
+    readonly property real _maxHeight: parent && parent.Window.height > 0
+        ? (parent.Window.height - edgeGap * 2) / Theme.uiScale
+        : Infinity
 
     onClosed: {
         lastClosedAt = Date.now()
@@ -67,6 +80,7 @@ Popup {
     onAboutToShow: {
         _shiftDown = false
         _keyIndex = -1
+        menuFlick.contentY = 0
     }
 
     Component.onDestruction: {
@@ -98,7 +112,7 @@ Popup {
         for (let i = 0; i < items.length; i++) {
             h += items[i].separator ? 17 : 32
         }
-        return h
+        return Math.min(h, _maxHeight)
     }
     function _computedWidth() {
         calculateWidth()
@@ -254,10 +268,7 @@ Popup {
         NumberAnimation { property: "scale"; from: 1; to: 0.98; duration: Theme.dur.xs }
     }
 
-    contentItem: Column {
-        id: menuColumn
-        spacing: 0
-        width: root.itemWidth
+    contentItem: Item {
         focus: true
 
         Keys.onPressed: (event) => {
@@ -281,97 +292,118 @@ Popup {
         }
         Keys.onReleased: (event) => { if (event.key === Qt.Key_Shift) root._shiftDown = false }
 
-        Repeater {
-            id: itemRepeater
-            model: root.items
+        Flickable {
+            id: menuFlick
+            anchors.fill: parent
+            contentWidth: width
+            contentHeight: menuColumn.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            interactive: contentHeight > height
 
-            delegate: Loader {
-                id: itemLoader
-                required property var modelData
-                required property int index
+            Column {
+                id: menuColumn
+                width: root.itemWidth
 
-                sourceComponent: modelData.separator ? separatorComponent : menuItemComponent
+                Repeater {
+                    id: itemRepeater
+                    model: root.items
 
-                Component {
-                    id: menuItemComponent
-                    Rectangle {
-                        width: root.itemWidth
-                        height: 32
-                        radius: Theme.radius.sm
-                        color: root._keyIndex === itemLoader.index && !itemLoader.modelData.disabled
-                            ? MenuItems.highlightColor(itemLoader.modelData, Theme)
-                            : "transparent"
+                    delegate: Loader {
+                        id: itemLoader
+                        required property var modelData
+                        required property int index
 
-                        Behavior on color {
-                            ColorAnimation { duration: Theme.dur.xs }
-                        }
+                        sourceComponent: modelData.separator ? separatorComponent : menuItemComponent
 
-                        Text {
-                            id: itemText
-                            anchors.left: parent.left
-                            anchors.leftMargin: 12
-                            anchors.right: parent.right
-                            anchors.rightMargin: itemLoader.modelData.submenu ? 36 : 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            elide: Text.ElideRight
-                            text: MenuItems.label(itemLoader.modelData, root._shiftDown && root._keyIndex === itemLoader.index)
-                            color: MenuItems.textColor(itemLoader.modelData, Theme)
-                            font.pixelSize: Theme.type.label.size
-                        }
+                        Component {
+                            id: menuItemComponent
+                            Rectangle {
+                                width: root.itemWidth
+                                height: 32
+                                radius: Theme.radius.sm
+                                color: root._keyIndex === itemLoader.index && !itemLoader.modelData.disabled
+                                    ? MenuItems.highlightColor(itemLoader.modelData, Theme)
+                                    : "transparent"
 
-                        SvgIcon {
-                            visible: !!itemLoader.modelData.submenu
-                            anchors.right: parent.right
-                            anchors.rightMargin: 8
-                            anchors.verticalCenter: parent.verticalCenter
-                            name: "chevron_left"
-                            size: 16
-                            color: Theme.textMuted
-                            rotation: root._submenuIndex === itemLoader.index && root._submenuSide === -1 ? 0 : 180
+                                Behavior on color {
+                                    ColorAnimation { duration: Theme.dur.xs }
+                                }
 
-                            Behavior on rotation {
-                                NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard }
+                                Text {
+                                    id: itemText
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 12
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: itemLoader.modelData.submenu ? 36 : 12
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    elide: Text.ElideRight
+                                    text: MenuItems.label(itemLoader.modelData, root._shiftDown && root._keyIndex === itemLoader.index)
+                                    color: MenuItems.textColor(itemLoader.modelData, Theme)
+                                    font.pixelSize: Theme.type.label.size
+                                }
+
+                                SvgIcon {
+                                    visible: !!itemLoader.modelData.submenu
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 8
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    name: "chevron_left"
+                                    size: 16
+                                    color: Theme.textMuted
+                                    rotation: root._submenuIndex === itemLoader.index && root._submenuSide === -1 ? 0 : 180
+
+                                    Behavior on rotation {
+                                        NumberAnimation { duration: Theme.dur.md; easing.type: Theme.ease.standard }
+                                    }
+                                }
+
+                                MouseArea {
+                                    id: hoverArea
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: itemLoader.modelData.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
+                                    onEntered: root._hover(itemLoader.index, parent)
+                                    onExited: if (!InputMode.keyboard && root._keyIndex === itemLoader.index) root._keyIndex = -1
+                                    onPositionChanged: (mouse) => {
+                                        root._hover(itemLoader.index, parent)
+                                        root._shiftDown = (mouse.modifiers & Qt.ShiftModifier) !== 0
+                                    }
+                                    onClicked: (mouse) => root._activate(itemLoader.index, (mouse.modifiers & Qt.ShiftModifier) !== 0)
+                                }
+
+                                Tooltip {
+                                    text: itemLoader.modelData.tooltip || ""
+                                    tipVisible: text !== "" && hoverArea.containsMouse
+                                }
                             }
                         }
 
-                        MouseArea {
-                            id: hoverArea
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: itemLoader.modelData.disabled ? Qt.ArrowCursor : Qt.PointingHandCursor
-                            onEntered: {
-                                root._keyIndex = itemLoader.index
-                                if (itemLoader.modelData.submenu) root._scheduleSubmenu(itemLoader.index, parent)
-                                else root._closeSubmenu()
+                        Component {
+                            id: separatorComponent
+                            Rectangle {
+                                width: root.itemWidth
+                                height: 17
+                                color: "transparent"
+
+                                Rectangle {
+                                    anchors.centerIn: parent
+                                    width: parent.width - 24
+                                    height: 1
+                                    color: Theme.separator
+                                }
                             }
-                            onExited: if (root._keyIndex === itemLoader.index) root._keyIndex = -1
-                            onPositionChanged: (mouse) => root._shiftDown = (mouse.modifiers & Qt.ShiftModifier) !== 0
-                            onClicked: (mouse) => root._activate(itemLoader.index, (mouse.modifiers & Qt.ShiftModifier) !== 0)
-                        }
-
-                        Tooltip {
-                            text: itemLoader.modelData.tooltip || ""
-                            tipVisible: text !== "" && hoverArea.containsMouse
-                        }
-                    }
-                }
-
-                Component {
-                    id: separatorComponent
-                    Rectangle {
-                        width: root.itemWidth
-                        height: 17
-                        color: "transparent"
-
-                        Rectangle {
-                            anchors.centerIn: parent
-                            width: parent.width - 24
-                            height: 1
-                            color: Theme.separator
                         }
                     }
                 }
             }
+        }
+
+        ScrollEdgeFade {
+            anchors.fill: parent
+            anchors.margins: -root.padding
+            flickable: menuFlick
+            fade: false
         }
     }
 }

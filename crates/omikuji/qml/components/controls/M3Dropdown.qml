@@ -222,8 +222,8 @@ Item {
             if (!popup.parent) return
             var wanted = col.height + 16
             var win = root.Window
-            var top = win ? button.mapToItem(win.contentItem, 0, 0).y : 0
-            var below = win ? win.height - top - button.height - 16 : wanted
+            var top = win ? button.mapToItem(win.contentItem, 0, 0).y / Theme.uiScale : 0
+            var below = win ? win.height / Theme.uiScale - top - button.height - 16 : wanted
             var above = top - 16
             var up = below < Math.min(wanted, 2 * root._optionHeight) && above > below
             popup.fitHeight = Math.round(Math.max(0, Math.min(wanted, up ? above : below)))
