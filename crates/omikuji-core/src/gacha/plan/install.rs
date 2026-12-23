@@ -2,7 +2,7 @@ use anyhow::{Result, anyhow};
 use fs_err::OpenOptions;
 use fs_err::os::unix::fs::FileExt;
 use futures_util::stream::{self, StreamExt};
-use omikuji_module::plan::{Chunk, File, Source, Unpack};
+use omikuji_module::plan::{Chunk, File, Range, Source, Unpack};
 use reqwest::StatusCode;
 use reqwest::header::RANGE;
 use std::collections::HashSet;
@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use super::Worker;
 use super::journal::Journal;
-use super::patch::{CancelFn, ProgressFn, ProgressReport, Stage};
+use super::patch::{CancelFn, DEFAULT_RETRIES, ProgressFn, ProgressReport, Stage};
 use crate::downloads::limits::GachaLimits;
 use crate::downloads::throttle;
 use crate::fs_util::{create_parent, sanitize_rel};
@@ -179,26 +179,8 @@ async fn install_one_file(
                 if (progress.is_cancelled)() {
                     return Ok(());
                 }
-                let mut request = http::plain_client().get(&url);
-                if let Some(range) = chunk.range {
-                    let end = range.start + range.len.saturating_sub(1);
-                    request = request.header(RANGE, format!("bytes={}-{end}", range.start));
-                }
-                let resp = request
-                    .send()
-                    .await
-                    .map_err(|e| anyhow!("GET {} failed: {}", url, e))?
-                    .check()?;
-                if chunk.range.is_some() && resp.status() != StatusCode::PARTIAL_CONTENT {
-                    return Err(anyhow!("{url} ignored the requested range"));
-                }
-                let mut raw: Vec<u8> = Vec::new();
-                let mut body = resp.bytes_stream();
-                while let Some(part) = body.next().await {
-                    let part = part.map_err(|e| anyhow!("read chunk body: {}", e))?;
-                    throttle::global().take(part.len()).await;
-                    raw.extend_from_slice(&part);
-                }
+                let raw =
+                    http::with_retries(DEFAULT_RETRIES, |_| fetch_chunk(&url, chunk.range)).await?;
                 let name = chunk.name.clone();
                 let unpacked = tokio::task::spawn_blocking(move || match (unpack, worker) {
                     (Unpack::None, _) => Ok(raw),
@@ -252,6 +234,30 @@ async fn install_one_file(
 
     journal.clear();
     Ok(())
+}
+
+async fn fetch_chunk(url: &str, range: Option<Range>) -> Result<Vec<u8>> {
+    let mut request = http::plain_client().get(url);
+    if let Some(range) = range {
+        let end = range.start + range.len.saturating_sub(1);
+        request = request.header(RANGE, format!("bytes={}-{end}", range.start));
+    }
+    let resp = request
+        .send()
+        .await
+        .map_err(|e| anyhow!("GET {} failed: {}", url, e))?
+        .check()?;
+    if range.is_some() && resp.status() != StatusCode::PARTIAL_CONTENT {
+        return Err(anyhow!("{url} ignored the requested range"));
+    }
+    let mut raw: Vec<u8> = Vec::new();
+    let mut body = resp.bytes_stream();
+    while let Some(part) = body.next().await {
+        let part = part.map_err(|e| anyhow!("read chunk body: {}", e))?;
+        throttle::global().take(part.len()).await;
+        raw.extend_from_slice(&part);
+    }
+    Ok(raw)
 }
 
 async fn verify(

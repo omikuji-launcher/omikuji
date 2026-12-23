@@ -19,7 +19,7 @@ use crate::fs_util::{create_parent, sanitize_rel};
 use crate::gacha::checksum::{self, Hash};
 use crate::http::{self, ResponseExt};
 
-const DEFAULT_RETRIES: u32 = 4;
+pub(super) const DEFAULT_RETRIES: u32 = 4;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Stage {
