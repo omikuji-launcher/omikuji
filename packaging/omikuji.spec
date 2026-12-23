@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.24.0
+Version:        0.25.0
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -56,6 +56,16 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Wed Dec 23 2026 reakjra <reakjra@proton.me> - 0.25.0-1
+- Added: Showcase mode interface (Settings -> Interface -> Interface... huh)
+- Added: Showcase's background art field in game settings
+- Added: Pull history section for Gacha games (Settings -> Gacha tab (Only for some rn until the others get updated~))
+- Added: Merge function for library games (Read the docs) + app tour steps
+- Added: Interface picker in the welcome dialog
+- Changed: cli: omikuji console stays locked in console mode!
+- Changed: Library categories' tags are now case insensitive
+- Removed: Migrations from 0.20.2 and older (update to 0.24.0 first and open it once)
+
 * Tue Dec 22 2026 reakjra <reakjra@proton.me> - 0.24.0-1
 - Added: Azur Promilia (Japan, China, TW/HK/MO, Bilibili)
 - Added: Silver Palace

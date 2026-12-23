@@ -24,6 +24,20 @@
     </p>
   </description>
   <releases>
+    <release version="0.25.0" date="2026-12-23">
+      <description>
+        <ul>
+          <li>Added: Showcase mode interface (Settings -&gt; Interface -&gt; Interface... huh)</li>
+          <li>Added: Showcase's background art field in game settings</li>
+          <li>Added: Pull history section for Gacha games (Settings -&gt; Gacha tab (Only for some rn until the others get updated~))</li>
+          <li>Added: Merge function for library games (Read the docs) + app tour steps</li>
+          <li>Added: Interface picker in the welcome dialog</li>
+          <li>Changed: cli: omikuji console stays locked in console mode!</li>
+          <li>Changed: Library categories' tags are now case insensitive</li>
+          <li>Removed: Migrations from 0.20.2 and older (update to 0.24.0 first and open it once)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.24.0" date="2026-12-22">
       <description>
         <ul>
@@ -680,6 +694,10 @@
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/d0c42adb7426b56af264620b17fc575d6ecc0098/docs/screenshots/main_library.png</image>
       <caption>Library</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/123cf5910cf2a6a06670f223acef04fac6047358/docs/site/src/user/ss/showcase.png</image>
+      <caption>Showcase Mode</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/omikuji-launcher/omikuji/d0c42adb7426b56af264620b17fc575d6ecc0098/docs/screenshots/edit_page.png</image>

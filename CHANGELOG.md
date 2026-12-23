@@ -13,6 +13,22 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.25.0
+
+Added:
+- Showcase mode interface (Settings -> Interface -> Interface... huh)
+- Showcase's background art field in game settings
+- Pull history section for Gacha games (Settings -> Gacha tab (Only for some rn until the others get updated~))
+- Merge function for library games (Read the docs) + app tour steps 
+- Interface picker in the welcome dialog
+
+Changed:
+- cli: omikuji console stays locked in console mode! 
+- Library categories' tags are now case insensitive
+
+Removed:
+- Migrations from 0.20.2 and older (update to 0.24.0 first and open it once)
+
 ## 0.24.0
 
 Added:
