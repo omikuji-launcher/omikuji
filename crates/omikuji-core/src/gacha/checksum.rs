@@ -21,6 +21,11 @@ pub fn of_file(path: &Path, like: &Hash) -> Result<String> {
             stream(file, |bytes| crc.update(bytes))?;
             format!("{:08x}", crc.finalize())
         }
+        Hash::Crc64(_) => {
+            let mut crc = crc64fast::Digest::new();
+            stream(file, |bytes| crc.write(bytes))?;
+            format!("{:016x}", crc.sum64())
+        }
     })
 }
 

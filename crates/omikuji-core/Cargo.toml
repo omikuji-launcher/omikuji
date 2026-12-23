@@ -43,6 +43,7 @@ xz2 = "0.1"
 notify = "8"
 discord-rich-presence = "1"
 crc32fast = "1"
+crc64fast = "1"
 ash = "0.38"
 
 [build-dependencies]

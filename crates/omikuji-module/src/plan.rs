@@ -185,6 +185,8 @@ pub enum Hash {
     Sha1(String),
     Sha256(String),
     Crc32(String),
+    /// The CRC-64/XZ variant.
+    Crc64(String),
 }
 
 impl Hash {
@@ -192,7 +194,11 @@ impl Hash {
     pub fn hex(&self) -> &str {
         match self {
             Self::None => "",
-            Self::Md5(hex) | Self::Sha1(hex) | Self::Sha256(hex) | Self::Crc32(hex) => hex,
+            Self::Md5(hex)
+            | Self::Sha1(hex)
+            | Self::Sha256(hex)
+            | Self::Crc32(hex)
+            | Self::Crc64(hex) => hex,
         }
     }
 
