@@ -16,6 +16,8 @@
 
 This is the welcome page where you can get started with omikuji. Yes it's very tiny. From here you can click the 'install runner' button to install a runner from the default list.
 
+`Interface` picks how omikuji looks: `Desktop`, `Showcase` or `Console`. It applies once the page closes and can be changed later from `Settings -> Interface`. If the app tour is on, it runs in the desktop interface first. All three are explained in [Interfaces](#interfaces).
+
 If your system lacks umu, as you can see, you can choose to let it install by keeping the toggle on. It'll install a built-in umu-run. If it happens that you have umu-run already installed system-wide, it'll hide the option.
 
 ### Welcome's Component Installer
@@ -181,6 +183,8 @@ On the Game Info tab, the runner type decides how the game launches:
 \- **Flatpak**: launch an installed flatpak app.
 
 The rest of Game Info (name, artwork, color) is optional and self-explanatory.
+
+`Showcase Background` is only used by the [Showcase](#showcase) interface. It takes an image, a gif, a webp or a video (`mp4`, `webm`, `mkv`, `mov`).
 
 ### Runner (Wine)
 
@@ -350,7 +354,7 @@ But! If the page is empty, there's a cute dino!
 
 ![gacha_game](ss/game_gacha.png)
 
-Only appears for gacha games that have packs or launch toggles.
+Only appears for gacha games. What it shows depends on the game.
 
 \- **Launch**: toggles and choices that come from the game's manifest. They don't store anything on their own: each one adds or removes launch arguments and environment variables on the game, the same ones shown in the `System` / `Runner` tabs. A toggle checks whether its own arguments are already set in the game's settings (launch args or environment variables). If they are, it reads as on, and turning it off removes those same arguments.
 
@@ -361,6 +365,10 @@ Only appears for gacha games that have packs or launch toggles.
 \- **DirectX 12** (Zenless Zone Zero): adds the `-use-d3d12` launch argument.
 
 \- **Voice Packs / Texture Packs**: `Installed` lists the packs on disk with the space they take, `Available` lists the rest with their download size. Check the ones you want and hit `Install selected` to queue them in the downloads page. The game has to be on its latest version to add a pack. To remove one, hover it and click the `x` on the right. Removing the active `texture pack` (wuwa) asks for confirmation and switches the game to another installed pack first (the default one, HD, if it's there). Removing a pack happens right away and doesn't wait for `Save`, so be careful with that.
+
+\- **Pull history**: the pulls of each banner and the current pity. Open the pull history inside the game once, then click `Refresh`. New pulls get added to the ones already saved. If more than one account was used, a dropdown switches between them. The files are saved in `pulls_history_dir`, see [Configuration](configuration.md).
+
+![pull_history](ss/pull_history.png)
 
 ## App Settings
 
@@ -374,7 +382,7 @@ Here's a little explanation of the settings tabs.
 
 > The `API Keys` section writes to `settings.toml` so they apply after a restart.
 
-\- **Interface**: This one for whatever is mainly the visual interface of the app. Language, zoom, card settings, icons, highlight logs (and rules), stores and library tabs toggle/drag.
+\- **Interface**: This one for whatever is mainly the visual interface of the app. Language, which of the three [interfaces](#interfaces) to use, zoom, card settings, icons, highlight logs (and rules), stores and library tabs toggle/drag.
 
 \- **Defaults**: Defaults for games. These will seed the games you'll create in the library. It applies automatically for installed games, while, if you add them manually, they'll seed the fields automatically but you can still change them before creating the entry of the game. You can also use the top right button, `apply to existing`, to apply the defaults to all the games in the library (it has various checkboxes to decide which categories of options to apply to the games in the library).
 
@@ -432,7 +440,7 @@ The saves dialog opens from the `Saves` action in a prefix's `Manage` dialog in 
 
 Just some things about the main library. On the left there's the navbar with the various categories for games and below them the stores, and at the bottom of the navbar we have the `Downloads` and `Settings` tabs (settings opens a dialog, downloads is a page). At center there's the main library view. When you click a game card, it'll outline it with an accent color and will show the bottom floating bar. In order, the floating bar has: Game title, Playtime, Last Played, Runner of the game on the left, then on the far right, still in order: Wine button (opens a context menu with `Configure (winecfg)`, `winetricks`, `Registry (regedit)`, `Command Prompt (cmd)`, `File Explorer (explorer)`, `Run EXE in prefix...`, `Run wine command...`, `Kill wineserver`). Running one of these will execute the corresponding action inside the selected game's prefix (also, they're 1:1 to the `Ofuda` buttons. Run wine command simply opens a dialog with a field where you can execute any wine command (winetricks is slow as balls to scroll through)). Then a gear button that opens the selected game settings, and a play button (has various states. `Play`, `Stop`, `Starting`.)
 
-At the top of the library view there's a search bar. On the far right on the same row (top right edge of the window) there are three buttons. In order: `Console Mode` (opens console mode), `Quick settings` (opens quick settings popup for the library), `+` (opens a popup with `Add Game` and `Install Script` entries). 
+At the top of the library view there's a search bar. On the far right on the same row (top right edge of the window) there are four buttons. In order: `Draw a fortune` (draws a random game from the library), `Console Mode` (opens console mode), `Quick settings` (opens quick settings popup for the library), `+` (opens a popup with `Add Game` and `Install Script` entries). 
 
 You can select more than one game at once. `Ctrl` + click adds or removes a card from the selection, `Shift` + click selects every visible card between the selected one and the one you clicked. With the keyboard `Shift` + arrows grows the selection and on a controller you can hold `Select` (`View` / `Create`) while moving with the d-pad.
 
@@ -489,6 +497,38 @@ Right clicking on a game card will open a context menu. Its entries are:
 \- **Card style**: dropdown for the card style. `Normal`, `Fit`, `Frameless`, `Vignette` (default), `Poster`.
 
 \- **Show hidden games**: toggle for showing hidden games.
+
+## Interfaces
+
+Omikuji has three interfaces. They share the same process, so it shouldn't be a problem for downloads and such. Switch between them from `Settings -> Interface`.
+
+\- **Desktop**: the default one, described in [Library Overview](#library-overview).
+
+\- **Showcase**: one game at a time with its artwork as the background.
+
+\- **Console**: fullscreen and made for controllers. It also opens from the `Console Mode` button in the other two. `Esc` or `B` in its library goes back to the previous interface. Running `omikuji console` starts omikuji locked in it: there's no way back to the other interfaces and the quick settings menu has a `Quit` button.
+
+### Showcase
+
+![showcase](ss/showcase.png)
+
+The vertical strip on the right has the games in the library. Clicking one selects it, right clicking opens the same context menu as a library card and the `+` at the end of the strip adds a game. The button above all the games switches category.
+
+The play button is at the bottom right and the round button inside itself opens the game's context menu.
+
+The buttons at the top left are: `Store`, `Downloads`, `Draw a fortune`, `Console Mode` and `Settings`.
+
+The background of the showcase mode is the first one available out of these:
+
+1. the game's `Showcase Background`
+2. the publisher's official background for gacha games
+3. the game's banner
+
+If there are none, Moyu will be sure to alert you. :3
+
+Gacha games can also show the publisher's banners and news at the bottom left. Clicking one opens it in the browser.
+
+With this interface on, `Settings -> Interface` has two more toggles: `Frosted panels` blurs the background behind the panels and `Window buttons` shows the minimize and close buttons.
 
 ## Community Scripts
 
