@@ -22,6 +22,8 @@ Rectangle {
     property Layer front: layerA
     readonly property Layer back: front === layerA ? layerB : layerA
 
+    signal movingUnloaded()
+
     color: Theme.surface
 
     function _advance() {
@@ -69,9 +71,11 @@ Rectangle {
         }
 
         function clear() {
+            const wasMoving = layer.moving
             layer.file = ""
             layer.moving = false
             loader.source = ""
+            if (wasMoving) root.movingUnloaded()
         }
 
         onReadyChanged: if (ready && root.back === layer) fade.start()

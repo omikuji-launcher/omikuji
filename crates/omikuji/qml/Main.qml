@@ -527,6 +527,7 @@ ApplicationWindow {
         id: downloadModel
         onDownload_failed: (id, error) => console.warn("[downloads] failed:", id, error)
         onState_changed: gameActions.refreshDownloadActivity()
+        onActiveCountChanged: if (downloadModel.activeCount === 0) root.trimHeapSoon()
     }
 
     LibraryWatcher {
@@ -631,6 +632,16 @@ ApplicationWindow {
         root.visible = false
         root.releaseResources()
         gameModel.trim_heap()
+    }
+
+    function trimHeapSoon() {
+        trimTimer.restart()
+    }
+
+    Timer {
+        id: trimTimer
+        interval: 2000
+        onTriggered: gameModel.trim_heap()
     }
 
     Timer {

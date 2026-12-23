@@ -101,6 +101,7 @@ Item {
             { file: strip.currentBanner, moving: false }
         ]
         playing: root.inLibrary && (root.Window.active || !root.actions.anyRunning)
+        onMovingUnloaded: root.app.trimHeapSoon()
     }
 
     Loader {
