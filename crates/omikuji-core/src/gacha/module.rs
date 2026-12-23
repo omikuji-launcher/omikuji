@@ -35,6 +35,21 @@ impl<'a> Target<'a> {
         })
     }
 
+    pub fn background_source(self) -> Self {
+        self.or_edition(&self.edition.background_edition)
+    }
+
+    pub fn news_source(self) -> Self {
+        self.or_edition(&self.edition.news_edition)
+    }
+
+    fn or_edition(self, id: &str) -> Self {
+        Self {
+            edition: self.manifest.edition(id).unwrap_or(self.edition),
+            ..self
+        }
+    }
+
     pub fn module(&self) -> GameModule<'a> {
         GameModule { target: *self }
     }
@@ -92,10 +107,6 @@ impl TargetBuf {
 
     pub fn manifest(&self) -> &GachaManifest {
         &self.manifest
-    }
-
-    pub fn into_manifest(self) -> GachaManifest {
-        self.manifest
     }
 }
 

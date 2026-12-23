@@ -2302,8 +2302,8 @@ impl qobject::GameModel {
             return;
         };
         let name = game.metadata.name.clone();
-        let gacha_manifest = if game.source.kind == SourceKind::Gacha {
-            TargetBuf::for_game(game).ok().map(TargetBuf::into_manifest)
+        let gacha_target = if game.source.kind == SourceKind::Gacha {
+            TargetBuf::for_game(game).ok()
         } else {
             None
         };
@@ -2313,8 +2313,8 @@ impl qobject::GameModel {
         let qt_thread = self.as_mut().qt_thread();
         let on_asset = media_changed_notifier(qt_thread, id.clone());
         let slot = media::MediaSlot::Pending;
-        std::thread::spawn(move || match (gacha_manifest, steam_appid) {
-            (Some(m), _) => art::fetch_into_library_cache(slot, &m, &id, on_asset),
+        std::thread::spawn(move || match (gacha_target, steam_appid) {
+            (Some(owned), _) => art::fetch_into_library_cache(slot, owned.target(), &id, on_asset),
             (_, Some(appid)) => {
                 let _ = media::fetch_steam_media_blocking_with(slot, &appid, on_asset);
             }

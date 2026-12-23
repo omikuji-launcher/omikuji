@@ -5,6 +5,7 @@ use anyhow::Result;
 use futures_util::{StreamExt, stream};
 
 use super::manifest::{self, GachaManifest};
+use super::module::Target;
 use crate::archive_source::{download_if_changed, stored_revision};
 use crate::fs_util::write_atomic;
 use crate::http::{self, ResponseExt};
@@ -14,24 +15,34 @@ use crate::store::cache;
 
 pub const POSTER: &str = "grid";
 pub const BANNER: &str = "hero";
+pub const ICON: &str = "icon";
 const ART_FETCHES: usize = 4;
 const ART_ATTEMPTS: u32 = 3;
 
 const KINDS: &[(&str, MediaType)] = &[
     (BANNER, MediaType::Banner),
     (POSTER, MediaType::Coverart),
-    ("icon", MediaType::Icon),
+    (ICON, MediaType::Icon),
 ];
 
-fn asset_url(game_slug: &str, kind: &str) -> String {
+fn asset_url(game_slug: &str, file: &str) -> String {
     settings::get()
         .assets
-        .url(&format!("gacha/{game_slug}/{kind}.png"))
+        .url(&format!("gacha/{game_slug}/{file}"))
         .unwrap_or_default()
 }
 
 pub fn resolve_art(manifest: &GachaManifest, kind: &str) -> String {
-    asset_url(&manifest.game_slug, kind)
+    asset_url(&manifest.game_slug, &format!("{kind}.png"))
+}
+
+fn edition_art(target: Target<'_>, kind: &str) -> String {
+    let Target { manifest, edition } = target;
+    if kind == ICON && !edition.icon.is_empty() {
+        asset_url(&manifest.game_slug, &edition.icon)
+    } else {
+        resolve_art(manifest, kind)
+    }
 }
 
 fn cached_path(manifest: &GachaManifest, kind: &str) -> PathBuf {
@@ -76,12 +87,12 @@ async fn refresh_art(manifest: &GachaManifest, kind: &str) -> Result<bool> {
 
 pub fn fetch_into_library_cache(
     slot: MediaSlot,
-    manifest: &GachaManifest,
+    target: Target<'_>,
     game_id: &str,
     mut on_asset: impl FnMut(&MediaType),
 ) {
     for (kind, lib_type) in KINDS {
-        let url = resolve_art(manifest, kind);
+        let url = edition_art(target, kind);
         if url.is_empty() {
             tracing::error!("assets.fetch_url is empty");
             return;

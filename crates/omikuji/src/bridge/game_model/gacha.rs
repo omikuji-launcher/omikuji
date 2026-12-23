@@ -476,13 +476,12 @@ impl super::qobject::GameModel {
         }
 
         let id_for_media = game.metadata.id.clone();
-        let manifest_for_media = manifest.clone();
         let qt_thread = self.as_mut().qt_thread();
         let on_asset = super::media_changed_notifier(qt_thread, id_for_media.clone());
         std::thread::spawn(move || {
             gacha::art::fetch_into_library_cache(
                 MediaSlot::Live,
-                &manifest_for_media,
+                owned.target(),
                 &id_for_media,
                 on_asset,
             );

@@ -43,6 +43,12 @@ strategy_config = { game_id = "xyz789", api = "https://api.mypublisher.example.c
 
 `module` applies to every edition unless an edition sets its own. Each edition's `strategy_config` is merged over the top-level one key by key and the module reads the result with `game.config::<T>()`. Api ids, keys and folder names belong there so one module can serve every game of a publisher.
 
+An edition can also set these:
+
+- `icon` is a file next to the manifest, like `icon-china.png`. Library entries of that edition use it instead of `icon.png`.
+- `background_edition` is the id of another edition. The showcase shows that edition's background.
+- `news_edition` does the same for the news.
+
 ## A minimal module
 
 A module is one more crate in the `modules/` workspace, listed in its `members`:

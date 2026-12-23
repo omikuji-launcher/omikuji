@@ -87,6 +87,13 @@ impl GachaManifest {
                 bail!("edition {} has no exe_name or data_folder", edition.id);
             }
         }
+        for edition in &manifest.editions {
+            for source in [&edition.background_edition, &edition.news_edition] {
+                if !source.is_empty() {
+                    manifest.require_edition(source)?;
+                }
+            }
+        }
         Ok(manifest)
     }
 
@@ -109,7 +116,7 @@ impl GachaManifest {
             title: self.display_name.clone(),
             banner: art::cached_art(self, art::BANNER),
             coverart: art::cached_art(self, art::POSTER),
-            icon: Some(art::resolve_art(self, "icon")).filter(|url| !url.is_empty()),
+            icon: Some(art::resolve_art(self, art::ICON)).filter(|url| !url.is_empty()),
             is_installed: false,
             install_path: None,
         }
@@ -328,6 +335,12 @@ pub struct ManifestEdition {
     pub module: String,
     #[serde(default)]
     pub uses_temp_dir: Option<bool>,
+    #[serde(default)]
+    pub icon: String,
+    #[serde(default)]
+    pub background_edition: String,
+    #[serde(default)]
+    pub news_edition: String,
     #[serde(flatten)]
     pub effect: LaunchEffect,
 
@@ -401,6 +414,9 @@ mod tests {
                 data_folder: "Game_Data".into(),
                 module: String::new(),
                 uses_temp_dir: None,
+                icon: String::new(),
+                background_edition: String::new(),
+                news_edition: String::new(),
                 effect: LaunchEffect::default(),
                 strategy_config: Table::new(),
             }],

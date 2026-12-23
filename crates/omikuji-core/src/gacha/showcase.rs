@@ -33,10 +33,11 @@ impl Showcase {
         if is_fresh(&path) {
             return Ok(false);
         }
-        let module = target.module();
+        let background = target.background_source().module();
+        let news = target.news_source().module();
         let (background, news) = tokio::try_join!(
-            module.background(language.to_string()),
-            module.news(language.to_string())
+            background.background(language.to_string()),
+            news.news(language.to_string())
         )?;
         let fetched = Self { background, news }.https_only();
         let changed = fetched != Self::saved(target, language);
