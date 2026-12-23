@@ -800,8 +800,8 @@ property real cardZoom: appSettings.cardZoom
     ConfirmDialog {
         id: refetchMediaConfirm
         anchors.fill: parent
-        title: qsTr("Refetch art from SGDB")
-        message: qsTr("Replaces the cached banner, cover art, and icon with a fresh pull from SteamGridDB. Manual overrides you've set won't be touched.")
+        title: qsTr("Refetch art")
+        message: qsTr("Replaces the downloaded art. Manual overrides you've set won't be touched.")
         confirmText: qsTr("Refetch")
         cancelText: qsTr("Cancel")
         onConfirmed: (id) => { if (id && gameModel) gameModel.refetch_media(id) }

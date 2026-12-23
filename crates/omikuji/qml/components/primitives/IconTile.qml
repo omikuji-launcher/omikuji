@@ -52,10 +52,10 @@ Item {
         cache: root.cache
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
-        sourceSize.width: root.width * 2
-        sourceSize.height: root.height * 2
+        sourceSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
         layer.enabled: visible
         layer.smooth: true
+        layer.textureSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
         layer.effect: RoundedRectMask {
             radius: root.radius
         }

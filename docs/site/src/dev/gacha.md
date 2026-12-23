@@ -201,12 +201,7 @@ rustup target add wasm32-unknown-unknown
 scripts/serve-assets.sh ../omikuji-assets
 ```
 
-Then point Omikuji at it in `settings.toml` and restart Omikuji:
-
-```toml
-[assets]
-fetch_url = "http://127.0.0.1:8377"
-```
+While it runs `fetch_url` under `[assets]` in `settings.toml` points at the local copy. Stopping it with Ctrl+C puts the old value back. Restart Omikuji after both.
 
 The script copies everything when it starts. After changing a manifest restart the script and then Omikuji.
 

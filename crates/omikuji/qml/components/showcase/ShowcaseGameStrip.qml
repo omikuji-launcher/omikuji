@@ -192,6 +192,7 @@ ShowcasePanel {
                 anchors.fill: parent
                 radius: Theme.radius.md
                 source: tile.model.icon
+                cache: false
                 monogram: tile.model.name
                 scale: tile.lit ? 1 : 0.86
                 opacity: tile.lit ? 1 : tile.held ? 0.4 : 0.75
@@ -339,6 +340,7 @@ ShowcasePanel {
         height: root.tileSize
         radius: Theme.radius.md
         source: root._dragging ? root._held.model.icon : ""
+        cache: false
         monogram: root._dragging ? root._held.model.name : ""
 
         CountBadge {
