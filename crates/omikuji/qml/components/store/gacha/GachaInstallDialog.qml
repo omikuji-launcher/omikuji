@@ -84,8 +84,10 @@ DialogCard {
     property bool existingInstall: false
     property string existingVersion: ""
     property var installedPacks: []
-    property string detectedEdition: ""
     property string importDir: ""
+    readonly property string detectedEdition:
+        gameModel && importDir !== "" ? gameModel.gacha_detect_edition(manifestId, importDir) : ""
+    readonly property bool editionMatches: detectedEdition === editionId
     readonly property bool directImport: existingInstall && importDir !== "" && importDir === (installPath || "").trim()
 
     readonly property string displayName: root.manifest ? root.manifest.display_name : ""
@@ -132,7 +134,7 @@ DialogCard {
         if (existingTempSegments > 0) {
             return qsTr("Found existing files · %1").arg(Format.formatBytesShort(existingTempBytes))
         }
-        return downloadBytes > 0 ? qsTr("%1 download").arg(Format.formatBytesShort(downloadBytes)) : ""
+        return downloadBytes > 0 && !existingInstall ? qsTr("%1 download").arg(Format.formatBytesShort(downloadBytes)) : ""
     }
 
     function packsToDownload() {
@@ -168,7 +170,7 @@ DialogCard {
         return existingTempSegments > 0 || installFreeBytes >= installBytes
     }
 
-    onInstallPathChanged: { refreshFreeSpace(); refreshExisting() }
+    onInstallPathChanged: { refreshFreeSpace(); selectOwner(); refreshExisting() }
     onEffectiveInstallPathChanged: refreshExisting()
     onTempPathChanged: { refreshFreeSpace(); refreshExisting() }
     onEditionIdChanged: {
@@ -221,7 +223,6 @@ DialogCard {
         sizeError = ""
         _sizeRequestId = ""
         clearExisting()
-        detectedEdition = ""
         advised = null
         assetIndex = 0
         runnerInstalling = false
@@ -400,11 +401,18 @@ DialogCard {
         gameModel.fetch_gacha_install_size(id, manifestId, editionId, packsToDownload().join(","))
     }
 
-    function _adoptDetectedEdition(dir) {
-        detectedEdition = gameModel.gacha_detect_edition(manifestId, dir) || ""
-        if (detectedEdition === "") return
-        let idx = editions.findIndex(e => e.id === detectedEdition)
-        if (idx >= 0 && idx !== editionIndex) editionIndex = idx
+    function selectOwner() {
+        const path = installPath.trim()
+        if (!gameModel || !manifest || path === "") return
+        const owner = gameModel.gacha_detect_edition(manifestId, path)
+        const index = editions.findIndex(e => e.id === owner)
+        if (index >= 0) editionIndex = index
+    }
+
+    function editionTone(index) {
+        if (detectedEdition === "") return null
+        if (editions[index].id === detectedEdition) return Theme.success
+        return index === editionIndex ? Theme.warning : null
     }
 
     function _inspect(path, temp) {
@@ -434,7 +442,6 @@ DialogCard {
                 existingVersion = (typeof direct.installed_version === "string") ? direct.installed_version : ""
                 importDir = rawPath
                 installedPacks = direct.installed_packs || []
-                _adoptDetectedEdition(rawPath)
                 return
             }
         }
@@ -446,8 +453,6 @@ DialogCard {
         existingVersion = (typeof nested.installed_version === "string") ? nested.installed_version : ""
         importDir = existingInstall ? effectiveInstallPath : ""
         installedPacks = existingInstall ? (nested.installed_packs || []) : []
-        if (existingInstall) _adoptDetectedEdition(importDir)
-        else detectedEdition = ""
     }
 
     body: ColumnLayout {
@@ -484,6 +489,7 @@ DialogCard {
                 width: parent.width
                 options: root.editions
                 currentIndex: root.editionIndex
+                toneOf: root.editionTone
                 onSelected: (index) => root.editionIndex = index
             }
 
@@ -587,15 +593,16 @@ DialogCard {
                 Layout.fillWidth: true
                 Layout.topMargin: 4
                 visible: root.existingInstall && root.editions.length > 1
-                icon: root.detectedEdition !== "" ? "info" : "warning"
-                tone: root.detectedEdition !== "" ? Theme.accent : Theme.warning
+                icon: root.editionMatches ? "info" : "warning"
+                tone: root.editionMatches ? Theme.success : Theme.warning
                 text: {
                     if (root.detectedEdition === "") {
                         return qsTr("Select the region this folder holds. Importing the wrong one will not match these files.")
                     }
-                    let hit = root.editions.find(e => e.id === root.detectedEdition)
-                    return qsTr("This folder holds the %1 version, and it has been selected for you, baby.")
-                        .arg(hit ? hit.label : root.detectedEdition)
+                    const text = root.editionMatches
+                        ? qsTr("This folder holds the %1 version, and it has been selected for you, baby.")
+                        : qsTr("This folder holds the %1 version.")
+                    return text.arg(root.editions.find(e => e.id === root.detectedEdition).label)
                 }
             }
         }
@@ -622,7 +629,7 @@ DialogCard {
                 gameModel: root.gameModel
                 path: root.effectiveTempPath()
                 freeBytes: root.tempFreeBytes
-                neededBytes: Math.max(0, root.downloadBytes - root.existingTempBytes)
+                neededBytes: root.existingInstall ? 0 : Math.max(0, root.downloadBytes - root.existingTempBytes)
                 note: root.tempNote()
                 noteColor: root.existingTempSegments > 0 ? Theme.accent : Theme.text
                 downloadBytes: root.existingTempSegments > 0 ? root.downloadBytes : -1

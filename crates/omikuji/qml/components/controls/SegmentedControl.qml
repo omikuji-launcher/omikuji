@@ -8,6 +8,7 @@ Squircle {
 
     property var options: []
     property int currentIndex: 0
+    property var toneOf: index => null
 
     signal selected(int index)
 
@@ -35,7 +36,7 @@ Squircle {
         width: root.segWidth
         height: root.height - root.inset * 2
         radius: Theme.radius.sm
-        fillColor: Theme.alpha(Theme.accent, 0.18)
+        fillColor: Theme.alpha(root.toneOf(root.currentIndex) || Theme.accent, 0.18)
         visible: root.options.length > 0
 
         Behavior on x {
@@ -78,7 +79,7 @@ Squircle {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     text: seg.modelData.label !== undefined ? seg.modelData.label : seg.modelData
-                    color: seg.current ? Theme.accent : Theme.textMuted
+                    color: root.toneOf(seg.index) || (seg.current ? Theme.accent : Theme.textMuted)
                     font.pixelSize: Theme.type.label.size
                     font.weight: seg.current ? Font.DemiBold : Font.Normal
 
