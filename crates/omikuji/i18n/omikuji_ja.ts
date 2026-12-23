@@ -701,25 +701,25 @@ or set the environment variable:</source>
 <context>
     <name>ConsoleCardRow</name>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="33"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="37"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="57"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="187"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="34"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="38"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="58"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="190"/>
         <source>Library</source>
         <translation>ライブラリ</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="329"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="345"/>
         <source>%1 hrs</source>
         <translation>%1時間</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="340"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="356"/>
         <source>Last played %1</source>
         <translation>最終プレイ日: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="340"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="356"/>
         <source>Never played</source>
         <translation>未プレイ</translation>
     </message>
@@ -922,34 +922,39 @@ or set the environment variable:</source>
 <context>
     <name>ConsoleQuickSettings</name>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="18"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="21"/>
         <source>%1%</source>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="34"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="37"/>
         <source>Sort by</source>
         <translation>並べ替え</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="35"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="38"/>
         <source>Show hidden games</source>
         <translation>非表示のゲームを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="36"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="39"/>
         <source>Shader backgrounds</source>
         <translation>シェーダー背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="37"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="40"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="39"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="42"/>
         <source>Zoom</source>
         <translation>ズーム</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="43"/>
+        <source>Quit</source>
+        <translation>終了</translation>
     </message>
 </context>
 <context>
@@ -980,37 +985,42 @@ or set the environment variable:</source>
         <translation>起動</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="45"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="46"/>
         <source>Back</source>
         <translation>戻る</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="47"/>
+        <source>Version</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
         <source>Drop</source>
         <translation>置く</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
         <source>Move</source>
         <translation>移動</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="54"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="56"/>
         <source>Options</source>
         <translation>オプション</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="55"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="57"/>
         <source>Menu</source>
         <translation>メニュー</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="55"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="57"/>
         <source>Navigate</source>
         <translation>移動</translation>
     </message>
@@ -1198,6 +1208,34 @@ or set the environment variable:</source>
     </message>
 </context>
 <context>
+    <name>DemoLibrary</name>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="20"/>
+        <source>Play</source>
+        <translation>プレイ</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="22"/>
+        <source>Versions</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="27"/>
+        <source>Unmerge</source>
+        <translation>統合を解除</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="29"/>
+        <source>Configure</source>
+        <translation>設定</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="30"/>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+</context>
+<context>
     <name>DesktopShell</name>
     <message>
         <location filename="../qml/components/shell/DesktopShell.qml" line="22"/>
@@ -1251,32 +1289,32 @@ or set the environment variable:</source>
 <context>
     <name>DisplayOptionsPopup</name>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="74"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="91"/>
         <source>Card size</source>
         <translation>カードサイズ</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="85"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="102"/>
         <source>Card spacing</source>
         <translation>カードの間隔</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="100"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="117"/>
         <source>Sort by</source>
         <translation>並べ替え</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="119"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="136"/>
         <source>Card style</source>
         <translation>カードのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="136"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="153"/>
         <source>Show hidden games</source>
         <translation>非表示のゲームを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="144"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="161"/>
         <source>Play button on cards</source>
         <translation>カードにプレイボタンを表示</translation>
     </message>
@@ -1694,6 +1732,7 @@ or set the environment variable:</source>
     <message>
         <location filename="../qml/components/tour/EssentialsTour.qml" line="112"/>
         <location filename="../qml/components/tour/EssentialsTour.qml" line="154"/>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="181"/>
         <source>Press + or Enter on the card</source>
         <translation>カードで + かEnterを押してください</translation>
     </message>
@@ -1808,12 +1847,67 @@ or set the environment variable:</source>
         <translation>インポートできるゲームならボタンが「インポート」に変わり、押すとライブラリに追加されます。</translation>
     </message>
     <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="179"/>
+        <source>Another edition</source>
+        <translation>別のエディション</translation>
+    </message>
+    <message>
         <location filename="../qml/components/tour/EssentialsTour.qml" line="180"/>
+        <source>Some gachas come in more than one edition, like Global and China. Let&apos;s say you already have the Global one and want China too.</source>
+        <translation>ガチャの中には、GlobalやChinaのように複数のエディションがあるものもあります。たとえば、Globalはもう持っていて、Chinaも欲しいとしましょう。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="187"/>
+        <source>Merging games</source>
+        <translation>ゲームを統合する</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="188"/>
+        <source>With this on, both editions share one card in your library.</source>
+        <translation>これをオンにすると、両方のエディションがライブラリの1枚のカードにまとまります。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="189"/>
+        <source>It only shows up when you already have another edition. Each one keeps its own settings.</source>
+        <translation>別のエディションをすでに持っているときだけ表示されます。設定はそれぞれ別々のままです。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="194"/>
+        <source>One card, two games</source>
+        <translation>カード1枚にゲーム2本</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="195"/>
+        <source>The small text next to the name is the version the card is showing. Right click the card, open &apos;Versions&apos; and pick China.</source>
+        <translation>名前の横の小さな文字は、カードが今表示しているバージョンです。カードを右クリックして「バージョン」を開き、Chinaを選んでください。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="196"/>
+        <source>Right click or Enter on the card</source>
+        <translation>カードを右クリックするか、Enterを押してください</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="202"/>
+        <source>Switched</source>
+        <translation>切り替わりました</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="203"/>
+        <source>The card is China now, so Play starts that one. &apos;V&apos; or R3 on a controller switches too, without opening the menu.</source>
+        <translation>カードがChinaになったので、「プレイ」を押すとそちらが起動します。「V」キーやコントローラーのR3でも、メニューを開かずに切り替えられます。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="204"/>
+        <source>It&apos;s not only for gachas. Select two or more games, right click and pick &apos;Merge&apos;. &apos;Unmerge&apos; is inside &apos;Versions&apos;.</source>
+        <translation>ガチャだけの機能ではありません。ゲームを2つ以上選んで右クリックし、「統合」を選んでください。「統合を解除」は「バージョン」の中にあります。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="210"/>
         <source>Enjoy Omikuji~</source>
         <translation>Omikujiを楽しんでね〜</translation>
     </message>
     <message>
-        <location filename="../qml/components/tour/EssentialsTour.qml" line="181"/>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="211"/>
         <source>Don&apos;t fret if you meet Moyu around. He&apos;s overworking.</source>
         <translation>Moyuを見かけても心配しないでね。働きすぎなだけだから。</translation>
     </message>
@@ -2005,123 +2099,138 @@ or set the environment variable:</source>
 <context>
     <name>GachaInstallDialog</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="123"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="129"/>
         <source>Existing install detected · v%1</source>
         <translation>既存のインストールを検出 · v%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="124"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="130"/>
         <source>Unknown version</source>
         <translation>不明なバージョン</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="129"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="135"/>
         <source>Found existing files · %1</source>
         <translation>既存ファイルを検出 · %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="131"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="137"/>
         <source>%1 download</source>
         <translation>ダウンロード容量 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="465"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
         <source>Install %1</source>
         <translation>%1をインストール</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="465"/>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="748"/>
         <source>Install</source>
         <translation>インストール</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="485"/>
         <source>Edition</source>
         <translation>エディション</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="539"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="500"/>
+        <source>Merge with the edition in your library</source>
+        <translation>ライブラリにあるエディションと統合</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="501"/>
+        <source>Both share one card. Versions in its menu picks which one it shows.</source>
+        <translation>両方で1枚のカードを共有します。どちらを表示するかは、カードのメニューの「バージョン」で選べます。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="562"/>
         <source>Installation path</source>
         <translation>インストールパス</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="577"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="600"/>
         <source>Select the region this folder holds. Importing the wrong one will not match these files.</source>
         <translation>このフォルダに入っているゲームの地域を選んでください。間違えるとファイルが一致しません。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="580"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="603"/>
         <source>This folder holds the %1 version, and it has been selected for you, baby.</source>
         <translation>このフォルダは%1版だから、選んでおいたよ、ベイビー。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="593"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="604"/>
+        <source>This folder holds the %1 version.</source>
+        <translation>このフォルダは%1版です。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="617"/>
         <source>Temp path (optional)</source>
         <translation>一時フォルダのパス（任意）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="594"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="618"/>
         <source>next to install path (auto)</source>
         <translation>インストールパスの隣（自動）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="621"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="645"/>
         <source>Prefix path (optional)</source>
         <translation>プレフィックスパス（任意）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="622"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="646"/>
         <source>created per game (auto)</source>
         <translation>ゲームごとに作成（自動）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="632"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="656"/>
         <source>Runner</source>
         <translation>ランナー</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="635"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="659"/>
         <source>This runner is advised to play this game, and is installed.</source>
         <translation>このゲームに推奨されているランナーで、インストール済みです。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="637"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="661"/>
         <source>This runner is advised to play this game. It downloads on first launch.</source>
         <translation>このゲームに推奨されているランナーです。初回起動時にダウンロードされます。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="638"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="662"/>
         <source>This runner is advised to play this game.</source>
         <translation>このゲームに推奨されているランナーです。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="654"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="678"/>
         <source>Release file</source>
         <translation>リリースファイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="670"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="694"/>
         <source>Installing the runner... %1</source>
         <translation>ランナーをインストール中... %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="687"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="711"/>
         <source>Misc</source>
         <translation>その他</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="717"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="741"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="723"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="747"/>
         <source>Import</source>
         <translation>インポート</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="748"/>
         <source>Resume</source>
         <translation>再開</translation>
     </message>
@@ -2129,17 +2238,17 @@ or set the environment variable:</source>
 <context>
     <name>GachaLibrary</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="103"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="110"/>
         <source>Loading gachas</source>
         <translation>ガチャを読み込み中...</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="114"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="121"/>
         <source>Couldn&apos;t load gachas</source>
         <translation>ガチャを読み込めませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="115"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="122"/>
         <source>Check your connection and reopen this page</source>
         <translation>接続を確認して、このページを開き直してください</translation>
     </message>
@@ -2237,279 +2346,304 @@ or set the environment variable:</source>
         <translation>Wineツール</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="85"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="89"/>
+        <source>%1 (running)</source>
+        <translation>%1（実行中）</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <source>Versions</source>
+        <translation>バージョン</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="96"/>
+        <source>Unmerge</source>
+        <translation>統合を解除</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="113"/>
         <source>Starting</source>
         <translation>起動中</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="86"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="114"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="87"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="115"/>
         <source>Play</source>
         <translation>プレイ</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="94"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="122"/>
         <source>Create desktop shortcut</source>
         <translation>デスクトップショートカットを作成</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="94"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="122"/>
         <source>Remove desktop shortcut</source>
         <translation>デスクトップショートカットを削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="123"/>
         <source>Create desktop shortcuts</source>
         <translation>デスクトップショートカットを作成</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="123"/>
         <source>Remove desktop shortcuts</source>
         <translation>デスクトップショートカットを削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="125"/>
         <source>Create application menu shortcut</source>
         <translation>アプリメニューのショートカットを作成</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="125"/>
         <source>Remove application menu shortcut</source>
         <translation>アプリメニューのショートカットを削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="98"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="126"/>
         <source>Create application menu shortcuts</source>
         <translation>アプリメニューのショートカットを作成</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="98"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="126"/>
         <source>Remove application menu shortcuts</source>
         <translation>アプリメニューのショートカットを削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="101"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
         <source>Create Steam shortcut</source>
         <translation>Steamショートカットを作成</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="101"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
         <source>Remove Steam shortcut</source>
         <translation>Steamショートカットを削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="102"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="130"/>
         <source>Create Steam shortcuts</source>
         <translation>Steamショートカットを作成</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="102"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="130"/>
         <source>Remove Steam shortcuts</source>
         <translation>Steamショートカットを削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="146"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="174"/>
         <source>Categories</source>
         <translation>カテゴリ</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
         <source>Add to favorites</source>
         <translation>お気に入りに追加</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
         <source>Remove from favorites</source>
         <translation>お気に入りから削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="148"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
         <source>Hide</source>
         <translation>非表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="148"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
         <source>Unhide</source>
         <translation>再表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="149"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
         <source>Shortcuts</source>
         <translation>ショートカット</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="156"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
         <source>Remove + prefix</source>
         <translation>削除 + プレフィックス</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="156"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
         <source>Remove + prefixes</source>
         <translation>削除 + プレフィックス</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="170"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="198"/>
         <source>Show window</source>
         <translation>ウィンドウを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="171"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
         <source>Open folder</source>
         <translation>フォルダを開く</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="171"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
         <source>No logs on disk for this game yet</source>
         <translation>このゲームのログはまだディスクにありません</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="205"/>
         <source>Logs</source>
         <translation>ログ</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="206"/>
         <source>Configure</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="179"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="216"/>
         <source>Browse files</source>
         <translation>ファイルを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="183"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="217"/>
         <source>Duplicate</source>
         <translation>複製</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="186"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="209"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="213"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="241"/>
         <source>Move</source>
         <translation>移動</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="189"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
         <source>Check for updates</source>
         <translation>アップデートを確認</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="192"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="223"/>
         <source>Repair</source>
         <translation>修復</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="195"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
         <source>Uninstall (Epic Games)</source>
         <translation>アンインストール (Epic Games)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="197"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
         <source>Uninstall (GOG)</source>
         <translation>アンインストール (GOG)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
         <source>Uninstall (Amazon)</source>
         <translation>アンインストール (Amazon)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="201"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="232"/>
+        <source>Manage</source>
+        <translation>管理</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="233"/>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="239"/>
+        <source>Merge</source>
+        <translation>統合</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="211"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="243"/>
         <source>Remove %n game(s)</source>
         <translation>
             <numerusform>%n個のゲームを削除</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="252"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="371"/>
         <source>this game</source>
         <translation>このゲーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="221"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="253"/>
         <source>Remove %1 + prefix?</source>
         <translation>%1とプレフィックスを削除しますか？</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="223"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="255"/>
         <source>This removes %1 and deletes its prefix. %n other game(s) use this prefix and will lose it too. It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>%1をライブラリから外し、プレフィックスを削除します。他の%n個のゲームもこのプレフィックスを使っていて、それらもプレフィックスを失います。元に戻せません。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="224"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="256"/>
         <source>This removes %1 and deletes its prefix. It won&apos;t be recoverable.</source>
         <translation>%1をライブラリから外し、プレフィックスを削除します。元に戻せません。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="258"/>
         <source>Remove %n game(s) + prefixes?</source>
         <translation>
             <numerusform>%n個のゲームとプレフィックスを削除しますか？</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="260"/>
         <source>This removes %n game(s) and deletes their prefixes.</source>
         <translation>
             <numerusform>%n個のゲームをライブラリから外し、それらのプレフィックスを削除します。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="229"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="261"/>
         <source>%n other game(s) use them and will lose them too.</source>
         <translation>
             <numerusform>他の%n個のゲームもこれらを使っていて、プレフィックスを失います。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="262"/>
         <source>It won&apos;t be recoverable.</source>
         <translation>元に戻せません。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="371"/>
         <source>Uninstall %1?</source>
         <translation>%1をアンインストールしますか？</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="327"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="373"/>
         <source>Legendary will delete the game files from disk. This cannot be undone.</source>
         <translation>Legendaryがディスクからゲームファイルを削除します。この操作は取り消せません。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="328"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="374"/>
         <source>The game files will be deleted from disk. This cannot be undone.</source>
         <translation>ゲームファイルがディスクから削除されます。この操作は取り消せません。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="343"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="389"/>
         <source>Uninstall</source>
         <translation>アンインストール</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="344"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="390"/>
         <source>Keep</source>
         <translation>残す</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="354"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="400"/>
         <source>Remove + delete</source>
         <translation>外して削除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="355"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="401"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
@@ -3005,322 +3139,328 @@ or set the environment variable:</source>
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="154"/>
+        <location filename="../qml/Main.qml" line="158"/>
         <source>This will stop &quot;%1&quot; and delete the partially downloaded files.</source>
         <translation>「%1」を停止し、途中までダウンロードしたファイルを削除します。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="165"/>
+        <location filename="../qml/Main.qml" line="169"/>
         <source>Nile cannot resume a partial file. Pausing &quot;%1&quot; throws away the %2 it is currently writing.</source>
         <translation>Nileは途中のファイルを再開できません。「%1」を一時停止すると、書き込み中の%2が破棄されます。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>Login to Epic Games</source>
         <translation>Epic Gamesにログイン</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="178"/>
         <source>To sync your Epic library, you need to provide an authorization code from Epic&apos;s website.</source>
         <translation>Epicのライブラリを同期するには、Epicのウェブサイトで発行される認証コードが必要です。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="180"/>
+        <location filename="../qml/Main.qml" line="184"/>
         <source>Login to GOG</source>
         <translation>GOGにログイン</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181"/>
+        <location filename="../qml/Main.qml" line="185"/>
         <source>To sync your GOG library, sign in on gog.com and paste the authorization code from the redirect URL.</source>
         <translation>GOGのライブラリを同期するには、gog.comにサインインし、リダイレクト先のURLにある認証コードを貼り付けてください。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="185"/>
+        <location filename="../qml/Main.qml" line="189"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="187"/>
+        <location filename="../qml/Main.qml" line="191"/>
         <source>Login to Amazon Games</source>
         <translation>Amazon Gamesにログイン</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>To sync your Amazon Games library, sign in on amazon.com. When the page finishes redirecting, paste the whole address bar contents here.</source>
         <translation>Amazon Gamesのライブラリを同期するには、amazon.comにサインインしてください。リダイレクトが終わったら、アドレスバーの内容をすべてここに貼り付けてください。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="196"/>
         <source>Gachas</source>
         <translation>ガチャ</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="205"/>
+        <location filename="../qml/Main.qml" line="209"/>
         <source>Configure (winecfg)</source>
         <translation>設定 (winecfg)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="207"/>
+        <location filename="../qml/Main.qml" line="211"/>
         <source>Registry (regedit)</source>
         <translation>レジストリ (regedit)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="208"/>
+        <location filename="../qml/Main.qml" line="212"/>
         <source>Command Prompt (cmd)</source>
         <translation>コマンドプロンプト (cmd)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="209"/>
+        <location filename="../qml/Main.qml" line="213"/>
         <source>File Explorer (explorer)</source>
         <translation>エクスプローラー (explorer)</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="210"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>Run EXE in prefix…</source>
         <translation>プレフィックス内でEXEを実行…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="211"/>
+        <location filename="../qml/Main.qml" line="215"/>
         <source>Run wine command…</source>
         <translation>Wineコマンドを実行…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="216"/>
         <source>Kill wineserver</source>
         <translation>wineserverを強制終了</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="308"/>
+        <location filename="../qml/Main.qml" line="311"/>
         <source>Updating %1</source>
         <translation>%1をアップデート中</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="351"/>
+        <location filename="../qml/Main.qml" line="354"/>
         <source>Starting download</source>
         <translation>ダウンロードを開始中</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="359"/>
+        <location filename="../qml/Main.qml" line="362"/>
         <source>Extracting %1</source>
         <translation>%1を展開中</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="360"/>
+        <location filename="../qml/Main.qml" line="363"/>
         <source>Downloading %1</source>
         <translation>%1をダウンロード中</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="368"/>
+        <location filename="../qml/Main.qml" line="371"/>
         <source>%1 updated</source>
         <translation>%1をアップデートしました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="376"/>
+        <location filename="../qml/Main.qml" line="379"/>
         <source>Couldn&apos;t update %1</source>
         <translation>%1をアップデートできませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="434"/>
+        <location filename="../qml/Main.qml" line="437"/>
         <source>%1 failed</source>
         <translation>%1が失敗しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="434"/>
+        <location filename="../qml/Main.qml" line="437"/>
         <source>Retry it from Settings &gt; Components.</source>
         <translation>設定 &gt; コンポーネントから再試行してください。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="814"/>
+        <source>Refetch art</source>
+        <translation>アートを再取得</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="815"/>
+        <source>Replaces the downloaded art. Manual overrides you&apos;ve set won&apos;t be touched.</source>
+        <translation>ダウンロード済みのアートを置き換えます。手動で設定したオーバーライドは変更されません。</translation>
     </message>
     <message>
         <source> gacha</source>
         <translation type="vanished"> ガチャ</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="475"/>
+        <location filename="../qml/Main.qml" line="478"/>
         <source>%n gacha(s)</source>
         <translation>
             <numerusform>%n個のガチャゲーム</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="476"/>
+        <location filename="../qml/Main.qml" line="479"/>
         <source>Updates available</source>
         <translation>アップデートがあります</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="476"/>
+        <location filename="../qml/Main.qml" line="479"/>
         <source>%1 queued in Downloads</source>
         <translation>%1をダウンロードキューに追加しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="487"/>
+        <location filename="../qml/Main.qml" line="490"/>
         <source>Queued</source>
         <translation>キューに追加済み</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="778"/>
+        <location filename="../qml/Main.qml" line="794"/>
         <source>Cancel download?</source>
         <translation>ダウンロードをキャンセルしますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="779"/>
+        <location filename="../qml/Main.qml" line="795"/>
         <source>Cancel &amp; delete</source>
         <translation>キャンセルして削除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="780"/>
+        <location filename="../qml/Main.qml" line="796"/>
         <source>Keep</source>
         <translation>残す</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="788"/>
+        <location filename="../qml/Main.qml" line="804"/>
         <source>Pause download?</source>
         <translation>ダウンロードを一時停止しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="789"/>
+        <location filename="../qml/Main.qml" line="805"/>
         <source>Pause anyway</source>
         <translation>それでも一時停止</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="790"/>
+        <location filename="../qml/Main.qml" line="806"/>
         <source>Keep downloading</source>
         <translation>ダウンロードを続行</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="798"/>
         <source>Refetch art from SGDB</source>
-        <translation>SGDBからアートを再取得</translation>
+        <translation type="vanished">SGDBからアートを再取得</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="799"/>
         <source>Replaces the cached banner, cover art, and icon with a fresh pull from SteamGridDB. Manual overrides you&apos;ve set won&apos;t be touched.</source>
-        <translation>キャッシュされたバナー、カバーアート、アイコンを、SteamGridDBから取得し直したものに置き換えます。手動で設定したオーバーライドは変更されません。</translation>
+        <translation type="vanished">キャッシュされたバナー、カバーアート、アイコンを、SteamGridDBから取得し直したものに置き換えます。手動で設定したオーバーライドは変更されません。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="800"/>
+        <location filename="../qml/Main.qml" line="816"/>
         <source>Refetch</source>
         <translation>再取得</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="801"/>
-        <location filename="../qml/Main.qml" line="1233"/>
-        <location filename="../qml/Main.qml" line="1243"/>
-        <location filename="../qml/Main.qml" line="1253"/>
+        <location filename="../qml/Main.qml" line="817"/>
+        <location filename="../qml/Main.qml" line="1230"/>
+        <location filename="../qml/Main.qml" line="1240"/>
+        <location filename="../qml/Main.qml" line="1250"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="815"/>
+        <location filename="../qml/Main.qml" line="831"/>
         <source>Art preview</source>
         <translation>アートプレビュー</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="839"/>
+        <location filename="../qml/Main.qml" line="855"/>
         <source>Environment sets</source>
         <translation>環境変数セット</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="840"/>
+        <location filename="../qml/Main.qml" line="856"/>
         <source>Manage env sets</source>
         <translation>環境変数セットの管理</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="851"/>
+        <location filename="../qml/Main.qml" line="867"/>
         <source>DLL override sets</source>
         <translation>DLLオーバーライドセット</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="852"/>
+        <location filename="../qml/Main.qml" line="868"/>
         <source>Manage DLL sets</source>
         <translation>DLLセットの管理</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="928"/>
+        <location filename="../qml/Main.qml" line="944"/>
         <source>Removes &quot;%1&quot; from your sources. Installed versions stay on disk and keep working; adding a source with the same name picks them up again.</source>
         <translation>ソースから「%1」を削除します。インストール済みのバージョンはディスクに残り、そのまま使えます。同じ名前のソースを追加すると、再び認識されます。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="956"/>
+        <location filename="../qml/Main.qml" line="972"/>
         <source>Couldn&apos;t delete %1</source>
         <translation>%1を削除できませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="957"/>
+        <location filename="../qml/Main.qml" line="973"/>
         <source>%1 deleted</source>
         <translation>%1を削除しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="970"/>
+        <location filename="../qml/Main.qml" line="986"/>
         <source>Couldn&apos;t update Steam links</source>
         <translation>Steamのリンクを更新できませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="975"/>
+        <location filename="../qml/Main.qml" line="991"/>
         <source>Steam links updated for %1</source>
         <translation>%1のSteamリンクを更新しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="975"/>
-        <location filename="../qml/Main.qml" line="986"/>
+        <location filename="../qml/Main.qml" line="991"/>
+        <location filename="../qml/Main.qml" line="1002"/>
         <source>Restart Steam to see it.</source>
         <translation>反映するにはSteamを再起動してください。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="986"/>
+        <location filename="../qml/Main.qml" line="1002"/>
         <source>%1 moved to Steam</source>
         <translation>%1をSteamに移動しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="994"/>
+        <location filename="../qml/Main.qml" line="1010"/>
         <source>Remove</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="999"/>
+        <location filename="../qml/Main.qml" line="1015"/>
         <source>Couldn&apos;t remove source</source>
         <translation>ソースを削除できませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1025"/>
+        <location filename="../qml/Main.qml" line="1041"/>
         <source>Update failed</source>
         <translation>アップデートに失敗しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1025"/>
+        <location filename="../qml/Main.qml" line="1041"/>
         <source>Could not enqueue update</source>
         <translation>アップデートをキューに追加できませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1028"/>
+        <location filename="../qml/Main.qml" line="1044"/>
         <source>Update queued</source>
         <translation>アップデートをキューに追加しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1029"/>
+        <location filename="../qml/Main.qml" line="1045"/>
         <source>Pre-download queued</source>
         <translation>事前ダウンロードをキューに追加しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1067"/>
+        <location filename="../qml/Main.qml" line="1083"/>
         <source>Installing umu-run</source>
         <translation>umu-run をインストール中</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1068"/>
+        <location filename="../qml/Main.qml" line="1084"/>
         <source>See Downloads for progress.</source>
         <translation>進捗は「ダウンロード」を確認してください。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1122"/>
+        <location filename="../qml/Main.qml" line="1138"/>
         <source>Game added</source>
         <translation>ゲームを追加しました</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1154"/>
         <source>Translation layers changed</source>
-        <translation>変換レイヤーが変更されました</translation>
+        <translation type="vanished">変換レイヤーが変更されました</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1156"/>
         <source>Until now, Proton switched DXVK, VKD3D and NVAPI on by itself, even when these toggles were off. That has changed. Off now really means off.
 
 So %n Proton game(s) would start running on Wine&apos;s own Direct3D instead of what they use today. Turning those toggles back on keeps them exactly as they are.
@@ -3328,7 +3468,7 @@ So %n Proton game(s) would start running on Wine&apos;s own Direct3D instead of 
 Each one is set to Built-in, so it uses the DLLs the runner already ships. Nothing is downloaded and no files are replaced.
 
 Would you like Omikuji to migrate these games for you? They&apos;ll behave like they did before if you let it migrate.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>これまでProtonは、このトグルがオフでもDXVK、VKD3D、NVAPIを勝手に有効にしていました。それが変わりました。これからは、オフは本当にオフです。
 
 そのため、%n個のProtonゲームが、今使っているものの代わりにWine自身のDirect3Dで動くようになります。トグルをオンに戻せば、今までどおりのままです。
@@ -3339,88 +3479,86 @@ Omikujiにこれらのゲームを移行させますか？移行すれば、以�
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1157"/>
         <source>Update games</source>
-        <translation>ゲームをアップデート</translation>
+        <translation type="vanished">ゲームをアップデート</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1158"/>
         <source>Not now</source>
-        <translation>あとで</translation>
+        <translation type="vanished">あとで</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1176"/>
+        <location filename="../qml/Main.qml" line="1173"/>
         <source>Use XDG folders?</source>
         <translation>XDGフォルダを使用しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1178"/>
+        <location filename="../qml/Main.qml" line="1175"/>
         <source>Do you want Omikuji to use XDG compliant paths? Otherwise the cache and logs stay under %1.</source>
         <translation>OmikujiでXDG準拠のパスを使いますか？使わない場合、キャッシュとログは%1に残ります。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1179"/>
+        <location filename="../qml/Main.qml" line="1176"/>
         <source>Yes</source>
         <translation>はい</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1180"/>
+        <location filename="../qml/Main.qml" line="1177"/>
         <source>No</source>
         <translation>いいえ</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1187"/>
+        <location filename="../qml/Main.qml" line="1184"/>
         <source>Couldn&apos;t save the folder layout</source>
         <translation>フォルダレイアウトを保存できませんでした</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1200"/>
+        <location filename="../qml/Main.qml" line="1197"/>
         <source>This deletes the prefix and everything in it. %n game(s) use it, and it won&apos;t be recoverable.</source>
         <translation>
             <numerusform>プレフィックスとその中身をすべて削除します。%n個のゲームが使用中で、元に戻せません。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1201"/>
+        <location filename="../qml/Main.qml" line="1198"/>
         <source>This deletes the prefix and everything in it. It won&apos;t be recoverable.</source>
         <translation>プレフィックスとその中身をすべて削除します。元に戻せません。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1219"/>
+        <location filename="../qml/Main.qml" line="1216"/>
         <source>This deletes the %1 snapshot of %2. It won&apos;t be recoverable.</source>
         <translation>%2の%1のスナップショットを削除します。元に戻せません。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1223"/>
+        <location filename="../qml/Main.qml" line="1220"/>
         <source>This deletes every snapshot of %n game(s). It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>%n個のゲームのスナップショットをすべて削除します。元に戻せません。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1231"/>
+        <location filename="../qml/Main.qml" line="1228"/>
         <source>Delete selected backups?</source>
         <translation>選択したバックアップを削除しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1232"/>
-        <location filename="../qml/Main.qml" line="1242"/>
-        <location filename="../qml/Main.qml" line="1252"/>
+        <location filename="../qml/Main.qml" line="1229"/>
+        <location filename="../qml/Main.qml" line="1239"/>
+        <location filename="../qml/Main.qml" line="1249"/>
         <source>Delete</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1241"/>
+        <location filename="../qml/Main.qml" line="1238"/>
         <source>Delete snapshot?</source>
         <translation>スナップショットを削除しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1251"/>
+        <location filename="../qml/Main.qml" line="1248"/>
         <source>Delete prefix?</source>
         <translation>プレフィックスを削除しますか？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1295"/>
+        <location filename="../qml/Main.qml" line="1292"/>
         <source>Select EXE to run in prefix</source>
         <translation>プレフィックスで実行するEXEを選択</translation>
     </message>
@@ -3495,44 +3633,36 @@ Omikujiにこれらのゲームを移行させますか？移行すれば、以�
 <context>
     <name>MigrationDialog</name>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="21"/>
         <source>Data folder update</source>
-        <translation>データフォルダの更新</translation>
+        <translation type="vanished">データフォルダの更新</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="40"/>
         <source>migration failed</source>
-        <translation>移行に失敗しました</translation>
+        <translation type="vanished">移行に失敗しました</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="56"/>
         <source>Everything moved. Omikuji needs a restart to pick up the new layout.</source>
-        <translation>すべて移動しました。新しい構成を反映するにはOmikujiを再起動してください。</translation>
+        <translation type="vanished">すべて移動しました。新しい構成を反映するにはOmikujiを再起動してください。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="58"/>
         <source>Moving things around, hold on...</source>
-        <translation>移動中です。しばらくお待ちください...</translation>
+        <translation type="vanished">移動中です。しばらくお待ちください...</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="59"/>
         <source>This version reorganizes the data folder: runners and graphics layers now live under components/, GOG data moves into runtime/, and sources move to components.toml. Folders you relocated in settings stay where they are.</source>
-        <translation>このバージョンではデータフォルダの構成が変わります。ランナーとグラフィックスレイヤーはcomponents/の下へ、GOGのデータはruntime/へ、ソースはcomponents.tomlへ移動します。設定で場所を変えたフォルダはそのままです。</translation>
+        <translation type="vanished">このバージョンではデータフォルダの構成が変わります。ランナーとグラフィックスレイヤーはcomponents/の下へ、GOGのデータはruntime/へ、ソースはcomponents.tomlへ移動します。設定で場所を変えたフォルダはそのままです。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="82"/>
         <source>Quit</source>
-        <translation>終了</translation>
+        <translation type="vanished">終了</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="89"/>
         <source>Move and continue</source>
-        <translation>移動して続行</translation>
+        <translation type="vanished">移動して続行</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="96"/>
         <source>Restart Omikuji</source>
-        <translation>Omikujiを再起動</translation>
+        <translation type="vanished">Omikujiを再起動</translation>
     </message>
 </context>
 <context>
@@ -4504,7 +4634,7 @@ Omikujiにこれらのゲームを移行させますか？移行すれば、以�
         <translation>実行</translation>
     </message>
     <message>
-        <location filename="../qml/components/prefixes/RunCommandDialog.qml" line="103"/>
+        <location filename="../qml/components/prefixes/RunCommandDialog.qml" line="104"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -4710,7 +4840,7 @@ Search for community scripts, or use a local file.</source>
     </message>
     <message>
         <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="373"/>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="427"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="435"/>
         <source>Installing…</source>
         <translation>インストール中…</translation>
     </message>
@@ -4730,17 +4860,17 @@ Search for community scripts, or use a local file.</source>
         <translation>ゲーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="411"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="419"/>
         <source>Locate game exe…</source>
         <translation>ゲームのexeを探す…</translation>
     </message>
     <message>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="420"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="428"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="427"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="435"/>
         <source>Install</source>
         <translation>インストール</translation>
     </message>
@@ -5068,9 +5198,42 @@ Search for community scripts, or use a local file.</source>
     </message>
 </context>
 <context>
+    <name>Shells</name>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="8"/>
+        <source>Desktop</source>
+        <translation>デスクトップ</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="8"/>
+        <source>A sidebar and your games in a grid.</source>
+        <translation>サイドバーと、グリッドに並んだゲーム。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="9"/>
+        <source>Showcase</source>
+        <translation>ショーケース</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="9"/>
+        <source>One game at a time with its artwork as the background.</source>
+        <translation>ゲームを1本ずつ、そのアートワークを背景に表示。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="10"/>
+        <source>Console</source>
+        <translation>コンソール</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="10"/>
+        <source>Fullscreen and made for controllers.</source>
+        <translation>全画面表示の、コントローラー向けの画面。</translation>
+    </message>
+</context>
+<context>
     <name>ShowcaseGameStrip</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="357"/>
+        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="363"/>
         <source>Add</source>
         <translation>追加</translation>
     </message>
@@ -5096,48 +5259,58 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>ShowcaseShell</name>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="167"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="169"/>
         <source>nothing here yet</source>
         <translation>まだ何もありません</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="168"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="170"/>
         <source>open the store to install games, or add one yourself with the + button</source>
         <translation>ストアを開いてゲームをインストールするか、＋ボタンから自分でゲームを追加してください</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="185"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="183"/>
+        <source>this game has no showcase art!</source>
+        <translation>このゲーム、ショーケース用のアートがないよ！</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="184"/>
+        <source>add a banner or a background in its settings</source>
+        <translation>ゲームの設定でバナーか背景を追加してね</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
         <source>Store</source>
         <translation>ストア</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="192"/>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="334"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="354"/>
         <source>Downloads</source>
         <translation>ダウンロード</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="199"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="219"/>
         <source>Draw a fortune</source>
         <translation>おみくじを引く</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
         <source>Console Mode</source>
         <translation>コンソールモード</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="211"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="231"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="245"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="237"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="257"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -6437,229 +6610,226 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>TabGlobalUi</name>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="26"/>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="31"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="27"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="32"/>
         <source>System default</source>
         <translation>システムデフォルト</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="103"/>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="107"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="104"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="108"/>
         <source>Language</source>
         <translation>言語</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="108"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="109"/>
         <source>Restart to apply</source>
         <translation>適用するには再起動してください</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="129"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="130"/>
         <source>Display</source>
         <translation>ディスプレイ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="133"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="135"/>
         <source>Interface</source>
         <translation>インターフェース</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="141"/>
         <source>Desktop</source>
-        <translation>デスクトップ</translation>
+        <translation type="vanished">デスクトップ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="142"/>
         <source>Showcase</source>
-        <translation>ショーケース</translation>
+        <translation type="vanished">ショーケース</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="143"/>
         <source>Console</source>
-        <translation>コンソール</translation>
+        <translation type="vanished">コンソール</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="152"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="150"/>
         <source>Frosted panels</source>
         <translation>すりガラス風パネル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="153"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="151"/>
         <source>Blur the background behind panels</source>
         <translation>パネルの後ろの背景をぼかします</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="164"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="162"/>
         <source>Window buttons</source>
         <translation>ウィンドウボタン</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="165"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="163"/>
         <source>Minimize and close</source>
         <translation>最小化と閉じる</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="220"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="218"/>
         <source>UI zoom</source>
         <translation>UIズーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="237"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="235"/>
         <source>Card size</source>
         <translation>カードサイズ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="253"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="251"/>
         <source>Card spacing</source>
         <translation>カードの間隔</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="269"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="267"/>
         <source>Card shadow</source>
         <translation>カードの影</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="280"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="278"/>
         <source>Card flow</source>
         <translation>カードの並び</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="286"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="289"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="287"/>
         <source>Center</source>
         <translation>中央</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="290"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="303"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="301"/>
         <source>Library sort</source>
         <translation>ライブラリの並べ替え</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
         <source>Date added</source>
         <translation>追加日</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="310"/>
         <source>Name A-Z</source>
         <translation>名前 A-Z</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="313"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
         <source>Name Z-A</source>
         <translation>名前 Z-A</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="314"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
         <source>Custom</source>
         <translation>カスタム</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="323"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="321"/>
         <source>Card style</source>
         <translation>カードのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="338"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="336"/>
         <source>Action bar style</source>
         <translation>アクションバーのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="353"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="351"/>
         <source>Action bar height</source>
         <translation>アクションバーの高さ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="369"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
         <source>Opaque action bar</source>
         <translation>不透明なアクションバー</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="380"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="378"/>
         <source>Play button on cards</source>
         <translation>カードにプレイボタンを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="381"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="379"/>
         <source>Show a play button on a library card while hovering it</source>
         <translation>ライブラリのカードにカーソルを合わせると、プレイボタンを表示します</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="391"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="389"/>
         <source>Show hidden games</source>
         <translation>非表示のゲームを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="392"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="390"/>
         <source>Keep games marked as hidden visible in the library</source>
         <translation>非表示にしたゲームもライブラリに表示します</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="403"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="401"/>
         <source>Dim hidden games</source>
         <translation>非表示のゲームを薄くする</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="404"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="402"/>
         <source>Fade hidden games so they stand out while shown</source>
         <translation>表示中の非表示ゲームを薄くして、見分けやすくします</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="414"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="412"/>
         <source>Muted icons</source>
         <translation>控えめなアイコン</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="415"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="413"/>
         <source>Dim icons to ~55% instead of full contrast</source>
         <translation>アイコンをくっきり表示せず、約55%に薄くします</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="425"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="423"/>
         <source>Filled icons</source>
         <translation>塗りつぶしアイコン</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="426"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="424"/>
         <source>Use the filled Material Symbols variants</source>
         <translation>塗りつぶし版のMaterial Symbolsを使います</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="436"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="434"/>
         <source>Reduced motion</source>
         <translation>アニメーションを減らす</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="446"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
         <source>Progress style</source>
         <translation>進捗バーのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="460"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="458"/>
         <source>Muted text for output logs</source>
         <translation>出力ログの文字を薄くする</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="470"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="468"/>
         <source>Highlight logs</source>
         <translation>ログをハイライト</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="471"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="469"/>
         <source>Color error, fixme and warning lines in log output</source>
         <translation>ログのerror、fixme、warningの行に色を付けます</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="483"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="481"/>
         <source>Manage colors</source>
         <translation>色を管理</translation>
     </message>
@@ -6668,52 +6838,52 @@ Search for community scripts, or use a local file.</source>
         <translation type="vanished">コンソールモード</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="176"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="174"/>
         <source>Console zoom</source>
         <translation>コンソールモードのズーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="191"/>
         <source>Shader backgrounds</source>
         <translation>シェーダー背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="204"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="202"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="491"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
         <source>Interaction</source>
         <translation>操作</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="495"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="493"/>
         <source>Double-click card to launch</source>
         <translation>カードをダブルクリックして起動</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="506"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="504"/>
         <source>Library categories</source>
         <translation>ライブラリのカテゴリ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="688"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="686"/>
         <source>Add category</source>
         <translation>カテゴリを追加</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="696"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="694"/>
         <source>Store tabs</source>
         <translation>ストアのタブ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="730"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="728"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="740"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="738"/>
         <source>Gachas</source>
         <translation>ガチャ</translation>
     </message>
@@ -7477,72 +7647,77 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>WelcomeDialog</name>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="37"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="38"/>
         <source>Welcome to Omikuji~</source>
         <translation>Omikujiへようこそ〜</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="89"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="92"/>
         <source>Everything here is optional, you can close this at any time and set it all up later from Settings.</source>
         <translation>ここにある項目はすべて任意です。いつでも閉じて、あとで設定からまとめて設定できます。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="98"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="102"/>
+        <source>Interface</source>
+        <translation>インターフェース</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="122"/>
         <source>Runners</source>
         <translation>ランナー</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="99"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="123"/>
         <source>Games run through a Wine or Proton build, you&apos;ll need at least one.</source>
         <translation>ゲームはWineかProtonのビルドを通して動くので、少なくとも1つ必要です。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="111"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="135"/>
         <source>Install a runner</source>
         <translation>ランナーをインストール</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="139"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="163"/>
         <source>No runner sources configured yet.</source>
         <translation>ランナーのソースがまだ設定されていません。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="149"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="173"/>
         <source>Proton support</source>
         <translation>Protonサポート</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="153"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="177"/>
         <source>Install umu-run</source>
         <translation>umu-runをインストール</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="154"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="178"/>
         <source>Proton runners launch through it</source>
         <translation>Protonランナーはこれを通じて起動します</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="162"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="186"/>
         <source>Tour</source>
         <translation>ツアー</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="166"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="190"/>
         <source>Start app tour</source>
         <translation>アプリのツアーを開始</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="167"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="191"/>
         <source>Shows you around once this closes</source>
         <translation>これを閉じると、アプリを案内します</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="175"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="199"/>
         <source>Docs</source>
         <translation>ドキュメント</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="181"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="205"/>
         <source>Get started</source>
         <translation>はじめる</translation>
     </message>

@@ -701,25 +701,25 @@ or set the environment variable:</source>
 <context>
     <name>ConsoleCardRow</name>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="33"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="37"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="57"/>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="187"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="34"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="38"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="58"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="190"/>
         <source>Library</source>
         <translation>游戏库</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="329"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="345"/>
         <source>%1 hrs</source>
         <translation>%1 小时</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="340"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="356"/>
         <source>Last played %1</source>
         <translation>最后游玩于 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="340"/>
+        <location filename="../qml/components/consolemode/ConsoleCardRow.qml" line="356"/>
         <source>Never played</source>
         <translation>从未游玩</translation>
     </message>
@@ -922,34 +922,39 @@ or set the environment variable:</source>
 <context>
     <name>ConsoleQuickSettings</name>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="18"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="21"/>
         <source>%1%</source>
         <translation>%1%</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="34"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="37"/>
         <source>Sort by</source>
         <translation>排序方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="35"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="38"/>
         <source>Show hidden games</source>
         <translation>显示隐藏游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="36"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="39"/>
         <source>Shader backgrounds</source>
         <translation>着色器背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="37"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="40"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="39"/>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="42"/>
         <source>Zoom</source>
         <translation>缩放</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/consolemode/ConsoleQuickSettings.qml" line="43"/>
+        <source>Quit</source>
+        <translation>退出</translation>
     </message>
 </context>
 <context>
@@ -980,37 +985,42 @@ or set the environment variable:</source>
         <translation>启动</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="45"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="46"/>
         <source>Back</source>
         <translation>返回</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="47"/>
+        <source>Version</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
         <source>Drop</source>
         <translation>放下</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="51"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="53"/>
         <source>Move</source>
         <translation>移动</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="54"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="56"/>
         <source>Options</source>
         <translation>选项</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="55"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="57"/>
         <source>Menu</source>
         <translation>菜单</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ConsoleShell.qml" line="55"/>
+        <location filename="../qml/components/shell/ConsoleShell.qml" line="57"/>
         <source>Navigate</source>
         <translation>导航</translation>
     </message>
@@ -1198,6 +1208,34 @@ or set the environment variable:</source>
     </message>
 </context>
 <context>
+    <name>DemoLibrary</name>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="20"/>
+        <source>Play</source>
+        <translation>开始游戏</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="22"/>
+        <source>Versions</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="27"/>
+        <source>Unmerge</source>
+        <translation>取消合并</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="29"/>
+        <source>Configure</source>
+        <translation>配置</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/DemoLibrary.qml" line="30"/>
+        <source>Remove</source>
+        <translation>移除</translation>
+    </message>
+</context>
+<context>
     <name>DesktopShell</name>
     <message>
         <location filename="../qml/components/shell/DesktopShell.qml" line="22"/>
@@ -1251,32 +1289,32 @@ or set the environment variable:</source>
 <context>
     <name>DisplayOptionsPopup</name>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="74"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="91"/>
         <source>Card size</source>
         <translation>卡片大小</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="85"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="102"/>
         <source>Card spacing</source>
         <translation>卡片间距</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="100"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="117"/>
         <source>Sort by</source>
         <translation>排序方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="119"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="136"/>
         <source>Card style</source>
         <translation>卡片样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="144"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="161"/>
         <source>Play button on cards</source>
         <translation>卡片上的播放按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="136"/>
+        <location filename="../qml/components/popups/DisplayOptionsPopup.qml" line="153"/>
         <source>Show hidden games</source>
         <translation>显示隐藏游戏</translation>
     </message>
@@ -1694,6 +1732,7 @@ or set the environment variable:</source>
     <message>
         <location filename="../qml/components/tour/EssentialsTour.qml" line="112"/>
         <location filename="../qml/components/tour/EssentialsTour.qml" line="154"/>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="181"/>
         <source>Press + or Enter on the card</source>
         <translation>在卡片上按 + 或回车</translation>
     </message>
@@ -1808,12 +1847,67 @@ or set the environment variable:</source>
         <translation>如果游戏可以导入，按钮会变成“导入”，点一下就能把它加进游戏库。</translation>
     </message>
     <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="179"/>
+        <source>Another edition</source>
+        <translation>另一个区服</translation>
+    </message>
+    <message>
         <location filename="../qml/components/tour/EssentialsTour.qml" line="180"/>
+        <source>Some gachas come in more than one edition, like Global and China. Let&apos;s say you already have the Global one and want China too.</source>
+        <translation>有些抽卡游戏有不止一个区服，比如 Global 和 China。假设你已经有了 Global，还想要 China。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="187"/>
+        <source>Merging games</source>
+        <translation>合并游戏</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="188"/>
+        <source>With this on, both editions share one card in your library.</source>
+        <translation>打开它，两个区服就会在游戏库里共用一张卡片。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="189"/>
+        <source>It only shows up when you already have another edition. Each one keeps its own settings.</source>
+        <translation>只有当你已经有另一个区服时才会显示。它们各自保留自己的设置。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="194"/>
+        <source>One card, two games</source>
+        <translation>一张卡片，两个游戏</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="195"/>
+        <source>The small text next to the name is the version the card is showing. Right click the card, open &apos;Versions&apos; and pick China.</source>
+        <translation>名称旁边的小字是卡片当前显示的版本。右键点击卡片，打开“版本”，然后选择 China。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="196"/>
+        <source>Right click or Enter on the card</source>
+        <translation>右键点击卡片，或在卡片上按回车</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="202"/>
+        <source>Switched</source>
+        <translation>切换好了</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="203"/>
+        <source>The card is China now, so Play starts that one. &apos;V&apos; or R3 on a controller switches too, without opening the menu.</source>
+        <translation>卡片现在是 China 了，所以“开始游戏”会启动它。按“V”键或手柄上的 R3 也能切换，不用打开菜单。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="204"/>
+        <source>It&apos;s not only for gachas. Select two or more games, right click and pick &apos;Merge&apos;. &apos;Unmerge&apos; is inside &apos;Versions&apos;.</source>
+        <translation>这不只适用于抽卡游戏。选中两个或更多游戏，右键点击并选择“合并”。“取消合并”在“版本”里。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="210"/>
         <source>Enjoy Omikuji~</source>
         <translation>尽情享受 Omikuji 吧~</translation>
     </message>
     <message>
-        <location filename="../qml/components/tour/EssentialsTour.qml" line="181"/>
+        <location filename="../qml/components/tour/EssentialsTour.qml" line="211"/>
         <source>Don&apos;t fret if you meet Moyu around. He&apos;s overworking.</source>
         <translation>要是在附近遇到 Moyu，别担心。他只是在加班。</translation>
     </message>
@@ -2005,123 +2099,138 @@ or set the environment variable:</source>
 <context>
     <name>GachaInstallDialog</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="465"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
         <source>Install %1</source>
         <translation>安装 %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="465"/>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="748"/>
         <source>Install</source>
         <translation>安装</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="485"/>
         <source>Edition</source>
         <translation>区服</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="539"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="562"/>
         <source>Installation path</source>
         <translation>安装路径</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="124"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="130"/>
         <source>Unknown version</source>
         <translation>未知版本</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="577"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="600"/>
         <source>Select the region this folder holds. Importing the wrong one will not match these files.</source>
         <translation>选择此文件夹对应的区服。导入错误的区服将无法匹配这些文件。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="580"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="603"/>
         <source>This folder holds the %1 version, and it has been selected for you, baby.</source>
         <translation>这个文件夹里是 %1 版本，我已经帮你选好啦，宝贝。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="593"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="617"/>
         <source>Temp path (optional)</source>
         <translation>临时路径（可选）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="594"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="618"/>
         <source>next to install path (auto)</source>
         <translation>在安装路径旁边（自动）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="622"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="646"/>
         <source>created per game (auto)</source>
         <translation>每个游戏单独创建（自动）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="129"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="135"/>
         <source>Found existing files · %1</source>
         <translation>发现现有文件 · %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="123"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="129"/>
         <source>Existing install detected · v%1</source>
         <translation>检测到现有安装 · v%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="131"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="137"/>
         <source>%1 download</source>
         <translation>下载：%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="621"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="500"/>
+        <source>Merge with the edition in your library</source>
+        <translation>与游戏库中的区服合并</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="501"/>
+        <source>Both share one card. Versions in its menu picks which one it shows.</source>
+        <translation>两者共用一张卡片。在卡片菜单的“版本”中选择显示哪一个。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="604"/>
+        <source>This folder holds the %1 version.</source>
+        <translation>这个文件夹里是 %1 版本。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="645"/>
         <source>Prefix path (optional)</source>
         <translation>前缀路径（可选）</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="632"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="656"/>
         <source>Runner</source>
         <translation>运行器</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="635"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="659"/>
         <source>This runner is advised to play this game, and is installed.</source>
         <translation>建议使用此运行器游玩此游戏，且已安装。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="637"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="661"/>
         <source>This runner is advised to play this game. It downloads on first launch.</source>
         <translation>建议使用此运行器游玩此游戏。将在首次启动时下载。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="638"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="662"/>
         <source>This runner is advised to play this game.</source>
         <translation>建议使用此运行器游玩此游戏。</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="654"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="678"/>
         <source>Release file</source>
         <translation>发布文件</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="670"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="694"/>
         <source>Installing the runner... %1</source>
         <translation>正在安装运行器... %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="687"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="711"/>
         <source>Misc</source>
         <translation>杂项</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="717"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="741"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="723"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="747"/>
         <source>Import</source>
         <translation>导入</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="724"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="748"/>
         <source>Resume</source>
         <translation>继续</translation>
     </message>
@@ -2129,17 +2238,17 @@ or set the environment variable:</source>
 <context>
     <name>GachaLibrary</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="103"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="110"/>
         <source>Loading gachas</source>
         <translation>正在加载抽卡游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="114"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="121"/>
         <source>Couldn&apos;t load gachas</source>
         <translation>无法加载抽卡游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="115"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="122"/>
         <source>Check your connection and reopen this page</source>
         <translation>请检查网络连接并重新打开此页面</translation>
     </message>
@@ -2232,67 +2341,67 @@ or set the environment variable:</source>
 <context>
     <name>GameContextMenu</name>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="94"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="122"/>
         <source>Remove desktop shortcut</source>
         <translation>移除桌面快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="94"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="122"/>
         <source>Create desktop shortcut</source>
         <translation>创建桌面快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="125"/>
         <source>Remove application menu shortcut</source>
         <translation>移除应用菜单快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="125"/>
         <source>Create application menu shortcut</source>
         <translation>创建应用菜单快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="101"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
         <source>Remove Steam shortcut</source>
         <translation>移除 Steam 快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="101"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
         <source>Create Steam shortcut</source>
         <translation>创建 Steam 快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="87"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="115"/>
         <source>Play</source>
         <translation>开始游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="85"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="113"/>
         <source>Starting</source>
         <translation>正在启动</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="86"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="114"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="206"/>
         <source>Configure</source>
         <translation>配置</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="146"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="174"/>
         <source>Categories</source>
         <translation>分类</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="179"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="216"/>
         <source>Browse files</source>
         <translation>浏览文件</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
         <source>Remove from favorites</source>
         <translation>从收藏中移除</translation>
     </message>
@@ -2302,214 +2411,239 @@ or set the environment variable:</source>
         <translation>Wine 工具</translation>
     </message>
     <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="89"/>
+        <source>%1 (running)</source>
+        <translation>%1（运行中）</translation>
+    </message>
+    <message>
         <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <source>Versions</source>
+        <translation>版本</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="96"/>
+        <source>Unmerge</source>
+        <translation>取消合并</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="123"/>
         <source>Create desktop shortcuts</source>
         <translation>创建桌面快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="123"/>
         <source>Remove desktop shortcuts</source>
         <translation>移除桌面快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="98"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="126"/>
         <source>Create application menu shortcuts</source>
         <translation>创建应用菜单快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="98"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="126"/>
         <source>Remove application menu shortcuts</source>
         <translation>移除应用菜单快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="102"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="130"/>
         <source>Create Steam shortcuts</source>
         <translation>创建 Steam 快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="102"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="130"/>
         <source>Remove Steam shortcuts</source>
         <translation>移除 Steam 快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="147"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
         <source>Add to favorites</source>
         <translation>添加到收藏</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="148"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
         <source>Unhide</source>
         <translation>取消隐藏</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="148"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
         <source>Hide</source>
         <translation>隐藏</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="149"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
         <source>Shortcuts</source>
         <translation>快捷方式</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="156"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
         <source>Remove + prefixes</source>
         <translation>移除并删除前缀</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="183"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="217"/>
         <source>Duplicate</source>
         <translation>创建副本</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="186"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="209"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="213"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="241"/>
         <source>Move</source>
         <translation>移动</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="189"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
         <source>Check for updates</source>
         <translation>检查更新</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="192"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="223"/>
         <source>Repair</source>
         <translation>修复</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="195"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
         <source>Uninstall (Epic Games)</source>
         <translation>卸载（Epic Games）</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="197"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
         <source>Uninstall (GOG)</source>
         <translation>卸载（GOG）</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
         <source>Uninstall (Amazon)</source>
         <translation>卸载（Amazon）</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="201"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="233"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="156"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
         <source>Remove + prefix</source>
         <translation>移除并删除前缀</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="252"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="371"/>
         <source>this game</source>
         <translation>此游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="221"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="253"/>
         <source>Remove %1 + prefix?</source>
         <translation>要移除 %1 及其前缀吗？</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="223"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="255"/>
         <source>This removes %1 and deletes its prefix. %n other game(s) use this prefix and will lose it too. It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>这将移除 %1 并删除其前缀。另有 %n 款游戏使用此前缀，也会一并失去它。此操作无法恢复。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="224"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="256"/>
         <source>This removes %1 and deletes its prefix. It won&apos;t be recoverable.</source>
         <translation>这将移除 %1 并删除其前缀。此操作无法恢复。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="325"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="371"/>
         <source>Uninstall %1?</source>
         <translation>卸载 %1？</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="328"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="374"/>
         <source>The game files will be deleted from disk. This cannot be undone.</source>
         <translation>游戏文件将从磁盘中删除。此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="327"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="373"/>
         <source>Legendary will delete the game files from disk. This cannot be undone.</source>
         <translation>Legendary 将从磁盘中删除游戏文件。此操作无法撤销。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="170"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="198"/>
         <source>Show window</source>
         <translation>显示窗口</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="171"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
         <source>Open folder</source>
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="171"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
         <source>No logs on disk for this game yet</source>
         <translation>此游戏尚未在磁盘上生成日志</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="205"/>
         <source>Logs</source>
         <translation>日志</translation>
     </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="232"/>
+        <source>Manage</source>
+        <translation>管理</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="239"/>
+        <source>Merge</source>
+        <translation>合并</translation>
+    </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="211"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="243"/>
         <source>Remove %n game(s)</source>
         <translation>
             <numerusform>移除 %n 款游戏</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="258"/>
         <source>Remove %n game(s) + prefixes?</source>
         <translation>
             <numerusform>要移除 %n 款游戏及其前缀吗？</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="260"/>
         <source>This removes %n game(s) and deletes their prefixes.</source>
         <translation>
             <numerusform>这将移除 %n 款游戏并删除它们的前缀。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="229"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="261"/>
         <source>%n other game(s) use them and will lose them too.</source>
         <translation>
             <numerusform>另有 %n 款游戏也在使用这些前缀，它们也会一并失去前缀。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="262"/>
         <source>It won&apos;t be recoverable.</source>
         <translation>此操作无法恢复。</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="343"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="389"/>
         <source>Uninstall</source>
         <translation>卸载</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="344"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="390"/>
         <source>Keep</source>
         <translation>保留</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="354"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="400"/>
         <source>Remove + delete</source>
         <translation>移除并删除</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="355"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="401"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -3005,37 +3139,37 @@ or set the environment variable:</source>
 <context>
     <name>Main</name>
     <message>
-        <location filename="../qml/Main.qml" line="308"/>
+        <location filename="../qml/Main.qml" line="311"/>
         <source>Updating %1</source>
         <translation>正在更新 %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="351"/>
+        <location filename="../qml/Main.qml" line="354"/>
         <source>Starting download</source>
         <translation>正在开始下载</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="359"/>
+        <location filename="../qml/Main.qml" line="362"/>
         <source>Extracting %1</source>
         <translation>正在解压 %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="360"/>
+        <location filename="../qml/Main.qml" line="363"/>
         <source>Downloading %1</source>
         <translation>正在下载 %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="368"/>
+        <location filename="../qml/Main.qml" line="371"/>
         <source>%1 updated</source>
         <translation>%1 已更新</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="376"/>
+        <location filename="../qml/Main.qml" line="379"/>
         <source>Couldn&apos;t update %1</source>
         <translation>无法更新 %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="434"/>
+        <location filename="../qml/Main.qml" line="437"/>
         <source>%1 failed</source>
         <translation>%1 失败</translation>
     </message>
@@ -3044,248 +3178,244 @@ or set the environment variable:</source>
         <translation type="vanished"> 款抽卡游戏</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="476"/>
+        <location filename="../qml/Main.qml" line="479"/>
         <source>Updates available</source>
         <translation>有可用更新</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="476"/>
+        <location filename="../qml/Main.qml" line="479"/>
         <source>%1 queued in Downloads</source>
         <translation>%1 已加入下载队列</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="487"/>
+        <location filename="../qml/Main.qml" line="490"/>
         <source>Queued</source>
         <translation>已加入队列</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="154"/>
+        <location filename="../qml/Main.qml" line="158"/>
         <source>This will stop &quot;%1&quot; and delete the partially downloaded files.</source>
         <translation>这将停止“%1”并删除已下载的部分文件。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="165"/>
+        <location filename="../qml/Main.qml" line="169"/>
         <source>Nile cannot resume a partial file. Pausing &quot;%1&quot; throws away the %2 it is currently writing.</source>
         <translation>Nile 无法续传未完成的文件。暂停“%1”会丢弃它当前正在写入的 %2。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="173"/>
+        <location filename="../qml/Main.qml" line="177"/>
         <source>Login to Epic Games</source>
         <translation>登录 Epic Games</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="174"/>
+        <location filename="../qml/Main.qml" line="178"/>
         <source>To sync your Epic library, you need to provide an authorization code from Epic&apos;s website.</source>
         <translation>要同步你的 Epic 游戏库，需要提供来自 Epic 网站的授权码。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="180"/>
+        <location filename="../qml/Main.qml" line="184"/>
         <source>Login to GOG</source>
         <translation>登录 GOG</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="181"/>
+        <location filename="../qml/Main.qml" line="185"/>
         <source>To sync your GOG library, sign in on gog.com and paste the authorization code from the redirect URL.</source>
         <translation>要同步你的 GOG 游戏库，请在 gog.com 登录，然后粘贴重定向网址中的授权码。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="185"/>
+        <location filename="../qml/Main.qml" line="189"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="187"/>
+        <location filename="../qml/Main.qml" line="191"/>
         <source>Login to Amazon Games</source>
         <translation>登录 Amazon Games</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="188"/>
+        <location filename="../qml/Main.qml" line="192"/>
         <source>To sync your Amazon Games library, sign in on amazon.com. When the page finishes redirecting, paste the whole address bar contents here.</source>
         <translation>要同步你的 Amazon Games 游戏库，请在 amazon.com 登录。页面跳转完成后，把地址栏里的完整内容粘贴到这里。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="192"/>
+        <location filename="../qml/Main.qml" line="196"/>
         <source>Gachas</source>
         <translation>抽卡游戏</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="475"/>
+        <location filename="../qml/Main.qml" line="478"/>
         <source>%n gacha(s)</source>
         <translation>
             <numerusform>%n 款抽卡游戏</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="778"/>
+        <location filename="../qml/Main.qml" line="794"/>
         <source>Cancel download?</source>
         <translation>取消下载？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="779"/>
+        <location filename="../qml/Main.qml" line="795"/>
         <source>Cancel &amp; delete</source>
         <translation>取消并删除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="780"/>
+        <location filename="../qml/Main.qml" line="796"/>
         <source>Keep</source>
         <translation>保留</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="788"/>
+        <location filename="../qml/Main.qml" line="804"/>
         <source>Pause download?</source>
         <translation>暂停下载？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="789"/>
+        <location filename="../qml/Main.qml" line="805"/>
         <source>Pause anyway</source>
         <translation>仍然暂停</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="790"/>
+        <location filename="../qml/Main.qml" line="806"/>
         <source>Keep downloading</source>
         <translation>继续下载</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="798"/>
         <source>Refetch art from SGDB</source>
-        <translation>从 SGDB 重新获取图片</translation>
+        <translation type="vanished">从 SGDB 重新获取图片</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="799"/>
         <source>Replaces the cached banner, cover art, and icon with a fresh pull from SteamGridDB. Manual overrides you&apos;ve set won&apos;t be touched.</source>
-        <translation>用从 SteamGridDB 重新获取的图片替换缓存的横幅、封面和图标。你手动设置的覆盖不会受影响。</translation>
+        <translation type="vanished">用从 SteamGridDB 重新获取的图片替换缓存的横幅、封面和图标。你手动设置的覆盖不会受影响。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="800"/>
+        <location filename="../qml/Main.qml" line="816"/>
         <source>Refetch</source>
         <translation>重新获取</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="801"/>
-        <location filename="../qml/Main.qml" line="1233"/>
-        <location filename="../qml/Main.qml" line="1243"/>
-        <location filename="../qml/Main.qml" line="1253"/>
+        <location filename="../qml/Main.qml" line="817"/>
+        <location filename="../qml/Main.qml" line="1230"/>
+        <location filename="../qml/Main.qml" line="1240"/>
+        <location filename="../qml/Main.qml" line="1250"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="815"/>
+        <location filename="../qml/Main.qml" line="831"/>
         <source>Art preview</source>
         <translation>图片预览</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="839"/>
+        <location filename="../qml/Main.qml" line="855"/>
         <source>Environment sets</source>
         <translation>环境变量集</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="840"/>
+        <location filename="../qml/Main.qml" line="856"/>
         <source>Manage env sets</source>
         <translation>管理环境变量集</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="851"/>
+        <location filename="../qml/Main.qml" line="867"/>
         <source>DLL override sets</source>
         <translation>DLL 覆盖集</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="852"/>
+        <location filename="../qml/Main.qml" line="868"/>
         <source>Manage DLL sets</source>
         <translation>管理 DLL 集</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="928"/>
+        <location filename="../qml/Main.qml" line="944"/>
         <source>Removes &quot;%1&quot; from your sources. Installed versions stay on disk and keep working; adding a source with the same name picks them up again.</source>
         <translation>将“%1”从你的来源中移除。已安装的版本会保留在磁盘上并继续可用；之后添加同名来源会重新识别它们。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="957"/>
+        <location filename="../qml/Main.qml" line="973"/>
         <source>%1 deleted</source>
         <translation>%1 已删除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="970"/>
+        <location filename="../qml/Main.qml" line="986"/>
         <source>Couldn&apos;t update Steam links</source>
         <translation>无法更新 Steam 链接</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="975"/>
+        <location filename="../qml/Main.qml" line="991"/>
         <source>Steam links updated for %1</source>
         <translation>已更新 %1 的 Steam 链接</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="975"/>
-        <location filename="../qml/Main.qml" line="986"/>
+        <location filename="../qml/Main.qml" line="991"/>
+        <location filename="../qml/Main.qml" line="1002"/>
         <source>Restart Steam to see it.</source>
         <translation>重启 Steam 后即可看到。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="986"/>
+        <location filename="../qml/Main.qml" line="1002"/>
         <source>%1 moved to Steam</source>
         <translation>%1 已移至 Steam</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="994"/>
+        <location filename="../qml/Main.qml" line="1010"/>
         <source>Remove</source>
         <translation>移除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="999"/>
+        <location filename="../qml/Main.qml" line="1015"/>
         <source>Couldn&apos;t remove source</source>
         <translation>无法移除来源</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1028"/>
+        <location filename="../qml/Main.qml" line="1044"/>
         <source>Update queued</source>
         <translation>更新已加入队列</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1025"/>
+        <location filename="../qml/Main.qml" line="1041"/>
         <source>Update failed</source>
         <translation>更新失败</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="434"/>
+        <location filename="../qml/Main.qml" line="437"/>
         <source>Retry it from Settings &gt; Components.</source>
         <translation>请在“设置 &gt; 组件”中重试。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="956"/>
+        <location filename="../qml/Main.qml" line="972"/>
         <source>Couldn&apos;t delete %1</source>
         <translation>无法删除 %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1025"/>
+        <location filename="../qml/Main.qml" line="1041"/>
         <source>Could not enqueue update</source>
         <translation>无法将更新加入队列</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1029"/>
+        <location filename="../qml/Main.qml" line="1045"/>
         <source>Pre-download queued</source>
         <translation>预下载已加入队列</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1067"/>
+        <location filename="../qml/Main.qml" line="1083"/>
         <source>Installing umu-run</source>
         <translation>正在安装 umu-run</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1068"/>
+        <location filename="../qml/Main.qml" line="1084"/>
         <source>See Downloads for progress.</source>
         <translation>可在“下载”中查看进度。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1122"/>
+        <location filename="../qml/Main.qml" line="1138"/>
         <source>Game added</source>
         <translation>游戏已添加</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1154"/>
         <source>Translation layers changed</source>
-        <translation>转译层已更改</translation>
+        <translation type="vanished">转译层已更改</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1156"/>
         <source>Until now, Proton switched DXVK, VKD3D and NVAPI on by itself, even when these toggles were off. That has changed. Off now really means off.
 
 So %n Proton game(s) would start running on Wine&apos;s own Direct3D instead of what they use today. Turning those toggles back on keeps them exactly as they are.
@@ -3293,7 +3423,7 @@ So %n Proton game(s) would start running on Wine&apos;s own Direct3D instead of 
 Each one is set to Built-in, so it uses the DLLs the runner already ships. Nothing is downloaded and no files are replaced.
 
 Would you like Omikuji to migrate these games for you? They&apos;ll behave like they did before if you let it migrate.</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>在此之前，即使这些开关处于关闭状态，Proton 也会自行开启 DXVK、VKD3D 和 NVAPI。现在不会了，关闭就是真的关闭。
 
 因此，有 %n 款 Proton 游戏将改为使用 Wine 自带的 Direct3D，而不是它们目前使用的实现。重新打开这些开关即可让它们保持现状。
@@ -3304,123 +3434,131 @@ Would you like Omikuji to migrate these games for you? They&apos;ll behave like 
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1157"/>
         <source>Update games</source>
-        <translation>更新游戏</translation>
+        <translation type="vanished">更新游戏</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1158"/>
         <source>Not now</source>
-        <translation>以后再说</translation>
+        <translation type="vanished">以后再说</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1176"/>
+        <location filename="../qml/Main.qml" line="1173"/>
         <source>Use XDG folders?</source>
         <translation>使用 XDG 文件夹？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1178"/>
+        <location filename="../qml/Main.qml" line="1175"/>
         <source>Do you want Omikuji to use XDG compliant paths? Otherwise the cache and logs stay under %1.</source>
         <translation>要让 Omikuji 使用符合 XDG 规范的路径吗？否则缓存和日志将保留在 %1 下。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1179"/>
+        <location filename="../qml/Main.qml" line="1176"/>
         <source>Yes</source>
         <translation>是</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1180"/>
+        <location filename="../qml/Main.qml" line="1177"/>
         <source>No</source>
         <translation>否</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1187"/>
+        <location filename="../qml/Main.qml" line="1184"/>
         <source>Couldn&apos;t save the folder layout</source>
         <translation>无法保存文件夹布局</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1200"/>
+        <location filename="../qml/Main.qml" line="1197"/>
         <source>This deletes the prefix and everything in it. %n game(s) use it, and it won&apos;t be recoverable.</source>
         <translation>
             <numerusform>这将删除该前缀及其中的所有内容。有 %n 款游戏正在使用它，且此操作无法恢复。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1201"/>
+        <location filename="../qml/Main.qml" line="1198"/>
         <source>This deletes the prefix and everything in it. It won&apos;t be recoverable.</source>
         <translation>这将删除该前缀及其中的所有内容，且此操作无法恢复。</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1219"/>
+        <location filename="../qml/Main.qml" line="1216"/>
         <source>This deletes the %1 snapshot of %2. It won&apos;t be recoverable.</source>
         <translation>这将删除 %2 的 %1 快照，且此操作无法恢复。</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1223"/>
+        <location filename="../qml/Main.qml" line="1220"/>
         <source>This deletes every snapshot of %n game(s). It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>这将删除 %n 款游戏的所有快照，且此操作无法恢复。</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1231"/>
+        <location filename="../qml/Main.qml" line="1228"/>
         <source>Delete selected backups?</source>
         <translation>删除所选备份？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1241"/>
+        <location filename="../qml/Main.qml" line="1238"/>
         <source>Delete snapshot?</source>
         <translation>删除快照？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1251"/>
+        <location filename="../qml/Main.qml" line="1248"/>
         <source>Delete prefix?</source>
         <translation>删除前缀？</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1232"/>
-        <location filename="../qml/Main.qml" line="1242"/>
-        <location filename="../qml/Main.qml" line="1252"/>
+        <location filename="../qml/Main.qml" line="1229"/>
+        <location filename="../qml/Main.qml" line="1239"/>
+        <location filename="../qml/Main.qml" line="1249"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="205"/>
+        <location filename="../qml/Main.qml" line="209"/>
         <source>Configure (winecfg)</source>
         <translation>配置（winecfg）</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="207"/>
+        <location filename="../qml/Main.qml" line="211"/>
         <source>Registry (regedit)</source>
         <translation>注册表（regedit）</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="208"/>
+        <location filename="../qml/Main.qml" line="212"/>
         <source>Command Prompt (cmd)</source>
         <translation>命令提示符（cmd）</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="209"/>
+        <location filename="../qml/Main.qml" line="213"/>
         <source>File Explorer (explorer)</source>
         <translation>文件资源管理器（explorer）</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="210"/>
+        <location filename="../qml/Main.qml" line="214"/>
         <source>Run EXE in prefix…</source>
         <translation>在前缀中运行 EXE…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="211"/>
+        <location filename="../qml/Main.qml" line="215"/>
         <source>Run wine command…</source>
         <translation>运行 wine 命令…</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="212"/>
+        <location filename="../qml/Main.qml" line="216"/>
         <source>Kill wineserver</source>
         <translation>结束 wineserver</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1295"/>
+        <location filename="../qml/Main.qml" line="814"/>
+        <source>Refetch art</source>
+        <translation>重新获取图片</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="815"/>
+        <source>Replaces the downloaded art. Manual overrides you&apos;ve set won&apos;t be touched.</source>
+        <translation>替换已下载的图片。你手动设置的自定义图片不会受影响。</translation>
+    </message>
+    <message>
+        <location filename="../qml/Main.qml" line="1292"/>
         <source>Select EXE to run in prefix</source>
         <translation>选择要在前缀中运行的 EXE</translation>
     </message>
@@ -3495,44 +3633,36 @@ Would you like Omikuji to migrate these games for you? They&apos;ll behave like 
 <context>
     <name>MigrationDialog</name>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="21"/>
         <source>Data folder update</source>
-        <translation>数据文件夹更新</translation>
+        <translation type="vanished">数据文件夹更新</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="40"/>
         <source>migration failed</source>
-        <translation>迁移失败</translation>
+        <translation type="vanished">迁移失败</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="56"/>
         <source>Everything moved. Omikuji needs a restart to pick up the new layout.</source>
-        <translation>全部移动完成。Omikuji 需要重启才能使用新的布局。</translation>
+        <translation type="vanished">全部移动完成。Omikuji 需要重启才能使用新的布局。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="58"/>
         <source>Moving things around, hold on...</source>
-        <translation>正在移动文件，请稍候...</translation>
+        <translation type="vanished">正在移动文件，请稍候...</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="59"/>
         <source>This version reorganizes the data folder: runners and graphics layers now live under components/, GOG data moves into runtime/, and sources move to components.toml. Folders you relocated in settings stay where they are.</source>
-        <translation>此版本重新整理了数据文件夹：运行器和图形层现在位于 components/ 下，GOG 数据移至 runtime/，来源移至 components.toml。你在设置中移动过的文件夹保持不变。</translation>
+        <translation type="vanished">此版本重新整理了数据文件夹：运行器和图形层现在位于 components/ 下，GOG 数据移至 runtime/，来源移至 components.toml。你在设置中移动过的文件夹保持不变。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="82"/>
         <source>Quit</source>
-        <translation>退出</translation>
+        <translation type="vanished">退出</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="89"/>
         <source>Move and continue</source>
-        <translation>移动并继续</translation>
+        <translation type="vanished">移动并继续</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/MigrationDialog.qml" line="96"/>
         <source>Restart Omikuji</source>
-        <translation>重启 Omikuji</translation>
+        <translation type="vanished">重启 Omikuji</translation>
     </message>
 </context>
 <context>
@@ -4504,7 +4634,7 @@ Would you like Omikuji to migrate these games for you? They&apos;ll behave like 
         <translation>运行</translation>
     </message>
     <message>
-        <location filename="../qml/components/prefixes/RunCommandDialog.qml" line="103"/>
+        <location filename="../qml/components/prefixes/RunCommandDialog.qml" line="104"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
@@ -4710,7 +4840,7 @@ Search for community scripts, or use a local file.</source>
     </message>
     <message>
         <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="373"/>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="427"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="435"/>
         <source>Installing…</source>
         <translation>正在安装…</translation>
     </message>
@@ -4730,17 +4860,17 @@ Search for community scripts, or use a local file.</source>
         <translation>游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="411"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="419"/>
         <source>Locate game exe…</source>
         <translation>定位游戏可执行文件…</translation>
     </message>
     <message>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="420"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="428"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="427"/>
+        <location filename="../qml/components/scripts/ScriptRunDialog.qml" line="435"/>
         <source>Install</source>
         <translation>安装</translation>
     </message>
@@ -5068,9 +5198,42 @@ Search for community scripts, or use a local file.</source>
     </message>
 </context>
 <context>
+    <name>Shells</name>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="8"/>
+        <source>Desktop</source>
+        <translation>桌面</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="8"/>
+        <source>A sidebar and your games in a grid.</source>
+        <translation>侧边栏加上网格排列的游戏。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="9"/>
+        <source>Showcase</source>
+        <translation>展示</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="9"/>
+        <source>One game at a time with its artwork as the background.</source>
+        <translation>一次显示一个游戏，以它的画面作为背景。</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="10"/>
+        <source>Console</source>
+        <translation>控制台</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/Shells.qml" line="10"/>
+        <source>Fullscreen and made for controllers.</source>
+        <translation>全屏显示，专为手柄设计。</translation>
+    </message>
+</context>
+<context>
     <name>ShowcaseGameStrip</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="357"/>
+        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="363"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
@@ -5096,48 +5259,58 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>ShowcaseShell</name>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="167"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="169"/>
         <source>nothing here yet</source>
         <translation>这里还没有内容</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="168"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="170"/>
         <source>open the store to install games, or add one yourself with the + button</source>
         <translation>打开商店安装游戏，或点击 + 按钮自行添加</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="185"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="183"/>
+        <source>this game has no showcase art!</source>
+        <translation>这个游戏没有展示图！</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="184"/>
+        <source>add a banner or a background in its settings</source>
+        <translation>在游戏设置里添加横幅或背景吧</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
         <source>Store</source>
         <translation>商店</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="192"/>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="334"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="354"/>
         <source>Downloads</source>
         <translation>下载</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="199"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="219"/>
         <source>Draw a fortune</source>
         <translation>抽签</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
         <source>Console Mode</source>
         <translation>控制台模式</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="211"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="231"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="245"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="237"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="257"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
@@ -6425,229 +6598,226 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>TabGlobalUi</name>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="26"/>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="31"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="27"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="32"/>
         <source>System default</source>
         <translation>系统默认</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="103"/>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="107"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="104"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="108"/>
         <source>Language</source>
         <translation>语言</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="108"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="109"/>
         <source>Restart to apply</source>
         <translation>重启后生效</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="129"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="130"/>
         <source>Display</source>
         <translation>显示</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="133"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="135"/>
         <source>Interface</source>
         <translation>界面</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="141"/>
         <source>Desktop</source>
-        <translation>桌面</translation>
+        <translation type="vanished">桌面</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="142"/>
         <source>Showcase</source>
-        <translation>展示</translation>
+        <translation type="vanished">展示</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="143"/>
         <source>Console</source>
-        <translation>控制台</translation>
+        <translation type="vanished">控制台</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="152"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="150"/>
         <source>Frosted panels</source>
         <translation>毛玻璃面板</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="153"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="151"/>
         <source>Blur the background behind panels</source>
         <translation>模糊面板后方的背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="164"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="162"/>
         <source>Window buttons</source>
         <translation>窗口按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="165"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="163"/>
         <source>Minimize and close</source>
         <translation>最小化和关闭</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="220"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="218"/>
         <source>UI zoom</source>
         <translation>UI 缩放</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="237"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="235"/>
         <source>Card size</source>
         <translation>卡片大小</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="253"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="251"/>
         <source>Card spacing</source>
         <translation>卡片间距</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="269"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="267"/>
         <source>Card shadow</source>
         <translation>卡片阴影</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="280"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="278"/>
         <source>Card flow</source>
         <translation>卡片对齐</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="286"/>
         <source>Left</source>
         <translation>左侧</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="289"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="287"/>
         <source>Center</source>
         <translation>居中</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="290"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
         <source>Right</source>
         <translation>右侧</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="303"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="301"/>
         <source>Library sort</source>
         <translation>游戏库排序</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
         <source>Date added</source>
         <translation>添加日期</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="310"/>
         <source>Name A-Z</source>
         <translation>名称 A-Z</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="313"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
         <source>Name Z-A</source>
         <translation>名称 Z-A</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="314"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="323"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="321"/>
         <source>Card style</source>
         <translation>卡片样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="338"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="336"/>
         <source>Action bar style</source>
         <translation>操作栏样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="353"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="351"/>
         <source>Action bar height</source>
         <translation>操作栏高度</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="369"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
         <source>Opaque action bar</source>
         <translation>不透明操作栏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="380"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="378"/>
         <source>Play button on cards</source>
         <translation>卡片上的播放按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="381"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="379"/>
         <source>Show a play button on a library card while hovering it</source>
         <translation>悬停在游戏库卡片上时显示播放按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="391"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="389"/>
         <source>Show hidden games</source>
         <translation>显示隐藏游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="392"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="390"/>
         <source>Keep games marked as hidden visible in the library</source>
         <translation>在游戏库中仍显示标记为隐藏的游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="403"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="401"/>
         <source>Dim hidden games</source>
         <translation>淡化隐藏游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="404"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="402"/>
         <source>Fade hidden games so they stand out while shown</source>
         <translation>显示隐藏游戏时将其淡化，以便区分</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="414"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="412"/>
         <source>Muted icons</source>
         <translation>暗淡图标</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="415"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="413"/>
         <source>Dim icons to ~55% instead of full contrast</source>
         <translation>将图标调暗至约 55%，而不是完全对比度</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="425"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="423"/>
         <source>Filled icons</source>
         <translation>填充图标</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="426"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="424"/>
         <source>Use the filled Material Symbols variants</source>
         <translation>使用填充式 Material Symbols 变体</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="436"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="434"/>
         <source>Reduced motion</source>
         <translation>减少动画</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="446"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
         <source>Progress style</source>
         <translation>进度样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="460"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="458"/>
         <source>Muted text for output logs</source>
         <translation>输出日志使用暗淡文字</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="470"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="468"/>
         <source>Highlight logs</source>
         <translation>高亮日志</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="471"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="469"/>
         <source>Color error, fixme and warning lines in log output</source>
         <translation>在日志输出中为错误、fixme 和警告行着色</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="483"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="481"/>
         <source>Manage colors</source>
         <translation>管理颜色</translation>
     </message>
@@ -6656,52 +6826,52 @@ Search for community scripts, or use a local file.</source>
         <translation type="vanished">控制台模式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="176"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="174"/>
         <source>Console zoom</source>
         <translation>控制台缩放</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="191"/>
         <source>Shader backgrounds</source>
         <translation>着色器背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="204"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="202"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="491"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
         <source>Interaction</source>
         <translation>交互</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="495"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="493"/>
         <source>Double-click card to launch</source>
         <translation>双击卡片启动</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="506"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="504"/>
         <source>Library categories</source>
         <translation>游戏库分类</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="688"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="686"/>
         <source>Add category</source>
         <translation>添加分类</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="696"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="694"/>
         <source>Store tabs</source>
         <translation>商店标签页</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="730"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="728"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="740"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="738"/>
         <source>Gachas</source>
         <translation>抽卡游戏</translation>
     </message>
@@ -7457,72 +7627,77 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>WelcomeDialog</name>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="37"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="38"/>
         <source>Welcome to Omikuji~</source>
         <translation>欢迎来到 Omikuji~</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="89"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="92"/>
         <source>Everything here is optional, you can close this at any time and set it all up later from Settings.</source>
         <translation>这里的所有内容都是可选的，你可以随时关闭此窗口，稍后可以在设置中进行配置。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="98"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="102"/>
+        <source>Interface</source>
+        <translation>界面</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="122"/>
         <source>Runners</source>
         <translation>运行器</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="99"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="123"/>
         <source>Games run through a Wine or Proton build, you&apos;ll need at least one.</source>
         <translation>游戏通过 Wine 或 Proton 版本运行，你至少需要一个。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="111"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="135"/>
         <source>Install a runner</source>
         <translation>安装运行器</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="139"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="163"/>
         <source>No runner sources configured yet.</source>
         <translation>尚未配置运行器来源。</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="149"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="173"/>
         <source>Proton support</source>
         <translation>Proton 支持</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="153"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="177"/>
         <source>Install umu-run</source>
         <translation>安装 umu-run</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="154"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="178"/>
         <source>Proton runners launch through it</source>
         <translation>Proton 运行器通过它启动</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="162"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="186"/>
         <source>Tour</source>
         <translation>导览</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="166"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="190"/>
         <source>Start app tour</source>
         <translation>开始应用导览</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="167"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="191"/>
         <source>Shows you around once this closes</source>
         <translation>关闭此窗口后带你熟悉一下应用</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="175"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="199"/>
         <source>Docs</source>
         <translation>文档</translation>
     </message>
     <message>
-        <location filename="../qml/components/app/WelcomeDialog.qml" line="181"/>
+        <location filename="../qml/components/app/WelcomeDialog.qml" line="205"/>
         <source>Get started</source>
         <translation>开始使用</translation>
     </message>
