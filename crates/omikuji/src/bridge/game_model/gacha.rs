@@ -460,10 +460,6 @@ impl super::qobject::GameModel {
         if gacha::state::read_installed_version(&manifest.game_slug, &edition.id).is_none() {
             if let Some(version) = strategies::read_install_version(target, &install_path_buf) {
                 gacha::state::write_installed_version(&manifest.game_slug, &edition.id, &version);
-                let dotversion = install_path_buf.join(".version");
-                if !dotversion.exists() {
-                    let _ = fs_err::write(&dotversion, &version);
-                }
                 tracing::info!(
                     "detected version {} for {} {}",
                     version,
