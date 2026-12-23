@@ -386,13 +386,17 @@ impl super::qobject::GameModel {
 
         let exe = Path::new(&install_s).join(&edition.exe_name);
 
-        if self
+        let existing = self
             .library
             .game
             .iter()
-            .any(|g| g.source.kind == SourceKind::Gacha && g.metadata.exe == exe)
-        {
+            .find(|g| g.source.kind == SourceKind::Gacha && g.metadata.exe == exe)
+            .map(|g| g.metadata.id.clone());
+        if let Some(id) = existing {
             tracing::info!("already in library: {}", exe.display());
+            if strategies::abilities(target).import {
+                self.update_game(&id, |game| game.source.app_id = app_id);
+            }
             return QString::default();
         }
 
