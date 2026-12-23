@@ -10,6 +10,7 @@ layout(std140, binding = 0) uniform buf {
     float blush;
     float strain;
     float dread;
+    float blindfold;
     vec2 resolution;
     vec4 accentColor;
     vec4 coreColor;
@@ -21,6 +22,8 @@ layout(location = 0) out vec4 fragColor;
 const float TALL = 1.18;
 const vec2 EYE = vec2(0.075, 0.035);
 const float EYE_R = 0.048;
+const vec3 CLOTH = vec3(0.15, 0.12, 0.16);
+const vec3 CLOTH_FOLD = vec3(0.27, 0.23, 0.29);
 
 float blob(vec2 p, vec2 c, float r) {
     vec2 d = p - c;
@@ -41,6 +44,21 @@ float segment(vec2 p, vec2 a, vec2 b) {
     vec2 ba = b - a;
     float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
     return length(pa - ba * h);
+}
+
+float cloth(float d) {
+    float aa = fwidth(d) + 1e-4;
+    return 1.0 - smoothstep(-aa, aa, d);
+}
+
+float tail(vec2 p, vec2 tip, float phase) {
+    vec2 knot = vec2(0.165, 0.045);
+    vec2 along = tip - knot;
+    float h = clamp(dot(p - knot, along) / dot(along, along), 0.0, 1.0);
+    p.y += sin(h * 4.0 - ubuf.time * 1.6 + phase) * 0.010 * h;
+    float strip = segment(p, knot, tip) - mix(0.010, 0.021, h);
+    float cut = dot(p - tip, normalize(along + vec2(0.0, 0.05)));
+    return cloth(max(strip, cut));
 }
 
 void main() {
@@ -95,5 +113,13 @@ void main() {
     hatch *= smoothstep(0.070, 0.100, p.y) * (1.0 - smoothstep(0.150, 0.190, p.y));
     col = mix(col, vec3(0.35, 0.45, 0.85), hatch * dread * 0.85);
 
-    fragColor = vec4(col, 1.0) * mask * ubuf.qt_Opacity;
+    float blindfold = clamp(ubuf.blindfold, 0.0, 1.0);
+    float bandY = p.y - EYE.y - 0.004 - p.x * p.x * 0.45;
+    float band = cloth(abs(bandY) - 0.056);
+    float fold = cloth(abs(bandY - 0.016 + p.x * 0.10) - 0.0022);
+    col = mix(col, mix(CLOTH, CLOTH_FOLD, fold), band * blindfold);
+
+    float tails = max(tail(p, vec2(0.292, 0.012), 0.0), tail(p, vec2(0.268, -0.058), 1.7)) * blindfold;
+    vec3 cloth = mix(CLOTH_FOLD, CLOTH, smoothstep(0.19, 0.16, p.x));
+    fragColor = (vec4(col, 1.0) * mask + vec4(cloth, 1.0) * tails * (1.0 - mask)) * ubuf.qt_Opacity;
 }

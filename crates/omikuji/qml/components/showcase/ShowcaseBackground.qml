@@ -15,8 +15,9 @@ Rectangle {
     readonly property bool onScreen: Window.visibility !== Window.Hidden
         && Window.visibility !== Window.Minimized
     readonly property bool canMove: playing && onScreen && !Theme.reducedMotion
-    readonly property var wanted: choices.find(c => c.file !== "" && !broken.includes(c.file)
-        && (canMove || !c.moving)) || { file: "", moving: false }
+    readonly property var usable: choices.filter(c => c.file !== "" && !broken.includes(c.file))
+    readonly property var wanted: usable.find(c => canMove || !c.moving) || { file: "", moving: false }
+    readonly property bool empty: usable.length === 0 && front.file === "" && !fade.running
 
     property Layer front: layerA
     readonly property Layer back: front === layerA ? layerB : layerA
