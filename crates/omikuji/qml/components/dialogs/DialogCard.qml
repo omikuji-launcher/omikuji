@@ -36,6 +36,9 @@ Item {
     property Component headerRight: null
 
     readonly property alias bodyItem: bodyLoader.item
+    readonly property alias bodyHeight: bodyFlick.height
+    readonly property real maxBodyHeight: Math.max(0, height - resizer.frameMargin - cardWrap.chromeHeight)
+    readonly property bool bodyOverflows: bodyLoader.implicitHeight > maxBodyHeight
 
     signal closeRequested()
 
@@ -162,9 +165,10 @@ Item {
         readonly property real footerHeight: Math.max(
             actionsLoader.active ? actionsLoader.implicitHeight : 0,
             footerLeftLoader.active ? footerLeftLoader.implicitHeight : 0)
-        readonly property real naturalHeight: header.height + bodyLoader.implicitHeight
+        readonly property real chromeHeight: header.height
             + (errorChip.visible ? errorChip.height + Theme.space.md : 0)
             + Theme.space.lg * 2 + (footerActive ? footerHeight + Theme.space.xl : 0)
+        readonly property real naturalHeight: chromeHeight + bodyLoader.implicitHeight
 
         Behavior on opacity { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
         Behavior on scale { BounceAnimation {} }

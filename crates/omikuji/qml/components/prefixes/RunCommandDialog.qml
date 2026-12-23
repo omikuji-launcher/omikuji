@@ -91,9 +91,10 @@ DialogCard {
             }
         }
 
-        OutputLog {
+        DialogLog {
+            dialog: root
             width: parent.width
-            height: 220
+            preferredHeight: 220
             visible: root.running || root.outputText.length > 0
             text: root.outputText
         }

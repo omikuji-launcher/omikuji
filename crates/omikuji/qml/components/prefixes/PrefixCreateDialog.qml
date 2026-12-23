@@ -110,9 +110,9 @@ DialogCard {
                 font.pixelSize: Theme.type.caption.size
             }
 
-            OutputLog {
+            DialogLog {
+                dialog: root
                 width: parent.width
-                height: 200
                 text: root.outputText
             }
         }

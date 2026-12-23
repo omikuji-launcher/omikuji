@@ -374,9 +374,9 @@ DialogCard {
                 color: Theme.accent
                 font.pixelSize: Theme.type.caption.size
             }
-            OutputLog {
+            DialogLog {
+                dialog: root
                 width: parent.width
-                height: 200
                 text: root.outputText
             }
         }
@@ -390,7 +390,6 @@ DialogCard {
             text: root.detail.isUtility === true
                 ? qsTr("Script finished.")
                 : qsTr("%1 was added to your library.").arg(root.detail.gameName || root.detail.name || qsTr("The game"))
-            onVisibleChanged: if (visible) Qt.callLater(() => root.revealInBody(doneNote))
         }
 
         NoteChip {
@@ -400,7 +399,16 @@ DialogCard {
             text: root.errorText
             icon: "error"
             tone: Theme.error
-            onVisibleChanged: if (visible) Qt.callLater(() => root.revealInBody(errorNote))
+        }
+
+        BodyReveal {
+            dialog: root
+            item: doneNote
+        }
+
+        BodyReveal {
+            dialog: root
+            item: errorNote
         }
 
         M3Button {
