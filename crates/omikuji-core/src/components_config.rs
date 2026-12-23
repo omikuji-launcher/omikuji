@@ -126,7 +126,7 @@ pub fn default_layers() -> Vec<ArchiveSource> {
 
 const FILE: &str = "components.toml";
 
-pub fn config_path() -> PathBuf {
+fn config_path() -> PathBuf {
     config_root::file(FILE)
 }
 
@@ -174,13 +174,6 @@ fn mutate<T>(f: impl FnOnce(&mut ComponentsConfig) -> anyhow::Result<T>) -> anyh
     config_root::write(FILE, body)?;
     *guard = Some(config);
     Ok(out)
-}
-
-pub fn save(config: &ComponentsConfig) -> anyhow::Result<()> {
-    mutate(|c| {
-        *c = config.clone();
-        Ok(())
-    })
 }
 
 #[derive(Serialize)]

@@ -6,7 +6,7 @@ use serde::Deserialize;
 use tokio::sync::Mutex;
 use tokio::task;
 
-use super::manifest::{GachaManifest, LEGACY_MANIFEST_FILE, MANIFEST_FILE};
+use super::manifest::{GachaManifest, MANIFEST_FILE};
 use super::wasm;
 use crate::fs_util::write_atomic;
 use crate::gachas_dir;
@@ -99,9 +99,7 @@ async fn fetch_one(
         modules.insert(module);
     }
 
-    let dir = gachas_dir().join(game);
-    write_atomic(&dir.join(MANIFEST_FILE), &body)?;
-    let _ = fs_err::remove_file(dir.join(LEGACY_MANIFEST_FILE));
+    write_atomic(&gachas_dir().join(game).join(MANIFEST_FILE), &body)?;
     Ok(())
 }
 

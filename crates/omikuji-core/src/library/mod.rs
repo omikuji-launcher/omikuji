@@ -2,7 +2,6 @@ use crate::defaults::{CopyMode, Defaults, FIELDS};
 use crate::dll_packs;
 use crate::fs_util::{is_windows_executable, write_atomic};
 use crate::media::slugify;
-use crate::migration;
 use crate::string_enum::string_enum;
 use anyhow::{Context, Result, anyhow};
 use fs_err as fs;
@@ -10,7 +9,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
-use toml::{Table, Value, de, ser};
+use toml::{de, ser};
 
 mod versions;
 
@@ -556,21 +555,12 @@ impl Library {
 
     fn load_game(path: &Path) -> Result<Game> {
         let contents = fs::read_to_string(path)?;
-        let mut table: Table = toml::from_str(&contents)
-            .map_err(|e| anyhow!(toml_error_summary(&e, &contents)))
-            .with_context(|| format!("parsing {}", path.display()))?;
-        let renamed = migration::rename_alongside_keys(&mut table);
-        let game: Game = Value::Table(table)
-            .try_into()
+        toml::from_str(&contents)
             .map_err(|e| {
                 let e = toml::from_str::<Metadata>(&contents).err().unwrap_or(e);
                 anyhow!(toml_error_summary(&e, &contents))
             })
-            .with_context(|| format!("parsing {}", path.display()))?;
-        if renamed {
-            write_atomic(path, Self::game_toml(&game)?)?;
-        }
-        Ok(game)
+            .with_context(|| format!("parsing {}", path.display()))
     }
 
     pub fn load_game_by_id(id: &str) -> Result<Option<Game>> {

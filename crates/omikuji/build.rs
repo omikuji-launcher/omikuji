@@ -378,7 +378,6 @@ fn main() {
             "src/bridge/gacha_model.rs",
             "src/bridge/steam_model.rs",
             "src/bridge/components.rs",
-            "src/bridge/migration.rs",
             "src/bridge/ofuda.rs",
             "src/bridge/paths.rs",
             "src/bridge/saves.rs",

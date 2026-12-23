@@ -26,7 +26,6 @@ pub mod launch;
 pub mod library;
 pub mod log_files;
 pub mod media;
-pub mod migration;
 pub mod notifications;
 pub mod packaging;
 pub mod prefixes;

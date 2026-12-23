@@ -17,7 +17,6 @@ use crate::store::StoreGame;
 
 pub const SCHEMA_VERSION: u32 = 2;
 pub const MANIFEST_FILE: &str = "manifest.toml";
-pub const LEGACY_MANIFEST_FILE: &str = "manifest.json";
 const COMPANION_REVISION: &str = "revision";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

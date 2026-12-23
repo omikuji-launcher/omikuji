@@ -13,8 +13,6 @@ use std::path::PathBuf;
 #[serde(default)]
 pub struct AppSettings {
     pub language: String,
-    #[serde(default, rename = "last_seen_changelog", skip_serializing)]
-    pub legacy_last_seen_changelog: String,
     pub library: LibrarySettings,
     pub display: DisplaySettings,
     #[serde(skip)]
@@ -57,7 +55,6 @@ impl Default for AppSettings {
     fn default() -> Self {
         Self {
             language: "system".into(),
-            legacy_last_seen_changelog: String::new(),
             library: LibrarySettings::default(),
             display: DisplaySettings::default(),
             theme: ThemeSettings::default(),
@@ -89,7 +86,7 @@ pub struct CategoryEntry {
     #[serde(default)]
     pub value: String,
     #[serde(default)]
-    pub auto_name: Option<bool>,
+    pub auto_name: bool,
 }
 
 fn default_true() -> bool {
@@ -104,7 +101,7 @@ fn default_categories() -> Vec<CategoryEntry> {
             icon: "sports_esports".into(),
             kind: "all".into(),
             value: String::new(),
-            auto_name: Some(true),
+            auto_name: true,
         },
         CategoryEntry {
             enabled: true,
@@ -112,7 +109,7 @@ fn default_categories() -> Vec<CategoryEntry> {
             icon: "star".into(),
             kind: "favourite".into(),
             value: String::new(),
-            auto_name: Some(true),
+            auto_name: true,
         },
         CategoryEntry {
             enabled: true,
@@ -120,7 +117,7 @@ fn default_categories() -> Vec<CategoryEntry> {
             icon: "schedule".into(),
             kind: "recent".into(),
             value: String::new(),
-            auto_name: Some(true),
+            auto_name: true,
         },
         CategoryEntry {
             enabled: true,
@@ -128,7 +125,7 @@ fn default_categories() -> Vec<CategoryEntry> {
             icon: "wine".into(),
             kind: "runner".into(),
             value: "wine".into(),
-            auto_name: Some(true),
+            auto_name: true,
         },
         CategoryEntry {
             enabled: true,
@@ -136,7 +133,7 @@ fn default_categories() -> Vec<CategoryEntry> {
             icon: "terminal".into(),
             kind: "runner".into(),
             value: "native".into(),
-            auto_name: Some(true),
+            auto_name: true,
         },
     ]
 }
@@ -490,10 +487,8 @@ impl AppSettings {
         match fs_err::read_to_string(&path) {
             Ok(body) => match toml::from_str::<AppSettings>(&body) {
                 Ok(mut settings) => {
-                    let moved = settings.migrate_legacy_app_state();
-                    let named = settings.migrate_category_auto_names();
                     let shell_moved = settings.migrate_console_active();
-                    (settings, moved || named || shell_moved)
+                    (settings, shell_moved)
                 }
                 Err(e) => {
                     tracing::warn!("couldn't parse {}: {} - using defaults", path.display(), e);
@@ -505,37 +500,6 @@ impl AppSettings {
                 (Self::default(), false)
             }
         }
-    }
-
-    // TODO: remove after a 1 or 2 releases ig
-    fn migrate_legacy_app_state(&mut self) -> bool {
-        if self.legacy_last_seen_changelog.is_empty() {
-            return false;
-        }
-        if self.state.last_seen_changelog.is_empty() {
-            self.state.last_seen_changelog = std::mem::take(&mut self.legacy_last_seen_changelog);
-        } else {
-            self.legacy_last_seen_changelog.clear();
-        }
-        true
-    }
-
-    // TODO: remove after a 1 or 2 releases ig
-    fn migrate_category_auto_names(&mut self) -> bool {
-        let defaults = default_categories();
-        let mut changed = false;
-        for cat in self.categories.iter_mut() {
-            if cat.auto_name.is_some() {
-                continue;
-            }
-            cat.auto_name = Some(
-                defaults
-                    .iter()
-                    .any(|d| d.kind == cat.kind && d.value == cat.value && d.name == cat.name),
-            );
-            changed = true;
-        }
-        changed
     }
 
     fn migrate_console_active(&mut self) -> bool {

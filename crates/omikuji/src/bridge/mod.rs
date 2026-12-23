@@ -31,7 +31,6 @@ pub mod gog_model;
 pub mod input_mode;
 pub mod library_watcher;
 pub mod log_highlighter;
-pub mod migration;
 pub mod nile_model;
 pub mod ofuda;
 pub mod paths;
