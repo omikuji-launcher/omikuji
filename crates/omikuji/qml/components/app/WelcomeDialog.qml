@@ -16,6 +16,7 @@ DialogCard {
     property var runners: []
     property bool installUmu: true
     property bool startTour: true
+    property int shellIndex: appSettings ? Shells.indexOf(appSettings.shell) : 0
 
     readonly property string recommendedRunner: {
         for (let i = 0; i < runners.length; i++) {
@@ -64,6 +65,8 @@ DialogCard {
         }
         close()
         if (startTour) tourRequested()
+        // after the tour starts or the picked interface flashes before it
+        if (appSettings) appSettings.applyShell(Shells.options()[shellIndex].value)
     }
 
     onCloseRequested: root.finish()
@@ -89,6 +92,27 @@ DialogCard {
                 text: qsTr("Everything here is optional, you can close this at any time and set it all up later from Settings.")
                 color: Theme.textMuted
                 font.pixelSize: Theme.type.body.size
+                wrapMode: Text.WordWrap
+            }
+        }
+
+        DialogSection {
+            Layout.fillWidth: true
+            visible: root.appSettings !== null && !root.appSettings.consoleLocked()
+            label: qsTr("Interface")
+
+            SegmentedControl {
+                width: parent.width
+                options: Shells.options()
+                currentIndex: root.shellIndex
+                onSelected: (index) => root.shellIndex = index
+            }
+
+            Text {
+                width: parent.width
+                text: Shells.options()[root.shellIndex].description
+                color: Theme.textSubtle
+                font.pixelSize: Theme.type.caption.size
                 wrapMode: Text.WordWrap
             }
         }

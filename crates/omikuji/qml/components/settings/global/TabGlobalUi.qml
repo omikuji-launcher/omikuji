@@ -139,12 +139,8 @@ Item {
 
                 M3Dropdown {
                     width: Theme.scaled(200)
-                    options: [
-                        { label: qsTr("Desktop"),  value: "desktop" },
-                        { label: qsTr("Showcase"), value: "showcase" },
-                        { label: qsTr("Console"),  value: "console" }
-                    ]
-                    currentIndex: Math.max(0, options.findIndex(o => o.value === root.shell))
+                    options: Shells.options()
+                    currentIndex: Shells.indexOf(root.shell)
                     onSelected: (value) => appSettings.applyShell(value)
                 }
             }
