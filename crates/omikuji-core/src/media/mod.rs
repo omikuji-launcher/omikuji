@@ -2,7 +2,7 @@ use crate::background;
 use crate::fs_util::write_atomic;
 use crate::http::{self, ResponseExt};
 use crate::settings;
-use crate::store::steam::CdnArt;
+use crate::store::steam::StoreArt;
 use crate::template_vars::TemplateVars;
 use anyhow::{Context, Result};
 use fs_err as fs;
@@ -510,24 +510,42 @@ where
         return result;
     }
 
-    let tasks = vec![
-        (MediaType::Coverart, CdnArt::LibraryCover.url(appid)),
-        (MediaType::Banner, CdnArt::Header.url(appid)),
-    ];
-
-    for (media_type, url) in tasks {
-        let dest = media_path_in(slot, appid, &media_type);
-
-        match download_into(slot, appid, &media_type, &url) {
-            Ok(_) => {
-                result.record(&media_type, dest);
-                on_asset(&media_type);
-            }
-            Err(e) => tracing::error!("steam {} download failed: {}", media_type.suffix(), e),
+    let mut fetch_first = |media_type: MediaType, urls: &[String]| {
+        let fetched = urls.iter().any(|url| {
+            download_into(slot, appid, &media_type, url)
+                .inspect_err(|e| {
+                    tracing::warn!("steam {} download failed: {}", media_type.suffix(), e)
+                })
+                .is_ok()
+        });
+        if fetched {
+            result.record(&media_type, media_path_in(slot, appid, &media_type));
+            on_asset(&media_type);
         }
+    };
+
+    let art = StoreArt::of(appid);
+    fetch_first(MediaType::Coverart, &[art.cover]);
+    fetch_first(MediaType::Banner, &[art.hero, art.header]);
+    match sgdb_steam_icon(appid) {
+        Ok(Some(url)) => fetch_first(MediaType::Icon, &[url]),
+        Ok(None) => tracing::debug!("sgdb has no icon for steam app {}", appid),
+        Err(e) => tracing::warn!("sgdb icon lookup failed for steam app {}: {}", appid, e),
     }
 
     result
+}
+
+fn sgdb_steam_icon(appid: &str) -> Result<Option<String>> {
+    let mut url = reqwest::Url::parse(SGDB_BASE).unwrap();
+    url.path_segments_mut()
+        .unwrap()
+        .extend(["games", "steam", appid]);
+    let resp: SgdbResponse<SgdbGame> = sgdb_get(url)?;
+    match resp.data {
+        Some(game) => sgdb_best_asset(&MediaType::Icon, game.id),
+        None => Ok(None),
+    }
 }
 
 fn remove_media(game_id: &str, media_type: &MediaType) {

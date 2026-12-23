@@ -1,8 +1,7 @@
 pub mod api;
+mod art;
 pub mod local;
 pub mod shortcuts;
-
-use std::fmt::Display;
 
 use anyhow::Result;
 
@@ -10,42 +9,26 @@ use crate::library::Game;
 use crate::store::StoreGame;
 
 pub use api::{SteamApi, SteamGame};
+pub use art::StoreArt;
 pub use local::{
     AppManifest, SteamUser, find_steam_dir, get_active_steamid64, get_installed_games,
     get_steam_users,
 };
-
-const CDN_APPS: &str = "https://cdn.akamai.steamstatic.com/steam/apps";
-
-#[derive(Clone, Copy)]
-pub enum CdnArt {
-    LibraryCover,
-    Header,
-}
-
-impl CdnArt {
-    fn file(self) -> &'static str {
-        match self {
-            Self::LibraryCover => "library_600x900.jpg",
-            Self::Header => "header.jpg",
-        }
-    }
-
-    pub fn url(self, appid: impl Display) -> String {
-        format!("{CDN_APPS}/{appid}/{}", self.file())
-    }
-}
 
 pub fn is_steam_installed() -> bool {
     find_steam_dir().is_some()
 }
 
 pub fn store_games() -> Vec<StoreGame> {
-    let mut games: Vec<StoreGame> = get_installed_games()
+    let installed = get_installed_games();
+    let appids: Vec<&str> = installed.iter().map(|g| g.appid.as_str()).collect();
+    let art = StoreArt::of_all(&appids);
+    let mut games: Vec<StoreGame> = installed
         .into_iter()
-        .map(|g| StoreGame {
-            banner: Some(CdnArt::Header.url(&g.appid)),
-            coverart: Some(CdnArt::LibraryCover.url(&g.appid)),
+        .zip(art)
+        .map(|(g, art)| StoreGame {
+            banner: Some(art.header),
+            coverart: Some(art.cover),
             icon: None,
             is_installed: g.is_installed(),
             install_path: None,

@@ -3,7 +3,7 @@ use anyhow::{Context, Result};
 use reqwest::blocking;
 use serde::Deserialize;
 
-const API_BASE: &str = "https://api.steampowered.com";
+pub(super) const API_BASE: &str = "https://api.steampowered.com";
 
 pub struct SteamApi {
     api_key: String,
