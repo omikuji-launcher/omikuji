@@ -143,7 +143,7 @@ impl Repeat {
     }
 }
 
-fn button_name(button: Button) -> Option<&'static str> {
+pub fn button_name(button: Button) -> Option<&'static str> {
     match button {
         Button::South => Some("south"),
         Button::East => Some("east"),

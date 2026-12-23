@@ -1,3 +1,5 @@
+mod pad_test;
+
 use clap::{Parser, Subcommand};
 use omikuji_core::i18n::{Phrase, Text};
 use omikuji_core::library::{Game, Library, id_from_slug_id};
@@ -43,6 +45,8 @@ pub enum Cmd {
     List,
     #[command(about = "Open omikuji locked in console (big picture) mode")]
     Console,
+    #[command(about = "Print the controller buttons omikuji receives")]
+    PadTest,
 }
 
 pub enum CliAction {
@@ -71,6 +75,7 @@ pub fn dispatch() -> CliAction {
             silent: false,
             console: true,
         },
+        Some(Cmd::PadTest) => CliAction::Exit(pad_test::run()),
         None => match cli.file {
             Some(file) => CliAction::RunExe(file),
             None => CliAction::Gui {
