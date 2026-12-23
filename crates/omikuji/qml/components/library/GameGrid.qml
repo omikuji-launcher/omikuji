@@ -133,6 +133,7 @@ Item {
 
             required property int index
             required property string name
+            required property string version
             required property string gameId
             required property string coverart
             required property string banner

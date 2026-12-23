@@ -107,6 +107,10 @@ DialogCard {
         return appIdPrefix + ":" + editionId
     }
 
+    property bool mergeEditions: true
+    readonly property string otherEdition: shown && appId !== "" ? gameModel.gachaOtherEdition(appId) : ""
+    readonly property string mergeWith: mergeEditions ? otherEdition : ""
+
     readonly property string effectiveInstallPath: installFolderName === ""
         ? ""
         : Paths.join(installPath, installFolderName)
@@ -225,6 +229,7 @@ DialogCard {
         runnerPercent = 0
         runnerError = ""
         acceptedOptions = ({})
+        mergeEditions = true
         sizeFetchDebounce.stop()
     }
 
@@ -321,7 +326,7 @@ DialogCard {
         if (importing && !downloadModel.gacha_supports_import(manifestId, editionId)) {
             let gid = gameModel.gacha_import_after_install(
                 manifestId, editionId, importDir, runner, prefixPath,
-                optionsCsv(), packPicks.join(",")
+                optionsCsv(), packPicks.join(","), mergeWith
             )
             if (gid) packsToDownload().forEach(pack => gameModel.add_gacha_pack(gid, pack))
             imported(gid || "")
@@ -331,7 +336,7 @@ DialogCard {
         let id = downloadModel.enqueue_gacha(
             manifestId, editionId, packsToDownload().join(","),
             importing ? importDir : effectiveInstallPath,
-            runner, prefixPath, tempPath, importing, optionsCsv()
+            runner, prefixPath, tempPath, importing, optionsCsv(), mergeWith
         )
         if (id && id.length > 0) installEnqueued(id)
         close()
@@ -481,7 +486,19 @@ DialogCard {
                 currentIndex: root.editionIndex
                 onSelected: (index) => root.editionIndex = index
             }
+
+            SwitchField {
+                id: mergeSwitch
+                width: parent.width
+                visible: root.otherEdition !== ""
+                label: qsTr("Merge with the edition in your library")
+                description: qsTr("Both share one card. Versions in its menu picks which one it shows.")
+                checked: root.mergeEditions
+                onToggled: (val) => root.mergeEditions = val
+            }
         }
+
+        SpotlightTarget { key: "install.merge"; target: mergeSwitch }
 
         DialogSection {
             Layout.fillWidth: true

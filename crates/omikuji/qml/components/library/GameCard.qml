@@ -19,6 +19,7 @@ BaseCard {
     }
 
     title: name
+    note: version
     imageSource: coverart || banner
     leftIconName: RG.runnerIcon(runnerType)
     leftIconSize: 20

@@ -185,7 +185,7 @@ Item {
                             x: Theme.space.xl
                             width: list.width - Theme.space.xl * 2
                             height: 1
-                            color: Theme.divider
+                            color: Theme.separator
                         }
 
                         Rectangle {

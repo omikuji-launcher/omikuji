@@ -153,6 +153,7 @@ pub struct DownloadRequest {
     pub dlcs: Vec<String>,
     pub options: Vec<String>,
     pub packs: Vec<String>,
+    pub merge_with: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -179,6 +180,8 @@ pub struct DownloadEntry {
     pub options: Vec<String>,
     #[serde(default)]
     pub packs: Vec<String>,
+    #[serde(default)]
+    pub merge_with: String,
     pub status: DownloadStatus,
     pub progress: f64,
     pub bytes_downloaded: u64,
@@ -454,6 +457,7 @@ impl DownloadManager {
             dlcs: req.dlcs,
             options: req.options,
             packs: req.packs,
+            merge_with: req.merge_with,
             status: initial_status,
             progress: 0.0,
             bytes_downloaded: 0,

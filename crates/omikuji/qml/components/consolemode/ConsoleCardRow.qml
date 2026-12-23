@@ -4,6 +4,7 @@ import QtQuick
 import QtQml.Models
 import omikuji 1.0
 import "../lib/CategoryFilter.js" as CF
+import "../lib/Nav.js" as Nav
 import "../lib/RunnerGrouping.js" as RG
 
 Item {
@@ -62,7 +63,7 @@ Item {
     }
 
     function _matches(g) {
-        return CF.nameMatches(g.name, searchText)
+        return CF.cardMatches(gameModelRef, g.index, g.name, searchText)
             && CF.accepts(_currentCategory, g, appSettingsRef.showHidden, _recentIds)
     }
 
@@ -136,6 +137,8 @@ Item {
         onMoveRequested: (from, to) => listView.currentIndex = to
         onCommitted: row._commitMove()
     }
+
+    readonly property bool canCycleVersion: actions.nextVersion(_currentCategory, appSettingsRef.showHidden) !== ""
 
     function toggleFocused() {
         if (actions.selectedIndex >= 0) actions.toggle(actions.selectedIndex)
@@ -223,6 +226,10 @@ Item {
                 keyReorder.handleKey(event)
                 return
             }
+            if (Nav.isVersionKey(event, listView)) {
+                event.accepted = row.actions.cycleVersion(row._currentCategory, row.appSettingsRef.showHidden)
+                return
+            }
             event.accepted = true
             switch (event.key) {
             case Qt.Key_Left: listView.decrementCurrentIndex(); break
@@ -263,6 +270,7 @@ Item {
             readonly property string lastPlayedDate: model.lastPlayed
             readonly property string runnerType: model.runnerType
             readonly property string runnerLabel: model.runner
+            readonly property string version: model.version
 
             height: row.cardHeight
             restingWidth: row.restingWidth
@@ -322,6 +330,14 @@ Item {
 
         Row {
             spacing: 18
+
+            ShadowedText {
+                text: listView.currentItem ? listView.currentItem.version : ""
+                color: Theme.text
+                font.pixelSize: Theme.consoleType.subtitle.size
+                font.weight: Font.DemiBold
+                visible: text.length > 0
+            }
 
             ShadowedText {
                 text: {

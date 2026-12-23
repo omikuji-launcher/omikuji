@@ -46,7 +46,7 @@ Item {
 
     Connections {
         target: ctrl.downloadModel
-        function onInstall_created(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs, optionsCsv, packsCsv) {
+        function onInstall_created(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs, optionsCsv, packsCsv, mergeWith) {
             if (!ctrl.gameModel) return
             if (source !== "module") return
             let raw = ctrl.gameModel.gacha_manifest_for_app_id(appId)
@@ -59,7 +59,7 @@ Item {
             if (m) {
                 ctrl.gameModel.gacha_import_after_install(
                     m.manifest_id, m.edition_id,
-                    installPath, runnerVersion, prefixPath, optionsCsv, packsCsv
+                    installPath, runnerVersion, prefixPath, optionsCsv, packsCsv, mergeWith
                 )
             }
         }

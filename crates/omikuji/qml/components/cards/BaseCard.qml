@@ -8,6 +8,7 @@ Item {
     id: root
 
     property string title: ""
+    property string note: ""
     property url imageSource: ""
     property url imageFallback: ""
     property color placeholderTint: "#1a1a2e"
@@ -287,24 +288,43 @@ Item {
             readonly property real rightReserve: actionLoader.active ? actionLoader.width + 4 : 0
             readonly property real reserve: Math.max(leftReserve, rightReserve)
 
-            Text {
-                id: nameLabel
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.left: parent.left
-                anchors.right: parent.right
+            Item {
+                id: nameArea
+                anchors.fill: parent
                 anchors.leftMargin: root.spec.nameOnArt ? 0 : nameRow.reserve
-                anchors.rightMargin: root.spec.nameOnArt ? nameRow.rightReserve : nameRow.reserve
-                horizontalAlignment: root.spec.nameOnArt ? Text.AlignLeft : Text.AlignHCenter
-                text: root.title
-                color: root.spec.nameOnArt ? root.onArtColor : Theme.text
-                font.pixelSize: Theme.type.label.size
-                font.weight: Font.Medium
-                elide: Text.ElideRight
-                maximumLineCount: 1
+                anchors.rightMargin: root.spec.nameOnArt || root.note !== "" ? nameRow.rightReserve : nameRow.reserve
 
-                Tooltip {
+                readonly property real noteReserve: root.note !== "" ? noteLabel.width + noteLabel.anchors.leftMargin : 0
+
+                Text {
+                    id: nameLabel
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: root.spec.nameOnArt ? 0 : (nameArea.width - width - nameArea.noteReserve) / 2
+                    width: Math.min(implicitWidth, nameArea.width - nameArea.noteReserve)
                     text: root.title
-                    tipVisible: nameLabel.truncated && root.nameHovered
+                    color: root.spec.nameOnArt ? root.onArtColor : Theme.text
+                    font.pixelSize: Theme.type.label.size
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+
+                    Tooltip {
+                        text: root.title
+                        tipVisible: nameLabel.truncated && root.nameHovered
+                    }
+                }
+
+                Text {
+                    id: noteLabel
+                    anchors.left: nameLabel.right
+                    anchors.leftMargin: Theme.space.xs
+                    anchors.baseline: nameLabel.baseline
+                    visible: root.note !== ""
+                    width: Math.min(implicitWidth, nameArea.width / 2)
+                    text: root.note
+                    color: root.spec.nameOnArt ? Qt.alpha(root.onArtColor, 0.7) : Theme.textMuted
+                    font.pixelSize: Theme.type.caption.size
+                    elide: Text.ElideRight
                 }
             }
         }

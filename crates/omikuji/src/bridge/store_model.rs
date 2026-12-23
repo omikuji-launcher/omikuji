@@ -176,6 +176,7 @@ pub fn enqueue_install(source: &str, game: &StoreGame, opts: &InstallOptions) ->
         dlcs: serde_json::from_str(&opts.dlcs.to_string()).unwrap_or_default(),
         options: Vec::new(),
         packs: Vec::new(),
+        merge_with: String::new(),
     };
 
     QString::from(&downloads::manager().enqueue(req))

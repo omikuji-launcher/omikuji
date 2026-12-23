@@ -11,7 +11,10 @@ Item {
     readonly property int dotSize: 6
     readonly property var current: banners[list.currentIndex] || null
 
-    onBannersChanged: list.positionViewAtBeginning()
+    onBannersChanged: {
+        list.currentIndex = 0
+        list.positionViewAtBeginning()
+    }
 
     function _slide(step) {
         list.currentIndex = (list.currentIndex + step + root.banners.length) % root.banners.length
@@ -63,6 +66,8 @@ Item {
             anchors.fill: parent
             orientation: ListView.Horizontal
             interactive: false
+            keyNavigationEnabled: false
+            currentIndex: -1
             model: root.banners
             highlightRangeMode: ListView.StrictlyEnforceRange
             highlightMoveDuration: Theme.motion(320)

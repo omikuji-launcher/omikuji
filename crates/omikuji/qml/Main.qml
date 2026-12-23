@@ -587,12 +587,12 @@ ApplicationWindow {
     FocusHalo {}
 
     readonly property bool consoleLocked: appSettings.consoleLocked()
-    readonly property string shellName: consoleLocked ? "console" : appSettings.shell
+    readonly property string shellName: tourRunner.running ? "desktop" : consoleLocked ? "console" : appSettings.shell
     readonly property bool consoleActive: shellName === "console"
     property string windowedShell: "desktop"
 
     function _rememberWindowedShell() {
-        if (!root.consoleActive) root.windowedShell = appSettings.shell
+        if (appSettings.shell !== "console") root.windowedShell = appSettings.shell
     }
 
     Connections {
@@ -1434,12 +1434,13 @@ property real cardZoom: appSettings.cardZoom
         tour: tourRunner
     }
 
-    // the tour's fake store, under its own install dialog (2000) and the tour
+    // the tour's fake pages, under their install dialogs (2000) and the tour
     Loader {
         anchors.fill: parent
         z: 1900
-        active: tourRunner.demo === "epic"
-        sourceComponent: DemoEpicStore {
+        active: tourRunner.demo !== ""
+        sourceComponent: DemoStage {
+            demo: tourRunner.demo
             pageArea: root.shell.pageArea
             gameModel: root.gameModelRef
             defaults: defaultsBridge

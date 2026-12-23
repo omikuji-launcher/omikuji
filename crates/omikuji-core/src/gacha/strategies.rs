@@ -114,6 +114,11 @@ pub fn build_app_id(manifest: &GachaManifest, edition_id: &str) -> String {
     format!("{}:{}", manifest.app_id_prefix, edition_id)
 }
 
+pub fn split_app_id(app_id: &str) -> Option<(&str, &str)> {
+    let mut parts = app_id.split(':');
+    parts.next().zip(parts.next())
+}
+
 pub fn install_root_for(app_id: &str, exe: &Path) -> Option<PathBuf> {
     let owned = TargetBuf::for_app_id(app_id).ok()?;
     let exe_name = &owned.target().edition.exe_name;
@@ -154,6 +159,7 @@ pub fn build_install_request(
         dlcs: Vec::new(),
         options: Vec::new(),
         packs,
+        merge_with: String::new(),
     }
 }
 

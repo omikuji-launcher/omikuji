@@ -436,13 +436,17 @@ At the top of the library view there's a search bar. On the far right on the sam
 
 You can select more than one game at once. `Ctrl` + click adds or removes a card from the selection, `Shift` + click selects every visible card between the selected one and the one you clicked. With the keyboard `Shift` + arrows grows the selection and on a controller you can hold `Select` (`View` / `Create`) while moving with the d-pad.
 
-Right clicking a card that is part of the selection opens the context menu for all the selected games, with: `Add to favorites` / `Remove from favorites`, `Hide` / `Unhide`, `Categories`, `Shortcuts` and `Remove N games` (hold `shift` for `Remove + prefixes`).
+Right clicking a card that is part of the selection opens the context menu for all the selected games, with: `Merge`, `Add to favorites` / `Remove from favorites`, `Hide` / `Unhide`, `Categories`, `Shortcuts` and `Remove N games` (hold `shift` for `Remove + prefixes`).
+
+`Merge` puts the selected games under one card and the card you right clicked is the one that stays visible. Each game keeps its own settings and logic, they'll just live in one slot. It works with any game, like the Global and CN editions of a gacha or the same game from two stores.
 
 If `Sort by` is set to `Custom`, you can hold a card with left click and drag it to a new position. While dragging, a line in the accent color shows where the card will land. Dragging a card that is part of the selection moves all the selected games together in their current order.
 
 Right clicking on a game card will open a context menu. Its entries are: 
 
 \- **Play**: starts the game.
+
+\- **Versions**: only on merged games. Lists the games under the card and clicking one makes the card show it. `Unmerge` gives every game its own card back.
 
 \- **Logs**: opens the game logs subdialog. `Show window`, opens a seperate Omikuji window with the game's logs. `Open folder`, opens the folder with the game's store log files.
 
@@ -547,9 +551,11 @@ The whole app can be used without a mouse (hi steam deck user). Pressing an arro
 
 \- **F** or the **Menu key**: opens the right-click menu of the selected game.
 
+\- **V**: shows the next version of the selected game if it's merged with others. Versions the current category would hide are skipped.
+
 \- **Ctrl+Plus / Ctrl+Minus / Ctrl+0**: UI scale up / down / reset. `Ctrl+ Arrow Up` and `Ctrl+Arrow Down` too.
 
-`E` and `Q` only work in the library with exactly one game selected. `F` works with any selection and opens the menu for all the selected games.
+`E`, `Q` and `V` only work in the library with exactly one game selected. `F` works with any selection and opens the menu for all the selected games.
 
 ### Controller
 
@@ -572,6 +578,8 @@ Buttons are named after the Xbox layout, the position is the same on other contr
 \- **Y** (top button): same as `F`, opens the selected game's right-click menu.
 
 \- **X** (left button): same as `Q`, opens the selected game's wine tools menu.
+
+\- **Right stick click** (R3): same as `V`, shows the next version of the selected game.
 
 ---
 

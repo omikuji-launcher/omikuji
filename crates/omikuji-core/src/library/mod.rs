@@ -12,6 +12,10 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use toml::{Table, Value, de, ser};
 
+mod versions;
+
+pub use versions::version_labels;
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct Game {
     #[serde(flatten)]
@@ -51,6 +55,8 @@ pub struct Metadata {
     pub added: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub custom_pos: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub merged_into: Option<String>,
     #[serde(default)]
     pub banner: String,
     #[serde(default)]
@@ -95,6 +101,16 @@ impl SourceKind {
             Self::Gog => Some("gog"),
             Self::Nile => Some("amazon"),
             _ => None,
+        }
+    }
+
+    pub fn store_name(self) -> Option<&'static str> {
+        match self {
+            Self::Epic => Some("Epic"),
+            Self::Steam => Some("Steam"),
+            Self::Gog => Some("GOG"),
+            Self::Nile => Some("Amazon"),
+            Self::Manual | Self::Gacha => None,
         }
     }
 
@@ -440,6 +456,7 @@ impl Metadata {
             last_played: String::new(),
             added: rfc3339_now(),
             custom_pos: None,
+            merged_into: None,
             banner: String::new(),
             coverart: String::new(),
             icon: String::new(),
@@ -528,6 +545,7 @@ impl Library {
             }
         }
 
+        versions::drop_broken_merges(&mut games);
         games.sort_by(|a, b| a.added_key().cmp(&b.added_key()));
 
         Ok(Self {
@@ -685,13 +703,6 @@ impl Game {
 
     pub fn added_key(&self) -> (&str, &str) {
         (&self.metadata.added, &self.metadata.id)
-    }
-
-    pub fn custom_key(&self) -> (u32, (&str, &str)) {
-        (
-            self.metadata.custom_pos.unwrap_or(u32::MAX),
-            self.added_key(),
-        )
     }
 
     pub fn display_sort_key(&self) -> String {

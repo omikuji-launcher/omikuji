@@ -11,6 +11,7 @@ mod scripts;
 mod shortcuts;
 mod steam;
 mod updates;
+mod versions;
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -220,6 +221,26 @@ pub mod qobject {
         #[qinvokable]
         #[cxx_name = "removeGames"]
         fn remove_games(self: Pin<&mut GameModel>, ids: &QString, with_prefix: bool);
+
+        #[qinvokable]
+        #[cxx_name = "mergeGames"]
+        fn merge_games(self: Pin<&mut GameModel>, ids: &QString, shown: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "unmergeGames"]
+        fn unmerge_games(self: Pin<&mut GameModel>, id: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "showVersion"]
+        fn show_version(self: Pin<&mut GameModel>, id: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "versionsJson"]
+        fn versions_json(self: &GameModel, index: i32) -> QString;
+
+        #[qinvokable]
+        #[cxx_name = "versionNamed"]
+        fn version_named(self: &GameModel, index: i32, text: &QString) -> bool;
 
         #[qinvokable]
         #[cxx_name = "prefixesFor"]
@@ -770,6 +791,10 @@ pub mod qobject {
         ) -> QString;
 
         #[qinvokable]
+        #[cxx_name = "gachaOtherEdition"]
+        fn gacha_other_edition(self: &GameModel, app_id: &QString) -> QString;
+
+        #[qinvokable]
         fn gacha_pack_picker(
             self: &GameModel,
             manifest_id: &QString,
@@ -802,6 +827,7 @@ pub mod qobject {
             prefix_path: &QString,
             options_csv: &QString,
             packs_csv: &QString,
+            merge_with: &QString,
         ) -> QString;
 
         #[qinvokable]
@@ -888,7 +914,7 @@ pub mod qobject {
 }
 
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::pin::Pin;
 
@@ -906,7 +932,7 @@ use omikuji_core::i18n::Phrase;
 use omikuji_core::launch::{
     WineVariant, effective_prefix, format_env_as_shell, missing_component, prefix_path_for,
 };
-use omikuji_core::library::{Game, Library, SourceKind, rfc3339_now};
+use omikuji_core::library::{Game, Library, SourceKind, rfc3339_now, version_labels};
 use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction, ErrorNotification};
 use omikuji_core::template_vars::TemplateVars;
@@ -933,6 +959,7 @@ const ROLE_CATEGORIES: i32 = 0x010B;
 const ROLE_RUNNER_TYPE: i32 = 0x010C;
 const ROLE_HIDDEN: i32 = 0x010D;
 const ROLE_SHOWCASE_BACKGROUND: i32 = 0x010E;
+const ROLE_VERSION: i32 = 0x010F;
 
 #[derive(Clone, Copy, PartialEq, Default)]
 enum SortMode {
@@ -952,16 +979,63 @@ impl SortMode {
             _ => Self::Added,
         }
     }
+}
 
-    fn cmp(self, a: &Game, b: &Game) -> Ordering {
-        let added = a.added_key().cmp(&b.added_key());
-        match self {
-            Self::Added => added,
-            Self::NameAsc => a.display_sort_key().cmp(&b.display_sort_key()).then(added),
-            Self::NameDesc => b.display_sort_key().cmp(&a.display_sort_key()).then(added),
-            Self::Custom => a.custom_key().cmp(&b.custom_key()),
+// merged games sort last so the visible cards are always the first rows
+struct CardOrder {
+    mode: SortMode,
+    first_added: HashMap<String, (String, String)>,
+}
+
+impl CardOrder {
+    fn new(mode: SortMode, games: &[Game]) -> Self {
+        let mut first_added: HashMap<String, (String, String)> = HashMap::new();
+        for game in games.iter().filter(|g| g.is_merged()) {
+            let (added, id) = game.added_key();
+            let key = (added.to_string(), id.to_string());
+            first_added
+                .entry(game.card_id().to_string())
+                .and_modify(|first| *first = first.clone().min(key.clone()))
+                .or_insert(key);
         }
+        Self { mode, first_added }
     }
+
+    fn added<'a>(&'a self, game: &'a Game) -> (&'a str, &'a str) {
+        let own = game.added_key();
+        self.first_added
+            .get(game.id())
+            .map_or(own, |(added, id)| own.min((added, id)))
+    }
+
+    fn cmp(&self, a: &Game, b: &Game) -> Ordering {
+        let by_mode = match self.mode {
+            SortMode::Added => Ordering::Equal,
+            SortMode::NameAsc => a.display_sort_key().cmp(&b.display_sort_key()),
+            SortMode::NameDesc => b.display_sort_key().cmp(&a.display_sort_key()),
+            SortMode::Custom => {
+                let position = |g: &Game| g.metadata.custom_pos.unwrap_or(u32::MAX);
+                position(a).cmp(&position(b))
+            }
+        };
+        a.is_merged()
+            .cmp(&b.is_merged())
+            .then(by_mode)
+            .then_with(|| self.added(a).cmp(&self.added(b)))
+    }
+
+    fn is_sorted(&self, games: &[Game]) -> bool {
+        games.is_sorted_by(|a, b| self.cmp(a, b) != Ordering::Greater)
+    }
+}
+
+fn sort_games(mode: SortMode, games: &mut [Game]) {
+    let order = CardOrder::new(mode, games);
+    games.sort_by(|a, b| order.cmp(a, b));
+}
+
+fn card_count(games: &[Game]) -> i32 {
+    games.iter().filter(|g| !g.is_merged()).count() as i32
 }
 
 // edits live apart from the snapshot so commit replays them onto the library game instead of clobbering whatever changed it meanwhile
@@ -1005,6 +1079,7 @@ pub struct GameModelRust {
     draft_revision: i32,
     sort_mode: SortMode,
     dirty_order: HashSet<String>,
+    version_labels: HashMap<String, String>,
 }
 
 impl Default for GameModelRust {
@@ -1012,12 +1087,12 @@ impl Default for GameModelRust {
         let mut library = Library::load().unwrap_or_default();
         report_load_errors(&library.load_errors, &[]);
         let sort_mode = SortMode::parse(&AppSettings::load().display.card_sort);
-        library.game.sort_by(|a, b| sort_mode.cmp(a, b));
-        let count = library.game.len() as i32;
-        tracing::info!("library: {count} games");
+        sort_games(sort_mode, &mut library.game);
+        tracing::info!("library: {} games", library.game.len());
         Self {
+            count: card_count(&library.game),
+            version_labels: version_labels(&library.game),
             library,
-            count,
             draft: None,
             preparing: false,
             wine_command_running: false,
@@ -1328,8 +1403,12 @@ impl qobject::GameModel {
             .and_then(|i| self.library.game.get(i))
     }
 
+    fn cards(&self) -> &[Game] {
+        &self.library.game[..self.count as usize]
+    }
+
     fn row_count(&self, _parent: &QModelIndex) -> i32 {
-        self.library.game.len() as i32
+        self.count
     }
 
     fn data(&self, index: &QModelIndex, role: i32) -> QVariant {
@@ -1379,6 +1458,7 @@ impl qobject::GameModel {
             }
             ROLE_FAVOURITE => QVariant::from(&game.metadata.favourite),
             ROLE_HIDDEN => QVariant::from(&game.metadata.hidden),
+            ROLE_VERSION => QVariant::from(&QString::from(self.card_version(game))),
             ROLE_RUNNER_TYPE => QVariant::from(&QString::from(game.runner.runner_type.as_str())),
             ROLE_CATEGORIES => match serde_json::to_string(&game.metadata.categories) {
                 Ok(json) => QVariant::from(&QString::from(&json)),
@@ -1404,6 +1484,7 @@ impl qobject::GameModel {
         hash.insert_clone(&ROLE_HIDDEN, &QByteArray::from("hidden"));
         hash.insert_clone(&ROLE_CATEGORIES, &QByteArray::from("categories"));
         hash.insert_clone(&ROLE_RUNNER_TYPE, &QByteArray::from("runnerType"));
+        hash.insert_clone(&ROLE_VERSION, &QByteArray::from("version"));
         hash.insert_clone(
             &ROLE_SHOWCASE_BACKGROUND,
             &QByteArray::from("showcaseBackground"),
@@ -1511,11 +1592,11 @@ impl qobject::GameModel {
     }
 
     fn insert_game_sorted(mut self: Pin<&mut Self>, game: Game) -> i32 {
-        let mode = self.sort_mode;
+        let order = CardOrder::new(self.sort_mode, &self.library.game);
         let row = self
             .library
             .game
-            .partition_point(|g| mode.cmp(g, &game) != Ordering::Greater) as i32;
+            .partition_point(|g| order.cmp(g, &game) != Ordering::Greater) as i32;
         self.as_mut()
             .begin_insert_rows(&QModelIndex::default(), row, row);
         self.as_mut()
@@ -1524,29 +1605,27 @@ impl qobject::GameModel {
             .library
             .game
             .insert(row as usize, game);
-        let count = self.library.game.len() as i32;
+        let count = card_count(&self.library.game);
         self.as_mut().set_count(count);
         self.as_mut().end_insert_rows();
+        self.as_mut().refresh_version_labels();
         row
     }
 
     fn resort_reset(mut self: Pin<&mut Self>) {
         let mode = self.sort_mode;
-        if self
-            .library
-            .game
-            .is_sorted_by(|a, b| mode.cmp(a, b) != Ordering::Greater)
-        {
+        let order = CardOrder::new(mode, &self.library.game);
+        if order.is_sorted(&self.library.game) {
             return;
         }
-        self.as_mut().begin_reset_model();
-        self.as_mut()
-            .rust_mut()
-            .get_mut()
-            .library
-            .game
-            .sort_by(|a, b| mode.cmp(a, b));
-        self.as_mut().end_reset_model();
+        let cards_moved = !order.is_sorted(self.cards());
+        if cards_moved {
+            self.as_mut().begin_reset_model();
+        }
+        sort_games(mode, &mut self.as_mut().rust_mut().get_mut().library.game);
+        if cards_moved {
+            self.as_mut().end_reset_model();
+        }
     }
 
     fn apply_sort_mode(mut self: Pin<&mut Self>, value: &QString) {
@@ -1585,12 +1664,7 @@ impl qobject::GameModel {
             return;
         }
         let ids = csv_ids(ids);
-        let order: Vec<String> = self
-            .library
-            .game
-            .iter()
-            .map(|g| g.metadata.id.clone())
-            .collect();
+        let order: Vec<String> = self.cards().iter().map(|g| g.metadata.id.clone()).collect();
         let (block, rest): (Vec<&String>, Vec<&String>) =
             order.iter().partition(|id| ids.contains(id));
         let Some(first) = order.iter().position(|id| ids.contains(id)) else {
@@ -1636,7 +1710,8 @@ impl qobject::GameModel {
 
     fn renumber_custom_order(mut self: Pin<&mut Self>) {
         let rust = self.as_mut().rust_mut().get_mut();
-        for (i, g) in rust.library.game.iter_mut().enumerate() {
+        let cards = &mut rust.library.game[..rust.count as usize];
+        for (i, g) in cards.iter_mut().enumerate() {
             if g.metadata.custom_pos != Some(i as u32) {
                 g.metadata.custom_pos = Some(i as u32);
                 rust.dirty_order.insert(g.metadata.id.clone());
@@ -1713,6 +1788,9 @@ impl qobject::GameModel {
     }
 
     fn notify_row(mut self: Pin<&mut Self>, row: usize) {
+        if row >= self.cards().len() {
+            return;
+        }
         let idx = self
             .as_ref()
             .model_index(row as i32, 0, &QModelIndex::default());
@@ -1775,16 +1853,15 @@ impl qobject::GameModel {
         media::commit_pending(&id);
         self.as_mut().notify_media_row(&id);
         self.as_mut().resort_reset();
+        self.as_mut().refresh_version_labels();
         true
     }
 
     fn remove_game(mut self: Pin<&mut Self>, index: i32) {
-        let idx = index as usize;
-        if idx >= self.library.game.len() {
+        let Some(game) = self.game_at(index).cloned() else {
             return;
-        }
-
-        let game = self.library.game[idx].clone();
+        };
+        self.as_mut().hand_card_over(game.id());
 
         if let Err(e) = desktop::delete_game(&game) {
             tracing::error!("failed to remove game file: {}", e);
@@ -1797,14 +1874,25 @@ impl qobject::GameModel {
             return;
         }
 
-        self.as_mut()
-            .begin_remove_rows(&QModelIndex::default(), index, index);
+        if let Some(row) = self.library.index_of(game.id()) {
+            self.as_mut().take_row(row);
+        }
+        self.refresh_version_labels();
+    }
 
-        self.as_mut().rust_mut().get_mut().library.game.remove(idx);
-
-        let count = self.library.game.len() as i32;
-        self.as_mut().set_count(count);
-        self.end_remove_rows();
+    fn take_row(mut self: Pin<&mut Self>, row: usize) -> Game {
+        let visible = row < self.cards().len();
+        if visible {
+            self.as_mut()
+                .begin_remove_rows(&QModelIndex::default(), row as i32, row as i32);
+        }
+        let game = self.as_mut().rust_mut().get_mut().library.game.remove(row);
+        if visible {
+            let count = card_count(&self.library.game);
+            self.as_mut().set_count(count);
+            self.as_mut().end_remove_rows();
+        }
+        game
     }
 
     fn remove_game_with_prefix(mut self: Pin<&mut Self>, index: i32) {
@@ -1991,17 +2079,17 @@ impl qobject::GameModel {
         match Library::load() {
             Ok(mut new_lib) => {
                 report_load_errors(&new_lib.load_errors, &self.library.load_errors);
-                let mode = self.sort_mode;
-                new_lib.game.sort_by(|a, b| mode.cmp(a, b));
+                sort_games(self.sort_mode, &mut new_lib.game);
                 if new_lib.game == self.library.game {
                     self.as_mut().rust_mut().get_mut().library.load_errors = new_lib.load_errors;
                     return QString::from(&*selected_id);
                 }
-                let new_count = new_lib.game.len() as i32;
+                let new_count = card_count(&new_lib.game);
                 self.as_mut().begin_reset_model();
                 self.as_mut().rust_mut().get_mut().library = new_lib;
                 self.as_mut().set_count(new_count);
                 self.as_mut().end_reset_model();
+                self.as_mut().refresh_version_labels();
                 self.as_mut().rebase_draft();
                 QString::from(&*selected_id)
             }
@@ -2179,9 +2267,7 @@ impl qobject::GameModel {
         if !apply_field_to_game(game, &k, &v) {
             return false;
         }
-        let model_idx = self.as_ref().model_index(index, 0, &QModelIndex::default());
-        let roles = cxx_qt_lib::QList::<i32>::default();
-        self.as_mut().data_changed(&model_idx, &model_idx, &roles);
+        self.as_mut().notify_row(idx);
         true
     }
 

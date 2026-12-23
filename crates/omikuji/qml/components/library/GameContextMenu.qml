@@ -80,6 +80,34 @@ Item {
             .concat(items.slice(at))
     }
 
+    readonly property string _versionPrefix: "version:"
+
+    function _versionItems(index) {
+        const versions = JSON.parse(ctrl.gameModel.versionsJson(index))
+        if (versions.length === 0) return []
+        const picks = versions.map(v => ({
+            text: ctrl.gameModel.is_running(ctrl.gameModel.index_of_id(v.id)) ? qsTr("%1 (running)").arg(v.label) : v.label,
+            action: ctrl._versionPrefix + v.id,
+            checked: v.shown,
+            accent: v.shown
+        }))
+        return [{
+            text: qsTr("Versions"),
+            submenu: picks.concat([{ separator: true }, { text: qsTr("Unmerge"), action: "unmerge" }])
+        }]
+    }
+
+    function _reselect(id) {
+        if (ctrl.actions) ctrl.actions.reselect(ctrl.gameModel.index_of_id(id))
+    }
+
+    function _remove(ids, index, withPrefix) {
+        const cards = ctrl.gameModel.count
+        ctrl.gameModel.removeGames(ids, withPrefix)
+        if (ctrl.gameModel.count < cards) ctrl.removeRequested(index)
+        else if (ctrl.actions) ctrl.actions.reselect(index)
+    }
+
     function playItem(state) {
         switch (state) {
             case PlayState.Launching: return { text: qsTr("Starting"), disabled: true }
@@ -173,6 +201,7 @@ Item {
 
         let built = [
             ctrl.playItem(ctrl.actions ? ctrl.actions.playStateAt(index) : PlayState.Play),
+            ...ctrl._versionItems(index),
             { text: qsTr("Logs"), submenu: logs },
             { text: qsTr("Configure"), action: "configure" },
             shared.categories,
@@ -204,7 +233,7 @@ Item {
 
     function _bulkItems() {
         const shared = ctrl._sharedItems(true)
-        let built = [shared.favorite, shared.hide, shared.categories, shared.shortcuts]
+        let built = [{ text: qsTr("Merge"), action: "merge" }, shared.favorite, shared.hide, shared.categories, shared.shortcuts]
         if (InputMode.keyboard && ctrl._onMove) {
             built.push({ text: qsTr("Move"), action: "move" })
         }
@@ -279,7 +308,22 @@ Item {
         const g = ctrl.gameModel.get_game(idx)
         const gid = g && g.gameId ? g.gameId : ""
 
+        if (action.startsWith(ctrl._versionPrefix)) {
+            const id = action.slice(ctrl._versionPrefix.length)
+            ctrl.gameModel.showVersion(id)
+            ctrl._reselect(id)
+            return
+        }
+
         switch (action) {
+            case "merge":
+                ctrl.gameModel.mergeGames(ctrl.targetIds.join(","), gid)
+                ctrl._reselect(gid)
+                break
+            case "unmerge":
+                ctrl.gameModel.unmergeGames(gid)
+                ctrl._reselect(gid)
+                break
             case "play":
                 if (ctrl.actions) ctrl.actions.play(idx)
                 break
@@ -314,8 +358,7 @@ Item {
                 ctrl.gameModel.duplicate_game(idx)
                 break
             case "remove":
-                ctrl.gameModel.removeGames(ctrl.targetIds.join(","), false)
-                ctrl.removeRequested(idx)
+                ctrl._remove(ctrl.targetIds.join(","), idx, false)
                 break
             case "remove_prefix":
                 ctrl._confirmRemoveWithPrefixes()
@@ -355,10 +398,7 @@ Item {
         cancelText: qsTr("Cancel")
         destructive: true
         onConfirmed: (payload) => {
-            if (payload && ctrl.gameModel) {
-                ctrl.gameModel.removeGames(payload.ids, true)
-                ctrl.removeRequested(payload.idx)
-            }
+            if (payload && ctrl.gameModel) ctrl._remove(payload.ids, payload.idx, true)
         }
     }
 }

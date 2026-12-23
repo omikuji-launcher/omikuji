@@ -44,6 +44,7 @@ Item {
 
     readonly property bool canGoBack: !app.consoleLocked || inTopBar || topBar.searchExpanded || page !== "library"
     readonly property var backHint: canGoBack ? [{ button: "east", label: qsTr("Back") }] : []
+    readonly property var versionHint: cardRow.canCycleVersion ? [{ button: "right_thumb", label: qsTr("Version") }] : []
     readonly property bool overlayShown: app.consoleOverlayShown || quickSettings.shown || storePage.sheetShown
     readonly property real hintInset: hintBar.height + hintBar.anchors.bottomMargin * 2
 
@@ -53,7 +54,7 @@ Item {
         }
         if (focusOwner === cardRow.list) {
             return [launchHint, ...backHint, { button: "west", label: qsTr("Options"), tone: actions.hasSelection ? "" : "muted" },
-                { button: "north", label: qsTr("Menu") }, { button: "dpad", label: qsTr("Navigate") }]
+                ...versionHint, { button: "north", label: qsTr("Menu") }, { button: "dpad", label: qsTr("Navigate") }]
         }
         const own = focusOwner && focusOwner.hints ? focusOwner.hints : []
         return own.concat(backHint)

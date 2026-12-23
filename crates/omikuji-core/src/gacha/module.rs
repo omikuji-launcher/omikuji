@@ -70,10 +70,8 @@ impl TargetBuf {
     }
 
     pub fn for_app_id(app_id: &str) -> Result<Self> {
-        let mut parts = app_id.split(':');
-        let (Some(prefix), Some(edition_id)) = (parts.next(), parts.next()) else {
-            bail!("{app_id} is not a gacha app id");
-        };
+        let (prefix, edition_id) = strategies::split_app_id(app_id)
+            .with_context(|| format!("{app_id} is not a gacha app id"))?;
         let manifest = manifest::load_all()
             .into_iter()
             .find(|m| m.app_id_prefix == prefix)

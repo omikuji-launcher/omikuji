@@ -174,6 +174,36 @@ QtObject {
             body: qsTr("If the game can be imported, the button turns into 'Import', which adds it to your library.")
         },
         {
+            keys: ["demo.gacha.card"],
+            demo: "gacha",
+            title: qsTr("Another edition"),
+            body: qsTr("Some gachas come in more than one edition, like Global and China. Let's say you already have the Global one and want China too."),
+            hint: qsTr("Press + or Enter on the card"),
+            until: () => tour.has("install.merge")
+        },
+        {
+            keys: ["install.merge"],
+            demo: "gacha",
+            title: qsTr("Merging games"),
+            body: qsTr("With this on, both editions share one card in your library."),
+            note: qsTr("It only shows up when you already have another edition. Each one keeps its own settings.")
+        },
+        {
+            keys: ["demo.library.card"],
+            demo: "library",
+            title: qsTr("One card, two games"),
+            body: qsTr("The small text next to the name is the version the card is showing. Right click the card, open 'Versions' and pick China."),
+            hint: qsTr("Right click or Enter on the card"),
+            until: () => tour.has("demo.library.switched")
+        },
+        {
+            keys: ["demo.library.card"],
+            demo: "library",
+            title: qsTr("Switched"),
+            body: qsTr("The card is China now, so Play starts that one. 'V' or R3 on a controller switches too, without opening the menu."),
+            note: qsTr("It's not only for gachas. Select two or more games, right click and pick 'Merge'. 'Unmerge' is inside 'Versions'.")
+        },
+        {
             keys: [],
             centered: true,
             art: briefcaseSpirit,

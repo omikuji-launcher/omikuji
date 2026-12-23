@@ -8,6 +8,10 @@ function nameMatches(name, search) {
     return q === "" || (name || "").toLowerCase().indexOf(q) !== -1
 }
 
+function cardMatches(model, index, name, search) {
+    return nameMatches(name, search) || (!!model && model.versionNamed(index, search))
+}
+
 function hiddenSplit(kind, hidden, showHidden) {
     if (showHidden) return false
     return kind === "hidden" ? !hidden : hidden
@@ -37,6 +41,11 @@ function accepts(category, game, showHidden, recentIds) {
     return verdict !== null ? verdict : gameVerdict(category.kind, category.value || "", game, recentIds)
 }
 
+function acceptsVersion(category, model, index, version, showHidden) {
+    const recentIds = category.kind === "recent" ? computeRecent(model, index, version) : {}
+    return accepts(category, version, showHidden, recentIds)
+}
+
 function categoryKey(category) {
     return category.kind + ":" + (category.value || "")
 }
@@ -58,11 +67,11 @@ function hasTag(tags, tag) {
     return tags.some(t => t.toLowerCase() === wanted)
 }
 
-function computeRecent(model) {
+function computeRecent(model, swappedIndex, swappedGame) {
     var dated = []
     if (!model) return ({})
     for (var i = 0; i < model.count; i++) {
-        var g = model.get_game(i)
+        var g = i === swappedIndex ? swappedGame : model.get_game(i)
         if (!g) continue
         var ts = Date.parse(g.lastPlayed || "") || 0
         if (ts > 0) dated.push({ id: g.gameId, ts: ts })

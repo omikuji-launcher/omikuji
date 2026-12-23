@@ -60,6 +60,7 @@ mod qt_key {
     pub const E: i32 = 0x45;
     pub const F: i32 = 0x46;
     pub const Q: i32 = 0x51;
+    pub const V: i32 = 0x56;
     pub const LEFT: i32 = 0x0100_0012;
     pub const UP: i32 = 0x0100_0013;
     pub const RIGHT: i32 = 0x0100_0014;
@@ -79,6 +80,7 @@ fn key_for(name: &str) -> Option<(i32, i32)> {
         "start" => Some((qt_key::E, 0)),
         "north" => Some((qt_key::F, 0)),
         "west" => Some((qt_key::Q, 0)),
+        "right_thumb" => Some((qt_key::V, 0)),
         "rb" => Some((qt_key::TAB, qt_key::CONTROL_MODIFIER)),
         "lb" => Some((
             qt_key::TAB,

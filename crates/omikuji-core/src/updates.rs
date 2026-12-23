@@ -132,6 +132,7 @@ pub fn download_request(game: &Game, kind: DownloadKind) -> Option<DownloadReque
         dlcs: game.source.dlcs.clone(),
         options: Vec::new(),
         packs: Vec::new(),
+        merge_with: String::new(),
     })
 }
 

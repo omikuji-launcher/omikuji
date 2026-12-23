@@ -367,7 +367,7 @@ Popup {
                             anchors.centerIn: parent
                             width: parent.width - 24
                             height: 1
-                            color: Theme.divider
+                            color: Theme.separator
                         }
                     }
                 }

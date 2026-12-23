@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import omikuji 1.0
 import "../lib/CategoryFilter.js" as CF
+import "../lib/Nav.js" as Nav
 
 
 FadePanel {
@@ -43,6 +44,10 @@ FadePanel {
 
     function handleActionKey(event) {
         if (!root.active || event.modifiers !== Qt.NoModifier) return false
+        if (Nav.isVersionKey(event, root.Window.activeFocusItem)) {
+            return root.selectionVisible
+                && root.actions.cycleVersion({ kind: root.filterKind, value: root.filterValue }, root.showHidden)
+        }
         switch (event.key) {
         case Qt.Key_E:
             if (!root.selectionVisible) return false
@@ -160,7 +165,7 @@ FadePanel {
     }
 
     function passes(index, name, hidden, favourite) {
-        if (!CF.nameMatches(name, root.searchText)) return false
+        if (!CF.cardMatches(root.gameModel, index, name, root.searchText)) return false
         if (root.hiddenSplit(hidden)) return false
 
         let verdict = CF.cardVerdict(root.filterKind, hidden, favourite)

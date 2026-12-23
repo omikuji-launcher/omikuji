@@ -23,20 +23,20 @@ impl super::qobject::GameModel {
     }
 
     pub fn create_desktop_shortcut(&self, index: i32) -> bool {
-        self.game_at(index).is_some_and(|game| {
+        self.shortcut_game(index).is_some_and(|game| {
             ok_bool(
                 "create_desktop_shortcut",
-                desktop::create_desktop_shortcut(game)
+                desktop::create_desktop_shortcut(&game)
                     .inspect(|p| tracing::info!("created desktop shortcut: {}", p.display())),
             )
         })
     }
 
     pub fn create_menu_shortcut(&self, index: i32) -> bool {
-        self.game_at(index).is_some_and(|game| {
+        self.shortcut_game(index).is_some_and(|game| {
             ok_bool(
                 "create_menu_shortcut",
-                desktop::create_menu_shortcut(game)
+                desktop::create_menu_shortcut(&game)
                     .inspect(|p| tracing::info!("created menu shortcut: {}", p.display())),
             )
         })
@@ -68,10 +68,10 @@ impl super::qobject::GameModel {
     }
 
     pub fn create_steam_shortcut(&self, index: i32) -> bool {
-        self.game_at(index).is_some_and(|game| {
+        self.shortcut_game(index).is_some_and(|game| {
             ok_bool(
                 "create_steam_shortcut",
-                steam::create_shortcut(game)
+                steam::create_shortcut(&game)
                     .inspect(|p| tracing::info!("created steam shortcut in {}", p.display())),
             )
         })
@@ -92,7 +92,7 @@ impl super::qobject::GameModel {
     }
 
     pub fn refresh_shortcuts(&self, index: i32) {
-        let Some(game) = self.game_at(index) else {
+        let Some(game) = &self.shortcut_game(index) else {
             return;
         };
         if desktop::desktop_shortcut_exists(game) {

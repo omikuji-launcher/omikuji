@@ -73,6 +73,7 @@ Item {
         if (step !== 0 && storeTabs.visible) storeTabs.cycle(step)
         else if (event.key === Qt.Key_Escape && !root.inLibrary) root.app.showLibrary()
         else if (event.key === Qt.Key_E && root.inLibrary && root.actions.hasSelection) root.app.openGameSettings(root.actions.selectedIndex)
+        else if (root.inLibrary && Nav.isVersionKey(event, root.Window.activeFocusItem)) event.accepted = strip.cycleVersion()
         else if (event.key === Qt.Key_F || event.key === Qt.Key_Menu) event.accepted = root._openFocusedMenu()
         else trap.handleKey(event)
     }

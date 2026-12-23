@@ -222,6 +222,13 @@ function isPadKey(event) {
     return event.text === ""
 }
 
+function isVersionKey(event, focusItem) {
+    return event.key === Qt.Key_V
+        && event.modifiers === Qt.NoModifier
+        && !event.isAutoRepeat
+        && !isEditable(focusItem)
+}
+
 function _requestEdit(event, focusItem) {
     return isPadKey(event) && isEditable(focusItem) && _editListeners.some(listener => listener(focusItem))
 }

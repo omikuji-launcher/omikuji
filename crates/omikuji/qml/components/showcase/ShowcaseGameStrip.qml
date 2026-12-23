@@ -118,6 +118,10 @@ ShowcasePanel {
         root.actions.select(root.gameModel.index_of_id(root.matchedIds()[viewIndex]))
     }
 
+    function cycleVersion() {
+        return list.count > 0 && root.actions.cycleVersion(categoryButton.current, root.appSettings.showHidden)
+    }
+
     function _batched(gameId) {
         return root.actions.multiSelection && root.actions.selectedIds[gameId] === true
     }
@@ -232,7 +236,7 @@ ShowcasePanel {
             }
 
             Tooltip {
-                text: tile.model.name
+                text: [tile.model.name, tile.model.version].filter(part => part !== "").join(" · ")
                 tipVisible: area.containsMouse && !keyReorder.lifted
                 x: -width - root.padding * 2
                 y: (parent.height - height) / 2

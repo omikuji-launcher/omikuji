@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import "../lib/CategoryFilter.js" as CF
 import "../lib/PlayState.js" as PlayState
 
 
@@ -212,7 +213,33 @@ QtObject {
         root.selectedIds = ids
     }
 
-    onSelectedIndexChanged: {
+    function reselect(index) {
+        root.select(index)
+        root._adoptSelection()
+    }
+
+    function nextVersion(category, showHidden) {
+        if (!root.selectedGame || root.multiSelection) return ""
+        const versions = JSON.parse(root.gameModel.versionsJson(root.selectedIndex))
+        const shown = versions.findIndex(version => version.shown)
+        const next = versions.slice(shown + 1).concat(versions.slice(0, Math.max(0, shown))).find(version => {
+            const game = root.gameModel.get_game(root.gameModel.index_of_id(version.id))
+            return CF.acceptsVersion(category, root.gameModel, root.selectedIndex, game, showHidden)
+        })
+        return next ? next.id : ""
+    }
+
+    function cycleVersion(category, showHidden) {
+        const id = root.nextVersion(category, showHidden)
+        if (id === "") return false
+        root.gameModel.showVersion(id)
+        root.reselect(root.gameModel.index_of_id(id))
+        return true
+    }
+
+    onSelectedIndexChanged: root._adoptSelection()
+
+    function _adoptSelection() {
         let game = root.selectionValid() ? root.gameModel.get_game(root.selectedIndex) : null
         root.selectedGameId = (game && game["gameId"]) ? game["gameId"] : ""
         if (root.selectedGameId === "") root.selectedIds = {}

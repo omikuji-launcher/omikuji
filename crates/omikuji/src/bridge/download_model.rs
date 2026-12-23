@@ -144,6 +144,7 @@ impl qobject::DownloadModel {
         temp_path: &QString,
         import_existing: bool,
         options_csv: &QString,
+        merge_with: &QString,
     ) -> QString {
         let owned = match TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string()) {
             Ok(owned) => owned,
@@ -172,6 +173,7 @@ impl qobject::DownloadModel {
             },
         );
         req.options = csv_ids(options_csv);
+        req.merge_with = merge_with.to_string();
         if import_existing {
             req.kind = downloads::DownloadKind::ImportExisting;
             req.destructive_cleanup = false;
@@ -284,8 +286,17 @@ impl qobject::DownloadModel {
                     );
                     if done.kind.creates_install() {
                         self.as_mut().install_created(
-                            &id, &source, &app_id, &name, &path, &prefix, &runner, &dlcs, &options,
+                            &id,
+                            &source,
+                            &app_id,
+                            &name,
+                            &path,
+                            &prefix,
+                            &runner,
+                            &dlcs,
+                            &options,
                             &packs,
+                            &QString::from(&done.merge_with),
                         );
                     }
                 }

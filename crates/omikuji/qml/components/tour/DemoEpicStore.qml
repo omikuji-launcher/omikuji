@@ -7,16 +7,7 @@ import omikuji 1.0
 Item {
     id: root
 
-    anchors.fill: parent
-
-    required property Item pageArea
-    property var gameModel: null
-    property var defaults: null
-    property int runnersVersion: 0
-    property real cardZoom: 1.0
-    property string cardStyle: "normal"
-    property int cardSpacing: 16
-    property string cardFlow
+    required property var stage
 
     ListModel {
         id: demoStore
@@ -37,17 +28,11 @@ Item {
         ListElement { title: "Moyu Café"; appName: "demo-moyu"; isInstalled: false; hasLibraryEntry: false; cardState: "uninstalled"; coverart: ""; banner: ""; installPath: "" }
     }
 
-    QtObject {
+    DemoBridge {
         id: demoBridge
+        gameModel: root.stage.gameModel
 
-        signal install_size_result(string requestId, string payload)
         signal game_details_result(string requestId, string payload)
-
-        function list_runners() { return root.gameModel ? root.gameModel.list_runners() : "[]" }
-        function disk_free_space(path) { return root.gameModel ? root.gameModel.disk_free_space(path) : "-1" }
-        function disk_total_space(path) { return root.gameModel ? root.gameModel.disk_total_space(path) : "-1" }
-        function is_tmpfs(path) { return false }
-        function expandVars(text) { return root.gameModel ? root.gameModel.expandVars(text) : text }
 
         function epic_check_existing_install(app, path) {
             return app === "demo-moyu" ? JSON.stringify({ bytes: 18400000000 }) : "{}"
@@ -57,35 +42,21 @@ Item {
         function fetch_epic_game_details(requestId, app) {}
 
         function fetch_epic_install_size(requestId, app) {
-            sizeReply.requestId = requestId
-            sizeReply.app = app
-            sizeReply.restart()
+            replySize(requestId, {
+                download: 2400000000,
+                install: 3100000000,
+                launchExe: "",
+                dlcs: JSON.stringify(app === "demo-moyu" ? [] : [
+                    { id: "demo-dlc-hats", title: "Goose Hats Pack" },
+                    { id: "demo-dlc-honk", title: "Extra Honks" }
+                ])
+            })
         }
     }
 
-    Timer {
-        id: sizeReply
-        property string requestId: ""
-        property string app: ""
-        interval: 700
-        onTriggered: demoBridge.install_size_result(requestId, JSON.stringify({
-            download: 2400000000,
-            install: 3100000000,
-            launchExe: "",
-            dlcs: JSON.stringify(app === "demo-moyu" ? [] : [
-                { id: "demo-dlc-hats", title: "Goose Hats Pack" },
-                { id: "demo-dlc-honk", title: "Extra Honks" }
-            ])
-        }))
-    }
-
-    Rectangle {
+    DemoPage {
         id: page
-        x: root.pageArea.x
-        y: root.pageArea.y
-        width: root.pageArea.width
-        height: root.pageArea.height
-        color: Theme.bg
+        stage: root.stage
 
         SpotlightTarget { key: "demo.store"; target: page }
 
@@ -93,10 +64,10 @@ Item {
             anchors.fill: parent
             iconName: "shield_moon"
             storeModel: demoStore
-            cardZoom: root.cardZoom
-            cardStyle: root.cardStyle
-            cardSpacing: root.cardSpacing
-            cardFlow: root.cardFlow
+            cardZoom: root.stage.cardZoom
+            cardStyle: root.stage.cardStyle
+            cardSpacing: root.stage.cardSpacing
+            cardFlow: root.stage.cardFlow
             cardSpotlightKeys: ({ "demo-goose": "demo.store.card", "demo-moyu": "demo.store.moyu" })
             controller: QtObject {
                 property var activeDownloads: ({})
@@ -113,8 +84,8 @@ Item {
         id: dialog
         gameModel: demoBridge
         epicModel: demoStore
-        defaults: root.defaults
-        runnersVersion: root.runnersVersion
+        defaults: root.stage.defaults
+        runnersVersion: root.stage.runnersVersion
         onCancelled: hide()
     }
 }

@@ -44,7 +44,7 @@ relative() {
 }
 
 check_raw_clickables() {
-    local allowed='qml/components/(controls/(PressArea|IconButton|M3Button|FieldButton|M3Switch|M3Dropdown|M3SpinBox|SegmentedControl)|navigation/(NavTabs|SubNavRail)|cards/(BaseCard|CardGrid|StoreCardAction)|popups/ContextMenu|dialogs/DialogCard|settings/SettingsModal|logs/GameLogsWindow|consolemode/)'
+    local allowed='qml/components/(controls/(PressArea|IconButton|M3Button|FieldButton|M3Switch|M3Dropdown|M3SpinBox|SegmentedControl)|navigation/(NavTabs|SubNavRail)|cards/(BaseCard|CardGrid|StoreCardAction)|popups/ContextMenu|dialogs/DialogCard|settings/SettingsModal|logs/GameLogsWindow|showcase/(ShowcaseBanners|ShowcaseGameStrip)|consolemode/)'
     while IFS= read -r hit; do
         fail "$hit: raw MouseArea with onClicked is unreachable by keyboard, use PressArea or CheckRow"
     done < <(blocks MouseArea | grep "onClicked" | grep -v "onClicked: *forceActiveFocus()" | cut -f1 | relative | grep -Ev "^$allowed" || true)

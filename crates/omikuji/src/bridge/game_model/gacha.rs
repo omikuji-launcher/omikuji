@@ -294,6 +294,13 @@ impl super::qobject::GameModel {
             .unwrap_or_default()
     }
 
+    pub fn gacha_other_edition(&self, app_id: &QString) -> QString {
+        self.library
+            .other_edition(&app_id.to_string())
+            .map(|game| QString::from(game.card_id()))
+            .unwrap_or_default()
+    }
+
     pub fn gacha_pack_picker(&self, manifest_id: &QString, edition_id: &QString) -> QString {
         let picker = TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
             .ok()
@@ -352,6 +359,7 @@ impl super::qobject::GameModel {
         prefix_path: &QString,
         options_csv: &QString,
         packs_csv: &QString,
+        merge_with: &QString,
     ) -> QString {
         use omikuji_core::library::{
             GraphicsConfig, LaunchConfig, Metadata, RunnerConfig, RunnerType, SourceConfig,
@@ -398,7 +406,7 @@ impl super::qobject::GameModel {
         let mut game = Game {
             metadata: Metadata {
                 categories,
-                ..Metadata::new(game_id.clone(), display_s.clone(), exe)
+                ..Metadata::new(game_id.clone(), manifest.display_name.clone(), exe)
             },
             source: SourceConfig {
                 kind: SourceKind::Gacha,
@@ -485,9 +493,11 @@ impl super::qobject::GameModel {
         });
 
         self.as_mut().add_game(game);
-
         tracing::info!("imported '{}' ({}) as id '{}'", display_s, app_id, game_id);
-        QString::from(&game_id)
+
+        let id = QString::from(&game_id);
+        self.merge_games(&id, merge_with);
+        id
     }
 }
 

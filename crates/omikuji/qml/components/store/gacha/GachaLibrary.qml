@@ -17,6 +17,7 @@ Item {
     property string cardFlow
     property Component cardDelegate: null
     property int cardBaseWidth: 180
+    property var cardSpotlightKeys: ({})
 
     signal backClicked()
 
@@ -80,6 +81,12 @@ Item {
 
                 function primaryAction() {
                     root.controller.activate(index, modelData)
+                }
+
+                SpotlightTarget {
+                    key: root.cardSpotlightKeys[gachaCard.modelData.appName] || ""
+                    target: gachaCard
+                    activate: () => gachaCard.primaryAction()
                 }
 
                 actionComponent: Component {
