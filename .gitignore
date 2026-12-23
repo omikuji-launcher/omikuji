@@ -1,6 +1,7 @@
 /target/
 /target-fedora/
 /target-debian/
+/logs/
 **/*.rs.bk
 **/*.qsb
 

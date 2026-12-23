@@ -3,20 +3,23 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use anyhow::{Result, bail};
-use omikuji_module::plan::{Archive, Source};
+use futures_util::stream::{self, StreamExt};
+use omikuji_module::plan::{Archive, File, Source};
 use tokio::task;
 
 use super::Worker;
-use super::install::{Existing, apply_install};
+use super::install::{CHUNKS_PER_FILE, Existing, apply_install};
 use super::journal::Journal;
-use super::patch::{CancelFn, ProgressFn};
+use super::patch::{CancelFn, ProgressFn, ProgressReport};
 use crate::archive::split_zip::{Extraction, Part, SplitZip};
+use crate::downloads::limits::GachaLimits;
 use crate::downloads::{DownloadStatus, report_progress, set_status};
 use crate::external::zip;
 use crate::fs_util::sanitize_rel;
 
 const JOURNAL: &str = "extracted";
 const ENTRIES: &str = ".extracting";
+const BATCH_BYTES: u64 = 1 << 30;
 
 pub const PARTS: &str = "archives";
 
@@ -34,72 +37,148 @@ impl Stage {
         self.scratch.join(PARTS).join(&archive.id)
     }
 
-    pub async fn fetch(&self, archive: &Archive) -> Result<()> {
-        if archive.parts.is_empty() {
+    fn journal(&self) -> Journal {
+        Journal::at(self.scratch.join(JOURNAL))
+    }
+
+    pub async fn fetch(&self, archives: &[Archive]) -> Result<()> {
+        self.fetch_batch(archives, self.on_progress.clone()).await
+    }
+
+    async fn fetch_batch(&self, archives: &[Archive], on_progress: ProgressFn) -> Result<()> {
+        if let Some(archive) = archives.iter().find(|a| a.parts.is_empty()) {
             bail!("archive {} has no parts", archive.id);
         }
-        let parts = self.parts_dir(archive);
-        if parts.join(ENTRIES).exists() {
+        let parts: Vec<File> = archives
+            .iter()
+            .filter(|archive| !self.parts_dir(archive).join(ENTRIES).exists())
+            .flat_map(|archive| {
+                archive.parts.iter().map(|part| File {
+                    path: format!("{}/{}", archive.id, part.path),
+                    ..part.clone()
+                })
+            })
+            .collect();
+        if parts.is_empty() {
             return Ok(());
         }
         set_status(&self.entry_id, DownloadStatus::Downloading);
         apply_install(
-            archive.parts.clone(),
-            self.sources.clone(),
             parts,
+            self.sources.clone(),
+            self.scratch.join(PARTS),
             Existing::TrustSize,
             self.worker.clone(),
-            self.on_progress.clone(),
+            on_progress,
             self.is_cancelled.clone(),
         )
         .await
     }
 
     pub async fn run(&self, archives: Vec<Archive>, root: &Path) -> Result<()> {
-        let journal = Journal::at(self.scratch.join(JOURNAL));
-        let done: HashSet<String> = journal.entries();
-        for archive in archives.into_iter().filter(|a| !done.contains(&a.id)) {
-            self.fetch(&archive).await?;
+        let done: HashSet<String> = self.journal().entries();
+        let pending: Vec<Archive> = archives
+            .into_iter()
+            .filter(|archive| !done.contains(&archive.id))
+            .collect();
+        let total = pending.iter().map(size).sum();
+        let (parallel, _) = GachaLimits::load().nested(CHUNKS_PER_FILE);
+        let mut before = 0;
+        for batch in batches(pending) {
+            self.fetch_batch(&batch, self.progress_within(before, total))
+                .await?;
             if (self.is_cancelled)() {
                 return Ok(());
             }
+            before += batch.iter().map(size).sum::<u64>();
 
             set_status(&self.entry_id, DownloadStatus::Extracting);
-            let parts = self.parts_dir(&archive);
-            let entries = parts.join(ENTRIES);
-            let local: Vec<Part> = archive
-                .parts
-                .iter()
-                .map(|part| Part {
-                    path: parts.join(sanitize_rel(&part.path)),
-                    size: part.size,
-                })
-                .collect();
-            let into = root.join(sanitize_rel(&archive.into));
-            let (id, password) = (self.entry_id.clone(), archive.password);
-            let is_cancelled = self.is_cancelled.clone();
-            let extraction = task::spawn_blocking(move || {
-                let bytes = local.iter().map(|part| part.size).sum();
-                let on_percent = |percent| report_progress(&id, percent, bytes, bytes, 0);
-                extract(
-                    local,
-                    &into,
-                    password.as_deref(),
-                    &entries,
-                    on_percent,
-                    &*is_cancelled,
-                )
-            })
-            .await??;
-            if extraction == Extraction::Stopped {
-                return Ok(());
+            let alone = batch.len() == 1;
+            let results: Vec<Result<Extraction>> = stream::iter(batch)
+                .map(|archive| self.unpack(archive, root, alone))
+                .buffer_unordered(parallel)
+                .collect()
+                .await;
+            for extraction in results {
+                if extraction? == Extraction::Stopped {
+                    return Ok(());
+                }
             }
-
-            journal.record(&archive.id)?;
-            fs_err::remove_dir_all(&parts)?;
         }
         Ok(())
     }
+
+    fn progress_within(&self, before: u64, total: u64) -> ProgressFn {
+        let on_progress = self.on_progress.clone();
+        Arc::new(move |report| {
+            on_progress(ProgressReport {
+                bytes_done: before + report.bytes_done,
+                bytes_total: total,
+                ..report
+            })
+        })
+    }
+
+    async fn unpack(&self, archive: Archive, root: &Path, reports: bool) -> Result<Extraction> {
+        let parts = self.parts_dir(&archive);
+        let entries = parts.join(ENTRIES);
+        let bytes = size(&archive);
+        let local: Vec<Part> = archive
+            .parts
+            .iter()
+            .map(|part| Part {
+                path: parts.join(sanitize_rel(&part.path)),
+                size: part.size,
+            })
+            .collect();
+        let into = root.join(sanitize_rel(&archive.into));
+        let (id, password) = (self.entry_id.clone(), archive.password);
+        let is_cancelled = self.is_cancelled.clone();
+        let extraction = task::spawn_blocking(move || {
+            let on_percent = |percent| {
+                if reports {
+                    report_progress(&id, percent, bytes, bytes, 0);
+                }
+            };
+            extract(
+                local,
+                &into,
+                password.as_deref(),
+                &entries,
+                on_percent,
+                &*is_cancelled,
+            )
+        })
+        .await??;
+        if extraction == Extraction::Finished {
+            self.journal().record(&archive.id)?;
+            fs_err::remove_dir_all(&parts)?;
+        }
+        Ok(extraction)
+    }
+}
+
+fn size(archive: &Archive) -> u64 {
+    archive.parts.iter().map(|part| part.size).sum()
+}
+
+fn batches(archives: Vec<Archive>) -> Vec<Vec<Archive>> {
+    let mut batches: Vec<Vec<Archive>> = Vec::new();
+    let mut filled = 0;
+    for archive in archives {
+        let size = size(&archive);
+        match batches.last_mut() {
+            Some(batch) if filled + size <= BATCH_BYTES => {
+                filled += size;
+                batch.push(archive);
+            }
+            _ => {
+                filled = size;
+                batches.push(vec![archive]);
+            }
+        }
+    }
+    batches
 }
 
 fn extract(

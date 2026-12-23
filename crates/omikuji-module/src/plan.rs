@@ -110,6 +110,7 @@ pub struct Source {
 /// Omikuji downloads the parts and extracts them into [`into`](Archive::into).
 /// Omikuji deletes each part of a plain zip as soon as extraction has read it.
 /// Encrypted zips and other formats go through `unzip` or `7z` instead.
+/// Small archives extract side by side so two of them must never hold the same file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Archive {
     /// A name for the archive made of letters, digits, `-`, `_` and `.`.

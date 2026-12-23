@@ -125,13 +125,9 @@ impl DownloadSource for PlanSource {
 
         run_patches(entry, &plan, PatchMode::DownloadOnly).await?;
         if !interrupted(&entry.id) && !plan.archives.is_empty() {
-            let stage = archive_stage(target, entry, &plan, scratch.update_dir())?;
-            for archive in &plan.archives {
-                if interrupted(&entry.id) {
-                    break;
-                }
-                stage.fetch(archive).await?;
-            }
+            archive_stage(target, entry, &plan, scratch.update_dir())?
+                .fetch(&plan.archives)
+                .await?;
         }
         if !interrupted(&entry.id) && !plan.files.is_empty() {
             let callbacks = callbacks(&entry.id);
