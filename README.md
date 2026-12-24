@@ -21,8 +21,8 @@ A QtQuick based games/apps launcher for Linux. Built 'cause I couldn't bear havi
 | Library                                          | Edit Game                                                 |
 |:---|:---|
 | <img src="docs/screenshots/main_library.png"/>   | <img src="docs/screenshots/edit_page.png"/>               |
-| Showcase Mode                                    | Pull History                                              |
-| <img src="docs/screenshots/showcase.webp"/>      | <img src="docs/site/src/user/ss/pull_history.png"/>       |
+| Showcase Shell (Docked)                                    | Showcase Shell (Floating)                                               |
+| <img src="docs/screenshots/showcase_docked.png"/>      | <img src="docs/screenshots/showcase_floating.webp"/>       |
 | Epic Games Store                                 | Epic Install Dialog                                       |
 | <img src="docs/screenshots/epic_games_store.png"/> | <img src="docs/screenshots/epic_games_store_download.png"/> |
 | Gacha Store                                      | Gacha Install Dialog                                      |
@@ -226,7 +226,9 @@ mhhhhhhhh).
 
 \- **Wine Prefix Manager (Ofuda)**: create, prep and manages prefixes from the settings page. (cmon ofuda is such a cool name)
 
-\- **Stores**: import from Steam (locally), install Epic games (via legendary), GOG (via gogdl), Amazon Games (Nile), ~~Waifu machine slots~~ HoYoverse / Kuro / Gryphline and Yostar gachas (direct downloads and updates).
+\- **Stores**: import from Steam (locally), install Epic games (via legendary), GOG (via gogdl), Amazon Games (Nile)
+
+\- **Waifu Slot Machines**: Download/Updates/Import/etc. etc. gacha games from the available list. WASM based integrations in the [assets repo](https://github.com/omikuji-launcher/omikuji-assets). Basically launcherless + stuff like toggles (e.g. timeout fix, langs chooser, FPSUnlocker etc. etc.). HoYo, Kuro, Yostar, Manjuu and others~~  
 
 \- **Community scripts**: [Community TOML scripts](https://github.com/omikuji-launcher/omikuji-scripts) that you can run from the launcher. (Hey, they can do a lot! Install launchers, add games entries, kiss you on the lips)
 
@@ -269,16 +271,11 @@ Bug reports (especially these), requests and PRs welcome. A few notes:
 
 \- To get debug logs, in your terminal: RUST_LOG=debug omikuji 
 
-\- Open an issue before a big change so we can talk about it first.
-
-\- Match the existing code style. (literally just make it better than mine)
-
-\- Keep PRs focused. One thing at a time.
-
 \- Be thorough in explaining a issue/request/PR, im dummy
 
 \- Whatever other 20 reasons people usually list in their contributing section
 
+\- Any issue related to Gacha (integrations, bugs, requests, etc.) should be opened in this repo
 
 \- Community scripts: [omikuji-scripts](https://github.com/omikuji-launcher/omikuji-scripts)
 
