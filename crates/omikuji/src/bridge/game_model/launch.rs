@@ -223,7 +223,7 @@ impl super::qobject::GameModel {
                     process::notify_error(process::ErrorNotification {
                         game_id: game_id_owned,
                         title: Phrase::ToolFailed.with([tool_label]),
-                        message: e.to_string().into(),
+                        message: launch::error_text(&e),
                         action: ErrorAction::OpenGameSettings,
                     });
                 }
@@ -392,10 +392,7 @@ fn do_spawn_launch(game: &Game) -> bool {
     if runners::is_latest_updating(&game.wine.version) {
         notify_launch_failed(
             game.metadata.id.clone(),
-            &anyhow::anyhow!(
-                "{} is being updated right now, try again once it finishes",
-                game.wine.version
-            ),
+            &anyhow::anyhow!(Phrase::RunnerUpdating.with([&game.wine.version])),
         );
         return false;
     }
@@ -458,7 +455,7 @@ fn spawn_launch_thread(config: launch::ResolvedLaunch) {
                     process::notify_error(process::ErrorNotification {
                         game_id: config.game_id.clone(),
                         title: Phrase::LaunchFailed.into(),
-                        message: e.to_string().into(),
+                        message: launch::error_text(&e),
                         action: ErrorAction::OpenGameSettings,
                     });
                 }
@@ -508,7 +505,7 @@ fn notify_launch_failed(game_id: String, e: &anyhow::Error) {
     process::notify_error(process::ErrorNotification {
         game_id,
         title: Phrase::LaunchFailed.into(),
-        message: e.to_string().into(),
+        message: launch::error_text(e),
         action,
     });
 }

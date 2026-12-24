@@ -29,7 +29,7 @@ DialogCard {
         if (payload) {
             gameId = payload.gameId || ""
             displayName = payload.displayName || ""
-            headTitle = payload.title || "Couldn't launch"
+            headTitle = payload.title || qsTr("Couldn't launch")
             message = payload.message || ""
             action = payload.action || ""
         }

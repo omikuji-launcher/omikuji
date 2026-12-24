@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use super::ComponentMissing;
 use crate::components::{self, SettingsKey};
 use crate::fs_util::find_executable_in_paths;
+use crate::i18n::Phrase;
 use crate::library::Game;
 use crate::runners;
 use crate::store::steam::local as steam_local;
@@ -77,7 +78,7 @@ pub fn resolve_wine_exe(variant: WineVariant, version: &str) -> Result<PathBuf> 
         if let Some(path) = runners::system_wine_paths().get(name) {
             return Ok(path.clone());
         }
-        anyhow::bail!("Runner `{}` not found.", name);
+        return Err(runner_missing(name));
     }
 
     match variant {
@@ -85,7 +86,7 @@ pub fn resolve_wine_exe(variant: WineVariant, version: &str) -> Result<PathBuf> 
         WineVariant::Runner => runners::installed_runner_dir(version)
             .map(|d| d.join("bin").join("wine"))
             .filter(|p| p.exists())
-            .ok_or_else(|| anyhow::anyhow!("Runner `{}` not found.", version)),
+            .ok_or_else(|| runner_missing(version)),
         WineVariant::Proton => {
             let umu_run = find_umu_run().ok_or_else(|| {
                 anyhow::Error::new(ComponentMissing {
@@ -97,7 +98,7 @@ pub fn resolve_wine_exe(variant: WineVariant, version: &str) -> Result<PathBuf> 
                 .map(|d| d.join("files").exists())
                 .unwrap_or(false);
             if !has_files {
-                anyhow::bail!("Runner `{}` not found.", version);
+                return Err(runner_missing(version));
             }
 
             Ok(umu_run)
@@ -116,12 +117,15 @@ pub fn missing_component(game: &Game) -> Option<String> {
         .map(|c| c.name.clone())
 }
 
+fn runner_missing(name: &str) -> anyhow::Error {
+    anyhow::anyhow!(Phrase::RunnerMissing.with([name]))
+}
+
 fn resolve_steam_runner(version: &str) -> Result<PathBuf> {
     if runners::steam_runners_ignored() {
-        anyhow::bail!("Runner `{}` not found.", version);
+        return Err(runner_missing(version));
     }
-    steam_local::find_proton_install(version)
-        .ok_or_else(|| anyhow::anyhow!("Runner `{}` not found.", version))?;
+    steam_local::find_proton_install(version).ok_or_else(|| runner_missing(version))?;
     find_umu_run().ok_or_else(|| {
         anyhow::Error::new(ComponentMissing {
             name: "umu-run".to_string(),

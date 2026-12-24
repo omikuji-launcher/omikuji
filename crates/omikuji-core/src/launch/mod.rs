@@ -3,6 +3,7 @@ use std::path::PathBuf;
 
 use crate::fs_util::is_executable;
 use crate::gacha::strategies;
+use crate::i18n::{Phrase, Text};
 use crate::library::{Game, RunnerType, SourceKind};
 use crate::template_vars::TemplateVars;
 
@@ -33,11 +34,17 @@ pub struct ComponentMissing {
 
 impl std::fmt::Display for ComponentMissing {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "`{}` not found", self.name)
+        self.text().fmt(f)
     }
 }
 
 impl std::error::Error for ComponentMissing {}
+
+impl ComponentMissing {
+    fn text(&self) -> Text {
+        Phrase::ComponentMissing.with([&self.name])
+    }
+}
 
 #[derive(Debug)]
 pub struct StoreSignedOut {
@@ -46,15 +53,29 @@ pub struct StoreSignedOut {
 
 impl std::fmt::Display for StoreSignedOut {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(
-            f,
-            "You are signed out of {}, so it cannot start the game.",
-            self.store
-        )
+        self.text().fmt(f)
     }
 }
 
 impl std::error::Error for StoreSignedOut {}
+
+impl StoreSignedOut {
+    fn text(&self) -> Text {
+        Phrase::StoreSignedOut.with([&self.store])
+    }
+}
+
+pub fn error_text(e: &anyhow::Error) -> Text {
+    if let Some(missing) = e.downcast_ref::<ComponentMissing>() {
+        missing.text()
+    } else if let Some(signed_out) = e.downcast_ref::<StoreSignedOut>() {
+        signed_out.text()
+    } else if let Some(text) = e.downcast_ref::<Text>() {
+        text.clone()
+    } else {
+        e.to_string().into()
+    }
+}
 
 pub fn prepare_launch(game: &Game) -> Result<ResolvedLaunch> {
     let mut game = options::applied(game).into_owned();
@@ -129,16 +150,13 @@ pub fn validate_exe(game: &Game) -> Result<()> {
         RunnerType::Steam | RunnerType::Flatpak => Ok(()),
         RunnerType::Native => {
             if exe.as_os_str().is_empty() {
-                anyhow::bail!("Native runner requires an executable");
+                anyhow::bail!(Text::from(Phrase::NativeExeUnset));
             }
             if !exe.exists() {
-                anyhow::bail!("Game executable not found at `{}`", exe.display());
+                anyhow::bail!(Phrase::ExeMissing.with([exe.display()]));
             }
             if !is_executable(exe) {
-                anyhow::bail!(
-                    "`{}` is not executable. Mark it executable (chmod +x) and try again.",
-                    exe.display()
-                );
+                anyhow::bail!(Phrase::ExeNotExecutable.with([exe.display()]));
             }
             Ok(())
         }
@@ -146,12 +164,12 @@ pub fn validate_exe(game: &Game) -> Result<()> {
         RunnerType::Wine => {
             if exe.as_os_str().is_empty() {
                 if game.launch.args.is_empty() {
-                    anyhow::bail!("No executable set");
+                    anyhow::bail!(Text::from(Phrase::ExeUnset));
                 }
                 return Ok(());
             }
             if !exe.exists() {
-                anyhow::bail!("Game executable not found at `{}`", exe.display());
+                anyhow::bail!(Phrase::ExeMissing.with([exe.display()]));
             }
             Ok(())
         }

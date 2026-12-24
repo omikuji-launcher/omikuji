@@ -23,7 +23,7 @@ impl super::qobject::GameModel {
             return false;
         }
         if let Err(e) = launch::validate_exe(&game) {
-            notifications::error(game.metadata.name, e.to_string());
+            notifications::error(game.metadata.name, launch::error_text(&e));
             return false;
         }
 

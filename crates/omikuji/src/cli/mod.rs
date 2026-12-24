@@ -296,7 +296,7 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
         Err(e) => {
             report.error(
                 Phrase::LaunchFailed,
-                e.to_string(),
+                launch::error_text(&e),
                 ErrorAction::for_launch_error(&e),
             );
             return 1;
@@ -321,7 +321,7 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
     if let Err(e) = rt.block_on(process::launch_game(&config)) {
         report.error(
             Phrase::LaunchFailed,
-            e.to_string(),
+            launch::error_text(&e),
             ErrorAction::for_launch_error(&e),
         );
         return 1;

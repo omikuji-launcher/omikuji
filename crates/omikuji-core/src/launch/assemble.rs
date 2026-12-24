@@ -8,6 +8,7 @@ use super::env::{EnvPurpose, build_env, game_env_pairs};
 use super::prefix::resolve_prefix;
 use super::wine::{WineVariant, resolve_wine_exe};
 use crate::desktop::ensure_steam_icon;
+use crate::i18n::{Phrase, Text};
 use crate::library::{Game, RunnerType, WrapCommand};
 use crate::packaging::in_flatpak;
 use crate::shell_args;
@@ -183,7 +184,7 @@ fn apply_wrapping(
 fn build_steam_launch(game: &Game, working_dir: PathBuf) -> Result<ResolvedLaunch> {
     let appid = game.effective_app_id();
     if appid.is_empty() {
-        anyhow::bail!("Steam runner requires an Application ID");
+        anyhow::bail!(Text::from(Phrase::SteamIdUnset));
     }
 
     let mut command = build_steam_command(appid, &game.launch.args);
@@ -199,13 +200,10 @@ fn build_steam_launch(game: &Game, working_dir: PathBuf) -> Result<ResolvedLaunc
 fn build_flatpak_launch(game: &Game, working_dir: PathBuf) -> Result<ResolvedLaunch> {
     let appid = game.effective_app_id();
     if appid.is_empty() {
-        anyhow::bail!("Flatpak runner requires an Application ID (e.g. org.foo.App)");
+        anyhow::bail!(Text::from(Phrase::FlatpakIdUnset));
     }
     if appid.matches('.').count() < 2 {
-        anyhow::bail!(
-            "Flatpak Application ID must look like tld.domain.app, got: {}",
-            appid
-        );
+        anyhow::bail!(Phrase::FlatpakIdInvalid.with([appid]));
     }
 
     let mut command = host_command(["flatpak", "run"]);
