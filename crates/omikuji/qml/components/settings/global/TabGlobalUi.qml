@@ -256,8 +256,8 @@ Item {
                     from: 70
                     to: 200
                     stepSize: 5
-                    value: appSettings ? Math.round(appSettings.uiScale * 100) : 100
-                    onMoved: (val) => appSettings.applyUiScale(val / 100)
+                    value: appSettings ? Math.round((root.showcaseShell ? appSettings.showcaseZoom : appSettings.uiScale) * 100) : 100
+                    onMoved: (val) => root.showcaseShell ? appSettings.applyShowcaseZoom(val / 100) : appSettings.applyUiScale(val / 100)
                 }
             }
 

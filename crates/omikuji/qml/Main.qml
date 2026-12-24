@@ -697,13 +697,16 @@ property real cardZoom: appSettings.cardZoom
     readonly property int cardBaseHeight: 240
 
     readonly property real consoleFit: Math.max(0.5, Math.min(width / 1920, height / 1080, 2.0))
-    readonly property real zoom: consoleActive ? appSettings.consoleZoom
-        : appSettings.uiScale > 0 ? appSettings.uiScale : 1.0
+    readonly property real zoom: ({ console: appSettings.consoleZoom, showcase: appSettings.showcaseZoom })[shellName]
+        || appSettings.uiScale || 1.0
     property real uiScale: consoleActive ? consoleFit * zoom : zoom
 
     function applyZoom(value) {
-        if (root.consoleActive) appSettings.applyConsoleZoom(value)
-        else appSettings.applyUiScale(value)
+        switch (root.shellName) {
+        case "console": return appSettings.applyConsoleZoom(value)
+        case "showcase": return appSettings.applyShowcaseZoom(value)
+        default: return appSettings.applyUiScale(value)
+        }
     }
 
     Shortcut {

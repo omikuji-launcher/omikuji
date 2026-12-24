@@ -47,6 +47,12 @@ impl qobject::AppSettingsBridge {
         self.persist();
     }
 
+    fn apply_showcase_zoom(mut self: Pin<&mut Self>, value: f64) {
+        self.as_mut()
+            .set_showcase_zoom(value.clamp(ZOOM_MIN, ZOOM_MAX));
+        self.persist();
+    }
+
     fn apply_console_zoom(mut self: Pin<&mut Self>, value: f64) {
         self.as_mut()
             .set_console_zoom(value.clamp(ZOOM_MIN, ZOOM_MAX));

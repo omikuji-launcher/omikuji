@@ -392,6 +392,7 @@ impl Default for ThemeSettings {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default)]
 pub struct ShowcaseSettings {
+    pub zoom: f64,
     pub layout: String,
     pub news_zoom: f64,
     pub frosted_panels: bool,
@@ -401,6 +402,7 @@ pub struct ShowcaseSettings {
 impl Default for ShowcaseSettings {
     fn default() -> Self {
         Self {
+            zoom: 0.0,
             layout: "floating".into(),
             news_zoom: 1.0,
             frosted_panels: true,
@@ -475,7 +477,8 @@ impl AppSettings {
         let legacy_theme = settings.legacy_theme.take();
         let theme_moved = legacy_theme.is_some();
         settings.theme = ThemeSettings::read().or(legacy_theme).unwrap_or_default();
-        if (needs_save || theme_moved)
+        let zoom_inherited = settings.inherit_showcase_zoom();
+        if (needs_save || theme_moved || zoom_inherited)
             && let Err(e) = settings.save()
         {
             tracing::warn!("couldn't save settings: {e} - running in-memory only");
@@ -512,6 +515,14 @@ impl AppSettings {
             self.display.shell = "console".into();
         }
         active
+    }
+
+    fn inherit_showcase_zoom(&mut self) -> bool {
+        let unset = self.showcase.zoom <= 0.0;
+        if unset {
+            self.showcase.zoom = self.display.scale;
+        }
+        unset
     }
 
     pub fn set_shell(shell: &str) {

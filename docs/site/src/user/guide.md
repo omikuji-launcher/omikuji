@@ -597,7 +597,7 @@ The whole app can be used without a mouse (hi steam deck user). Pressing an arro
 
 \- **V**: shows the next version of the selected game if it's merged with others. Versions the current category would hide are skipped.
 
-\- **Ctrl+Plus / Ctrl+Minus / Ctrl+0**: UI scale up / down / reset. `Ctrl+ Arrow Up` and `Ctrl+Arrow Down` too.
+\- **Ctrl+Plus / Ctrl+Minus / Ctrl+0**: UI scale up / down / reset. `Ctrl+ Arrow Up` and `Ctrl+Arrow Down` too. Each interface remembers its own zoom.
 
 `E`, `Q` and `V` only work in the library with exactly one game selected. `F` works with any selection and opens the menu for all the selected games.
 
