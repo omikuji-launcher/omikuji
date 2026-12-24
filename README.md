@@ -18,6 +18,9 @@ A QtQuick based games/apps launcher for Linux. Built 'cause I couldn't bear havi
 
 ## Screenshots
 
+<details>
+<summary><b>Click to expand the screenshots</b></summary>
+
 | Library                                          | Edit Game                                                 |
 |:---|:---|
 | <img src="docs/screenshots/main_library.png"/>   | <img src="docs/screenshots/edit_page.png"/>               |
@@ -35,6 +38,8 @@ A QtQuick based games/apps launcher for Linux. Built 'cause I couldn't bear havi
 | <img src="docs/screenshots/omikuji_spirit.png"/> | <img src="docs/screenshots/omikuji_draw.png"/> |
 | Console Mode (Carousel)                          | Console Mode (Store)                                      |
 | <img src="docs/screenshots/console_mode_1.png"/> | <img src="docs/screenshots/console_mode_2.png"/> |
+
+</details>
 
 
 
@@ -115,7 +120,8 @@ git clone https://github.com/omikuji-launcher/omikuji.git
 cd omikuji
 cargo build --release
 ```
-> (let me know if after 8 hours rust finished compiling 👍👍👍)
+
+cxx-qt codegen is genuinely awful slow, like, it can genuinely take ages so well good luck lmao. For testing only you can use `OMIKUJI_QML_HOTRELOAD=1 cargo run` env to make it speed up quite a bit, also lets you edit QML code with it reloading on the spot so you dont have to rebuild everytime.
 
 Run it straight from the build dir:
 ```sh
@@ -238,6 +244,8 @@ mhhhhhhhh).
 
 \- **Other things that dont need a mention**: SteamGridDB art fetch, shortcuts, Discord RPC, dll/env sets (i love these i need to flex them), cards order/filters, logs regex highlight, customizable look (svgs fill, modals sizes, colors, fonts, etc.), customizable paths (runners, prefixes, scripts, cache, etc.), keyboard & controller navigation
 
+> config either lives in `~/.config/omikuji` or `~/.local/share/omikuji` based on your choice... hmph. Oh also basically every folder is editable in `settings.toml` if you want to customize your paths, same as some other stuff like assets and scripts repo. whatever
+
 #### CLI commands
 
 | Command   | args |  Description       										   					 |
@@ -249,18 +257,6 @@ mhhhhhhhh).
 | `omikuji console` |     `None`  	       |  runs Omikuji in console mode.			     			 | 
 | `omikuji pad-test` |     `None`  	       |  prints the controller buttons Omikuji receives. Useful when a button does the wrong thing.			     			 | 
 | `omikuji --silent` |     `None`  	       |  starts Omikuji hidden in the tray. Needs `Show tray icon` enabled.			     			 | 
-
-
-## Status/Infos
-
-Runtime tools are lazy fetched dont really worry about it. If it's something particular is missing check `settings > components` page at the bottom.
-
-Data lives in `~/.local/share/omikuji/`, config in `~/.config/omikuji/`.
-
-Usable. Daily-driven by me. Its pretty pls tell me its pretty
-
-
-QML side held up with tape and ~~prays~~ prayers🙏
 
 
 ## Contributing
