@@ -41,36 +41,25 @@ fn edit(change: impl FnOnce(&mut Sources)) {
     }
 }
 
-pub(super) fn set(slot: MediaSlot, game_id: &str, url: Option<&str>) {
-    edit(|sources| match url {
-        Some(url) => {
-            sources.insert(key(slot, game_id), url.to_string());
-        }
-        None => {
-            sources.remove(&key(slot, game_id));
-        }
+pub(super) fn set(slot: MediaSlot, game_id: &str, url: &str) {
+    edit(|sources| {
+        sources.insert(key(slot, game_id), url.to_string());
     });
 }
 
 pub(super) fn commit(game_id: &str) {
     edit(|sources| {
-        if let Some(url) = sources.remove(&key(MediaSlot::Pending, game_id)) {
-            sources.insert(key(MediaSlot::Live, game_id), url);
-        }
+        let live = key(MediaSlot::Live, game_id);
+        match sources.remove(&key(MediaSlot::Pending, game_id)) {
+            Some(url) => sources.insert(live, url),
+            None => sources.remove(&live),
+        };
     });
 }
 
-pub(super) fn discard(game_id: &str) {
+pub fn forget(slot: MediaSlot, game_id: &str) {
     edit(|sources| {
-        sources.remove(&key(MediaSlot::Pending, game_id));
-    });
-}
-
-pub(super) fn forget(game_id: &str) {
-    edit(|sources| {
-        for slot in [MediaSlot::Live, MediaSlot::Pending] {
-            sources.remove(&key(slot, game_id));
-        }
+        sources.remove(&key(slot, game_id));
     });
 }
 
@@ -82,6 +71,14 @@ pub(super) fn copy(from_id: &str, to_id: &str) {
     });
 }
 
-pub fn live(game_id: &str) -> Option<String> {
+pub fn has_live(game_id: &str) -> bool {
+    live(game_id).is_some()
+}
+
+pub fn web_safe(game_id: &str) -> Option<String> {
+    live(game_id).filter(|url| !url.ends_with(".ico"))
+}
+
+fn live(game_id: &str) -> Option<String> {
     read().remove(&key(MediaSlot::Live, game_id))
 }

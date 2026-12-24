@@ -5,11 +5,12 @@ use anyhow::Result;
 use futures_util::{StreamExt, stream};
 
 use super::manifest::{self, GachaManifest};
-use super::module::Target;
+use super::module::{Target, TargetBuf};
 use crate::archive_source::{download_if_changed, stored_revision};
 use crate::fs_util::write_atomic;
 use crate::http::{self, ResponseExt};
-use crate::media::{MediaSlot, MediaType, media_path_in};
+use crate::library::{Game, SourceKind};
+use crate::media::{self, MediaSlot, MediaType, media_path, media_path_in};
 use crate::settings;
 use crate::store::cache;
 
@@ -74,11 +75,43 @@ pub async fn refresh_card_art(on_updated: impl Fn(&GachaManifest)) {
 }
 
 async fn refresh_art(manifest: &GachaManifest, kind: &str) -> Result<bool> {
-    let path = cached_path(manifest, kind);
+    refresh_file(&resolve_art(manifest, kind), &cached_path(manifest, kind)).await
+}
+
+pub async fn refresh_library_icons(games: &[Game], on_updated: impl Fn(&str)) {
+    stream::iter(games.iter().filter(|game| has_default_icon(game)))
+        .for_each_concurrent(ART_FETCHES, |game| {
+            let on_updated = &on_updated;
+            async move {
+                let id = &game.metadata.id;
+                match http::with_retries(ART_ATTEMPTS, |_| refresh_library_icon(game)).await {
+                    Ok(true) => on_updated(id),
+                    Ok(false) => {}
+                    Err(e) => tracing::warn!("{id} icon: {e:#}"),
+                }
+            }
+        })
+        .await;
+}
+
+fn has_default_icon(game: &Game) -> bool {
+    let id = &game.metadata.id;
+    game.source.kind == SourceKind::Gacha
+        && game.metadata.icon.is_empty()
+        && media_path(id, &MediaType::Icon).is_file()
+        && !media::has_picked_icon(id)
+}
+
+async fn refresh_library_icon(game: &Game) -> Result<bool> {
+    let owned = TargetBuf::for_game(game)?;
+    let url = edition_art(owned.target(), ICON);
+    refresh_file(&url, &media_path(&game.metadata.id, &MediaType::Icon)).await
+}
+
+async fn refresh_file(url: &str, path: &Path) -> Result<bool> {
     let revision_file = path.with_extension("etag");
-    let stored = stored_revision(&path, &revision_file);
-    let url = resolve_art(manifest, kind);
-    let Some(revision) = download_if_changed(&url, &path, stored.as_deref()).await? else {
+    let stored = stored_revision(path, &revision_file);
+    let Some(revision) = download_if_changed(url, path, stored.as_deref()).await? else {
         return Ok(false);
     };
     write_atomic(&revision_file, revision)?;
@@ -98,7 +131,12 @@ pub fn fetch_into_library_cache(
             return;
         }
         match download_to(&url, &media_path_in(slot, game_id, lib_type)) {
-            Ok(()) => on_asset(lib_type),
+            Ok(()) => {
+                if let MediaType::Icon = lib_type {
+                    media::forget_picked_icon(slot, game_id);
+                }
+                on_asset(lib_type);
+            }
             Err(e) => tracing::error!("{} fetch failed: {}", kind, e),
         }
     }

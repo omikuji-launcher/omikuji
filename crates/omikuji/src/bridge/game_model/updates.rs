@@ -5,11 +5,13 @@ use cxx_qt_lib::QString;
 
 use omikuji_core::defaults::Defaults;
 use omikuji_core::downloads::{self, DownloadKind};
+use omikuji_core::gacha::art;
 use omikuji_core::gacha::module::TargetBuf;
 use omikuji_core::gacha::strategies;
 use omikuji_core::i18n::Phrase;
 use omikuji_core::library::{Game, SourceKind};
-use omikuji_core::{launch, notifications, process, runners, updates};
+use omikuji_core::media::MediaType;
+use omikuji_core::{background, launch, notifications, process, runners, updates};
 
 impl super::qobject::GameModel {
     pub fn check_game_update(&self, game_id: &QString) -> bool {
@@ -114,12 +116,17 @@ impl super::qobject::GameModel {
         let games = self.library.game.clone();
         let sender = self.as_mut().qt_thread();
         std::thread::spawn(move || {
-            let Some(counts) = updates::boot(&games) else {
-                return;
-            };
-            let _ = sender.queue(move |mut m: Pin<&mut super::qobject::GameModel>| {
-                m.as_mut()
-                    .updates_queued(counts.epic, counts.gog, counts.nile, counts.gacha);
+            if let Some(counts) = updates::boot(&games) {
+                let _ = sender.queue(move |mut m: Pin<&mut super::qobject::GameModel>| {
+                    m.as_mut()
+                        .updates_queued(counts.epic, counts.gog, counts.nile, counts.gacha);
+                });
+            }
+            background::detach(async move {
+                art::refresh_library_icons(&games, |id| {
+                    super::media_changed_notifier(sender.clone(), id.to_string())(&MediaType::Icon);
+                })
+                .await;
             });
         });
     }

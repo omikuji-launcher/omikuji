@@ -14,7 +14,9 @@ use std::time::Duration;
 
 mod sources;
 
-pub use sources::live as icon_source;
+pub use sources::{
+    forget as forget_picked_icon, has_live as has_picked_icon, web_safe as icon_source,
+};
 
 #[derive(Debug, Clone)]
 pub enum MediaType {
@@ -211,10 +213,11 @@ pub fn commit_pending(game_id: &str) {
             let live = media_path_in(MediaSlot::Live, game_id, &media_type);
             if let Err(e) = fs::rename(&pending, &live) {
                 tracing::error!("committing pending art: {e}");
+            } else if let MediaType::Icon = media_type {
+                sources::commit(game_id);
             }
         }
     }
-    sources::commit(game_id);
 }
 
 fn marks_removal(pending: &Path) -> bool {
@@ -241,7 +244,7 @@ pub fn discard_pending(game_id: &str) {
     for media_type in ALL_TYPES {
         let _ = fs::remove_file(media_path_in(MediaSlot::Pending, game_id, &media_type));
     }
-    sources::discard(game_id);
+    sources::forget(MediaSlot::Pending, game_id);
 }
 
 pub fn resolve_image(game_id: &str, manual_override: &str, media_type: &MediaType) -> String {
@@ -470,8 +473,7 @@ pub fn download_into(
     fs::create_dir_all(cache_dir()).context("creating media cache dir")?;
     let written = download_blocking(url, &media_path_in(slot, game_id, media_type))?;
     if let MediaType::Icon = media_type {
-        let web_safe = !url.ends_with(".ico");
-        sources::set(slot, game_id, web_safe.then_some(url));
+        sources::set(slot, game_id, url);
     }
     Ok(written)
 }
@@ -558,7 +560,10 @@ fn remove_media(game_id: &str, media_type: &MediaType) {
         }
     }
     if let MediaType::Icon = media_type {
-        sources::forget(game_id);
+        for slot in [MediaSlot::Live, MediaSlot::Pending] {
+            sources::forget(slot, game_id);
+        }
+        let _ = fs::remove_file(media_path(game_id, media_type).with_extension("etag"));
     }
 }
 
