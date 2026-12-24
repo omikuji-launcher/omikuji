@@ -12,6 +12,7 @@ Item {
     readonly property int playState: actions.playState
     readonly property bool blocked: playState === PlayState.Launching
         || (playState === PlayState.Play && actions.runnerUpdating)
+    readonly property bool flat: blocked || playState === PlayState.Activity
 
     readonly property color surface: Theme.alpha(Theme.barBg, 1)
 
@@ -19,7 +20,7 @@ Item {
     signal activityClicked()
 
     width: Math.max(236, button.implicitWidth)
-    height: 56
+    height: 56 + button.depth
 
     function _label() {
         switch (root.playState) {
@@ -38,6 +39,7 @@ Item {
 
     RectangularShadow {
         anchors.fill: parent
+        anchors.topMargin: button.faceY
         offset.y: 4
         blur: 20
         radius: button.cornerRadius
@@ -46,8 +48,10 @@ Item {
     }
 
     Item {
-        anchors.fill: parent
-        visible: root.blocked || root.playState === PlayState.Activity
+        y: button.faceY
+        width: parent.width
+        height: button.faceHeight
+        visible: root.flat
         scale: button.pressScale
         layer.enabled: visible
         layer.textureSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
@@ -72,6 +76,8 @@ Item {
         id: button
         anchors.fill: parent
         pill: true
+        depth: 5
+        sunken: root.flat
         leadingInset: menuButton.x + menuButton.width
         fontSize: root.playState === PlayState.Activity ? Theme.type.headline.size
             : Math.round(Theme.type.display.size * 1.35)
@@ -83,7 +89,9 @@ Item {
     }
 
     Item {
-        anchors.fill: parent
+        y: button.faceY
+        width: parent.width
+        height: button.faceHeight
         scale: button.pressScale
 
         Rectangle {

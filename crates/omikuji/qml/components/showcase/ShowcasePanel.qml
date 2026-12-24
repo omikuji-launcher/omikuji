@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import omikuji 1.0
 
 Item {
@@ -8,6 +9,14 @@ Item {
     property int radius: Theme.radius.lg
     property ShowcaseBlur backdrop: null
     default property alias content: inner.data
+
+    RectangularShadow {
+        anchors.fill: parent
+        blur: 6
+        spread: 1
+        radius: root.radius
+        color: Qt.rgba(0, 0, 0, 0.7)
+    }
 
     Squircle {
         anchors.fill: parent
