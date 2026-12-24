@@ -516,7 +516,7 @@ Omikuji has three interfaces. They share the same process, so it shouldn't be a 
 
 ![showcase](ss/showcase.png)
 
-The vertical strip on the right has the games in the library. Clicking one selects it, right clicking opens the same context menu as a library card and the `+` at the end of the strip adds a game. The button above all the games switches category.
+The vertical strip on the right has the games in the library. Clicking one selects it, right clicking opens the same context menu as a library card and the `+` at the end of the strip adds a game. The button above all the games switches category. Selecting more than one game works like in the library: `Ctrl` / `Shift` + click, `Shift` + `Up` / `Down` or holding `Select` on a controller.
 
 The play button is at the bottom right and the round button inside itself opens the game's context menu.
 

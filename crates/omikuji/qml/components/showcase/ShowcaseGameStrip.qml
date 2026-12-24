@@ -114,6 +114,9 @@ ShowcasePanel {
         }
     }
 
+    property int _reachedIndex: -1
+    readonly property int _keyIndex: _reachedIndex >= 0 ? Math.min(_reachedIndex, list.count - 1) : list.currentIndex
+
     property var _recentIds: ({})
 
     function _refilter() {
@@ -121,8 +124,20 @@ ShowcasePanel {
         filtered.refilter()
     }
 
+    function _modelIndex(viewIndex) {
+        return root.gameModel.index_of_id(root.matchedIds()[viewIndex])
+    }
+
     function _select(viewIndex) {
-        root.actions.select(root.gameModel.index_of_id(root.matchedIds()[viewIndex]))
+        root.actions.select(root._modelIndex(viewIndex))
+    }
+
+    function _selectTo(viewIndex) {
+        const from = Math.min(list.currentIndex, viewIndex)
+        const to = Math.max(list.currentIndex, viewIndex)
+        root._reachedIndex = viewIndex
+        root.actions.selectRange(root.matchedIds().slice(from, to + 1).map(id => root.gameModel.index_of_id(id)))
+        list.positionViewAtIndex(viewIndex, ListView.Contain)
     }
 
     function cycleVersion() {
@@ -140,9 +155,7 @@ ShowcasePanel {
             if (root._batched(ids[viewIndex])) root.actions.toggleSelect(indexOf(ids[viewIndex]))
             else root.actions.selectRange(root.actions.selectedIdsInOrder().concat(ids[viewIndex]).map(indexOf))
         } else if (modifiers & Qt.ShiftModifier) {
-            const from = Math.min(list.currentIndex, viewIndex)
-            const to = Math.max(list.currentIndex, viewIndex)
-            root.actions.selectRange(ids.slice(from, to + 1).map(indexOf))
+            root._selectTo(viewIndex)
         } else {
             root._select(viewIndex)
         }
@@ -172,6 +185,7 @@ ShowcasePanel {
     Connections {
         target: root.actions
         function onSelectedGameIdChanged() { Qt.callLater(root._syncCurrent) }
+        function onMultiSelectionChanged() { if (!root.actions.multiSelection) root._reachedIndex = -1 }
     }
 
     component GameIcon: Item {
@@ -293,6 +307,7 @@ ShowcasePanel {
             spacing: Theme.space.sm
             model: filtered
             currentIndex: -1
+            onCurrentIndexChanged: root._reachedIndex = -1
             keyNavigationEnabled: false
             boundsBehavior: Flickable.StopAtBounds
             highlightMoveDuration: Theme.dur.xl
@@ -300,8 +315,8 @@ ShowcasePanel {
 
             readonly property bool navigable: count > 0
             readonly property real navRingRadius: Theme.radius.md
-            function navRectItem() { return currentItem }
-            function navActivate() { root.actions.toggle(root.actions.selectedIndex) }
+            function navRectItem() { return itemAtIndex(root._keyIndex) }
+            function navActivate() { root.actions.toggle(root._modelIndex(root._keyIndex)) }
             function navMenu() {
                 root._openMenu(currentItem)
                 return true
@@ -320,7 +335,12 @@ ShowcasePanel {
                     return
                 }
                 const step = event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Up ? -1 : 0
-                const next = currentIndex + step
+                const next = root._keyIndex + step
+                if (step !== 0 && event.modifiers & Qt.ShiftModifier) {
+                    event.accepted = true
+                    if (next >= 0 && next < count) root._selectTo(next)
+                    return
+                }
                 event.accepted = step !== 0 && (next >= 0 || categoryButton.visible)
                 if (!event.accepted) return
                 if (next < 0) Nav.focusFirst(categoryButton)
