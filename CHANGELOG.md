@@ -13,6 +13,29 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.26.0
+
+Added:
+- Docked layout for showcase mode (Settings -> Interface -> Layout)
+- News size setting for showcase mode
+- Batch selection with keyboard and controller in showcase mode
+- Switchable edition when importing a gacha already in the library
+- cli: omikuji pad-test
+- Desktop and showcase separate zooms
+
+Changed:
+- Enhanced showcase mode a little (shadows, play button, store cards, etc.)
+- Moved some of the game context menu's entries into a 'Manage' submenu
+- Check Epic and GOG games for updates on launch by default setting
+- Fetch Steam games' arts from Steam's store and SGDB
+- Updated JP, KO, ZH, PL translations
+
+Fixes:
+- Gachas downloads failing when the connection drops for a moment (lovely)
+- Context menus, display options, dropdowns and logs getting cut off in small windows or with a big biggie zoom
+- Store tabs losing focus with kb/controller navigation in showcase mode
+- Minor UI fixes
+
 ## 0.25.0
 
 Added:

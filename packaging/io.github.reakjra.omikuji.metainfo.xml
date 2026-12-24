@@ -24,6 +24,27 @@
     </p>
   </description>
   <releases>
+    <release version="0.26.0" date="2026-12-24">
+      <description>
+        <ul>
+          <li>Added: Docked layout for showcase mode (Settings -&gt; Interface -&gt; Layout)</li>
+          <li>Added: News size setting for showcase mode</li>
+          <li>Added: Batch selection with keyboard and controller in showcase mode</li>
+          <li>Added: Switchable edition when importing a gacha already in the library</li>
+          <li>Added: cli: omikuji pad-test</li>
+          <li>Added: Desktop and showcase separate zooms</li>
+          <li>Changed: Enhanced showcase mode a little (shadows, play button, store cards, etc.)</li>
+          <li>Changed: Moved some of the game context menu's entries into a 'Manage' submenu</li>
+          <li>Changed: Check Epic and GOG games for updates on launch by default setting</li>
+          <li>Changed: Fetch Steam games' arts from Steam's store and SGDB</li>
+          <li>Changed: Updated JP, KO, ZH, PL translations</li>
+          <li>Fixed: Gachas downloads failing when the connection drops for a moment (lovely)</li>
+          <li>Fixed: Context menus, display options, dropdowns and logs getting cut off in small windows or with a big biggie zoom</li>
+          <li>Fixed: Store tabs losing focus with kb/controller navigation in showcase mode</li>
+          <li>Fixed: Minor UI fixes</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.25.0" date="2026-12-23">
       <description>
         <ul>

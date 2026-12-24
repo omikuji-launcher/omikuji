@@ -769,6 +769,19 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
+        "url": "https://static.crates.io/crates/crc64fast/crc64fast-1.1.0.crate",
+        "sha256": "26bb92ecea20291efcf0009e2713d64b7e327dedb8ce780545250f24075429e2",
+        "dest": "cargo/vendor/crc64fast-1.1.0"
+    },
+    {
+        "type": "inline",
+        "contents": "{\"package\": \"26bb92ecea20291efcf0009e2713d64b7e327dedb8ce780545250f24075429e2\", \"files\": {}}",
+        "dest": "cargo/vendor/crc64fast-1.1.0",
+        "dest-filename": ".cargo-checksum.json"
+    },
+    {
+        "type": "archive",
+        "archive-type": "tar-gzip",
         "url": "https://static.crates.io/crates/crossbeam-deque/crossbeam-deque-0.8.8.crate",
         "sha256": "622f3fc73690be383c7214310406f28a90e6edeadc3cea882f9d71e495b9711a",
         "dest": "cargo/vendor/crossbeam-deque-0.8.8"

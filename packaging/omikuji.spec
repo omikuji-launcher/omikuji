@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.25.0
+Version:        0.26.0
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -56,6 +56,23 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Thu Dec 24 2026 reakjra <reakjra@proton.me> - 0.26.0-1
+- Added: Docked layout for showcase mode (Settings -> Interface -> Layout)
+- Added: News size setting for showcase mode
+- Added: Batch selection with keyboard and controller in showcase mode
+- Added: Switchable edition when importing a gacha already in the library
+- Added: cli: omikuji pad-test
+- Added: Desktop and showcase separate zooms
+- Changed: Enhanced showcase mode a little (shadows, play button, store cards, etc.)
+- Changed: Moved some of the game context menu's entries into a 'Manage' submenu
+- Changed: Check Epic and GOG games for updates on launch by default setting
+- Changed: Fetch Steam games' arts from Steam's store and SGDB
+- Changed: Updated JP, KO, ZH, PL translations
+- Fixed: Gachas downloads failing when the connection drops for a moment (lovely)
+- Fixed: Context menus, display options, dropdowns and logs getting cut off in small windows or with a big biggie zoom
+- Fixed: Store tabs losing focus with kb/controller navigation in showcase mode
+- Fixed: Minor UI fixes
+
 * Wed Dec 23 2026 reakjra <reakjra@proton.me> - 0.25.0-1
 - Added: Showcase mode interface (Settings -> Interface -> Interface... huh)
 - Added: Showcase's background art field in game settings
