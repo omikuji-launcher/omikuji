@@ -201,7 +201,7 @@ Modules build for `wasm32-unknown-unknown` and need the target installed:
 rustup target add wasm32-unknown-unknown
 ```
 
-`scripts/serve-assets.sh` in omikuji-assets builds every module and serves the repo on `127.0.0.1:8377`. It works with any installed Omikuji. It also builds the `shmwrap` tool, which needs `mingw-w64` and the `x86_64-pc-windows-gnu` target.
+`scripts/serve-assets.sh` in omikuji-assets builds every module and serves the repo on `127.0.0.1:8377`. It works with any installed Omikuji.
 
 Modules build against the contract pinned in `modules/Cargo.toml`. To use a local one pass the path of the omikuji repo:
 
