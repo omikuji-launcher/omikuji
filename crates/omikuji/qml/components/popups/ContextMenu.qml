@@ -206,6 +206,7 @@ Popup {
         _submenuIndex = -1
         if (_submenu && _submenu.visible) {
             _subCloseExpected = true
+            if (visible && _submenu.activeFocus) contentItem.forceActiveFocus()
             _submenu.close()
         }
     }
