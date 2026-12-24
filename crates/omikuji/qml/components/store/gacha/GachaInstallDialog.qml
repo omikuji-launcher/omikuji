@@ -110,7 +110,7 @@ DialogCard {
     }
 
     property bool mergeEditions: true
-    readonly property string otherEdition: shown && appId !== "" ? gameModel.gachaOtherEdition(appId) : ""
+    readonly property string otherEdition: appId !== "" ? gameModel.gachaOtherEdition(appId) : ""
     readonly property string mergeWith: mergeEditions ? otherEdition : ""
 
     readonly property string effectiveInstallPath: installFolderName === ""
