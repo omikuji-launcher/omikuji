@@ -13,6 +13,7 @@ mod single_instance;
 use bridge::path_qstring;
 use cxx_qt_lib::{QQmlApplicationEngine, QUrl};
 use omikuji_core::app_settings::AppSettings;
+use omikuji_core::gacha::pulls_history;
 use omikuji_core::packaging::Packaging;
 use std::ffi::{CString, c_void};
 
@@ -92,6 +93,7 @@ async fn main() {
             return;
         }
         app_log::start_session();
+        pulls_history::add_edition_to_old_files();
     }
 
     unsafe { omikuji_app_init() };

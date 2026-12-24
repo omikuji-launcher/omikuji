@@ -7,6 +7,7 @@ use anyhow::{Context, Result, bail};
 use omikuji_module::pulls::{Banner, BannerPulls, Pull, PullsHistory, SavedPulls};
 use serde::{Deserialize, Serialize};
 
+use super::manifest::{self, GachaManifest};
 use super::module::{Abilities, TargetBuf};
 use super::strategies;
 use crate::fs_util::write_atomic;
@@ -14,6 +15,8 @@ use crate::launch::effective_prefix;
 use crate::library::Game;
 use crate::prefixes::user_folder;
 use crate::pulls_history_dir;
+
+const OLD_FILES_EDITION: &str = "global";
 
 #[derive(Default, Serialize, Deserialize)]
 pub struct SavedHistory {
@@ -83,8 +86,8 @@ pub fn view(game: &Game, account: &str) -> Option<HistoryView> {
     else {
         return None;
     };
-    let slug = &target.manifest.game_slug;
-    let accounts = accounts_by_last_refresh(slug);
+    let prefix = file_prefix(target.manifest, &target.edition.id);
+    let accounts = accounts_by_last_refresh(&prefix);
     let Some(account) = accounts
         .iter()
         .find(|known| *known == account)
@@ -93,7 +96,7 @@ pub fn view(game: &Game, account: &str) -> Option<HistoryView> {
     else {
         return Some(HistoryView::default());
     };
-    let (banners, error) = match SavedHistory::load(slug, &account) {
+    let (banners, error) = match SavedHistory::load(&prefix, &account) {
         Ok(saved) => (saved.into_tables(), String::new()),
         Err(e) => (Vec::new(), format!("{e:#}")),
     };
@@ -112,26 +115,65 @@ pub async fn refresh(game: &Game) -> Result<Option<String>> {
     let root = strategies::install_root_for(&game.source.app_id, &game.metadata.exe)
         .context("can't find the game folder")?;
     let user_folder = effective_prefix(game).and_then(|prefix| user_folder(&prefix));
-    let slug = &target.manifest.game_slug;
+    let prefix = file_prefix(target.manifest, &target.edition.id);
     let Some(PullsHistory { account, banners }) = target
         .module()
-        .pulls_history(&root, user_folder, newest_saved(slug))
+        .pulls_history(&root, user_folder, newest_saved(&prefix))
         .await?
     else {
         return Ok(None);
     };
-    let mut saved = SavedHistory::load(slug, &account)?;
+    let mut saved = SavedHistory::load(&prefix, &account)?;
     saved.merge(banners);
-    let path = history_path(slug, &account)?;
+    let path = history_path(&prefix, &account)?;
     write_atomic(&path, serde_json::to_vec_pretty(&saved)?)?;
     Ok(Some(account))
 }
 
-fn newest_saved(game_slug: &str) -> SavedPulls {
-    let newest = accounts_by_last_refresh(game_slug)
+// remove in a few releases
+pub fn add_edition_to_old_files() {
+    let Ok(files) = fs_err::read_dir(pulls_history_dir()) else {
+        return;
+    };
+    let manifests = manifest::load_all();
+    for file in files.flatten() {
+        let Some(name) = file
+            .file_name()
+            .to_str()
+            .and_then(|name| name_with_edition(name, &manifests))
+        else {
+            continue;
+        };
+        let renamed = file.path().with_file_name(name);
+        if renamed.exists() {
+            tracing::warn!("{} already exists", renamed.display());
+        } else if let Err(e) = fs_err::rename(file.path(), renamed) {
+            tracing::error!("{e}");
+        }
+    }
+}
+
+fn name_with_edition(name: &str, manifests: &[GachaManifest]) -> Option<String> {
+    let (manifest, account) = manifests.iter().find_map(|manifest| {
+        let account = name.strip_prefix(&manifest.game_slug)?.strip_prefix('_')?;
+        Some((manifest, account))
+    })?;
+    let has_edition = manifest
+        .editions
+        .iter()
+        .any(|edition| name.starts_with(&file_prefix(manifest, &edition.id)));
+    (!has_edition).then(|| format!("{}{account}", file_prefix(manifest, OLD_FILES_EDITION)))
+}
+
+fn file_prefix(manifest: &GachaManifest, edition_id: &str) -> String {
+    format!("{}_{edition_id}_", manifest.game_slug)
+}
+
+fn newest_saved(prefix: &str) -> SavedPulls {
+    let newest = accounts_by_last_refresh(prefix)
         .into_iter()
         .filter_map(|account| {
-            let saved = SavedHistory::load(game_slug, &account).ok()?;
+            let saved = SavedHistory::load(prefix, &account).ok()?;
             let banners = saved.banners.into_iter().filter_map(|saved| {
                 let newest = saved.pulls.into_iter().next()?;
                 Some((saved.banner.id, newest.pull.time))
@@ -142,7 +184,7 @@ fn newest_saved(game_slug: &str) -> SavedPulls {
     SavedPulls { newest }
 }
 
-fn accounts_by_last_refresh(game_slug: &str) -> Vec<String> {
+fn accounts_by_last_refresh(prefix: &str) -> Vec<String> {
     let Ok(files) = fs_err::read_dir(pulls_history_dir()) else {
         return Vec::new();
     };
@@ -150,10 +192,7 @@ fn accounts_by_last_refresh(game_slug: &str) -> Vec<String> {
         .flatten()
         .filter_map(|file| {
             let name = file.file_name().into_string().ok()?;
-            let account = name
-                .strip_prefix(game_slug)?
-                .strip_prefix('_')?
-                .strip_suffix(".json")?;
+            let account = name.strip_prefix(prefix)?.strip_suffix(".json")?;
             let refreshed = file.metadata().and_then(|meta| meta.modified()).ok()?;
             Some((refreshed, account.to_string()))
         })
@@ -162,17 +201,17 @@ fn accounts_by_last_refresh(game_slug: &str) -> Vec<String> {
     accounts.into_iter().map(|(_, account)| account).collect()
 }
 
-fn history_path(game_slug: &str, account: &str) -> Result<PathBuf> {
+fn history_path(prefix: &str, account: &str) -> Result<PathBuf> {
     let valid = |c: char| c.is_ascii_alphanumeric() || "-_".contains(c);
     if account.is_empty() || !account.chars().all(valid) {
         bail!("the module answered with an invalid account id");
     }
-    Ok(pulls_history_dir().join(format!("{game_slug}_{account}.json")))
+    Ok(pulls_history_dir().join(format!("{prefix}{account}.json")))
 }
 
 impl SavedHistory {
-    pub fn load(game_slug: &str, account: &str) -> Result<Self> {
-        let path = history_path(game_slug, account)?;
+    fn load(prefix: &str, account: &str) -> Result<Self> {
+        let path = history_path(prefix, account)?;
         match fs_err::read(&path) {
             Ok(body) => serde_json::from_slice(&body)
                 .with_context(|| format!("can't read {}", path.display())),
