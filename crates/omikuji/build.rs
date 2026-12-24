@@ -272,6 +272,8 @@ fn main() {
         .prop_at("floating_bar_style", kushi::Kind::QString, "display.floating_bar_style")
         .prop_at("floating_bar_height", kushi::Kind::I32, "display.floating_bar_height")
         .prop_at("floating_bar_opaque", kushi::Kind::Bool, "display.floating_bar_opaque")
+        .prop_at("showcase_layout", kushi::Kind::QString, "showcase.layout")
+        .prop_at("showcase_news_zoom", kushi::Kind::F64, "showcase.news_zoom")
         .prop_at("showcase_frosted_panels", kushi::Kind::Bool, "showcase.frosted_panels")
         .prop_at("showcase_window_buttons", kushi::Kind::Bool, "showcase.window_buttons")
         .prop_at("console_background", kushi::Kind::QString, "console_mode.background")

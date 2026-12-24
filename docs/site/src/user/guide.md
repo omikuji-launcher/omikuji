@@ -532,7 +532,7 @@ If there are none, Moyu will be sure to alert you. :3
 
 Gacha games can also show the publisher's banners and news at the bottom left. Clicking one opens it in the browser.
 
-With this interface on, `Settings -> Interface` has two more toggles: `Frosted panels` blurs the background behind the panels and `Window buttons` shows the minimize and close buttons.
+With this interface on, `Settings -> Interface` has a few more settings. `Layout` is `Floating` by default, `Docked` attaches the games to the left edge of the window and moves the buttons to the top right. `News size` changes how big the banners and news are. `Frosted panels` blurs the background behind the panels and `Window buttons` shows the minimize and close buttons.
 
 ## Community Scripts
 

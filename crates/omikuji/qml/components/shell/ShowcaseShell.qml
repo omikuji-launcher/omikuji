@@ -11,10 +11,11 @@ Item {
     required property var app
 
     readonly property Item pageArea: pages
-    readonly property var menuObstacles: [strip, playButton, appButtons, minimizeButton, closeButton]
+    readonly property var menuObstacles: [strip, playButton, appButtons, windowButtons]
     readonly property var actions: app.gameActionsRef
     readonly property bool inLibrary: app.currentView === "library"
     readonly property int edge: 20
+    readonly property bool docked: app.appSettingsRef.showcaseLayout === "docked"
 
     function drawPool(tied) {
         return strip.matchedIds()
@@ -60,7 +61,7 @@ Item {
         host: null
         scope: root
         active: true
-        sections: root.inLibrary ? [strip, playButton, news, appButtons, minimizeButton, closeButton] : [pageHeader, pages]
+        sections: root.inLibrary ? [strip, playButton, news, appButtons, windowButtons] : [pageHeader, pages]
     }
 
     Keys.onPressed: (event) => {
@@ -134,25 +135,21 @@ Item {
         }
     }
 
-    component WindowButton: ShowcasePanel {
-        id: windowButton
+    component ButtonPanel: ShowcasePanel {
+        default property alias buttons: buttonRow.data
+        property alias spacing: buttonRow.spacing
 
-        property alias icon: glyph.icon
-        property alias label: glyph.label
-        signal clicked()
+        width: buttonRow.width + padding * 2
+        height: buttonRow.height + padding * 2
 
-        padding: 0
-        radius: Theme.radius.md
-        width: glyph.width
-        height: glyph.height
-
-        AppButton {
-            id: glyph
-            size: 40
-            rounded: false
-            squircle: true
-            onClicked: windowButton.clicked()
+        Row {
+            id: buttonRow
+            spacing: Theme.space.xs
         }
+    }
+
+    component WindowButton: AppButton {
+        size: 42
     }
 
     Item {
@@ -188,87 +185,80 @@ Item {
             }
         }
 
-        ShowcasePanel {
+        ButtonPanel {
             id: appButtons
             backdrop: blurLoader.item
-            x: root.edge
+            x: root.docked
+                ? (windowButtons.visible ? windowButtons.x - Theme.space.sm : parent.width - root.edge) - width
+                : root.edge
             y: root.edge
-            width: buttonRow.width + padding * 2
-            height: buttonRow.height + padding * 2
 
-            Row {
-                id: buttonRow
-                spacing: Theme.space.xs
+            AppButton {
+                icon: "storefront"
+                label: qsTr("Store")
+                visible: root.app.shownStores.length > 0
+                onClicked: root.app.openFirstStore()
+            }
 
-                AppButton {
-                    icon: "storefront"
-                    label: qsTr("Store")
-                    visible: root.app.shownStores.length > 0
-                    onClicked: root.app.openFirstStore()
-                }
+            AppButton {
+                icon: "download"
+                label: qsTr("Downloads")
+                badge: root.app.downloadModelRef.activeCount > 0
+                onClicked: root.app.openDownloads()
+            }
 
-                AppButton {
-                    icon: "download"
-                    label: qsTr("Downloads")
-                    badge: root.app.downloadModelRef.activeCount > 0
-                    onClicked: root.app.openDownloads()
-                }
+            AppButton {
+                icon: "casino"
+                label: qsTr("Draw a fortune")
+                onClicked: root.app.openOmikujiDraw()
+            }
 
-                AppButton {
-                    icon: "casino"
-                    label: qsTr("Draw a fortune")
-                    onClicked: root.app.openOmikujiDraw()
-                }
+            AppButton {
+                icon: "sports_esports"
+                label: qsTr("Console Mode")
+                onClicked: root.app.appSettingsRef.applyShell("console")
+            }
 
-                AppButton {
-                    icon: "sports_esports"
-                    label: qsTr("Console Mode")
-                    onClicked: root.app.appSettingsRef.applyShell("console")
-                }
-
-                AppButton {
-                    icon: "settings"
-                    label: qsTr("Settings")
-                    onClicked: root.app.openGlobalSettings()
-                }
+            AppButton {
+                icon: "settings"
+                label: qsTr("Settings")
+                onClicked: root.app.openGlobalSettings()
             }
         }
 
-        WindowButton {
-            id: minimizeButton
+        ButtonPanel {
+            id: windowButtons
             backdrop: blurLoader.item
-            anchors.right: closeButton.left
-            anchors.rightMargin: Theme.space.sm
+            x: parent.width - width - root.edge
             y: root.edge
-            visible: closeButton.visible
-            icon: "remove"
-            label: qsTr("Minimize")
-            onClicked: root.app.showMinimized()
-        }
-
-        WindowButton {
-            id: closeButton
-            backdrop: blurLoader.item
-            anchors.right: parent.right
-            anchors.rightMargin: root.edge
-            y: root.edge
+            padding: Theme.space.xs
+            spacing: 0
             visible: root.app.appSettingsRef.showcaseWindowButtons
-            icon: "close"
-            label: qsTr("Close")
-            onClicked: root.app.close()
+
+            WindowButton {
+                icon: "remove_bold"
+                label: qsTr("Minimize")
+                onClicked: root.app.showMinimized()
+            }
+
+            WindowButton {
+                icon: "close_bold"
+                label: qsTr("Close")
+                onClicked: root.app.close()
+            }
         }
 
         ShowcaseGameStrip {
             id: strip
 
-            readonly property real topLimit: closeButton.visible
-                ? closeButton.y + closeButton.height + Theme.space.md : root.edge
+            readonly property real topLimit: windowButtons.visible
+                ? windowButtons.y + windowButtons.height + Theme.space.md : root.edge
 
             backdrop: blurLoader.item
-            anchors.right: parent.right
-            anchors.rightMargin: root.edge
-            y: Math.max(topLimit, Math.round((playButton.y - height) / 2))
-            availableHeight: playButton.y - root.edge - topLimit
+            docked: root.docked
+            x: docked ? 0 : parent.width - width - root.edge
+            y: docked ? 0 : Math.max(topLimit, Math.round((playButton.y - height) / 2))
+            availableHeight: docked ? parent.height : playButton.y - root.edge - topLimit
             gameModel: root.app.gameModelRef
             actions: root.actions
             appSettings: root.app.appSettingsRef
@@ -293,10 +283,12 @@ Item {
         ShowcaseNews {
             id: news
             backdrop: blurLoader.item
-            anchors.left: parent.left
+            x: root.edge + (root.docked ? strip.width : 0)
             anchors.bottom: parent.bottom
-            anchors.margins: root.edge
+            anchors.bottomMargin: root.edge
             fadeDuration: background.fadeDuration
+            zoom: root.app.appSettingsRef.showcaseNewsZoom
+            availableWidth: playButton.x - root.edge - x
             availableHeight: parent.height - appButtons.y - appButtons.height - root.edge * 2
             banners: feed.banners
             tabs: feed.tabs

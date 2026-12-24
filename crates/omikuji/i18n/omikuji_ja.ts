@@ -2238,17 +2238,17 @@ or set the environment variable:</source>
 <context>
     <name>GachaLibrary</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="110"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="112"/>
         <source>Loading gachas</source>
         <translation>ガチャを読み込み中...</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="121"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="123"/>
         <source>Couldn&apos;t load gachas</source>
         <translation>ガチャを読み込めませんでした</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="122"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="124"/>
         <source>Check your connection and reopen this page</source>
         <translation>接続を確認して、このページを開き直してください</translation>
     </message>
@@ -5233,25 +5233,38 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>ShowcaseGameStrip</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="363"/>
+        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="368"/>
         <source>Add</source>
         <translation>追加</translation>
     </message>
 </context>
 <context>
+    <name>ShowcaseLayouts</name>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="8"/>
+        <source>Floating</source>
+        <translation>フローティング</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="9"/>
+        <source>Docked</source>
+        <translation>ドッキング</translation>
+    </message>
+</context>
+<context>
     <name>ShowcasePlayButton</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="26"/>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="27"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="27"/>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="28"/>
         <source>Starting</source>
         <translation>起動中</translation>
     </message>
     <message>
-        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="29"/>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="30"/>
         <source>Play</source>
         <translation>プレイ</translation>
     </message>
@@ -5259,58 +5272,58 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>ShowcaseShell</name>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="169"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="166"/>
         <source>nothing here yet</source>
         <translation>まだ何もありません</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="170"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="167"/>
         <source>open the store to install games, or add one yourself with the + button</source>
         <translation>ストアを開いてゲームをインストールするか、＋ボタンから自分でゲームを追加してください</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="183"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="180"/>
         <source>this game has no showcase art!</source>
         <translation>このゲーム、ショーケース用のアートがないよ！</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="184"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="181"/>
         <source>add a banner or a background in its settings</source>
         <translation>ゲームの設定でバナーか背景を追加してね</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="198"/>
         <source>Store</source>
         <translation>ストア</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="354"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="346"/>
         <source>Downloads</source>
         <translation>ダウンロード</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="219"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
         <source>Draw a fortune</source>
         <translation>おみくじを引く</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="218"/>
         <source>Console Mode</source>
         <translation>コンソールモード</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="231"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="224"/>
         <source>Settings</source>
         <translation>設定</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="245"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="240"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="257"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="246"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -5326,12 +5339,12 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>SteamLibrary</name>
     <message>
-        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="44"/>
+        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="45"/>
         <source>Loading Steam games</source>
         <translation>Steamゲームを読み込み中</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="50"/>
+        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="51"/>
         <source>No Steam games found</source>
         <translation>Steamゲームは見つかりませんでした</translation>
     </message>
@@ -5425,22 +5438,22 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>StoreLibraryBase</name>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="83"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="85"/>
         <source>Logged in as: %1</source>
         <translation>%1としてログイン中</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="91"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="93"/>
         <source>Games found</source>
         <translation>見つかったゲーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="192"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="194"/>
         <source>Loading library</source>
         <translation>ライブラリを読み込み中</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="206"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="208"/>
         <source>No games in this store</source>
         <translation>このストアにゲームはありません</translation>
     </message>
@@ -6650,186 +6663,196 @@ Search for community scripts, or use a local file.</source>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="150"/>
+        <source>Layout</source>
+        <translation>レイアウト</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="165"/>
+        <source>News size</source>
+        <translation>ニュースのサイズ</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="181"/>
         <source>Frosted panels</source>
         <translation>すりガラス風パネル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="151"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="182"/>
         <source>Blur the background behind panels</source>
         <translation>パネルの後ろの背景をぼかします</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="162"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
         <source>Window buttons</source>
         <translation>ウィンドウボタン</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="163"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="194"/>
         <source>Minimize and close</source>
         <translation>最小化と閉じる</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="218"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="249"/>
         <source>UI zoom</source>
         <translation>UIズーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="235"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="266"/>
         <source>Card size</source>
         <translation>カードサイズ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="251"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="282"/>
         <source>Card spacing</source>
         <translation>カードの間隔</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="267"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="298"/>
         <source>Card shadow</source>
         <translation>カードの影</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="278"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
         <source>Card flow</source>
         <translation>カードの並び</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="286"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="317"/>
         <source>Left</source>
         <translation>左</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="287"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="318"/>
         <source>Center</source>
         <translation>中央</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="319"/>
         <source>Right</source>
         <translation>右</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="301"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="332"/>
         <source>Library sort</source>
         <translation>ライブラリの並べ替え</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="340"/>
         <source>Date added</source>
         <translation>追加日</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="310"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="341"/>
         <source>Name A-Z</source>
         <translation>名前 A-Z</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="342"/>
         <source>Name Z-A</source>
         <translation>名前 Z-A</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="343"/>
         <source>Custom</source>
         <translation>カスタム</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="321"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="352"/>
         <source>Card style</source>
         <translation>カードのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="336"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
         <source>Action bar style</source>
         <translation>アクションバーのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="351"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="382"/>
         <source>Action bar height</source>
         <translation>アクションバーの高さ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="398"/>
         <source>Opaque action bar</source>
         <translation>不透明なアクションバー</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="378"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="409"/>
         <source>Play button on cards</source>
         <translation>カードにプレイボタンを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="379"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="410"/>
         <source>Show a play button on a library card while hovering it</source>
         <translation>ライブラリのカードにカーソルを合わせると、プレイボタンを表示します</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="389"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="420"/>
         <source>Show hidden games</source>
         <translation>非表示のゲームを表示</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="390"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="421"/>
         <source>Keep games marked as hidden visible in the library</source>
         <translation>非表示にしたゲームもライブラリに表示します</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="401"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="432"/>
         <source>Dim hidden games</source>
         <translation>非表示のゲームを薄くする</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="402"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="433"/>
         <source>Fade hidden games so they stand out while shown</source>
         <translation>表示中の非表示ゲームを薄くして、見分けやすくします</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="412"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="443"/>
         <source>Muted icons</source>
         <translation>控えめなアイコン</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="413"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
         <source>Dim icons to ~55% instead of full contrast</source>
         <translation>アイコンをくっきり表示せず、約55%に薄くします</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="423"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="454"/>
         <source>Filled icons</source>
         <translation>塗りつぶしアイコン</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="424"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="455"/>
         <source>Use the filled Material Symbols variants</source>
         <translation>塗りつぶし版のMaterial Symbolsを使います</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="434"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="465"/>
         <source>Reduced motion</source>
         <translation>アニメーションを減らす</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="475"/>
         <source>Progress style</source>
         <translation>進捗バーのスタイル</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="458"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
         <source>Muted text for output logs</source>
         <translation>出力ログの文字を薄くする</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="468"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="499"/>
         <source>Highlight logs</source>
         <translation>ログをハイライト</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="469"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="500"/>
         <source>Color error, fixme and warning lines in log output</source>
         <translation>ログのerror、fixme、warningの行に色を付けます</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="481"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="512"/>
         <source>Manage colors</source>
         <translation>色を管理</translation>
     </message>
@@ -6838,52 +6861,52 @@ Search for community scripts, or use a local file.</source>
         <translation type="vanished">コンソールモード</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="174"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="205"/>
         <source>Console zoom</source>
         <translation>コンソールモードのズーム</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="191"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="222"/>
         <source>Shader backgrounds</source>
         <translation>シェーダー背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="202"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="233"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="520"/>
         <source>Interaction</source>
         <translation>操作</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="493"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="524"/>
         <source>Double-click card to launch</source>
         <translation>カードをダブルクリックして起動</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="504"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="535"/>
         <source>Library categories</source>
         <translation>ライブラリのカテゴリ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="686"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="717"/>
         <source>Add category</source>
         <translation>カテゴリを追加</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="694"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="725"/>
         <source>Store tabs</source>
         <translation>ストアのタブ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="728"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="759"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="738"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="769"/>
         <source>Gachas</source>
         <translation>ガチャ</translation>
     </message>

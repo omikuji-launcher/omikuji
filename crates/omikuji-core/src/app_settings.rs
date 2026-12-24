@@ -392,6 +392,8 @@ impl Default for ThemeSettings {
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(default)]
 pub struct ShowcaseSettings {
+    pub layout: String,
+    pub news_zoom: f64,
     pub frosted_panels: bool,
     pub window_buttons: bool,
 }
@@ -399,6 +401,8 @@ pub struct ShowcaseSettings {
 impl Default for ShowcaseSettings {
     fn default() -> Self {
         Self {
+            layout: "floating".into(),
+            news_zoom: 1.0,
             frosted_panels: true,
             window_buttons: true,
         }

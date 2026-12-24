@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Effects
 import QtQml.Models
 import omikuji 1.0
 import "../lib/CategoryFilter.js" as CF
@@ -14,12 +15,13 @@ ShowcasePanel {
     required property var appSettings
     property var menuObstacles: []
     property real availableHeight: 0
-    property int maxTiles: 8
+    property bool docked: false
+    readonly property int maxTiles: docked ? list.count : 8
 
     readonly property int tileSize: 48
     readonly property int step: tileSize + list.spacing
     readonly property int shownTiles: Math.max(0, Math.min(list.count, maxTiles,
-        Math.floor((availableHeight - padding * 2 - list.y - addButton.height) / step)))
+        Math.floor((availableHeight - padding * 2 - _listTop - addButton.height) / step)))
     readonly property bool reorderActive: appSettings.cardSort === "custom"
     readonly property string currentBanner: list.currentItem ? list.currentItem.banner : ""
     readonly property string currentBackground: list.currentItem ? list.currentItem.background : ""
@@ -27,8 +29,9 @@ ShowcasePanel {
     signal addClicked()
     signal menuRequested(int index, real x, real y)
 
+    radius: docked ? 0 : Theme.radius.lg
     width: tileSize + padding * 2
-    height: list.y + list.height + addButton.anchors.topMargin + addButton.height + padding * 2
+    height: docked ? availableHeight : _listEnd + addButton.height + padding * 2
 
     function matchedIds() {
         const out = []
@@ -49,6 +52,10 @@ ShowcasePanel {
     property real _grabY: 0
     property real _pointerY: 0
     readonly property real _scrolled: list.contentY - list.originY
+    readonly property real _listTop: categoryButton.visible ? categoryButton.height + Theme.space.sm : 0
+    readonly property real _listY: docked ? addButton.y - Theme.space.sm - _listHeight : _listTop
+    readonly property real _listHeight: shownTiles > 0 ? shownTiles * step - list.spacing : 0
+    readonly property real _listEnd: _listTop + _listHeight + (_listHeight > 0 ? Theme.space.sm : 0)
 
     function _lift(tile) {
         root._held = tile
@@ -167,6 +174,29 @@ ShowcasePanel {
         function onSelectedGameIdChanged() { Qt.callLater(root._syncCurrent) }
     }
 
+    component GameIcon: Item {
+        property alias source: face.source
+        property alias monogram: face.monogram
+
+        MultiEffect {
+            anchors.fill: face
+            source: face
+            brightness: -1
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowBlur: 1
+            shadowScale: 1.04
+            blurMax: 8
+        }
+
+        IconTile {
+            id: face
+            anchors.fill: parent
+            radius: Theme.radius.md
+            cache: false
+        }
+    }
+
     FilteredModel {
         id: filtered
         model: root.gameModel
@@ -188,11 +218,9 @@ ShowcasePanel {
             width: list.width
             height: root.tileSize
 
-            IconTile {
+            GameIcon {
                 anchors.fill: parent
-                radius: Theme.radius.md
                 source: tile.model.icon
-                cache: false
                 monogram: tile.model.name
                 scale: tile.lit ? 1 : 0.86
                 opacity: tile.lit ? 1 : tile.held ? 0.4 : 0.75
@@ -239,54 +267,66 @@ ShowcasePanel {
             Tooltip {
                 text: [tile.model.name, tile.model.version].filter(part => part !== "").join(" · ")
                 tipVisible: area.containsMouse && !keyReorder.lifted
-                x: -width - root.padding * 2
+                x: root.docked ? parent.width + root.padding * 2 : -width - root.padding * 2
                 y: (parent.height - height) / 2
             }
         }
     }
 
-    ListView {
-        id: list
-        y: categoryButton.visible ? categoryButton.height + Theme.space.sm : 0
-        width: parent.width
-        height: root.shownTiles > 0 ? root.shownTiles * root.step - spacing : 0
-        spacing: Theme.space.sm
+    Item {
+        id: listFrame
+
+        readonly property int bleed: Theme.space.xs
+
+        x: -root.padding
+        y: root._listY - bleed
+        width: root.width
+        height: root._listHeight + bleed * 2
         clip: true
-        model: filtered
-        currentIndex: -1
-        keyNavigationEnabled: false
-        boundsBehavior: Flickable.StopAtBounds
-        highlightMoveDuration: Theme.dur.xl
-        cacheBuffer: root._dragging ? contentHeight : height
 
-        readonly property bool navigable: count > 0
-        readonly property real navRingRadius: Theme.radius.md
-        function navRectItem() { return currentItem }
-        function navActivate() { root.actions.toggle(root.actions.selectedIndex) }
-        function navMenu() {
-            root._openMenu(currentItem)
-            return true
-        }
+        ListView {
+            id: list
+            x: root.padding
+            y: listFrame.bleed
+            width: root.tileSize
+            height: root._listHeight
+            spacing: Theme.space.sm
+            model: filtered
+            currentIndex: -1
+            keyNavigationEnabled: false
+            boundsBehavior: Flickable.StopAtBounds
+            highlightMoveDuration: Theme.dur.xl
+            cacheBuffer: root._dragging ? contentHeight : height
 
-        Keys.onShortcutOverride: (event) => keyReorder.handleShortcutOverride(event)
-        onActiveFocusChanged: if (!activeFocus) keyReorder.drop(false)
-        Keys.onPressed: (event) => {
-            if (keyReorder.lifted) {
-                keyReorder.handleKey(event)
-                return
+            readonly property bool navigable: count > 0
+            readonly property real navRingRadius: Theme.radius.md
+            function navRectItem() { return currentItem }
+            function navActivate() { root.actions.toggle(root.actions.selectedIndex) }
+            function navMenu() {
+                root._openMenu(currentItem)
+                return true
             }
-            if (event.key === Qt.Key_Escape && root.actions.multiSelection) {
-                root.actions.clearBatch()
-                event.accepted = true
-                return
+
+            Keys.onShortcutOverride: (event) => keyReorder.handleShortcutOverride(event)
+            onActiveFocusChanged: if (!activeFocus) keyReorder.drop(false)
+            Keys.onPressed: (event) => {
+                if (keyReorder.lifted) {
+                    keyReorder.handleKey(event)
+                    return
+                }
+                if (event.key === Qt.Key_Escape && root.actions.multiSelection) {
+                    root.actions.clearBatch()
+                    event.accepted = true
+                    return
+                }
+                const step = event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Up ? -1 : 0
+                const next = currentIndex + step
+                event.accepted = step !== 0 && (next >= 0 || categoryButton.visible)
+                if (!event.accepted) return
+                if (next < 0) Nav.focusFirst(categoryButton)
+                else if (next < count) root._select(next)
+                else Nav.focusFirst(addButton)
             }
-            const step = event.key === Qt.Key_Down ? 1 : event.key === Qt.Key_Up ? -1 : 0
-            const next = currentIndex + step
-            event.accepted = step !== 0 && (next >= 0 || categoryButton.visible)
-            if (!event.accepted) return
-            if (next < 0) Nav.focusFirst(categoryButton)
-            else if (next < count) root._select(next)
-            else Nav.focusFirst(addButton)
         }
     }
 
@@ -297,6 +337,7 @@ ShowcasePanel {
         appSettings: root.appSettings
         gameModel: root.gameModel
         avoid: root.menuObstacles
+        tipOnRight: root.docked
         onCurrentChanged: {
             root.actions.clearBatch()
             root._refilter()
@@ -306,9 +347,9 @@ ShowcasePanel {
     Rectangle {
         readonly property Item tile: list.currentItem
 
-        visible: tile !== null && y + height > list.y && y < list.y + list.height
+        visible: tile !== null && y + height > root._listY && y < root._listY + list.height
         x: -root.padding
-        y: tile ? list.y + tile.y - list.contentY + (tile.height - height) / 2 : 0
+        y: tile ? root._listY + tile.y - list.contentY + (tile.height - height) / 2 : 0
         width: 3
         height: root.tileSize / 2
         radius: width / 2
@@ -325,22 +366,20 @@ ShowcasePanel {
         readonly property real edge: gapIndex * root.step - root._scrolled
 
         visible: keyReorder.lifted && !root._group.includes(root.matchedIds()[root._dropIndex])
-        y: list.y + Math.max(0, Math.min(list.height + list.spacing, edge)) - list.spacing / 2 - height / 2
+        y: root._listY + Math.max(0, Math.min(list.height + list.spacing, edge)) - list.spacing / 2 - height / 2
         width: parent.width
         height: 4
         radius: height / 2
         color: Theme.accent
     }
 
-    IconTile {
+    GameIcon {
         visible: root._dragging
-        y: list.y + Math.max(0, Math.min(list.height - height, root._pointerY - root._grabY))
+        y: root._listY + Math.max(0, Math.min(list.height - height, root._pointerY - root._grabY))
         z: 1
         width: root.tileSize
         height: root.tileSize
-        radius: Theme.radius.md
         source: root._dragging ? root._held.model.icon : ""
-        cache: false
         monogram: root._dragging ? root._held.model.name : ""
 
         CountBadge {
@@ -354,10 +393,9 @@ ShowcasePanel {
 
     IconButton {
         id: addButton
-        anchors.top: list.bottom
-        anchors.topMargin: list.height > 0 ? Theme.space.sm : 0
+        y: root.docked ? parent.height - height : root._listEnd
         anchors.horizontalCenter: parent.horizontalCenter
-        icon: "add"
+        icon: "add_bold"
         size: 36
         rounded: true
         tooltip: qsTr("Add")

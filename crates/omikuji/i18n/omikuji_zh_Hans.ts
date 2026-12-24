@@ -2238,17 +2238,17 @@ or set the environment variable:</source>
 <context>
     <name>GachaLibrary</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="110"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="112"/>
         <source>Loading gachas</source>
         <translation>正在加载抽卡游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="121"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="123"/>
         <source>Couldn&apos;t load gachas</source>
         <translation>无法加载抽卡游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="122"/>
+        <location filename="../qml/components/store/gacha/GachaLibrary.qml" line="124"/>
         <source>Check your connection and reopen this page</source>
         <translation>请检查网络连接并重新打开此页面</translation>
     </message>
@@ -5233,25 +5233,38 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>ShowcaseGameStrip</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="363"/>
+        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="368"/>
         <source>Add</source>
         <translation>添加</translation>
     </message>
 </context>
 <context>
+    <name>ShowcaseLayouts</name>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="8"/>
+        <source>Floating</source>
+        <translation>悬浮</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="9"/>
+        <source>Docked</source>
+        <translation>停靠</translation>
+    </message>
+</context>
+<context>
     <name>ShowcasePlayButton</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="26"/>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="27"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="27"/>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="28"/>
         <source>Starting</source>
         <translation>正在启动</translation>
     </message>
     <message>
-        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="29"/>
+        <location filename="../qml/components/showcase/ShowcasePlayButton.qml" line="30"/>
         <source>Play</source>
         <translation>开始游戏</translation>
     </message>
@@ -5259,58 +5272,58 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>ShowcaseShell</name>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="169"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="166"/>
         <source>nothing here yet</source>
         <translation>这里还没有内容</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="170"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="167"/>
         <source>open the store to install games, or add one yourself with the + button</source>
         <translation>打开商店安装游戏，或点击 + 按钮自行添加</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="183"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="180"/>
         <source>this game has no showcase art!</source>
         <translation>这个游戏没有展示图！</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="184"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="181"/>
         <source>add a banner or a background in its settings</source>
         <translation>在游戏设置里添加横幅或背景吧</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="198"/>
         <source>Store</source>
         <translation>商店</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="354"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="346"/>
         <source>Downloads</source>
         <translation>下载</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="219"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
         <source>Draw a fortune</source>
         <translation>抽签</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="225"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="218"/>
         <source>Console Mode</source>
         <translation>控制台模式</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="231"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="224"/>
         <source>Settings</source>
         <translation>设置</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="245"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="240"/>
         <source>Minimize</source>
         <translation>最小化</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="257"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="246"/>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
@@ -5326,12 +5339,12 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>SteamLibrary</name>
     <message>
-        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="44"/>
+        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="45"/>
         <source>Loading Steam games</source>
         <translation>正在加载 Steam 游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="50"/>
+        <location filename="../qml/components/store/steam/SteamLibrary.qml" line="51"/>
         <source>No Steam games found</source>
         <translation>未找到 Steam 游戏</translation>
     </message>
@@ -5425,22 +5438,22 @@ Search for community scripts, or use a local file.</source>
 <context>
     <name>StoreLibraryBase</name>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="83"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="85"/>
         <source>Logged in as: %1</source>
         <translation>登录用户：%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="91"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="93"/>
         <source>Games found</source>
         <translation>已找到的游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="192"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="194"/>
         <source>Loading library</source>
         <translation>正在加载游戏库</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/StoreLibraryBase.qml" line="206"/>
+        <location filename="../qml/components/store/StoreLibraryBase.qml" line="208"/>
         <source>No games in this store</source>
         <translation>此商店中没有游戏</translation>
     </message>
@@ -6638,186 +6651,196 @@ Search for community scripts, or use a local file.</source>
     </message>
     <message>
         <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="150"/>
+        <source>Layout</source>
+        <translation>布局</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="165"/>
+        <source>News size</source>
+        <translation>新闻大小</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="181"/>
         <source>Frosted panels</source>
         <translation>毛玻璃面板</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="151"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="182"/>
         <source>Blur the background behind panels</source>
         <translation>模糊面板后方的背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="162"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
         <source>Window buttons</source>
         <translation>窗口按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="163"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="194"/>
         <source>Minimize and close</source>
         <translation>最小化和关闭</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="218"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="249"/>
         <source>UI zoom</source>
         <translation>UI 缩放</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="235"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="266"/>
         <source>Card size</source>
         <translation>卡片大小</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="251"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="282"/>
         <source>Card spacing</source>
         <translation>卡片间距</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="267"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="298"/>
         <source>Card shadow</source>
         <translation>卡片阴影</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="278"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
         <source>Card flow</source>
         <translation>卡片对齐</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="286"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="317"/>
         <source>Left</source>
         <translation>左侧</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="287"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="318"/>
         <source>Center</source>
         <translation>居中</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="288"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="319"/>
         <source>Right</source>
         <translation>右侧</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="301"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="332"/>
         <source>Library sort</source>
         <translation>游戏库排序</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="340"/>
         <source>Date added</source>
         <translation>添加日期</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="310"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="341"/>
         <source>Name A-Z</source>
         <translation>名称 A-Z</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="342"/>
         <source>Name Z-A</source>
         <translation>名称 Z-A</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="312"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="343"/>
         <source>Custom</source>
         <translation>自定义</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="321"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="352"/>
         <source>Card style</source>
         <translation>卡片样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="336"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
         <source>Action bar style</source>
         <translation>操作栏样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="351"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="382"/>
         <source>Action bar height</source>
         <translation>操作栏高度</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="398"/>
         <source>Opaque action bar</source>
         <translation>不透明操作栏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="378"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="409"/>
         <source>Play button on cards</source>
         <translation>卡片上的播放按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="379"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="410"/>
         <source>Show a play button on a library card while hovering it</source>
         <translation>悬停在游戏库卡片上时显示播放按钮</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="389"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="420"/>
         <source>Show hidden games</source>
         <translation>显示隐藏游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="390"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="421"/>
         <source>Keep games marked as hidden visible in the library</source>
         <translation>在游戏库中仍显示标记为隐藏的游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="401"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="432"/>
         <source>Dim hidden games</source>
         <translation>淡化隐藏游戏</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="402"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="433"/>
         <source>Fade hidden games so they stand out while shown</source>
         <translation>显示隐藏游戏时将其淡化，以便区分</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="412"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="443"/>
         <source>Muted icons</source>
         <translation>暗淡图标</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="413"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
         <source>Dim icons to ~55% instead of full contrast</source>
         <translation>将图标调暗至约 55%，而不是完全对比度</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="423"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="454"/>
         <source>Filled icons</source>
         <translation>填充图标</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="424"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="455"/>
         <source>Use the filled Material Symbols variants</source>
         <translation>使用填充式 Material Symbols 变体</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="434"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="465"/>
         <source>Reduced motion</source>
         <translation>减少动画</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="475"/>
         <source>Progress style</source>
         <translation>进度样式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="458"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
         <source>Muted text for output logs</source>
         <translation>输出日志使用暗淡文字</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="468"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="499"/>
         <source>Highlight logs</source>
         <translation>高亮日志</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="469"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="500"/>
         <source>Color error, fixme and warning lines in log output</source>
         <translation>在日志输出中为错误、fixme 和警告行着色</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="481"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="512"/>
         <source>Manage colors</source>
         <translation>管理颜色</translation>
     </message>
@@ -6826,52 +6849,52 @@ Search for community scripts, or use a local file.</source>
         <translation type="vanished">控制台模式</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="174"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="205"/>
         <source>Console zoom</source>
         <translation>控制台缩放</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="191"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="222"/>
         <source>Shader backgrounds</source>
         <translation>着色器背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="202"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="233"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="520"/>
         <source>Interaction</source>
         <translation>交互</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="493"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="524"/>
         <source>Double-click card to launch</source>
         <translation>双击卡片启动</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="504"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="535"/>
         <source>Library categories</source>
         <translation>游戏库分类</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="686"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="717"/>
         <source>Add category</source>
         <translation>添加分类</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="694"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="725"/>
         <source>Store tabs</source>
         <translation>商店标签页</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="728"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="759"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="738"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="769"/>
         <source>Gachas</source>
         <translation>抽卡游戏</translation>
     </message>

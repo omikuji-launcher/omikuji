@@ -9,12 +9,20 @@ ShowcasePanel {
 
     property var banners: []
     property var tabs: []
+    property real availableWidth: 0
     property real availableHeight: 0
+    property real zoom: 1
     property int fadeDuration: 0
 
-    readonly property int contentWidth: 300
-    readonly property int bannerHeight: Math.round(contentWidth * 320 / 690)
-    readonly property int postsHeight: 134
+    readonly property int baseWidth: 300
+    readonly property int basePostsHeight: 134
+    readonly property real bannerRatio: 320 / 690
+    readonly property real roomyZoom: Math.min((availableWidth - padding * 2) / baseWidth,
+        (availableHeight - padding * 2 - Theme.space.sm) / (baseWidth * bannerRatio + basePostsHeight))
+    readonly property real fittedZoom: Math.min(zoom, Math.max(1, roomyZoom))
+    readonly property int contentWidth: Math.floor(baseWidth * fittedZoom)
+    readonly property int bannerHeight: Math.round(contentWidth * bannerRatio)
+    readonly property int postsHeight: Math.floor(basePostsHeight * fittedZoom)
     property var shown: ({ banners: [], tabs: [] })
     readonly property bool hasBanners: shown.banners.length > 0
     readonly property int postsY: hasBanners ? bannerHeight + Theme.space.sm : 0
@@ -56,8 +64,10 @@ ShowcasePanel {
 
     Item {
         y: root.postsY
-        width: parent.width
-        height: root.postsHeight
+        width: parent.width / scale
+        height: root.postsHeight / scale
+        scale: root.fittedZoom
+        transformOrigin: Item.TopLeft
         visible: root.hasPosts
 
         SegmentedControl {

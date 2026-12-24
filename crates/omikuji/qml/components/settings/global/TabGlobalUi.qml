@@ -147,6 +147,37 @@ Item {
 
             SettingsRow {
                 visible: root.showcaseShell
+                label: qsTr("Layout")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3Dropdown {
+                    width: Theme.scaled(200)
+                    options: ShowcaseLayouts.options()
+                    currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.showcaseLayout : "floating")))
+                    onSelected: (value) => appSettings.applyShowcaseLayout(value)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell
+                label: qsTr("News size")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3SpinBox {
+                    from: 70
+                    to: 200
+                    stepSize: 5
+                    value: appSettings ? Math.round(appSettings.showcaseNewsZoom * 100) : 100
+                    onMoved: (val) => appSettings.applyShowcaseNewsZoom(val / 100)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell
                 label: qsTr("Frosted panels")
                 description: qsTr("Blur the background behind panels")
                 labelWidth: root.rowLabelWidth

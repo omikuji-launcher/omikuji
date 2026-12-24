@@ -8,6 +8,7 @@ IconButton {
     required property var appSettings
     required property var gameModel
     property var avoid: []
+    property bool tipOnRight: false
 
     property var categories: []
     readonly property var fallback: ({ kind: "all", value: "", icon: "sports_esports" })
@@ -53,7 +54,7 @@ IconButton {
     Tooltip {
         text: CategoryLabels.label(root.current)
         tipVisible: root.lit && !menu.visible
-        x: -width - Theme.space.lg
+        x: root.tipOnRight ? parent.width + Theme.space.lg : -width - Theme.space.lg
         y: (parent.height - height) / 2
     }
 
