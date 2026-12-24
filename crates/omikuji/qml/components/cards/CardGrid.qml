@@ -21,7 +21,11 @@ Item {
     property int cardSpacing: 16
     property int cardBaseWidth: 180
     property int cardBaseHeight: 240
-    readonly property int cardWidth: Math.round(cardBaseWidth * cardZoom)
+    property bool stretchCards: false
+    readonly property int minCardWidth: Math.round(cardBaseWidth * cardZoom)
+    readonly property int cardWidth: stretchCards
+        ? Math.floor((grid.avail - (grid.maxCols - 1) * cardSpacing) / grid.maxCols)
+        : minCardWidth
     property string cardFlow
 
     // library uses this to clear selection, stores ignore it
@@ -35,6 +39,12 @@ Item {
     // the first layout after a reveal places cards built while hidden
     property bool _laidOutVisible: false
     onVisibleChanged: if (!visible) _laidOutVisible = false
+    onWidthChanged: if (stretchCards) resizeSettle.restart()
+
+    Timer {
+        id: resizeSettle
+        interval: Theme.dur.lg
+    }
 
     signal keyNavMoved(int index, int modifiers)
     signal keyNavActivated(int index)
@@ -202,7 +212,7 @@ Item {
             // width shrinks to exactly N full cards so the last partial row sits left-aligned
             readonly property int sidePad: 12
             property int avail: Math.max(0, parent.width - sidePad * 2)
-            property int maxCols: Math.max(1, Math.floor((avail + root.cardSpacing) / (root.cardWidth + root.cardSpacing)))
+            property int maxCols: Math.max(1, Math.floor((avail + root.cardSpacing) / (root.minCardWidth + root.cardSpacing)))
             property int colsToUse: Math.max(1, Math.min(maxCols, visibleChildren.filter(c => c !== repeater).length))
             // a Flow never reflows children hidden while it was, the spare pixel forces it on show
             width: colsToUse * root.cardWidth + (colsToUse - 1) * root.cardSpacing + (root.visible ? 0 : 1)
@@ -220,7 +230,7 @@ Item {
             onPositioningComplete: root._laidOutVisible = root.visible && avail > 0
 
             move: Transition {
-                enabled: root._laidOutVisible
+                enabled: root._laidOutVisible && !resizeSettle.running
                 NumberAnimation { properties: "x,y"; duration: Theme.dur.lg; easing.type: Theme.ease.standard }
             }
 

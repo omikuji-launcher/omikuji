@@ -27,7 +27,7 @@ Item {
     }
 
     function _focusContent() {
-        if (!trap.onTop) return
+        if (!trap.onTop || (storeTabs.visible && storeTabs.activeFocus)) return
         trap.reset()
         if (root.inLibrary) strip.focusList()
         else pages.forceActiveFocus()

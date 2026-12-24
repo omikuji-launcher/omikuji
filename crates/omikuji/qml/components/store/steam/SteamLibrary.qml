@@ -18,6 +18,7 @@ Item {
     property string cardFlow
     property Component cardDelegate: null
     property int cardBaseWidth: 180
+    property bool stretchCards: false
 
     signal backClicked()
 
@@ -61,6 +62,7 @@ Item {
         model: root.storeModel
         cardZoom: root.cardZoom
         cardBaseWidth: root.cardBaseWidth
+        stretchCards: root.stretchCards
         cardSpacing: root.cardSpacing
         cardFlow: root.cardFlow
 

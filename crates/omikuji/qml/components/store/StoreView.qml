@@ -28,6 +28,7 @@ Loader {
         cardSpacing: () => view._settings.cardSpacing,
         cardElevation: () => view._settings.cardElevation,
         cardFlow: () => view._settings.cardFlow,
+        stretchCards: () => view.bannerCards,
         searchText: () => view.searchText
     })
 

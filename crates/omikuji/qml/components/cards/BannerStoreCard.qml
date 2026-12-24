@@ -28,6 +28,7 @@ Item {
         localCover ? localCover(modelData.appName) : ""
     ].filter(source => source)
     property int _artIndex: 0
+    readonly property int _artWidth: Math.ceil(width / 160) * 160
     on_ArtSourcesChanged: _artIndex = 0
 
     function _tryNextArt() {
@@ -69,10 +70,11 @@ Item {
             id: art
             anchors.fill: parent
             source: root._artSources[root._artIndex] || ""
-            sourceSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
+            sourceSize: Theme.layerTextureSize(root._artWidth, root._artWidth * 9 / 16, Screen.devicePixelRatio)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             cache: false
+            retainWhileLoading: true
             onStatusChanged: Qt.callLater(root._tryNextArt)
         }
 
