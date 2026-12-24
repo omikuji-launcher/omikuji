@@ -57,14 +57,6 @@ impl<'a> Target<'a> {
     pub fn app_id(&self) -> String {
         strategies::build_app_id(self.manifest, &self.edition.id)
     }
-
-    fn module_name(&self) -> &'a str {
-        if self.edition.module.is_empty() {
-            &self.manifest.module
-        } else {
-            &self.edition.module
-        }
-    }
 }
 
 pub struct TargetBuf {
@@ -206,7 +198,7 @@ impl GameModule<'_> {
 
     fn caller(&self, root: Option<&Path>, runtime: Option<Handle>) -> Result<Caller> {
         let Target { manifest, edition } = self.target;
-        let name = self.target.module_name();
+        let name = &edition.module;
         if name.is_empty() {
             bail!("{} names no module", manifest.display_name);
         }

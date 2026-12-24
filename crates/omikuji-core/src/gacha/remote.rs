@@ -6,7 +6,7 @@ use tokio::sync::Mutex;
 use tokio::task;
 
 use super::index::{self, GachaIndex};
-use super::manifest::{GachaManifest, MANIFEST_FILE};
+use super::manifest::{GachaManifest, MANIFEST_FILE, ManifestEdition};
 use super::wasm;
 use crate::fs_util::write_atomic;
 use crate::gachas_dir;
@@ -80,12 +80,13 @@ async fn fetch_one(
     // validate before writing; dont drop broken manifests next to good ones pleaseee
     let manifest =
         GachaManifest::parse(&body).with_context(|| format!("invalid manifest from {url}"))?;
-    let module = manifest.module;
-    if !module.is_empty() && !modules.contains(&module) {
-        fetch_module(client, base, &module)
-            .await
-            .with_context(|| format!("module {module}"))?;
-        modules.insert(module);
+    for ManifestEdition { module, .. } in manifest.editions {
+        if !module.is_empty() && !modules.contains(&module) {
+            fetch_module(client, base, &module)
+                .await
+                .with_context(|| format!("module {module}"))?;
+            modules.insert(module);
+        }
     }
 
     write_atomic(&gachas_dir().join(game).join(MANIFEST_FILE), &body)?;

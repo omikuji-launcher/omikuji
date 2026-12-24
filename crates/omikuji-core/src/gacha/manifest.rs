@@ -84,6 +84,7 @@ impl GachaManifest {
         for edition in &mut manifest.editions {
             inherit(&mut edition.exe_name, &manifest.exe_name);
             inherit(&mut edition.data_folder, &manifest.data_folder);
+            inherit(&mut edition.module, &manifest.module);
             edition.uses_temp_dir.get_or_insert(manifest.uses_temp_dir);
             if edition.exe_name.is_empty() || edition.data_folder.is_empty() {
                 bail!("edition {} has no exe_name or data_folder", edition.id);
