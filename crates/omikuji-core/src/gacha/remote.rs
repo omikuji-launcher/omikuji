@@ -1,25 +1,17 @@
 use std::collections::HashSet;
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Context, Result, anyhow};
 use reqwest::Client;
-use serde::Deserialize;
 use tokio::sync::Mutex;
 use tokio::task;
 
+use super::index::{self, GachaIndex};
 use super::manifest::{GachaManifest, MANIFEST_FILE};
 use super::wasm;
 use crate::fs_util::write_atomic;
 use crate::gachas_dir;
 use crate::http::{self, ResponseExt};
 use crate::settings;
-
-#[derive(Debug, Deserialize)]
-struct IndexFile {
-    schema_version: u32,
-    gachas: Vec<String>,
-}
-
-const INDEX_SCHEMA_VERSION: u32 = 3;
 
 static LAST_FETCHED: Mutex<u32> = Mutex::const_new(0);
 
@@ -65,18 +57,15 @@ async fn get_text(client: &Client, url: &str) -> Result<String> {
     Ok(client.get(url).send().await?.check()?.text().await?)
 }
 
-async fn fetch_index(client: &Client, root: &str) -> Result<IndexFile> {
-    let url = format!("{root}/index.toml");
-    let parsed: IndexFile = toml::from_str(&get_text(client, &url).await?)
-        .with_context(|| format!("invalid gacha index from {url}"))?;
-    if parsed.schema_version != INDEX_SCHEMA_VERSION {
-        bail!(
-            "gacha index schema_version {} not supported (expected {})",
-            parsed.schema_version,
-            INDEX_SCHEMA_VERSION
-        );
+async fn fetch_index(client: &Client, root: &str) -> Result<GachaIndex> {
+    let url = http::join_url(root, index::FILE);
+    let body = get_text(client, &url).await?;
+    let index =
+        GachaIndex::parse(&body).with_context(|| format!("invalid gacha index from {url}"))?;
+    if let Err(e) = index::save(&body) {
+        tracing::warn!("couldn't save the gacha index: {e:#}");
     }
-    Ok(parsed)
+    Ok(index)
 }
 
 async fn fetch_one(

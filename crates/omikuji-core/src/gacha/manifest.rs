@@ -2,10 +2,12 @@ use anyhow::{Context, Result, anyhow, bail};
 use indexmap::IndexMap;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
 
 use super::art;
+use super::index::GachaIndex;
 use super::module::Effect;
 use super::strategies;
 use crate::archive_source;
@@ -355,35 +357,36 @@ fn inherit(own: &mut String, fallback: &str) {
 }
 
 pub fn load_all() -> Vec<GachaManifest> {
-    use std::collections::HashMap;
-    let mut by_id: HashMap<String, GachaManifest> = HashMap::new();
-    for m in walk_manifests(&gachas_dir()) {
-        by_id.insert(m.id.clone(), m);
-    }
-    let mut out: Vec<GachaManifest> = by_id.into_values().collect();
-    out.sort_by(|a, b| {
-        a.publisher
-            .cmp(&b.publisher)
-            .then(a.display_name.cmp(&b.display_name))
+    let index = GachaIndex::saved();
+    let mut found = walk_manifests(&gachas_dir());
+    found.sort_by_cached_key(|(game, m)| {
+        let rank = index.as_ref().map(|index| index.rank(game));
+        (rank, m.publisher.clone(), m.display_name.clone())
     });
-    out
+    let mut seen = HashSet::new();
+    found
+        .into_iter()
+        .map(|(_, m)| m)
+        .filter(|m| seen.insert(m.id.clone()))
+        .collect()
 }
 
 pub fn find(id: &str) -> Option<GachaManifest> {
     load_all().into_iter().find(|m| m.id == id)
 }
 
-fn walk_manifests(root: &Path) -> Vec<GachaManifest> {
+fn walk_manifests(root: &Path) -> Vec<(String, GachaManifest)> {
     let Ok(games) = fs_err::read_dir(root) else {
         return Vec::new();
     };
     let mut out = Vec::new();
-    for manifest_path in games.flatten().map(|e| e.path().join(MANIFEST_FILE)) {
+    for game in games.flatten() {
+        let manifest_path = game.path().join(MANIFEST_FILE);
         let Ok(data) = fs_err::read_to_string(&manifest_path) else {
             continue;
         };
         match GachaManifest::parse(&data) {
-            Ok(m) => out.push(m),
+            Ok(m) => out.push((game.file_name().to_string_lossy().into_owned(), m)),
             Err(e) => tracing::warn!("skipping {}: {:#}", manifest_path.display(), e),
         }
     }
@@ -446,7 +449,7 @@ mod tests {
 
         let found = walk_manifests(tmp.path());
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0].id, "test.game");
+        assert_eq!(found[0].1.id, "test.game");
     }
 
     #[test]

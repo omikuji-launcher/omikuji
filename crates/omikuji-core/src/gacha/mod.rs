@@ -1,6 +1,7 @@
 pub mod art;
 pub mod checksum;
 pub mod controls;
+pub mod index;
 pub mod manifest;
 pub mod module;
 pub mod plan;
