@@ -19,6 +19,7 @@ use crate::store::StoreGame;
 use crate::string_enum::string_enum;
 
 const SCHEMA_VERSION: i64 = 3;
+const VERSION_FIELD: &str = "schema_version";
 const EXTENDS: &str = "extends";
 pub const MANIFEST_FILE: &str = "manifest.toml";
 const COMPANION_REVISION: &str = "revision";
@@ -45,7 +46,7 @@ struct ManifestFile {
 impl ManifestFile {
     fn parse(text: &str) -> Result<Self> {
         let table: Table = toml::from_str(text)?;
-        let version = table.get("schema_version").and_then(Value::as_integer);
+        let version = table.get(VERSION_FIELD).and_then(Value::as_integer);
         if version != Some(SCHEMA_VERSION) {
             bail!("unsupported schema_version {}", version.unwrap_or_default());
         }
@@ -53,10 +54,10 @@ impl ManifestFile {
     }
 }
 
-fn resolve_editions(
+fn merge_editions(
     shared: &Table,
     editions: IndexMap<String, Table>,
-) -> Result<Vec<ManifestEdition>> {
+) -> Result<IndexMap<String, Table>> {
     let mut resolved: IndexMap<String, Table> = IndexMap::new();
     for (id, own) in editions {
         let base = match own.get(EXTENDS) {
@@ -70,12 +71,39 @@ fn resolve_editions(
         overlay(&mut table, own);
         resolved.insert(id, table);
     }
-    resolved
-        .into_iter()
-        .map(|(id, table)| {
-            let edition: ManifestEdition =
-                table.try_into().with_context(|| format!("edition {id}"))?;
-            Ok(ManifestEdition { id, ..edition })
+    Ok(resolved)
+}
+
+fn read_edition(id: String, table: Table) -> Result<ManifestEdition> {
+    let edition: ManifestEdition = table.try_into().with_context(|| format!("edition {id}"))?;
+    Ok(ManifestEdition { id, ..edition })
+}
+
+pub fn unknown_fields(text: &str) -> Result<IndexMap<String, Vec<String>>> {
+    let file = ManifestFile::parse(text)?;
+    let mut unknown: IndexMap<String, Vec<String>> = IndexMap::new();
+    for (id, mut written) in merge_editions(&file.shared, file.editions)? {
+        written.retain(|key, _| key != VERSION_FIELD && key != EXTENDS);
+        let understood = read_edition(id.clone(), written.clone())?.to_table()?;
+        for field in fields_missing_from(&understood, &written) {
+            unknown.entry(field).or_default().push(id.clone());
+        }
+    }
+    Ok(unknown)
+}
+
+fn fields_missing_from(understood: &Table, written: &Table) -> Vec<String> {
+    written
+        .iter()
+        .flat_map(|(key, value)| match (understood.get(key), value) {
+            (None, _) => vec![key.clone()],
+            (Some(Value::Table(understood)), Value::Table(written)) => {
+                fields_missing_from(understood, written)
+                    .into_iter()
+                    .map(|field| format!("{key}.{field}"))
+                    .collect()
+            }
+            _ => Vec::new(),
         })
         .collect()
 }
@@ -101,7 +129,10 @@ impl GachaManifest {
             app_id_prefix: file.app_id_prefix.unwrap_or_else(|| file.id.clone()),
             id: file.id,
             display_name: file.display_name,
-            editions: resolve_editions(&file.shared, file.editions)?,
+            editions: merge_editions(&file.shared, file.editions)?
+                .into_iter()
+                .map(|(id, table)| read_edition(id, table))
+                .collect::<Result<_>>()?,
         };
         for edition in &manifest.editions {
             for source in [&edition.background_edition, &edition.news_edition] {
@@ -155,6 +186,17 @@ impl GachaManifest {
 }
 
 impl ManifestEdition {
+    fn to_table(&self) -> Result<Table> {
+        let mut table = Table::try_from(self)?;
+        let options = self
+            .options
+            .iter()
+            .map(|option| Ok((option.id.clone(), Value::try_from(option)?)))
+            .collect::<Result<Table>>()?;
+        table.insert("options".into(), options.into());
+        Ok(table)
+    }
+
     pub fn companion_at(&self, exe: &Path) -> Option<&ManifestCompanion> {
         self.options
             .iter()
