@@ -2,7 +2,7 @@ use anyhow::Result;
 use std::path::PathBuf;
 
 use crate::fs_util::is_executable;
-use crate::gacha::strategies;
+use crate::gacha::{remote, strategies};
 use crate::i18n::{Phrase, Text};
 use crate::library::{Game, RunnerType, SourceKind};
 use crate::template_vars::TemplateVars;
@@ -80,6 +80,7 @@ pub fn error_text(e: &anyhow::Error) -> Text {
 pub fn prepare_launch(game: &Game) -> Result<ResolvedLaunch> {
     let mut game = options::applied(game).into_owned();
     if game.source.kind == SourceKind::Gacha {
+        remote::wait_for_refresh();
         let name = &game.metadata.name;
         if let Err(e) = strategies::refresh_companion(&game) {
             tracing::warn!("companion refresh for {name}: {e:#}");

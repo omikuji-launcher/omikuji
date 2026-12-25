@@ -51,7 +51,10 @@ pub fn pre_launch_check(game: &Game) -> Option<UpdateNotification> {
     }
     let behavior = || AppSettings::load().behavior;
     match game.source.kind {
-        SourceKind::Gacha => unmuted_gacha_update(game).map(|info| gacha_notification(game, info)),
+        SourceKind::Gacha => {
+            remote::wait_for_refresh();
+            unmuted_gacha_update(game).map(|info| gacha_notification(game, info))
+        }
         SourceKind::Epic if behavior().auto_check_epic_updates_on_launch => find_update(game),
         SourceKind::Gog if behavior().auto_check_gog_updates_on_launch => find_update(game),
         _ => None,

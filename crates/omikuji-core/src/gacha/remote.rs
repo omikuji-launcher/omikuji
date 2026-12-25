@@ -1,17 +1,24 @@
 use std::collections::HashSet;
+use std::time::Duration;
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result, anyhow, bail};
+use futures_util::{FutureExt, StreamExt, future, stream};
 use reqwest::Client;
 use tokio::sync::Mutex;
 use tokio::task;
+use tokio::time::timeout;
 
 use super::index::{self, GachaIndex};
-use super::manifest::{self, GachaManifest, MANIFEST_FILE, ManifestEdition};
+use super::manifest::{self, GachaManifest, MANIFEST_FILE};
 use super::wasm;
+use crate::background;
 use crate::fs_util::write_atomic;
 use crate::gachas_dir;
 use crate::http::{self, ResponseExt};
 use crate::settings;
+
+const REFRESH_WAIT: Duration = Duration::from_secs(20);
+const PARALLEL_FETCHES: usize = 8;
 
 static LAST_FETCHED: Mutex<u32> = Mutex::const_new(0);
 
@@ -31,6 +38,17 @@ pub async fn ensure_all_fetched() -> Result<u32> {
     Ok(*fetched)
 }
 
+pub fn wait_for_refresh() {
+    let waited = background::block_on(|| async {
+        timeout(REFRESH_WAIT, LAST_FETCHED.lock()).await.map(drop)
+    });
+    match waited {
+        Ok(Ok(())) => {}
+        Ok(Err(_)) => tracing::warn!("gacha refresh took too long to wait for"),
+        Err(e) => tracing::warn!("couldn't wait for the gacha refresh: {e}"),
+    }
+}
+
 async fn fetch_all() -> Result<u32> {
     let base = settings::get()
         .assets
@@ -42,15 +60,52 @@ async fn fetch_all() -> Result<u32> {
     let client = http::client();
     let index = fetch_index(client, &root).await?;
 
-    let mut written: u32 = 0;
-    let mut modules = HashSet::new();
-    for game in &index.gachas {
-        match fetch_one(client, &base, game, &mut modules).await {
-            Ok(()) => written += 1,
-            Err(e) => tracing::error!("{}: {:#}", game, e),
+    let manifests: Vec<FetchedManifest> = stream::iter(&index.gachas)
+        .map(|game| fetch_manifest(client, &base, game).map(move |fetched| logged(game, fetched)))
+        .buffer_unordered(PARALLEL_FETCHES)
+        .filter_map(future::ready)
+        .collect()
+        .await;
+
+    let wanted: HashSet<&String> = manifests.iter().flat_map(|m| &m.modules).collect();
+    let stored: HashSet<&String> = stream::iter(wanted)
+        .map(|module| {
+            fetch_module(client, &base, module)
+                .map(move |fetched| logged(module, fetched).map(|()| module))
+        })
+        .buffer_unordered(PARALLEL_FETCHES)
+        .filter_map(future::ready)
+        .collect()
+        .await;
+
+    let written = manifests
+        .iter()
+        .filter_map(|manifest| logged(&manifest.game, manifest.save(&stored)))
+        .count();
+    Ok(written as u32)
+}
+
+fn logged<T>(name: &str, result: Result<T>) -> Option<T> {
+    result
+        .inspect_err(|e| tracing::error!("{name}: {e:#}"))
+        .ok()
+}
+
+struct FetchedManifest {
+    game: String,
+    body: String,
+    modules: HashSet<String>,
+}
+
+impl FetchedManifest {
+    fn save(&self, stored: &HashSet<&String>) -> Result<()> {
+        if let Some(missing) = self.modules.iter().find(|module| !stored.contains(module)) {
+            bail!("module {missing} is missing");
         }
+        let path = gachas_dir().join(&self.game).join(MANIFEST_FILE);
+        write_atomic(&path, &self.body)?;
+        Ok(())
     }
-    Ok(written)
 }
 
 async fn get_text(client: &Client, url: &str) -> Result<String> {
@@ -68,12 +123,7 @@ async fn fetch_index(client: &Client, root: &str) -> Result<GachaIndex> {
     Ok(index)
 }
 
-async fn fetch_one(
-    client: &Client,
-    base: &str,
-    game: &str,
-    modules: &mut HashSet<String>,
-) -> Result<()> {
+async fn fetch_manifest(client: &Client, base: &str, game: &str) -> Result<FetchedManifest> {
     let url = http::join_url(base, &format!("gacha/{game}/{MANIFEST_FILE}"));
     let body = get_text(client, &url).await?;
 
@@ -83,17 +133,11 @@ async fn fetch_one(
     for (field, editions) in manifest::unknown_fields(&body)? {
         tracing::warn!("{game}: unknown field `{field}` in {}", editions.join(", "));
     }
-    for ManifestEdition { module, .. } in manifest.editions {
-        if !modules.contains(&module) {
-            fetch_module(client, base, &module)
-                .await
-                .with_context(|| format!("module {module}"))?;
-            modules.insert(module);
-        }
-    }
-
-    write_atomic(&gachas_dir().join(game).join(MANIFEST_FILE), &body)?;
-    Ok(())
+    Ok(FetchedManifest {
+        game: game.to_string(),
+        body,
+        modules: manifest.editions.into_iter().map(|e| e.module).collect(),
+    })
 }
 
 async fn fetch_module(client: &Client, base: &str, name: &str) -> Result<()> {
