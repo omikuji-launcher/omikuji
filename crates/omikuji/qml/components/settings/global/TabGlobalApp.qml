@@ -179,6 +179,23 @@ Item {
         }
 
         SettingsSection {
+            label: qsTr("Playtime")
+            width: parent.width
+
+            SettingsRow {
+                settingId: "sync_playtime"
+                label: qsTr("Sync with Epic and GOG")
+                description: qsTr("Keeps playtime in sync with your accounts")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.syncPlaytime : true
+                    onToggled: (val) => appSettings.applySyncPlaytime(val)
+                }
+            }
+        }
+
+        SettingsSection {
             label: qsTr("Updates")
             width: parent.width
 

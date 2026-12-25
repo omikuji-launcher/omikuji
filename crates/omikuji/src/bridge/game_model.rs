@@ -357,6 +357,10 @@ pub mod qobject {
         fn scan_all_for_updates(self: Pin<&mut GameModel>);
 
         #[qinvokable]
+        #[cxx_name = "syncPlaytime"]
+        fn sync_playtime(self: &GameModel);
+
+        #[qinvokable]
         #[cxx_name = "refreshLatestRunners"]
         fn refresh_latest_runners(self: Pin<&mut GameModel>);
 

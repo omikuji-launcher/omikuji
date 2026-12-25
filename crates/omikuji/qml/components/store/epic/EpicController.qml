@@ -59,7 +59,9 @@ Item {
         function onInstall_created(id, source, appId, displayName, installPath, prefixPath, runnerVersion, dlcs) {
             if (source !== "epic" || !ctrl.gameModel) return
             let newId = ctrl.gameModel.epic_import_after_install(appId, displayName, prefixPath, runnerVersion, dlcs)
-            if (newId && newId.length > 0 && ctrl.epicModel) ctrl.epicModel.refresh()
+            if (!newId) return
+            ctrl.gameModel.syncPlaytime()
+            if (ctrl.epicModel) ctrl.epicModel.refresh()
         }
     }
 }

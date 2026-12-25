@@ -138,6 +138,8 @@ pub struct SourceConfig {
     pub dlcs: Vec<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub predownload_dismissed: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub synced_playtime: Option<u64>,
     #[serde(default = "default_true")]
     pub comet: bool,
 }
@@ -152,6 +154,7 @@ impl Default for SourceConfig {
             save_path: String::new(),
             dlcs: Vec::new(),
             predownload_dismissed: String::new(),
+            synced_playtime: None,
             comet: true,
         }
     }

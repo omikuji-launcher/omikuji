@@ -251,6 +251,7 @@ pub fn duplicate_game(game: &Game) -> Result<Game> {
     new_game.metadata.id = new_id;
     new_game.metadata.name = format!("{} (Copy)", game.metadata.name);
     new_game.metadata.playtime = 0.0;
+    new_game.source.synced_playtime = None;
     new_game.metadata.last_played = String::new();
     new_game.metadata.added = rfc3339_now();
 

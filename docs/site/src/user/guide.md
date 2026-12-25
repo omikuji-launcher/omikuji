@@ -165,7 +165,7 @@ From the page you can see the net speed, the disk usage, and the progress of the
 
 Per-game settings open from the library: right-click a game and click `Configure`, or use the gear button on the bottom floating bar. Changes are staged until you hit Save or Save & Play.
 
-The `Game Info` tab has a `Playtime` field to edit the game's playtime by hand. It's locked for Steam games when a Steam Web API key is set, since the playtime comes from Steam.
+The `Game Info` tab has a `Playtime` field to edit the game's playtime by hand. It's locked for Steam games when a Steam Web API key is set, since the playtime comes from Steam. For Epic and GOG games, the playtime is synced with your accounts. Omikuji sends your play sessions when the game closes and gets the hours from your accounts when it starts or right after you install the game. You can turn this off in `Settings -> App -> Playtime`.
 
 ### Runner type
 

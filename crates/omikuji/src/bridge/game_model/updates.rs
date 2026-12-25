@@ -11,6 +11,7 @@ use omikuji_core::gacha::strategies;
 use omikuji_core::i18n::Phrase;
 use omikuji_core::library::{Game, SourceKind};
 use omikuji_core::media::MediaType;
+use omikuji_core::store::playtime;
 use omikuji_core::{background, launch, notifications, process, runners, updates};
 
 impl super::qobject::GameModel {
@@ -129,6 +130,11 @@ impl super::qobject::GameModel {
                 .await;
             });
         });
+    }
+
+    pub fn sync_playtime(&self) {
+        let games = self.library.game.clone();
+        std::thread::spawn(move || playtime::sync(&games));
     }
 
     pub fn enqueue_game_update(

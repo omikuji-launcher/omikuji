@@ -495,6 +495,7 @@ ApplicationWindow {
 
         Component.onCompleted: {
             gameModel.scan_all_for_updates()
+            gameModel.syncPlaytime()
             gameModel.refreshLatestRunners()
             root.pushTrayRecent()
         }

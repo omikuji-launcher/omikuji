@@ -1,5 +1,6 @@
 pub mod cloud_saves;
 pub mod eos_overlay;
+pub mod playtime;
 pub mod prerequisites;
 pub mod source;
 pub mod updates;

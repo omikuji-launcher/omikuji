@@ -5,12 +5,13 @@ use crate::launch::{
     self, ComponentMissing, ResolvedLaunch, SaveConflict, StoreSignedOut, companion,
 };
 use crate::library::{Game, Library};
-use crate::store::cloud_saves;
 use crate::store::epic::prerequisites;
 use crate::store::gog;
 use crate::store::gog::comet::Comet;
+use crate::store::{cloud_saves, playtime};
 use crate::{discord, dll_packs, game_logs, log_files, runners};
 use anyhow::Result;
+use chrono::Utc;
 use fs_err::OpenOptions;
 use nix::fcntl::{Flock, FlockArg};
 use nix::sys::signal::{Signal, kill};
@@ -235,21 +236,47 @@ impl ProcessManager {
             // wait until every process in the session exits, not just the
             // tracked parent. legendary and umu-run hand off to wine, so the
             // parent exits early while the real game is still running.
-            if let Ok(Some(game)) = Library::load_game_by_id(&game_id) {
-                if !game.runner.runner_type.is_steam() {
-                    while session_has_live_process(pid) {
-                        thread::sleep(Duration::from_millis(500));
-                    }
-                }
-
-                // upload only after game has quit and released save files
-                if let Err(e) = cloud_saves::after_exit(&game) {
-                    tracing::warn!(pid, "cloud save upload failed: {e:#}");
+            if let Ok(Some(game)) = Library::load_game_by_id(&game_id)
+                && !game.runner.runner_type.is_steam()
+            {
+                while session_has_live_process(pid) {
+                    thread::sleep(Duration::from_millis(500));
                 }
             }
             drop(comet);
 
-            let playtime_secs = started_at.elapsed().as_secs();
+            let played = started_at.elapsed();
+            let playtime_secs = played.as_secs();
+            let ended = Utc::now();
+
+            match Library::load_game_by_id(&game_id) {
+                Ok(Some(mut game)) => {
+                    game.metadata.playtime += playtime_secs as f64 / 3600.0;
+                    game.metadata.last_played =
+                        chrono::Local::now().format("%b %-d, %Y").to_string();
+                    if let Err(e) = Library::save_game(&game) {
+                        tracing::error!(pid, "failed to save playtime: {}", e);
+                    }
+
+                    // upload only after game has quit and released save files
+                    if let Err(e) = cloud_saves::after_exit(&game) {
+                        tracing::warn!(pid, "cloud save upload failed: {e:#}");
+                    }
+                    if let Err(e) = playtime::after_exit(&game, ended - played, ended) {
+                        tracing::warn!(pid, "playtime sync failed: {e:#}");
+                    }
+                }
+                Ok(None) => {
+                    tracing::warn!(
+                        pid,
+                        "game '{}' not found on disk, skipping playtime save",
+                        game_id
+                    );
+                }
+                Err(e) => {
+                    tracing::error!(pid, "failed to load game for playtime save: {}", e);
+                }
+            }
 
             {
                 let mut sessions = sessions.lock().unwrap();
@@ -287,27 +314,6 @@ impl ProcessManager {
                     }
                     Err(e) => tracing::error!(pid, "post-exit script failed: {}", e),
                     _ => {}
-                }
-            }
-
-            match Library::load_game_by_id(&game_id) {
-                Ok(Some(mut game)) => {
-                    game.metadata.playtime += playtime_secs as f64 / 3600.0;
-                    game.metadata.last_played =
-                        chrono::Local::now().format("%b %-d, %Y").to_string();
-                    if let Err(e) = Library::save_game(&game) {
-                        tracing::error!(pid, "failed to save playtime: {}", e);
-                    }
-                }
-                Ok(None) => {
-                    tracing::warn!(
-                        pid,
-                        "game '{}' not found on disk, skipping playtime save",
-                        game_id
-                    );
-                }
-                Err(e) => {
-                    tracing::error!(pid, "failed to load game for playtime save: {}", e);
                 }
             }
         });
