@@ -5,6 +5,7 @@ pub mod game;
 pub mod gog;
 pub mod nile;
 pub mod registry;
+mod setup_marker;
 pub mod size_text;
 pub mod steam;
 

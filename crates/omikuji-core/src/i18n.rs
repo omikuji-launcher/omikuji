@@ -52,6 +52,7 @@ phrases! {
     NoMatch => QT_TRANSLATE_NOOP!("Phrase", "No game matches `%1`"),
     RuntimeFailed => QT_TRANSLATE_NOOP!("Phrase", "Failed to start the tokio runtime: %1"),
     SteamLaunch => QT_TRANSLATE_NOOP!("Phrase", "Launching through Steam... any errors will show in Steam itself"),
+    PrerequisitesInstalling => QT_TRANSLATE_NOOP!("Phrase", "Installing prerequisites before the first launch..."),
     ToolFailed => QT_TRANSLATE_NOOP!("Phrase", "%1 failed"),
     ToolStarting => QT_TRANSLATE_NOOP!("Phrase", "%1 is already starting"),
     ToolOpened => QT_TRANSLATE_NOOP!("Phrase", "Opened %1"),

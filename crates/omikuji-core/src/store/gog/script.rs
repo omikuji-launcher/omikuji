@@ -10,6 +10,7 @@ use sha2::{Digest, Sha256};
 use crate::launch::{ProtonVerb, WineVariant, resolve_prefix, wine_command};
 use crate::library::Game;
 use crate::prefixes::host_path_to_wine;
+use crate::store::setup_marker::SetupMarker;
 
 const INTERPRETER_ID: &str = "ISI";
 
@@ -71,10 +72,14 @@ pub fn run_install_scripts(
     };
     let prefix = resolve_prefix(game);
 
-    let pending: Vec<(String, String)> = iter::once(app_id.to_string())
+    let pending: Vec<(SetupMarker, String)> = iter::once(app_id.to_string())
         .chain(super::installed_dlcs(app_id).into_iter().map(|d| d.id))
-        .map(|id| (script_digest(&info.install_path, &id), id))
-        .filter(|(digest, id)| !marker_matches(&prefix, id, digest))
+        .map(|id| {
+            let digest = script_digest(&info.install_path, &id);
+            let marker = SetupMarker::new(&prefix, &format!("gog-script-{id}"), digest);
+            (marker, id)
+        })
+        .filter(|(marker, _)| !marker.is_current())
         .collect();
     if pending.is_empty() {
         return Ok(());
@@ -91,12 +96,12 @@ pub fn run_install_scripts(
         support_dir: super::support_dir(app_id),
         build_id: &manifest.build_id,
     };
-    for (digest, id) in pending {
+    for (marker, id) in pending {
         let status = run.command(&id).status()?;
         if !status.success() {
             anyhow::bail!("scriptinterpreter for {id} exited with {status}");
         }
-        fs_err::write(marker_path(&prefix, &id), digest)?;
+        marker.write()?;
         tracing::info!("gog install script applied for {id}");
     }
     Ok(())
@@ -146,12 +151,4 @@ fn script_digest(install_path: &Path, product_id: &str) -> String {
     let script =
         fs_err::read(install_path.join(format!("goggame-{product_id}.script"))).unwrap_or_default();
     format!("{:x}", Sha256::digest(script))
-}
-
-fn marker_path(prefix: &Path, product_id: &str) -> PathBuf {
-    prefix.join(format!(".omikuji-gog-script-{product_id}"))
-}
-
-fn marker_matches(prefix: &Path, product_id: &str, digest: &str) -> bool {
-    fs_err::read_to_string(marker_path(prefix, product_id)).is_ok_and(|m| m == digest)
 }

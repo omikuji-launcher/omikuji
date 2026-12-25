@@ -5,7 +5,7 @@ use crate::launch::{
     self, ComponentMissing, ResolvedLaunch, SaveConflict, StoreSignedOut, companion,
 };
 use crate::library::{Game, Library};
-use crate::store::epic::cloud_saves;
+use crate::store::epic::{cloud_saves, prerequisites};
 use crate::store::gog;
 use crate::store::gog::comet::Comet;
 use crate::{discord, dll_packs, game_logs, log_files, runners};
@@ -68,6 +68,9 @@ fn prepare_wine(game: &Game, env: &HashMap<String, String>) {
     let wine_exe = wine_exe(env);
     if game.is_epic() {
         let _ = launch::prepare_epic_prefix(game, &wine_exe, env);
+        if let Err(e) = prerequisites::run_once(game, &wine_exe, env) {
+            tracing::warn!("epic prerequisite failed: {e:#} (launching anyway)");
+        }
     }
     if game.is_gog()
         && let Err(e) = gog::script::run_install_scripts(game, &wine_exe, env)
