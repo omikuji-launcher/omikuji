@@ -215,7 +215,12 @@ Popup {
         if (_submenuIndex < 0 || !_submenuAnchor || !items[_submenuIndex] || !items[_submenuIndex].submenu) return
         let sub = _ensureSubmenu()
         if (!sub) return
-        sub.items = items[_submenuIndex].submenu
+        const next = items[_submenuIndex].submenu
+        if (sub.visible && sub.items !== next) {
+            if (sub.activeFocus) contentItem.forceActiveFocus()
+            sub.close()
+        }
+        sub.items = next
         sub.avoid = avoid
         let w = sub._computedWidth() * Theme.uiScale
         let h = sub._computedHeight() * Theme.uiScale
