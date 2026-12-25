@@ -26,11 +26,17 @@ Item {
     }
 
     Rectangle {
+        id: track
         anchors.fill: parent
         radius: height / 2
         color: Theme.mix(Theme.alpha(Theme.accent, 0), Theme.accent, root._progress)
         border.width: 2
         border.color: Theme.mix(Theme.alpha(Theme.text, 0.25), Theme.accent, root._progress)
+
+        KeyLip {
+            face: track
+            opacity: root._progress
+        }
     }
 
     Rectangle {

@@ -10,11 +10,14 @@ Rectangle {
     radius: Theme.radius.sm
     topRightRadius: squareRight ? 0 : radius
     bottomRightRadius: squareRight ? 0 : radius
-    color: Theme.fillFields ? (focused ? Theme.fieldBgFocus : Theme.fieldBg) : "transparent"
-    border.width: Theme.fillFields ? 0 : 1
-    border.color: Theme.outline
+    color: focused ? Theme.fieldBgFocus : Theme.fieldBg
 
     Behavior on color { ColorAnimation { duration: Theme.dur.md } }
+
+    KeyLip {
+        face: surface
+        color: Theme.fieldLip
+    }
 
     Rectangle {
         anchors.fill: parent

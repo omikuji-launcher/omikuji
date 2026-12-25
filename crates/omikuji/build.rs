@@ -312,7 +312,6 @@ fn main() {
             kushi::Kind::QString,
             "theme.font_family_logs",
         )
-        .prop_readonly("fill_fields", kushi::Kind::Bool, "theme.fill_fields")
         .prop_at("language", kushi::Kind::QString, "language")
         .prop_at("welcome_seen", kushi::Kind::Bool, "state.welcome_seen")
         .prop_at("last_category", kushi::Kind::QString, "state.last_category")

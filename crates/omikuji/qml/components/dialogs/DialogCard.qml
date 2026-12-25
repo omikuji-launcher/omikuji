@@ -38,7 +38,7 @@ Item {
     readonly property alias bodyItem: bodyLoader.item
     readonly property alias bodyHeight: bodyFlick.height
     readonly property real maxBodyHeight: Math.max(0, height - resizer.frameMargin - cardWrap.chromeHeight)
-    readonly property bool bodyOverflows: bodyLoader.implicitHeight > maxBodyHeight
+    readonly property bool bodyOverflows: cardWrap.bodyNaturalHeight > maxBodyHeight
 
     signal closeRequested()
 
@@ -168,7 +168,8 @@ Item {
         readonly property real chromeHeight: header.height
             + (errorChip.visible ? errorChip.height + Theme.space.md : 0)
             + Theme.space.lg * 2 + (footerActive ? footerHeight + Theme.space.xl : 0)
-        readonly property real naturalHeight: chromeHeight + bodyLoader.implicitHeight
+        readonly property real bodyNaturalHeight: bodyLoader.implicitHeight + Theme.keyDepth
+        readonly property real naturalHeight: chromeHeight + cardWrap.bodyNaturalHeight
 
         Behavior on opacity { NumberAnimation { duration: Theme.dur.xl; easing.type: Theme.ease.standard } }
         Behavior on scale { BounceAnimation {} }
@@ -266,7 +267,7 @@ Item {
             anchors.rightMargin: Theme.space.xl
             anchors.bottomMargin: cardWrap.footerActive ? (root.fillHeight ? Theme.space.md : Theme.space.xl) : Theme.space.lg
             contentWidth: width
-            contentHeight: root.fillHeight ? height : bodyLoader.implicitHeight
+            contentHeight: root.fillHeight ? height : cardWrap.bodyNaturalHeight
             clip: true
             interactive: root.scrollable && !root.fillHeight && contentHeight > height
             boundsBehavior: Flickable.StopAtBounds
@@ -290,7 +291,7 @@ Item {
             Loader {
                 id: bodyLoader
                 width: bodyFlick.width
-                height: root.fillHeight ? bodyFlick.height : implicitHeight
+                height: root.fillHeight ? bodyFlick.height - Theme.keyDepth : implicitHeight
                 active: cardWrap.visible
                 sourceComponent: root._activeBody
             }

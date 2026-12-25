@@ -26,7 +26,7 @@ Item {
     opacity: enabled ? 1 : 0.45
     implicitWidth: Theme.scaled(200)
     implicitHeight: (label ? labelText.height + 4 : 0) + fieldRow.height
-                    + (expansion.visible ? expansion.implicitHeight + 3 : 0)
+                    + (expansion.visible ? expansion.implicitHeight + 3 + Theme.keyDepth : 0)
 
     FieldLabel {
         id: labelText
@@ -139,7 +139,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: fieldRow.bottom
-        anchors.topMargin: 3
+        anchors.topMargin: 3 + Theme.keyDepth
         anchors.leftMargin: 2
         source: inputArea.text
         resolver: root.expandWith

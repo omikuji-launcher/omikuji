@@ -21,7 +21,7 @@ Item {
 
     implicitWidth: Theme.scaled(200)
     implicitHeight: (label ? labelText.height + 4 : 0) + field.height
-                    + (hint.visible ? hint.implicitHeight + 3 : 0)
+                    + (hint.visible ? hint.implicitHeight + 3 + Theme.keyDepth : 0)
 
     onTextChanged: if (input.text !== text) input.text = text
 
@@ -78,7 +78,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: field.bottom
-        anchors.topMargin: 3
+        anchors.topMargin: 3 + Theme.keyDepth
         anchors.leftMargin: 2
         source: input.text
         resolver: root.expandWith

@@ -30,6 +30,13 @@ Item {
         Behavior on color { ColorAnimation { duration: Theme.dur.md } }
         Behavior on border.color { ColorAnimation { duration: Theme.dur.md } }
 
+        KeyLip {
+            face: box
+            opacity: root._on ? 1 : 0
+
+            Behavior on opacity { NumberAnimation { duration: Theme.dur.md } }
+        }
+
         SvgIcon {
             anchors.centerIn: parent
             name: "check"

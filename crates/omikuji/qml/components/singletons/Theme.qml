@@ -56,6 +56,10 @@ QtObject {
     property color cardBorder: "transparent"
     property color cardBorderHover: Qt.rgba(text.r, text.g, text.b, 0.12)
 
+    readonly property int keyDepth: 3
+    function keyFace(tone) { return mix(surface, tone, 0.15) }
+    function keyEdge(face) { return Qt.darker(face, 1.55) }
+
     readonly property color scrim: Qt.rgba(0, 0, 0, 0.55)
     readonly property color shadow: Qt.rgba(0, 0, 0, 0.45)
 
@@ -103,8 +107,7 @@ QtObject {
 
     property color fieldBg: alpha(text, 0.06)
     property color fieldBgFocus: alpha(text, 0.09)
-
-    property bool fillFields: true
+    readonly property color fieldLip: alpha(text, 0.03)
 
     property var fontSizes: ({})
     readonly property var fontDefaults: ({ micro: 12, caption: 12, label: 14, body: 14, subtitle: 16, title: 16, headline: 18, display: 22 })
@@ -218,7 +221,6 @@ QtObject {
         fontFamily = Qt.binding(() => s.fontFamily)
         monoFamily = Qt.binding(() => s.fontFamilyMono)
         logsFamily = Qt.binding(() => s.fontFamilyLogs)
-        fillFields = Qt.binding(() => s.fillFields)
         _settings = s
         _loadOverrides()
         _loadFontSizes()

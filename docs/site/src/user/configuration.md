@@ -107,12 +107,6 @@ UI preferences and app behaviour live in `app.toml`, next to `settings.toml`: ca
 
 Colors, fonts, radii and the system color/font toggles.
 
-The only option that isn't in the GUI is this one, makes the fields like the older version. (equals making them ugly)
-
-```toml
-fill_fields = true
-```
-
 ## `components.toml`
 
 file that holds all the runners and layers sources. Plus, layers' state (active)

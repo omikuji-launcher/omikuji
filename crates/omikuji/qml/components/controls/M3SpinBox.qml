@@ -132,12 +132,16 @@ Item {
         width: visible ? suffixText.implicitWidth + Theme.space.sm * 2 : 0
 
         Rectangle {
+            id: suffixFace
             anchors.fill: parent
-            anchors.topMargin: Theme.fillFields ? 0 : 1
-            anchors.bottomMargin: Theme.fillFields ? 0 : 1
             topRightRadius: Theme.radius.sm
             bottomRightRadius: Theme.radius.sm
             color: Theme.alpha(Theme.text, 0.07)
+        }
+
+        KeyLip {
+            face: suffixFace
+            color: Theme.fieldLip
         }
 
         Text {

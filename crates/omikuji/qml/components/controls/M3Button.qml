@@ -15,7 +15,7 @@ Item {
     property bool pill: false
     property real leadingInset: 0
     property int fontSize: small ? Theme.type.label.size : Theme.type.subtitle.size
-    property real depth: 0
+    property real depth: Theme.keyDepth
     property bool sunken: false
 
     readonly property alias pressScale: bg.scale
@@ -36,9 +36,9 @@ Item {
         ? (danger || success ? (_accent.hslLightness > 0.6 ? "#000000" : "#ffffff") : Theme.accentOn)
         : (_outlined ? Theme.text : _accent)
     readonly property color _bg: _filled ? _accent
-        : (_tonal ? Theme.alpha(_accent, 0.15) : "transparent")
+        : (_tonal ? Theme.keyFace(_accent) : "transparent")
     readonly property color _stateOn: _filled ? _fg : _accent
-    readonly property bool _raised: depth > 0 && !sunken
+    readonly property bool _raised: depth > 0 && !sunken && enabled
 
     implicitHeight: Theme.scaled(small ? 28 : 36) + depth
     implicitWidth: Math.max(Theme.scaled(small ? 0 : 72), leadingInset + content.implicitWidth + (small ? Theme.space.md : Theme.space.lg) * 2)
@@ -58,7 +58,7 @@ Item {
         sourceComponent: Squircle {
             radius: root.cornerRadius
             smoothing: bg.smoothing
-            fillColor: Qt.darker(bg.fillColor, 1.55)
+            fillColor: Theme.keyEdge(bg.fillColor)
         }
     }
 

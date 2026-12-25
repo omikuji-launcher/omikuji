@@ -349,7 +349,6 @@ pub struct ThemeSettings {
     pub font_family_mono: String,
     pub font_family_logs: String,
     pub colors: BTreeMap<String, String>,
-    pub fill_fields: bool,
     pub fonts: BTreeMap<String, u32>,
     pub radii: BTreeMap<String, u32>,
 }
@@ -363,7 +362,6 @@ impl Default for ThemeSettings {
             font_family_mono: String::new(),
             font_family_logs: String::new(),
             colors: BTreeMap::new(),
-            fill_fields: true,
             fonts: BTreeMap::new(),
             radii: BTreeMap::new(),
         }

@@ -20,11 +20,11 @@ Item {
     implicitWidth: Theme.scaled(36)
     implicitHeight: Theme.scaled(36)
 
-    Squircle {
+    Keycap {
         anchors.fill: parent
         visible: !root.hasImage
         radius: root.radius
-        fillColor: Theme.alpha(root.tint, 0.15)
+        tone: root.tint
     }
 
     SvgIcon {
