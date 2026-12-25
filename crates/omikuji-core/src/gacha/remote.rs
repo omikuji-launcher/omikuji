@@ -81,7 +81,7 @@ async fn fetch_one(
     let manifest =
         GachaManifest::parse(&body).with_context(|| format!("invalid manifest from {url}"))?;
     for ManifestEdition { module, .. } in manifest.editions {
-        if !module.is_empty() && !modules.contains(&module) {
+        if !modules.contains(&module) {
             fetch_module(client, base, &module)
                 .await
                 .with_context(|| format!("module {module}"))?;

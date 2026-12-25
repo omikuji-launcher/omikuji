@@ -1,7 +1,6 @@
 use anyhow::{Context, Result, anyhow, bail};
 use indexmap::IndexMap;
-use serde::de::DeserializeOwned;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use toml::{Table, Value};
@@ -17,79 +16,91 @@ use crate::library::{CompanionWhen, LaunchConfig};
 use crate::settings;
 use crate::store::StoreGame;
 
-pub const SCHEMA_VERSION: u32 = 2;
+const SCHEMA_VERSION: i64 = 3;
+const EXTENDS: &str = "extends";
 pub const MANIFEST_FILE: &str = "manifest.toml";
 const COMPANION_REVISION: &str = "revision";
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct GachaManifest {
-    pub schema_version: u32,
-
     pub id: String,
-
-    pub game_slug: String,
-
     pub display_name: String,
-    pub publisher: String,
-
-    pub module: String,
-
     pub app_id_prefix: String,
-
-    #[serde(default)]
-    pub exe_name: String,
-    #[serde(default)]
-    pub data_folder: String,
     pub editions: Vec<ManifestEdition>,
+}
 
+#[derive(Deserialize)]
+struct ManifestFile {
+    id: String,
+    display_name: String,
     #[serde(default)]
-    pub category: String,
+    app_id_prefix: Option<String>,
+    editions: IndexMap<String, Table>,
+    #[serde(flatten)]
+    shared: Table,
+}
 
-    #[serde(default)]
-    pub anti_cheat: String,
-    #[serde(default)]
-    pub runner: String,
-    #[serde(default)]
-    pub telemetry_block: Vec<String>,
-    #[serde(default)]
-    pub options: Vec<ManifestOption>,
-    #[serde(default)]
-    pub env: IndexMap<String, String>,
-    #[serde(default)]
-    pub args: Vec<String>,
+impl ManifestFile {
+    fn parse(text: &str) -> Result<Self> {
+        let table: Table = toml::from_str(text)?;
+        let version = table.get("schema_version").and_then(Value::as_integer);
+        if version != Some(SCHEMA_VERSION) {
+            bail!("unsupported schema_version {}", version.unwrap_or_default());
+        }
+        Ok(table.try_into()?)
+    }
+}
 
-    #[serde(default)]
-    pub letter_fallback: String,
+fn resolve_editions(
+    shared: &Table,
+    editions: IndexMap<String, Table>,
+) -> Result<Vec<ManifestEdition>> {
+    let mut resolved: IndexMap<String, Table> = IndexMap::new();
+    for (id, own) in editions {
+        let base = match own.get(EXTENDS) {
+            Some(base) => base
+                .as_str()
+                .and_then(|base| resolved.get(base))
+                .with_context(|| format!("edition {id} extends {base} which isn't above it"))?,
+            None => shared,
+        };
+        let mut table = base.clone();
+        overlay(&mut table, own);
+        resolved.insert(id, table);
+    }
+    resolved
+        .into_iter()
+        .map(|(id, table)| {
+            let edition: ManifestEdition =
+                table.try_into().with_context(|| format!("edition {id}"))?;
+            Ok(ManifestEdition { id, ..edition })
+        })
+        .collect()
+}
 
-    #[serde(default = "default_true")]
-    pub uses_temp_dir: bool,
-
-    #[serde(default)]
-    pub strategy_config: Table,
+fn overlay(base: &mut Table, own: Table) {
+    for (key, value) in own {
+        match (base.get_mut(&key), value) {
+            (Some(Value::Table(base)), Value::Table(own)) => overlay(base, own),
+            (Some(inherited), Value::Boolean(false)) if !inherited.is_bool() => {
+                base.retain(|k, _| *k != key);
+            }
+            (_, value) => {
+                base.insert(key, value);
+            }
+        }
+    }
 }
 
 impl GachaManifest {
-    pub fn companion_at(&self, exe: &Path) -> Option<&ManifestCompanion> {
-        self.options
-            .iter()
-            .filter_map(|option| option.companion.as_ref())
-            .find(|companion| companion.exe_path() == exe)
-    }
-
     pub fn parse(text: &str) -> Result<Self> {
-        let mut manifest: Self = toml::from_str(text)?;
-        if manifest.schema_version != SCHEMA_VERSION {
-            bail!("unsupported schema_version {}", manifest.schema_version);
-        }
-        for edition in &mut manifest.editions {
-            inherit(&mut edition.exe_name, &manifest.exe_name);
-            inherit(&mut edition.data_folder, &manifest.data_folder);
-            inherit(&mut edition.module, &manifest.module);
-            edition.uses_temp_dir.get_or_insert(manifest.uses_temp_dir);
-            if edition.exe_name.is_empty() || edition.data_folder.is_empty() {
-                bail!("edition {} has no exe_name or data_folder", edition.id);
-            }
-        }
+        let file = ManifestFile::parse(text)?;
+        let manifest = Self {
+            app_id_prefix: file.app_id_prefix.unwrap_or_else(|| file.id.clone()),
+            id: file.id,
+            display_name: file.display_name,
+            editions: resolve_editions(&file.shared, file.editions)?,
+        };
         for edition in &manifest.editions {
             for source in [&edition.background_edition, &edition.news_edition] {
                 if !source.is_empty() {
@@ -98,14 +109,6 @@ impl GachaManifest {
             }
         }
         Ok(manifest)
-    }
-
-    pub fn strategy_config<T: DeserializeOwned>(&self, edition: &ManifestEdition) -> Result<T> {
-        let mut merged = self.strategy_config.clone();
-        merged.extend(edition.strategy_config.clone());
-        Value::Table(merged)
-            .try_into()
-            .with_context(|| format!("strategy_config of {} {}", self.id, edition.id))
     }
 
     pub fn primary_app_id(&self) -> String {
@@ -143,6 +146,15 @@ impl GachaManifest {
             .position(|e| e.id == id)
             .ok_or_else(|| anyhow!("edition '{}' not found in manifest '{}'", id, self.id))
     }
+}
+
+impl ManifestEdition {
+    pub fn companion_at(&self, exe: &Path) -> Option<&ManifestCompanion> {
+        self.options
+            .iter()
+            .filter_map(|option| option.companion.as_ref())
+            .find(|companion| companion.exe_path() == exe)
+    }
 
     pub fn apply_options(
         &self,
@@ -160,7 +172,7 @@ impl GachaManifest {
             let Some(spec) = &opt.companion else { continue };
             if companion.is_some() {
                 tracing::warn!(
-                    "manifest '{}': option '{}' brings a second companion, only one is supported",
+                    "edition '{}': option '{}' brings a second companion, only one is supported",
                     self.id,
                     opt.id
                 );
@@ -177,8 +189,19 @@ fn default_true() -> bool {
     true
 }
 
+fn options_by_id<'de, D: Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Vec<ManifestOption>, D::Error> {
+    let options = IndexMap::<String, ManifestOption>::deserialize(deserializer)?;
+    Ok(options
+        .into_iter()
+        .map(|(id, option)| ManifestOption { id, ..option })
+        .collect())
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ManifestOption {
+    #[serde(skip_deserializing)]
     pub id: String,
     pub label: String,
     #[serde(default)]
@@ -327,34 +350,34 @@ impl ManifestCompanion {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ManifestEdition {
+    #[serde(skip_deserializing)]
     pub id: String,
     pub label: String,
     #[serde(default)]
-    pub exe_name: String,
-    #[serde(default)]
+    pub publisher: String,
+
+    pub module: String,
+    pub exe: String,
     pub data_folder: String,
+    #[serde(default)]
+    pub uses_temp_dir: bool,
 
     #[serde(default)]
-    pub module: String,
+    pub runner: String,
+    #[serde(flatten)]
+    pub effect: LaunchEffect,
+    #[serde(default, deserialize_with = "options_by_id")]
+    pub options: Vec<ManifestOption>,
+
     #[serde(default)]
-    pub uses_temp_dir: Option<bool>,
-    #[serde(default)]
-    pub icon: String,
+    pub art: IndexMap<String, String>,
     #[serde(default)]
     pub background_edition: String,
     #[serde(default)]
     pub news_edition: String,
-    #[serde(flatten)]
-    pub effect: LaunchEffect,
 
     #[serde(default)]
-    pub strategy_config: Table,
-}
-
-fn inherit(own: &mut String, fallback: &str) {
-    if own.is_empty() {
-        fallback.clone_into(own);
-    }
+    pub config: Table,
 }
 
 pub fn load_all() -> Vec<GachaManifest> {
@@ -362,7 +385,7 @@ pub fn load_all() -> Vec<GachaManifest> {
     let mut found = walk_manifests(&gachas_dir());
     found.sort_by_cached_key(|(game, m)| {
         let rank = index.as_ref().map(|index| index.rank(game));
-        (rank, m.publisher.clone(), m.display_name.clone())
+        (rank, m.display_name.clone())
     });
     let mut seen = HashSet::new();
     found
@@ -400,65 +423,39 @@ mod tests {
     use fs_err as fs;
     use tempfile::tempdir;
 
-    fn example_manifest() -> GachaManifest {
-        GachaManifest {
-            schema_version: SCHEMA_VERSION,
-            id: "test.game".into(),
-            game_slug: "game".into(),
-            display_name: "Test Game".into(),
-            publisher: "Test Publisher".into(),
-            module: "test".into(),
-            app_id_prefix: "game".into(),
-            exe_name: String::new(),
-            data_folder: String::new(),
-            editions: vec![ManifestEdition {
-                id: "global".into(),
-                label: "Global".into(),
-                exe_name: "Game.exe".into(),
-                data_folder: "Game_Data".into(),
-                module: String::new(),
-                uses_temp_dir: None,
-                icon: String::new(),
-                background_edition: String::new(),
-                news_edition: String::new(),
-                effect: LaunchEffect::default(),
-                strategy_config: Table::new(),
-            }],
-            category: "Test".into(),
-            anti_cheat: String::new(),
-            runner: String::new(),
-            telemetry_block: vec![],
-            options: vec![],
-            env: IndexMap::new(),
-            args: vec![],
-            letter_fallback: "T".into(),
-            uses_temp_dir: true,
-            strategy_config: Table::new(),
-        }
-    }
-
-    fn write_manifest(root: &Path, m: &GachaManifest) {
-        let dir = root.join(&m.game_slug);
+    fn write_manifest(root: &Path, schema_version: i64) {
+        let dir = root.join("game");
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join(MANIFEST_FILE), toml::to_string_pretty(m).unwrap()).unwrap();
+        let text = format!(
+            r#"
+            schema_version = {schema_version}
+            id = "game"
+            display_name = "Test Game"
+            module = "test"
+            exe = "Game.exe"
+            data_folder = "Game_Data"
+
+            [editions.global]
+            label = "Global"
+            "#
+        );
+        fs::write(dir.join(MANIFEST_FILE), text).unwrap();
     }
 
     #[test]
     fn walks_flat_layout() {
         let tmp = tempdir().unwrap();
-        write_manifest(tmp.path(), &example_manifest());
+        write_manifest(tmp.path(), SCHEMA_VERSION);
 
         let found = walk_manifests(tmp.path());
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0].1.id, "test.game");
+        assert_eq!(found[0].1.id, "game");
     }
 
     #[test]
     fn skips_wrong_schema_version() {
         let tmp = tempdir().unwrap();
-        let mut m = example_manifest();
-        m.schema_version = 99;
-        write_manifest(tmp.path(), &m);
+        write_manifest(tmp.path(), 99);
 
         assert!(walk_manifests(tmp.path()).is_empty());
     }

@@ -63,7 +63,7 @@ Item {
         && JSON.parse(gameModel.pulls_history(gameId, "")) !== null
     readonly property bool hasGachaTab: isGacha
         && (hasPullsHistory
-            || (JSON.parse(gameModel.gacha_packs(gameId) || "{}").packs || []).length > 0
+            || JSON.parse(gameModel.gacha_packs(gameId) || "[]").some(g => g.packs.length > 0)
             || JSON.parse(gameModel.gacha_launch_controls() || "[]").length > 0)
     property int currentTabIndex: 0
     readonly property string currentKind:

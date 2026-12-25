@@ -48,7 +48,7 @@ DialogCard {
     property var manifest: null
 
     readonly property var optionRows:
-        root.manifest && root.manifest.options ? root.manifest.options.filter(o => o.at_install !== false && !o.required) : []
+        selectedEdition && selectedEdition.options ? selectedEdition.options.filter(o => o.at_install && !o.required) : []
     property var acceptedOptions: ({})
 
     function optionsCsv() {
@@ -69,7 +69,7 @@ DialogCard {
     property var runnerOptions: []
     property int runnerIndex: 0
 
-    property var packPicker: null
+    property var packGroups: []
     property var packPicks: []
 
     property real installFreeBytes: -1
@@ -95,13 +95,12 @@ DialogCard {
         gameModel && editionId !== "" ? Paths.folderName(gameModel.gacha_display_name(manifestId, editionId)) : ""
     readonly property var editions:
         root.manifest && root.manifest.editions ? root.manifest.editions : []
-    readonly property var pickerPacks: packPicker ? packPicker.packs : []
-    readonly property bool singlePack: packPicker !== null && packPicker.single
     readonly property string packsContext: editionId + "|" + existingInstall + "|" + installedPacks.join(",")
     readonly property var selectedEdition:
         editions.length ? editions[Math.max(0, Math.min(editionIndex, editions.length - 1))] : null
     readonly property string editionId: selectedEdition ? (selectedEdition.id || "") : ""
     readonly property bool usesTempDir: selectedEdition ? selectedEdition.uses_temp_dir : true
+    readonly property string runnerLink: selectedEdition ? (selectedEdition.runner || "") : ""
     readonly property string appIdPrefix:
         root.manifest ? (root.manifest.app_id_prefix || "") : ""
     readonly property string appId: {
@@ -142,16 +141,25 @@ DialogCard {
     }
 
     function defaultPacks() {
-        if (!packPicker) return []
-        if (!existingInstall) return packPicker.defaults
-        if (!singlePack) return []
-        const onDisk = packPicker.defaults.filter(id => installedPacks.includes(id))
-        return onDisk.length > 0 ? onDisk : installedPacks.slice(0, 1)
+        return [].concat(...packGroups.map(groupDefaults))
+    }
+
+    function groupDefaults(group) {
+        if (!existingInstall) return group.defaults
+        if (!group.single) return []
+        const installed = group.packs.map(p => p.id).filter(id => installedPacks.includes(id))
+        if (installed.length === 0) return group.exclusive ? group.defaults : []
+        const preferred = group.defaults.filter(id => installed.includes(id))
+        return preferred.length > 0 ? preferred : installed.slice(0, 1)
+    }
+
+    function pickOnly(group, id) {
+        packPicks = packPicks.filter(p => !group.packs.some(other => other.id === p)).concat([id])
     }
 
     function loadPackPicker() {
-        try { packPicker = JSON.parse(gameModel.gacha_pack_picker(manifestId, editionId) || "null") }
-        catch (e) { packPicker = null }
+        try { packGroups = JSON.parse(gameModel.gacha_pack_picker(manifestId, editionId) || "[]") }
+        catch (e) { packGroups = [] }
         packPicks = defaultPacks()
     }
 
@@ -177,6 +185,7 @@ DialogCard {
         if (root.manifest) loadPackPicker()
         if (root.shown) sizeFetchDebounce.restart()
     }
+    onRunnerLinkChanged: if (root.shown) { loadAdvised(); loadRunners() }
     onPackPicksChanged: if (root.shown) sizeFetchDebounce.restart()
     onPacksContextChanged: packPicks = defaultPacks()
 
@@ -214,7 +223,7 @@ DialogCard {
         tempPath = ""
         runnerOptions = []
         runnerIndex = 0
-        packPicker = null
+        packGroups = []
         packPicks = []
         installFreeBytes = -1
         tempFreeBytes = -1
@@ -293,9 +302,9 @@ DialogCard {
         advised = null
         assetIndex = 0
         runnerError = ""
-        let link = manifest ? (manifest.runner || "") : ""
-        if (!archiveManager || link === "") return
-        archiveManager.fetchAdvisedRunner(link)
+        runnerInstalling = false
+        if (!archiveManager || runnerLink === "") return
+        archiveManager.fetchAdvisedRunner(runnerLink)
     }
 
     function selectedRunner() {
@@ -314,7 +323,7 @@ DialogCard {
             runnerPercent = 0
             runnerInstalling = true
             archiveManager.installAdvisedRunner(
-                manifest.runner, advisedAssets[assetIndex].name
+                runnerLink, advisedAssets[assetIndex].name
             )
             return
         }
@@ -346,7 +355,8 @@ DialogCard {
     Connections {
         target: root.archiveManager
 
-        function onAdvisedRunnerReady(json, error) {
+        function onAdvisedRunnerReady(link, json, error) {
+            if (link !== root.runnerLink) return
             if (error && error.length > 0) {
                 root.advised = null
                 root.runnerError = error
@@ -506,47 +516,53 @@ DialogCard {
 
         SpotlightTarget { key: "install.merge"; target: mergeSwitch }
 
-        DialogSection {
-            Layout.fillWidth: true
-            label: PackLabels.section(root.packPicker ? root.packPicker.kind : "")
-            visible: root.pickerPacks.length > 0
+        Repeater {
+            model: root.packGroups
 
-            SegmentedControl {
-                width: parent.width
-                visible: root.singlePack
-                options: root.pickerPacks
-                currentIndex: Math.max(0, root.pickerPacks.findIndex(p => root.packPicks.includes(p.id)))
-                onSelected: (index) => root.packPicks = [root.pickerPacks[index].id]
-            }
+            DialogSection {
+                id: packSection
+                required property var modelData
 
-            GridLayout {
-                width: parent.width
-                visible: !root.singlePack
-                columns: 2
-                columnSpacing: Theme.space.md
-                rowSpacing: Theme.space.sm
+                Layout.fillWidth: true
+                label: PackLabels.section(modelData.kind)
 
-                Repeater {
-                    model: root.pickerPacks
+                SegmentedControl {
+                    width: parent.width
+                    visible: packSection.modelData.single
+                    options: packSection.modelData.packs
+                    currentIndex: Math.max(0, options.findIndex(p => root.packPicks.includes(p.id)))
+                    onSelected: (index) => root.pickOnly(packSection.modelData, options[index].id)
+                }
 
-                    CheckRow {
-                        id: packRow
-                        required property var modelData
-                        readonly property bool onDisk: root.installedPacks.includes(modelData.id)
+                GridLayout {
+                    width: parent.width
+                    visible: !packSection.modelData.single
+                    columns: 2
+                    columnSpacing: Theme.space.md
+                    rowSpacing: Theme.space.sm
 
-                        Layout.fillWidth: true
-                        minHeight: 0
-                        enabled: !onDisk
-                        opacity: onDisk ? 0.55 : 1
-                        checked: onDisk || root.packPicks.includes(modelData.id)
-                        onToggled: root.togglePack(modelData.id)
+                    Repeater {
+                        model: packSection.modelData.single ? [] : packSection.modelData.packs
 
-                        Text {
+                        CheckRow {
+                            id: packRow
+                            required property var modelData
+                            readonly property bool onDisk: root.installedPacks.includes(modelData.id)
+
                             Layout.fillWidth: true
-                            text: packRow.modelData.label
-                            color: Theme.text
-                            font.pixelSize: Theme.type.subtitle.size
-                            elide: Text.ElideRight
+                            minHeight: 0
+                            enabled: !onDisk
+                            opacity: onDisk ? 0.55 : 1
+                            checked: onDisk || root.packPicks.includes(modelData.id)
+                            onToggled: root.togglePack(modelData.id)
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: packRow.modelData.label
+                                color: Theme.text
+                                font.pixelSize: Theme.type.subtitle.size
+                                elide: Text.ElideRight
+                            }
                         }
                     }
                 }

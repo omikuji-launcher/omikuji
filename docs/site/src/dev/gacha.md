@@ -21,33 +21,75 @@ The contract is the `omikuji-module` crate in this repo. It holds the types both
 
 ### The manifest
 
-These are the fields a module cares about:
-
 ```toml
+schema_version = 3
+id = "mygame"
+display_name = "My Game"
+
+publisher = "My Publisher"
 module = "mypublisher"
+exe = "MyGame.exe"
 data_folder = "MyGame_Data"
 
-[strategy_config]
+[config]
 api = "https://api.mypublisher.example"
 voice_dir = "StreamingAssets/Audio"
 
-[[editions]]
-id = "global"
-strategy_config = { game_id = "abc123" }
+[options.dx12]
+label = "DirectX 12"
+args = ["-use-d3d12"]
 
-[[editions]]
-id = "china"
+[editions.global]
+label = "Global"
+config.game_id = "abc123"
+
+[editions.china]
+label = "China"
 module = "mypublisher-cn"
-strategy_config = { game_id = "xyz789", api = "https://api.mypublisher.example.cn" }
+config = { game_id = "xyz789", api = "https://api.mypublisher.example.cn" }
+options.dx12 = false
+
+[editions.china.options.login]
+label = "Launcher check"
+required = true
+companion = { name = "mylogin", repo = "https://github.com/me/mylogin", exe = "mylogin.exe", when = "wrap" }
+
+[editions.bilibili]
+extends = "china"
+label = "Bilibili"
+publisher = "Bilibili"
+config.channel = 2
+art.icon = "icon-bilibili.png"
 ```
 
-`module` applies to every edition unless an edition sets its own. Each edition's `strategy_config` is merged over the top-level one key by key and the module reads the result with `game.config::<T>()`. Api ids, keys and folder names belong there so one module can serve every game of a publisher.
+`id` is the name of the game's folder. `id`, `display_name` and `app_id_prefix` belong to the game. Everything else belongs to the editions and a field at the top is the default for all of them.
 
-An edition can also set these:
+An edition can set any of these fields:
 
-- `icon` is a file next to the manifest, like `icon-china.png`. Library entries of that edition use it instead of `icon.png`.
-- `background_edition` is the id of another edition. The showcase shows that edition's background.
-- `news_edition` does the same for the news.
+| field | what it does |
+|---|---|
+| `label` | name of the edition |
+| `publisher` | library category of the game |
+| `module` | the module that handles the edition |
+| `exe` | game executable relative to the game folder |
+| `data_folder` | data folder relative to the game folder |
+| `uses_temp_dir` | `true` shows the temp folder in the install dialog |
+| `runner` | release link of the runner to recommend |
+| `args`, `env` | launch arguments and environment variables of a new library entry |
+| `options` | toggles, companions and anything else applied on top |
+| `art` | files next to the manifest to use for `grid`, `hero` or `icon` in the library |
+| `background_edition` | id of the edition to take the showcase background from |
+| `news_edition` | same for the news |
+| `config` | whatever the module reads with `game.config::<T>()` |
+
+This is how an edition gets its values:
+
+- Tables like `config`, `env` and `options` are merged key by key at any depth.
+- Any other value replaces the inherited one. That includes lists like `args`.
+- `false` removes an inherited table, list, text or number.
+- `extends` starts from another edition instead of the top of the file. That edition has to come first.
+
+`app_id_prefix` is the first half of the app id saved in the library and defaults to `id`. Set it only when a game was released with a different one.
 
 ## A minimal module
 

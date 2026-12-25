@@ -89,7 +89,7 @@ One thing specific to Amazon Games: `nile` can't resume a partially downloaded f
 
 ![gacha](ss/gacha_install.png)
 
-Gacha games are similar to Epic Games / GOG installations. However, some of them come with packs to pick: HoYo games have `Voice Packs` (check as many as you want, the first one is preselected), and Wuthering Waves has `Texture Packs` (`SD`, `HD` or `UHD`, pick one, `HD` is preselected). The install size shown includes the packs you picked. Packs can also be added or removed later from the game's `Gacha` settings tab. Also, if the game supports, you're able to change the version (Global, CN, JP, etc.)
+Gacha games are similar to Epic Games / GOG installations. However, some of them come with packs to pick: HoYo games have `Voice Packs` (check as many as you want, the first one is preselected), and Wuthering Waves has `Texture Packs` (`SD`, `HD` or `UHD`, pick one, `HD` is preselected). Neverness to Everness has both, with `UHD` or `HD` textures. The install size shown includes the packs you picked. Packs can also be added or removed later from the game's `Gacha` settings tab. Also, if the game supports, you're able to change the version (Global, CN, JP, etc.)
 
 Some gacha may come with additional things like, for example, Genshin Impact has a toggle to install the `Fps Unlocker`. If checked, it will install the latter alongside the game and will apply, in the game's settings, the `Companion` field filled with the path to the unlocker executable. Other toggles only add launch arguments or environment variables, like `DirectX 12` for Zenless Zone Zero, and can be changed later from the game's `Gacha` settings tab. Some toggles, like the HoYo `Timeout fix`, only show up there and not in the install dialog.
 
@@ -147,7 +147,7 @@ For Gacha games the pattern is the same, with the difference that you'll always 
 
 Also, for most games it'll detect the installed game version automatically.
 
-For games with packs, the packs already on disk are detected: voice packs found on disk are locked in the list, and for Wuthering Waves an installed texture pack is preselected. Picking packs that aren't on disk queues them for download right after the import.
+For games with packs, the packs already on disk are detected: voice packs found on disk are locked in the list, and an installed texture pack is preselected. Picking packs that aren't on disk queues them for download right after the import.
 
 Regarding repairs, most gacha games support them but some may not.
 
@@ -364,7 +364,7 @@ Only appears for gacha games. What it shows depends on the game.
 
 \- **DirectX 12** (Zenless Zone Zero): adds the `-use-d3d12` launch argument.
 
-\- **Voice Packs / Texture Packs**: `Installed` lists the packs on disk with the space they take, `Available` lists the rest with their download size. Check the ones you want and hit `Install selected` to queue them in the downloads page. The game has to be on its latest version to add a pack. To remove one, hover it and click the `x` on the right. Removing the active `texture pack` (wuwa) asks for confirmation and switches the game to another installed pack first (the default one, HD, if it's there). Removing a pack happens right away and doesn't wait for `Save`, so be careful with that.
+\- **Voice Packs / Texture Packs**: `Installed` lists the packs on disk with the space they take, `Available` lists the rest with their download size. Check the ones you want and hit `Install selected` to queue them in the downloads page. The game has to be on its latest version to add a pack. To remove one, hover it and click the `x` on the right. Removing the active `texture pack` (wuwa) asks for confirmation and switches the game to another installed pack first (the default one, HD, if it's there). Removing a pack happens right away and doesn't wait for `Save`, so be careful with that. For Neverness to Everness the texture packs replace each other: installing one downloads the files that differ and there's nothing to remove. If you cancel it halfway, repair the game.
 
 \- **Pull history**: the pulls of each banner and the current pity. Open the pull history inside the game once, then click `Refresh`. New pulls get added to the ones already saved. If more than one account was used, a dropdown switches between them. The files are saved in `pulls_history_dir`, see [Configuration](configuration.md).
 

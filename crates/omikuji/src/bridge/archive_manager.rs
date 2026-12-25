@@ -97,6 +97,7 @@ pub mod qobject {
         #[cxx_name = "advisedRunnerReady"]
         fn advised_runner_ready(
             self: Pin<&mut ArchiveManagerBridge>,
+            link: QString,
             json: QString,
             error: QString,
         );
@@ -396,15 +397,17 @@ impl qobject::ArchiveManagerBridge {
         let link_s = link.to_string();
         let qt = self.as_mut().qt_thread();
         thread::spawn(move || {
-            let emit = |json: String, error: String| {
-                let _ = qt.queue(move |bridge| {
-                    bridge.advised_runner_ready(QString::from(&json), QString::from(&error));
-                });
+            let (json, error) = match resolve_advised(&link_s).and_then(advised_json) {
+                Ok(json) => (json.to_string(), String::new()),
+                Err(e) => (String::new(), e),
             };
-            match resolve_advised(&link_s).and_then(advised_json) {
-                Ok(json) => emit(json.to_string(), String::new()),
-                Err(e) => emit(String::new(), e),
-            }
+            let _ = qt.queue(move |bridge| {
+                bridge.advised_runner_ready(
+                    QString::from(&link_s),
+                    QString::from(&json),
+                    QString::from(&error),
+                );
+            });
         });
     }
 

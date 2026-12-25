@@ -2,11 +2,16 @@ use anyhow::{Result, anyhow};
 use serde::Serialize;
 
 use super::manifest::{LaunchEffect, ManifestOption};
-use super::module::{PackSet, TargetBuf};
+use super::module::{PackKind, PackSet, Target, TargetBuf};
 use super::strategies;
 use crate::library::{Game, LaunchConfig};
 
-pub const PACKS_CONTROL: &str = "packs";
+fn pack_control_id(kind: PackKind) -> &'static str {
+    match kind {
+        PackKind::Voice => "voice_packs",
+        PackKind::Texture => "texture_packs",
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -78,12 +83,11 @@ pub fn launch_controls(game: &Game) -> Vec<LaunchControl> {
         return Vec::new();
     };
     let target = owned.target();
-    strategies::pack_set(target)
-        .and_then(|set| pack_control(game, set))
+    pack_controls(game, target)
         .into_iter()
         .chain(
             target
-                .manifest
+                .edition
                 .options
                 .iter()
                 .filter(|o| !o.required && o.companion.is_none() && !o.effect.is_empty())
@@ -93,15 +97,26 @@ pub fn launch_controls(game: &Game) -> Vec<LaunchControl> {
         .collect()
 }
 
-fn pack_control(game: &Game, set: PackSet) -> Option<LaunchControl> {
-    if set.packs.iter().all(|p| p.effect.is_empty()) {
-        return None;
+fn pack_controls(game: &Game, target: Target) -> Vec<LaunchControl> {
+    let sets: Vec<PackSet> = strategies::pack_sets(target)
+        .into_iter()
+        .filter(|set| set.packs.iter().any(|p| !p.effect.is_empty()))
+        .collect();
+    if sets.is_empty() {
+        return Vec::new();
     }
     let installed: Vec<String> = strategies::packs(game)
         .into_iter()
+        .flat_map(|group| group.packs)
         .filter(|p| p.installed)
         .map(|p| p.pack.id)
         .collect();
+    sets.into_iter()
+        .map(|set| pack_control(set, &installed))
+        .collect()
+}
+
+fn pack_control(set: PackSet, installed: &[String]) -> LaunchControl {
     let choices = set
         .packs
         .into_iter()
@@ -113,19 +128,29 @@ fn pack_control(game: &Game, set: PackSet) -> Option<LaunchControl> {
             effect: pack.effect.into(),
         })
         .collect();
-    Some(LaunchControl::new(
-        PACKS_CONTROL.into(),
+    LaunchControl::new(
+        pack_control_id(set.kind).into(),
         "Active pack".into(),
         ControlKind::Choice,
         choices,
-    ))
+    )
 }
 
-pub fn pack_fallback(game: &Game, removing: &str) -> Option<ControlChoice> {
+pub fn active_pack_control(game: &Game, pack: &str) -> Option<LaunchControl> {
     let owned = TargetBuf::for_game(game).ok()?;
-    let set = strategies::pack_set(owned.target())?;
-    let defaults = set.defaults.clone();
-    let (preferred, rest): (Vec<_>, Vec<_>) = pack_control(game, set)?
+    pack_controls(game, owned.target())
+        .into_iter()
+        .map(|c| c.derive_selected(&game.launch))
+        .find(|c| c.selected.as_deref() == Some(pack))
+}
+
+pub fn pack_fallback(game: &Game, control: LaunchControl, removing: &str) -> Option<ControlChoice> {
+    let owned = TargetBuf::for_game(game).ok()?;
+    let defaults: Vec<String> = strategies::pack_sets(owned.target())
+        .into_iter()
+        .flat_map(|set| set.defaults)
+        .collect();
+    let (preferred, rest): (Vec<_>, Vec<_>) = control
         .choices
         .into_iter()
         .filter(|c| c.available && c.id != removing)

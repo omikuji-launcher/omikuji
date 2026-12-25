@@ -25,6 +25,27 @@ pub struct PackInfo {
     pub disk_bytes: u64,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct PackGroup<P> {
+    pub kind: PackKind,
+    pub single: bool,
+    pub exclusive: bool,
+    pub defaults: Vec<String>,
+    pub packs: Vec<P>,
+}
+
+impl<P> PackGroup<P> {
+    fn new(set: PackSet, listed: impl FnMut(Pack) -> P) -> Self {
+        Self {
+            kind: set.kind,
+            single: set.kind.is_single(),
+            exclusive: set.exclusive,
+            defaults: set.defaults,
+            packs: set.packs.into_iter().map(listed).collect(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct ExistingInstallInfo {
     pub scratch_bytes: u64,
@@ -60,8 +81,8 @@ fn quiet<T>(what: &str, target: Target, answer: Result<T>) -> Option<T> {
         .ok()
 }
 
-pub fn pack_set(target: Target) -> Option<PackSet> {
-    quiet("packs", target, target.module().pack_set()).flatten()
+pub fn pack_sets(target: Target) -> Vec<PackSet> {
+    quiet("packs", target, target.module().pack_sets()).unwrap_or_default()
 }
 
 fn pack_files(target: Target, root: &Path) -> Vec<PackFiles> {
@@ -121,12 +142,8 @@ pub fn split_app_id(app_id: &str) -> Option<(&str, &str)> {
 
 pub fn install_root_for(app_id: &str, exe: &Path) -> Option<PathBuf> {
     let owned = TargetBuf::for_app_id(app_id).ok()?;
-    let exe_name = &owned.target().edition.exe_name;
-    if exe_name.is_empty() {
-        return None;
-    }
-    let rel = Path::new(exe_name);
-    if !exe.ends_with(rel) {
+    let rel = Path::new(&owned.target().edition.exe);
+    if rel.as_os_str().is_empty() || !exe.ends_with(rel) {
         return None;
     }
     exe.ancestors()
@@ -226,7 +243,7 @@ pub fn refresh_companion(game: &Game) {
     }
     let exe = PathBuf::from(&game.launch.companion);
     at_launch(game, "companion refresh", move |owned| async move {
-        match owned.manifest().companion_at(&exe) {
+        match owned.target().edition.companion_at(&exe) {
             Some(companion) => companion.ensure().await.map(drop),
             None => Ok(()),
         }
@@ -256,7 +273,7 @@ pub fn game_install_root(game: &Game) -> PathBuf {
         .unwrap_or_else(|| exe.clone())
 }
 
-pub fn packs(game: &Game) -> Vec<PackInfo> {
+pub fn packs(game: &Game) -> Vec<PackGroup<PackInfo>> {
     let Ok(owned) = TargetBuf::for_game(game) else {
         return Vec::new();
     };
@@ -264,35 +281,36 @@ pub fn packs(game: &Game) -> Vec<PackInfo> {
     let root = game_install_root(game);
     let in_queue = downloads::manager().packs_in_queue(&game.metadata.id);
     let files = pack_files(target, &root);
-    pack_set(target)
+    let inspect = |pack: Pack| {
+        let downloading = in_queue.contains(&pack.id);
+        let installed = files
+            .iter()
+            .find(|files| files.id == pack.id && files.installed && !downloading);
+        PackInfo {
+            installed: installed.is_some(),
+            downloading,
+            disk_bytes: installed.map_or(0, |files| disk_bytes(&root, &files.paths)),
+            pack,
+        }
+    };
+    pack_sets(target)
         .into_iter()
-        .flat_map(|set| set.packs)
-        .map(|pack| {
-            let downloading = in_queue.contains(&pack.id);
-            let installed = files
-                .iter()
-                .find(|files| files.id == pack.id && files.installed && !downloading);
-            PackInfo {
-                installed: installed.is_some(),
-                downloading,
-                disk_bytes: installed.map_or(0, |files| disk_bytes(&root, &files.paths)),
-                pack,
-            }
-        })
+        .map(|set| PackGroup::new(set, inspect))
         .collect()
-}
-
-pub fn pack_kind(game: &Game) -> Option<PackKind> {
-    let owned = TargetBuf::for_game(game).ok()?;
-    pack_set(owned.target()).map(|set| set.kind)
 }
 
 // cancelling a pack job deletes that pack's files so it must never be queued over one that's already there
 pub fn queue_pack(game: &Game, pack: &str) -> Result<String> {
-    let info = packs(game)
-        .into_iter()
-        .find(|p| p.pack.id == pack)
+    let groups = packs(game);
+    let (group, info) = groups
+        .iter()
+        .find_map(|group| Some((group, group.packs.iter().find(|p| p.pack.id == pack)?)))
         .ok_or_else(|| anyhow!("unknown pack: {pack}"))?;
+    if group.exclusive
+        && let Some(other) = group.packs.iter().find(|p| p.downloading)
+    {
+        bail!("{} is already downloading", other.pack.label);
+    }
     if info.installed {
         bail!("{} is already installed", info.pack.label);
     }
@@ -316,14 +334,17 @@ pub fn remove_pack(game: &Game, pack: &str) -> Result<()> {
     }
     let owned = TargetBuf::for_game(game)?;
     let target = owned.target();
-    let active = pack_set(target)
-        .into_iter()
-        .flat_map(|set| set.packs)
-        .find(|p| p.id == pack && LaunchEffect::from(p.effect.clone()).is_applied(&game.launch));
-    if let Some(active) = active {
+    let sets = pack_sets(target);
+    let Some((set, found)) = sets.iter().find_map(|set| Some((set, set.find(pack)?))) else {
+        bail!("unknown pack: {pack}");
+    };
+    if set.exclusive {
+        bail!("{} can only be replaced by another pack", found.label);
+    }
+    if LaunchEffect::from(found.effect.clone()).is_applied(&game.launch) {
         bail!(
             "{} is {}'s active pack, switch to another one first",
-            active.label,
+            found.label,
             game.metadata.name
         );
     }
@@ -348,7 +369,7 @@ pub fn inspect_existing(
     let mut info = ExistingInstallInfo {
         scratch_bytes: partial.bytes,
         segments: partial.segments,
-        has_install: install_path.join(&target.edition.exe_name).exists(),
+        has_install: install_path.join(&target.edition.exe).exists(),
         ..Default::default()
     };
     if info.has_install {
@@ -358,23 +379,12 @@ pub fn inspect_existing(
     info
 }
 
-#[derive(Debug, Clone, Serialize)]
-pub struct PackPicker {
-    pub kind: PackKind,
-    pub single: bool,
-    pub defaults: Vec<String>,
-    pub packs: Vec<Pack>,
-}
-
-pub fn pack_picker(target: Target) -> Option<PackPicker> {
-    let set = pack_set(target)?;
-    let picker = PackPicker {
-        kind: set.kind,
-        single: set.kind.is_single(),
-        defaults: set.defaults,
-        packs: set.packs,
-    };
-    (!picker.packs.is_empty()).then_some(picker)
+pub fn pack_picker(target: Target) -> Vec<PackGroup<Pack>> {
+    pack_sets(target)
+        .into_iter()
+        .filter(|set| !set.packs.is_empty())
+        .map(|set| PackGroup::new(set, |pack| pack))
+        .collect()
 }
 
 pub fn apply_pack_effects(
@@ -382,17 +392,21 @@ pub fn apply_pack_effects(
     picked: &[String],
     launch: &mut LaunchConfig,
 ) -> Result<()> {
-    let Some(set) = target.module().pack_set()? else {
-        return Ok(());
-    };
-    let ids = if picked.is_empty() {
-        &set.defaults
-    } else {
-        picked
-    };
-    for id in ids {
-        let pack = set.find(id).ok_or_else(|| anyhow!("unknown pack: {id}"))?;
-        LaunchEffect::from(pack.effect.clone()).apply(launch);
+    let sets = target.module().pack_sets()?;
+    if let Some(id) = picked
+        .iter()
+        .find(|id| sets.iter().all(|set| set.find(id).is_none()))
+    {
+        bail!("unknown pack: {id}");
+    }
+    for set in &sets {
+        let mut chosen: Vec<_> = picked.iter().filter_map(|id| set.find(id)).collect();
+        if chosen.is_empty() {
+            chosen.extend(set.defaults.iter().filter_map(|id| set.find(id)));
+        }
+        for pack in chosen {
+            LaunchEffect::from(pack.effect.clone()).apply(launch);
+        }
     }
     Ok(())
 }

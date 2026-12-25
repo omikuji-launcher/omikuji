@@ -19,10 +19,14 @@ impl PackKind {
     }
 }
 
-/// The packs of a game.
+/// The packs of one kind.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PackSet {
     pub kind: PackKind,
+    /// Installing one of these packs replaces the one on disk.
+    /// Omikuji never removes them on their own.
+    #[serde(default)]
+    pub exclusive: bool,
     /// The pack ids picked when the user picks none.
     #[serde(default)]
     pub defaults: Vec<String>,

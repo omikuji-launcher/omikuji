@@ -26,28 +26,27 @@ const KINDS: &[(&str, MediaType)] = &[
     (ICON, MediaType::Icon),
 ];
 
-fn asset_url(game_slug: &str, file: &str) -> String {
+fn asset_url(manifest: &GachaManifest, file: &str) -> String {
     settings::get()
         .assets
-        .url(&format!("gacha/{game_slug}/{file}"))
+        .url(&format!("gacha/{}/{file}", manifest.id))
         .unwrap_or_default()
 }
 
 pub fn resolve_art(manifest: &GachaManifest, kind: &str) -> String {
-    asset_url(&manifest.game_slug, &format!("{kind}.png"))
+    asset_url(manifest, &format!("{kind}.png"))
 }
 
 fn edition_art(target: Target<'_>, kind: &str) -> String {
     let Target { manifest, edition } = target;
-    if kind == ICON && !edition.icon.is_empty() {
-        asset_url(&manifest.game_slug, &edition.icon)
-    } else {
-        resolve_art(manifest, kind)
+    match edition.art.get(kind) {
+        Some(file) => asset_url(manifest, file),
+        None => resolve_art(manifest, kind),
     }
 }
 
 fn cached_path(manifest: &GachaManifest, kind: &str) -> PathBuf {
-    cache::cache_dir("gacha").join(format!("{}_{kind}.img", manifest.game_slug))
+    cache::cache_dir("gacha").join(format!("{}_{kind}.img", manifest.id))
 }
 
 pub fn cached_art(manifest: &GachaManifest, kind: &str) -> Option<String> {
@@ -66,7 +65,7 @@ pub async fn refresh_card_art(on_updated: impl Fn(&GachaManifest)) {
                     match http::with_retries(ART_ATTEMPTS, |_| refresh_art(&manifest, kind)).await {
                         Ok(true) => on_updated(&manifest),
                         Ok(false) => {}
-                        Err(e) => tracing::warn!("{} {kind}: {e:#}", manifest.game_slug),
+                        Err(e) => tracing::warn!("{} {kind}: {e:#}", manifest.id),
                     }
                 }
             }

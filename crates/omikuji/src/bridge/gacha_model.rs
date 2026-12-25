@@ -134,7 +134,7 @@ impl qobject::GachaModel {
             r if r == Role::CardState as i32 => CardState::Available.as_str().to_string(),
             r if r == Role::DownloadKey as i32 => m.primary_app_id(),
             r if r == ExtraRole::AppIdPrefix as i32 => m.app_id_prefix.clone(),
-            r if r == ExtraRole::Letter as i32 => m.letter_fallback.clone(),
+            r if r == ExtraRole::Letter as i32 => m.display_name.chars().take(1).collect(),
             _ => return QVariant::default(),
         };
         QVariant::from(&QString::from(&text))

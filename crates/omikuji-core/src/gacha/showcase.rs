@@ -93,7 +93,7 @@ impl Showcase {
 }
 
 fn file_stem(target: Target<'_>) -> String {
-    format!("{}_{}", target.manifest.game_slug, target.edition.id)
+    format!("{}_{}", target.manifest.id, target.edition.id)
 }
 
 fn saved_path(target: Target<'_>, language: &str) -> PathBuf {

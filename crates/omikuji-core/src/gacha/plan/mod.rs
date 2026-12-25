@@ -168,8 +168,9 @@ impl DownloadSource for PlanSource {
         let manifest = target.manifest;
         let module = target.module();
         let known = module
-            .pack_set()?
-            .is_some_and(|set| set.find(pack).is_some());
+            .pack_sets()?
+            .iter()
+            .any(|set| set.find(pack).is_some());
         if !known {
             bail!("unknown pack: {pack}");
         }
@@ -471,7 +472,7 @@ fn interrupted(id: &str) -> bool {
 }
 
 fn finish(target: Target, entry: &DownloadEntry, version: &str) {
-    state::write_installed_version(&target.manifest.game_slug, &target.edition.id, version);
+    state::write_installed_version(&target.manifest.id, &target.edition.id, version);
     Scratch::of(entry).cleanup();
 }
 

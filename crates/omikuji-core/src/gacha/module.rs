@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result};
 use omikuji_module::files::Files;
 pub use omikuji_module::packs::{Effect, Pack, PackFiles, PackKind, PackSet};
 use omikuji_module::pulls::{PullsHistory, SavedPulls};
@@ -96,10 +96,6 @@ impl TargetBuf {
             edition: &self.manifest.editions[self.edition],
         }
     }
-
-    pub fn manifest(&self) -> &GachaManifest {
-        &self.manifest
-    }
 }
 
 pub struct GameModule<'a> {
@@ -118,8 +114,7 @@ impl GameModule<'_> {
 
     pub async fn check_for_update(&self, root: &Path) -> Result<Option<UpdateCheck>> {
         let Target { manifest, edition } = self.target;
-        let Some(installed) = state::read_installed_version(&manifest.game_slug, &edition.id)
-        else {
+        let Some(installed) = state::read_installed_version(&manifest.id, &edition.id) else {
             return Ok(None);
         };
         let question = Question::CheckForUpdate {
@@ -176,7 +171,7 @@ impl GameModule<'_> {
         Ok(Arc::new(self.caller(None, Handle::try_current().ok())?))
     }
 
-    pub fn pack_set(&self) -> Result<Option<PackSet>> {
+    pub fn pack_sets(&self) -> Result<Vec<PackSet>> {
         self.ask_here(Question::Packs, None)
     }
 
@@ -199,16 +194,13 @@ impl GameModule<'_> {
     fn caller(&self, root: Option<&Path>, runtime: Option<Handle>) -> Result<Caller> {
         let Target { manifest, edition } = self.target;
         let name = &edition.module;
-        if name.is_empty() {
-            bail!("{} names no module", manifest.display_name);
-        }
         Ok(Caller {
             game: Game {
-                slug: manifest.game_slug.clone(),
+                slug: manifest.id.clone(),
                 edition: edition.id.clone(),
                 data_folder: edition.data_folder.clone(),
-                exe: edition.exe_name.clone(),
-                config: manifest.strategy_config(edition)?,
+                exe: edition.exe.clone(),
+                config: serde_json::to_value(&edition.config)?,
             },
             module: wasm::load(name).with_context(|| format!("module {name}"))?,
             host: ModuleHost::new(name, root, runtime),

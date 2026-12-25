@@ -48,11 +48,7 @@ impl super::qobject::GameModel {
             return QString::default();
         };
         QString::from(
-            &serde_json::json!({
-                "kind": strategies::pack_kind(game),
-                "packs": strategies::packs(game),
-            })
-            .to_string(),
+            &serde_json::to_string(&strategies::packs(game)).unwrap_or_else(|_| "[]".into()),
         )
     }
 
@@ -61,10 +57,10 @@ impl super::qobject::GameModel {
         let Some(draft) = &self.rust().draft else {
             return QString::default();
         };
-        let active = is_active_pack(&draft.game, &pack);
-        let fallback = active
-            .then(|| controls::pack_fallback(&draft.game, &pack))
-            .flatten()
+        let control = controls::active_pack_control(&draft.game, &pack);
+        let active = control.is_some();
+        let fallback = control
+            .and_then(|control| controls::pack_fallback(&draft.game, control, &pack))
             .map(|c| c.label);
         QString::from(&serde_json::json!({ "active": active, "fallback": fallback }).to_string())
     }
@@ -79,14 +75,14 @@ impl super::qobject::GameModel {
         let saved_active = self
             .library
             .game(&gid)
-            .is_some_and(|g| is_active_pack(g, &pack));
+            .is_some_and(|g| controls::active_pack_control(g, &pack).is_some());
         if let Some(draft) = self.as_mut().rust_mut().get_mut().draft.as_mut()
             && draft.game.metadata.id == gid
         {
-            if is_active_pack(&draft.game, &pack) {
-                let fallback = controls::pack_fallback(&draft.game, &pack).map(|c| c.id);
-                if let Err(e) = select_on_draft(draft, controls::PACKS_CONTROL, fallback.as_deref())
-                {
+            if let Some(control) = controls::active_pack_control(&draft.game, &pack) {
+                let id = control.id.clone();
+                let fallback = controls::pack_fallback(&draft.game, control, &pack).map(|c| c.id);
+                if let Err(e) = select_on_draft(draft, &id, fallback.as_deref()) {
                     return QString::from(&format!("{e:#}"));
                 }
             }
@@ -303,9 +299,9 @@ impl super::qobject::GameModel {
 
     pub fn gacha_pack_picker(&self, manifest_id: &QString, edition_id: &QString) -> QString {
         let picker = TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
-            .ok()
-            .and_then(|owned| strategies::pack_picker(owned.target()));
-        QString::from(&serde_json::to_string(&picker).unwrap_or_else(|_| "null".into()))
+            .map(|owned| strategies::pack_picker(owned.target()))
+            .unwrap_or_default();
+        QString::from(&serde_json::to_string(&picker).unwrap_or_else(|_| "[]".into()))
     }
 
     pub fn gacha_detect_edition(&self, manifest_id: &QString, install_path: &QString) -> QString {
@@ -384,7 +380,7 @@ impl super::qobject::GameModel {
         let display_s = manifest.display_name_for(edition);
         let app_id = target.app_id();
 
-        let exe = Path::new(&install_s).join(&edition.exe_name);
+        let exe = Path::new(&install_s).join(&edition.exe);
 
         let existing = self
             .library
@@ -400,7 +396,7 @@ impl super::qobject::GameModel {
             return QString::default();
         }
 
-        let categories = [manifest.category.as_str(), "Gacha"]
+        let categories = [edition.publisher.as_str(), "Gacha"]
             .into_iter()
             .filter(|category| !category.is_empty())
             .map(String::from)
@@ -425,17 +421,13 @@ impl super::qobject::GameModel {
                 prefix: prefix_s,
                 ..WineConfig::default()
             },
-            launch: LaunchConfig {
-                env: manifest.env.clone(),
-                args: manifest.args.clone(),
-                ..LaunchConfig::default()
-            },
+            launch: LaunchConfig::default(),
             graphics: GraphicsConfig::default(),
             system: SystemConfig::default(),
         };
         edition.effect.apply(&mut game.launch);
         let accepted = csv_ids(options_csv);
-        let companion = manifest.apply_options(&accepted, &mut game.launch).cloned();
+        let companion = edition.apply_options(&accepted, &mut game.launch).cloned();
         if let Err(e) =
             strategies::apply_pack_effects(target, &csv_ids(packs_csv), &mut game.launch)
         {
@@ -461,19 +453,19 @@ impl super::qobject::GameModel {
         }
 
         let install_path_buf = PathBuf::from(&install_s);
-        if gacha::state::read_installed_version(&manifest.game_slug, &edition.id).is_none() {
+        if gacha::state::read_installed_version(&manifest.id, &edition.id).is_none() {
             if let Some(version) = strategies::read_install_version(target, &install_path_buf) {
-                gacha::state::write_installed_version(&manifest.game_slug, &edition.id, &version);
+                gacha::state::write_installed_version(&manifest.id, &edition.id, &version);
                 tracing::info!(
                     "detected version {} for {} {}",
                     version,
-                    manifest.game_slug,
+                    manifest.id,
                     edition.id
                 );
             } else {
                 tracing::warn!(
                     "couldn't detect version on disk for {} {}, update check skipped until next install",
-                    manifest.game_slug,
+                    manifest.id,
                     edition.id
                 );
             }
@@ -498,13 +490,6 @@ impl super::qobject::GameModel {
         self.merge_games(&id, merge_with);
         id
     }
-}
-
-fn is_active_pack(game: &Game, pack: &str) -> bool {
-    controls::launch_controls(game)
-        .into_iter()
-        .find(|c| c.id == controls::PACKS_CONTROL)
-        .is_some_and(|c| c.selected.as_deref() == Some(pack))
 }
 
 fn select_on_draft(

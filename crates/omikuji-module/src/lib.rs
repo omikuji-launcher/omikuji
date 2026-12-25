@@ -38,7 +38,7 @@ use showcase::{Background, News};
 
 /// The contract version this crate speaks.
 /// Omikuji refuses a module built against a different version.
-pub const API_VERSION: u32 = 1;
+pub const API_VERSION: u32 = 2;
 
 /// Everything Omikuji can ask a module.
 ///
@@ -83,8 +83,9 @@ pub trait GameModule {
     }
 
     /// The packs a user can pick, like voice languages or texture qualities.
-    fn packs(_game: &Game) -> Result<Option<PackSet>> {
-        Ok(None)
+    /// Answer with one set per [`PackKind`](packs::PackKind) and keep the pack ids unique across all of them.
+    fn packs(_game: &Game) -> Result<Vec<PackSet>> {
+        Ok(Vec::new())
     }
 
     /// The version found in the game folder.
@@ -155,7 +156,7 @@ pub struct Abilities {
 /// The game a question is about.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Game {
-    /// The manifest's game slug.
+    /// The manifest's `id`.
     pub slug: String,
     /// The edition id from the manifest.
     pub edition: String,
@@ -164,7 +165,7 @@ pub struct Game {
     /// The edition's game executable relative to the game folder.
     #[serde(default)]
     pub exe: String,
-    /// The manifest's `strategy_config` for this edition.
+    /// The manifest's `config` for this edition.
     pub config: Value,
 }
 

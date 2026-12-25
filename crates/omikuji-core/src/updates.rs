@@ -164,7 +164,7 @@ fn gacha_source(app_id: &str) -> Option<(String, Option<String>)> {
         .inspect_err(|e| tracing::error!("{e:#}"))
         .ok()?;
     let source = plan::SOURCE.to_string();
-    let poster = strategies::resolve_poster(owned.manifest());
+    let poster = strategies::resolve_poster(owned.target().manifest);
     Some((source, (!poster.is_empty()).then_some(poster)))
 }
 

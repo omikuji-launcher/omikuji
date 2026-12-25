@@ -155,7 +155,7 @@ pub fn add_edition_to_old_files() {
 
 fn name_with_edition(name: &str, manifests: &[GachaManifest]) -> Option<String> {
     let (manifest, account) = manifests.iter().find_map(|manifest| {
-        let account = name.strip_prefix(&manifest.game_slug)?.strip_prefix('_')?;
+        let account = name.strip_prefix(&manifest.id)?.strip_prefix('_')?;
         Some((manifest, account))
     })?;
     let has_edition = manifest
@@ -166,7 +166,7 @@ fn name_with_edition(name: &str, manifests: &[GachaManifest]) -> Option<String> 
 }
 
 fn file_prefix(manifest: &GachaManifest, edition_id: &str) -> String {
-    format!("{}_{edition_id}_", manifest.game_slug)
+    format!("{}_{edition_id}_", manifest.id)
 }
 
 fn newest_saved(prefix: &str) -> SavedPulls {

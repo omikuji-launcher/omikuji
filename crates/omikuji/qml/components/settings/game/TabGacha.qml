@@ -13,16 +13,14 @@ Item {
     property var downloadModel: null
     property string gameId: ""
 
-    property var packs: []
-    property string packKind: ""
+    property var groups: []
     property var checkedIds: []
     property var controls: []
     property var selection: ({})
     property var sizes: ({})
     property string errorText: ""
 
-    readonly property var installed: packs.filter(p => p.installed).map(p => root.asItem(p, p.disk_bytes))
-    readonly property var available: packs.filter(p => !p.installed).map(p => root.asItem(p, root.sizes[p.id] || 0))
+    readonly property var packs: [].concat(...groups.map(g => g.packs))
     readonly property var downloading: packs.filter(p => p.downloading).map(p => p.id)
     readonly property var choiceControls: controls.filter(c => c.kind === "choice")
     readonly property var toggleControls: controls.filter(c => c.kind === "toggle")
@@ -34,13 +32,10 @@ Item {
     }
 
     function refresh() {
-        if (!gameModel || gameId === "") { packs = []; return }
-        let listing = {}
-        try { listing = JSON.parse(gameModel.gacha_packs(gameId) || "{}") || {} }
-        catch (e) { listing = {} }
-        packs = listing.packs || []
-        packKind = listing.kind || ""
-        checkedIds = checkedIds.filter(id => available.some(p => p.id === id) && !downloading.includes(id))
+        if (!gameModel || gameId === "") { groups = []; return }
+        try { groups = JSON.parse(gameModel.gacha_packs(gameId) || "[]") }
+        catch (e) { groups = [] }
+        checkedIds = checkedIds.filter(id => packs.some(p => p.id === id && !p.installed && !p.downloading))
         refreshControls()
     }
 
@@ -70,9 +65,13 @@ Item {
         return RG.withUnresolved(options, root.selection[control.id], { tint: Theme.error, missingLabel: qsTr("not installed") })
     }
 
-    function installChecked() {
-        for (const id of checkedIds) gameModel.add_gacha_pack(gameId, id)
-        checkedIds = []
+    function check(ids, among) {
+        checkedIds = checkedIds.filter(id => !among.includes(id)).concat(ids)
+    }
+
+    function install(ids) {
+        for (const id of ids) gameModel.add_gacha_pack(gameId, id)
+        check([], ids)
         refresh()
     }
 
@@ -168,43 +167,54 @@ Item {
             }
         }
 
-        SettingsSection {
-            visible: root.packs.length > 0
-            label: PackLabels.section(root.packKind)
-            icon: "layers"
-            width: parent.width
+        Repeater {
+            model: root.groups
 
-            Column {
+            SettingsSection {
+                id: group
+                required property var modelData
+                readonly property var installed: modelData.packs.filter(p => p.installed).map(p => root.asItem(p, p.disk_bytes))
+                readonly property var available: modelData.packs.filter(p => !p.installed).map(p => root.asItem(p, root.sizes[p.id] || 0))
+                readonly property var checkedIds: root.checkedIds.filter(id => available.some(p => p.id === id))
+
+                visible: modelData.packs.length > 0
+                label: PackLabels.section(modelData.kind)
+                icon: "layers"
                 width: parent.width
-                spacing: Theme.space.md
 
-                ArtCheckList {
+                Column {
                     width: parent.width
-                    visible: root.installed.length > 0
-                    title: qsTr("Installed")
-                    readOnly: true
-                    removable: true
-                    items: root.installed
-                    onRemoveRequested: (id) => root.requestRemove(id)
-                }
+                    spacing: Theme.space.md
 
-                ArtCheckList {
-                    width: parent.width
-                    visible: root.available.length > 0
-                    title: qsTr("Available")
-                    items: root.available
-                    checkedIds: root.checkedIds
-                    lockedIds: root.downloading
-                    lockedHint: qsTr("Already downloading. Check the Downloads tab")
-                    onSelectionRequested: (ids) => root.checkedIds = ids
-                }
+                    ArtCheckList {
+                        width: parent.width
+                        visible: group.installed.length > 0
+                        title: qsTr("Installed")
+                        readOnly: true
+                        removable: !group.modelData.exclusive
+                        items: group.installed
+                        onRemoveRequested: (id) => root.requestRemove(id)
+                    }
 
-                M3Button {
-                    visible: root.available.length > 0
-                    enabled: root.checkedIds.length > 0
-                    text: qsTr("Install selected")
-                    variant: "tonal"
-                    onClicked: root.installChecked()
+                    ArtCheckList {
+                        width: parent.width
+                        visible: group.available.length > 0
+                        title: qsTr("Available")
+                        single: group.modelData.exclusive
+                        items: group.available
+                        checkedIds: group.checkedIds
+                        lockedIds: root.downloading
+                        lockedHint: qsTr("Already downloading. Check the Downloads tab")
+                        onSelectionRequested: (ids) => root.check(ids, group.available.map(p => p.id))
+                    }
+
+                    M3Button {
+                        visible: group.available.length > 0
+                        enabled: group.checkedIds.length > 0
+                        text: qsTr("Install selected")
+                        variant: "tonal"
+                        onClicked: root.install(group.checkedIds)
+                    }
                 }
             }
         }
