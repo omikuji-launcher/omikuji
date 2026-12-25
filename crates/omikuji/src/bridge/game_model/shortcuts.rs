@@ -1,10 +1,5 @@
-use std::path::PathBuf;
-
-use cxx_qt_lib::QString;
-
 use omikuji_core::desktop;
 use omikuji_core::log_files;
-use omikuji_core::store::epic::cloud_saves;
 use omikuji_core::store::steam::shortcuts as steam;
 
 use super::ok_bool;
@@ -25,21 +20,6 @@ impl super::qobject::GameModel {
         self.game_at(index)
             .and_then(|game| log_files::existing_game_logs_dir(game.id()))
             .is_some_and(|dir| ok_bool("open_logs_folder", desktop::browse_files(&dir)))
-    }
-
-    pub fn has_save_backups(&self, game_id: &QString) -> bool {
-        self.save_backups_dir(game_id).is_some()
-    }
-
-    pub fn open_save_backups(&self, game_id: &QString) -> bool {
-        self.save_backups_dir(game_id)
-            .is_some_and(|dir| ok_bool("open_save_backups", desktop::browse_files(&dir)))
-    }
-
-    fn save_backups_dir(&self, game_id: &QString) -> Option<PathBuf> {
-        self.library
-            .game(&game_id.to_string())
-            .and_then(cloud_saves::existing_backups_dir)
     }
 
     pub fn create_desktop_shortcut(&self, index: i32) -> bool {

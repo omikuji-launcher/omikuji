@@ -1,6 +1,7 @@
 #![allow(clippy::too_many_arguments)]
 
 mod changelog;
+mod cloud_saves;
 mod drains;
 mod epic;
 mod gacha;
@@ -864,8 +865,7 @@ pub mod qobject {
         fn epic_overlay_is_installed(self: &GameModel) -> bool;
 
         #[qinvokable]
-        fn epic_set_cloud_saves(self: Pin<&mut GameModel>, game_id: &QString, enable: bool)
-        -> bool;
+        fn set_cloud_saves(self: Pin<&mut GameModel>, game_id: &QString, enable: bool) -> bool;
 
         #[qinvokable]
         fn has_save_backups(self: &GameModel, game_id: &QString) -> bool;

@@ -22,7 +22,7 @@ DialogCard {
         option = option_
         saves = [
             { id: "local", title: qsTr("This computer"), secs: localSecs },
-            { id: "cloud", title: qsTr("Epic cloud"), secs: cloudSecs }
+            { id: "cloud", title: qsTr("Cloud"), secs: cloudSecs }
         ]
         side = cloudSecs > localSecs ? "cloud" : "local"
         open()

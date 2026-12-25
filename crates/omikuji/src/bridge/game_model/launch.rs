@@ -10,7 +10,7 @@ use omikuji_core::launch::SaveConflict;
 use omikuji_core::library::Game;
 use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction};
-use omikuji_core::store::epic::cloud_saves::{self, SaveSide};
+use omikuji_core::store::cloud_saves::{self, SaveSide};
 use omikuji_core::store::steam::local::with_steam_wine;
 use omikuji_core::template_vars::TemplateVars;
 use omikuji_core::wine_tools::{self, Invoked, RunTarget, WineTool};

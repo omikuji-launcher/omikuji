@@ -82,6 +82,7 @@ phrases! {
     SavePathDiscovering => QT_TRANSLATE_NOOP!("Phrase", "Discovering save path for %1…"),
     SavePathResolved => QT_TRANSLATE_NOOP!("Phrase", "Save path resolved: %1"),
     SavePathMissing => QT_TRANSLATE_NOOP!("Phrase", "No cloud save path found. Enter one manually below if the game supports Epic cloud saves."),
+    CloudSavesUnsupported => QT_TRANSLATE_NOOP!("Phrase", "%1 has no cloud saves on GOG."),
     SavePathFailed => QT_TRANSLATE_NOOP!("Phrase", "Discovery failed: %1"),
     SaveConflict => QT_TRANSLATE_NOOP!("Phrase", "Your local and cloud saves both changed. Start the game from Omikuji to pick which one to keep."),
     Gachas => QT_TRANSLATE_NOOP!("Phrase", "Gachas"),

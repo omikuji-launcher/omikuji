@@ -5,7 +5,7 @@ use crate::fs_util::is_executable;
 use crate::gacha::{remote, strategies};
 use crate::i18n::{Phrase, Text};
 use crate::library::{Game, RunnerType, SourceKind};
-use crate::store::epic::cloud_saves;
+use crate::store::cloud_saves;
 use crate::template_vars::TemplateVars;
 
 mod assemble;

@@ -55,25 +55,17 @@ Item {
             }
         }
 
-        SettingsSection {
-            label: qsTr("Cloud Saves")
-            icon: "sync"
+        CloudSavesSection {
+            id: cloudSaves
             width: parent.width
-
-            SwitchField {
-                width: parent.width
-                label: qsTr("Auto-sync")
-                description: qsTr("Download before launch, upload after exit")
-                checked: root.config["source.cloud_saves"] === true
-                onToggled: (val) => {
-                    if (root.gameModel && root.gameId !== "") root.gameModel.epic_set_cloud_saves(root.gameId, val)
-                }
-            }
+            config: root.config
+            gameModel: root.gameModel
+            gameId: root.gameId
 
             Column {
                 width: parent.width
                 spacing: 8
-                visible: root.config["source.cloud_saves"] === true
+                visible: cloudSaves.syncing
 
                 Text {
                     text: (root.config["source.save_path"] || "") === ""
@@ -91,14 +83,6 @@ Item {
                     text: root.config["source.save_path"] || ""
                     width: parent.width
                     onTextEdited: (t) => root.updateField("source.save_path", t)
-                }
-
-                M3Button {
-                    text: qsTr("Open backups")
-                    variant: "tonal"
-                    icon: "folder"
-                    visible: root.gameModel !== null && root.gameModel.has_save_backups(root.gameId)
-                    onClicked: root.gameModel.open_save_backups(root.gameId)
                 }
             }
         }

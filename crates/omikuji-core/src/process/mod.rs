@@ -5,7 +5,8 @@ use crate::launch::{
     self, ComponentMissing, ResolvedLaunch, SaveConflict, StoreSignedOut, companion,
 };
 use crate::library::{Game, Library};
-use crate::store::epic::{cloud_saves, prerequisites};
+use crate::store::cloud_saves;
+use crate::store::epic::prerequisites;
 use crate::store::gog;
 use crate::store::gog::comet::Comet;
 use crate::{discord, dll_packs, game_logs, log_files, runners};

@@ -1,4 +1,5 @@
 pub mod cache;
+pub mod cloud_saves;
 pub mod dlc;
 pub mod epic;
 pub mod game;

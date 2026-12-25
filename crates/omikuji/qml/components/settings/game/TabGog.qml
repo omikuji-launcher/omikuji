@@ -43,6 +43,13 @@ Item {
             }
         }
 
+        CloudSavesSection {
+            width: parent.width
+            config: root.config
+            gameModel: root.gameModel
+            gameId: root.gameId
+        }
+
         SettingsSection {
             label: qsTr("DLC")
             icon: "layers"
