@@ -105,6 +105,7 @@ Item {
             text: a.label,
             action: ctrl._gachaActionPrefix + a.id,
             accent: a.color === "accent",
+            secondary: a.color === "secondary",
             danger: a.color === "error",
             disabled: a.busy
         }))

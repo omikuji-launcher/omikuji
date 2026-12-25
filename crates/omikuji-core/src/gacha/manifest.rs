@@ -271,12 +271,14 @@ pub enum ActionColor {
     #[default]
     Text,
     Accent,
+    Secondary,
     Error,
 }
 
 string_enum!(ActionColor {
     Text => "text",
     Accent => "accent",
+    Secondary => "secondary",
     Error => "error",
 });
 

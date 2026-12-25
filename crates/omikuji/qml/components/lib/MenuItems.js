@@ -36,11 +36,13 @@ function textColor(item, theme) {
     if (item.disabled) return theme.textSubtle
     if (item.danger) return theme.error
     if (item.accent) return theme.accent
+    if (item.secondary) return theme.secondary
     return theme.text
 }
 
 function highlightColor(item, theme) {
     if (item.danger) return theme.alpha(theme.error, 0.18)
     if (item.accent) return theme.alpha(theme.accent, 0.18)
+    if (item.secondary) return theme.alpha(theme.secondary, 0.18)
     return theme.alpha(theme.text, 0.14)
 }
