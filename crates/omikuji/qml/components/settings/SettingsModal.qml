@@ -18,6 +18,7 @@ Item {
 
     readonly property alias pageItem: pageLoader.item
     readonly property real viewportHeight: contentFlick.height
+    readonly property bool searchable: pageItem !== null && pageItem.searchable === true
 
     signal closeRequested()
 
@@ -38,6 +39,7 @@ Item {
 
     function selectTab(i) {
         if (root.pageItem) root.pageItem.currentTabIndex = i
+        if (root.searchable) root.pageItem.searchText = ""
         contentFlick.contentY = 0
     }
 
@@ -46,7 +48,7 @@ Item {
         host: root
         scope: cardWrap
         active: root.shown
-        sections: [rail, contentFlick, actions]
+        sections: [rail, contentFlick, searchField, actions]
     }
 
     Rectangle {
@@ -132,7 +134,7 @@ Item {
             Row {
                 anchors.left: parent.left
                 anchors.leftMargin: Theme.space.xl
-                anchors.right: actions.left
+                anchors.right: searchField.left
                 anchors.rightMargin: Theme.space.md
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: Theme.space.md
@@ -164,6 +166,27 @@ Item {
                         font.pixelSize: Theme.type.body.size
                     }
                 }
+            }
+
+            SearchField {
+                id: searchField
+                anchors.right: actions.left
+                anchors.rightMargin: visible ? Theme.space.md : 0
+                anchors.verticalCenter: parent.verticalCenter
+                width: visible ? Math.min(Theme.scaled(260), header.width * 0.4) : 0
+                visible: root.searchable
+                placeholder: qsTr("Search settings...")
+                text: root.searchable ? root.pageItem.searchText : ""
+                onTextEdited: (text) => root.pageItem.searchText = text
+                onInputFocusedChanged: if (root.searchable) root.pageItem.searchFocused = inputFocused
+
+                Keys.onReturnPressed: (event) => header.openFirstResult(event)
+                Keys.onEnterPressed: (event) => header.openFirstResult(event)
+            }
+
+            function openFirstResult(event) {
+                event.accepted = !Nav.isPadKey(event)
+                if (event.accepted) root.pageItem.activateFirstResult()
             }
 
             Row {
@@ -228,7 +251,7 @@ Item {
             Flickable {
                 id: contentFlick
                 anchors.fill: parent
-                anchors.leftMargin: Theme.space.lg
+                anchors.leftMargin: Theme.space.lg - pageLoader.x
                 anchors.topMargin: Theme.space.md
                 anchors.bottomMargin: Theme.space.md
                 contentWidth: width
@@ -247,7 +270,8 @@ Item {
                 Loader {
                     id: pageLoader
                     readonly property int rightGap: 64
-                    width: contentFlick.width - rightGap
+                    x: Theme.space.sm
+                    width: contentFlick.width - x - rightGap
                     active: cardWrap.visible
                     sourceComponent: root.pageComponent
                 }

@@ -23,7 +23,7 @@ Item {
     property string cardStyleValue: "normal"
     property bool cardPlayButtonValue: false
     property bool showCardPlayButton: false
-    property alias searchText: searchInput.text
+    property string searchText: ""
 
     signal addClicked()
     signal zoomMoved(real value)
@@ -39,12 +39,11 @@ Item {
     height: 54
 
     function defocusSearch() {
-        searchInput.focus = false
+        searchBar.defocus()
     }
 
     function focusSearch() {
-        searchInput.forceActiveFocus()
-        searchInput.selectAll()
+        searchBar.focusInput()
     }
 
     // opaque fill becuase witout it lower-z dropdown popups bleed through the empty bar areas
@@ -67,56 +66,16 @@ Item {
         visible: root.showTitle
     }
 
-    FieldSurface {
+    SearchField {
         id: searchBar
         anchors.verticalCenter: parent.verticalCenter
         x: root.searchOnRight ? buttons.x - width - (buttons.width > 0 ? Theme.space.md : 0) : (root.width - root.leftInset) / 2 - width / 2
         width: Math.min(360, root.searchOnRight ? buttons.x - Theme.space.md * 2 : parent.width * 0.4)
-        height: 34
-        radius: Theme.radius.pill
-        focused: searchInput.activeFocus
         visible: root.showSearch
-
-        readonly property bool navigable: true
-        readonly property Item navFocusTarget: searchInput
-
-        Row {
-            anchors.left: parent.left
-            anchors.leftMargin: 12
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
-
-            SvgIcon {
-                name: "search"
-                size: 16
-                color: Theme.textSubtle
-                anchors.verticalCenter: parent.verticalCenter
-            }
-
-            TextInput {
-                id: searchInput
-                width: searchBar.width - 44
-                color: Theme.text
-                font.pixelSize: Theme.type.body.size
-                clip: true
-                anchors.verticalCenter: parent.verticalCenter
-                selectionColor: Theme.accent
-                selectedTextColor: Theme.accentText
-                Keys.onEscapePressed: {
-                    text = ""
-                    root.searchDismissed()
-                }
-
-                Text {
-                    anchors.fill: parent
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: qsTr("Search games...")
-                    color: Theme.textSubtle
-                    font.pixelSize: Theme.type.body.size
-                    visible: !searchInput.text && !searchInput.activeFocus
-                }
-            }
-        }
+        placeholder: qsTr("Search games...")
+        text: root.searchText
+        onTextEdited: (text) => root.searchText = text
+        onDismissed: root.searchDismissed()
     }
 
     Row {

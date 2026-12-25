@@ -38,6 +38,7 @@ Item {
         spacing: Theme.space.xxl
 
         SettingsSection {
+            settingId: "environment_sets"
             label: qsTr("Environment Sets")
             icon: "view_list"
             width: parent.width
@@ -49,6 +50,7 @@ Item {
         }
 
         SettingsSection {
+            settingId: "dll_override_sets"
             label: qsTr("DLL Override Sets")
             icon: "view_list"
             width: parent.width
@@ -60,6 +62,8 @@ Item {
         }
 
         SettingsSection {
+            settingId: "template_literals"
+            keywords: qsTr("variables")
             label: qsTr("Template Literals")
             icon: "code"
             width: parent.width

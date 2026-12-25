@@ -66,6 +66,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "guided_tour"
                 label: qsTr("Guided tour")
                 description: qsTr("A quick walk through the library, adding a game and the stores")
                 labelWidth: 200
@@ -84,6 +85,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "session_log"
                 label: qsTr("Session log")
                 description: qsTr("Everything Omikuji logged since it started")
                 labelWidth: 200
@@ -98,6 +100,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "clear_logs"
                 label: qsTr("Clear logs")
                 description: qsTr("%1 on disk. Logs still being written are kept").arg(Format.formatBytes(root.logsSize))
                 labelWidth: 200
@@ -116,6 +119,7 @@ Item {
         }
 
         SettingsSection {
+            settingId: "license"
             label: qsTr("License")
             width: parent.width
 
@@ -130,6 +134,7 @@ Item {
         }
 
         SettingsSection {
+            settingId: "links"
             label: qsTr("Links")
             width: parent.width
 
@@ -172,6 +177,7 @@ Item {
         }
 
         SettingsSection {
+            settingId: "system_info"
             label: qsTr("System")
             width: parent.width
 

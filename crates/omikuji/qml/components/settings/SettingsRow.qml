@@ -5,6 +5,8 @@ import omikuji 1.0
 Item {
     id: root
 
+    property string settingId: ""
+    property string keywords: ""
     property string label: ""
     property string description: ""
     // 120 for per-game pages, wider for global settings where labels are longer

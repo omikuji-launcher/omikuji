@@ -44,6 +44,7 @@ Item {
         required property string kind
         property string placeholder: qsTr("Not set")
 
+        settingId: kind + "_api_key"
         labelWidth: root.rowLabelWidth
         width: parent.width
 
@@ -67,6 +68,8 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "hide_while_playing"
+                keywords: qsTr("minimize")
                 label: qsTr("Hide while playing")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -77,6 +80,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "show_tray_icon"
                 label: qsTr("Show tray icon")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -87,6 +91,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "remember_category"
                 label: qsTr("Remember last selected category on start")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -102,6 +107,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "desktop_shortcut"
                 label: qsTr("Desktop")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -112,6 +118,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "app_menu_shortcut"
                 label: qsTr("App menu")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -122,6 +129,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "steam_shortcut"
                 label: qsTr("Steam")
                 description: qsTr("Shows up after Steam restarts")
                 labelWidth: root.rowLabelWidth
@@ -138,6 +146,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "ignore_steam_runners"
                 label: qsTr("Ignore Steam runners")
                 description: qsTr("Runners found in Steam's folders")
                 labelWidth: root.rowLabelWidth
@@ -154,6 +163,8 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "snapshots_kept"
+                keywords: qsTr("backups")
                 label: qsTr("Snapshots kept per game")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -172,6 +183,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "epic_updates_on_launch"
                 label: qsTr("Check EG games updates on run")
                 description: qsTr("Might slowdown start times for Epic games")
                 labelWidth: root.rowLabelWidth
@@ -183,6 +195,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "gog_updates_on_launch"
                 label: qsTr("Check GOG games updates on run")
                 description: qsTr("Might slowdown start times for GOG games")
                 labelWidth: root.rowLabelWidth
@@ -194,6 +207,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "updates_on_app_launch"
                 label: qsTr("Check for updates on app launch")
                 description: qsTr("Queues updates in the downloads page on startup")
                 labelWidth: root.rowLabelWidth
@@ -205,6 +219,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "queue_predownloads"
                 label: qsTr("Queue pre-downloads for Gachas on app launch")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -221,6 +236,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "discord_app_name"
                 label: qsTr("Show app name in Discord RPC")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -261,6 +277,8 @@ Item {
             width: parent.width
 
             SpinRow {
+                settingId: "bandwidth_limit"
+                keywords: qsTr("speed")
                 label: qsTr("Bandwidth limit")
                 description: qsTr("Applies to every download, whatever the source")
                 width: parent.width
@@ -275,6 +293,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "download_notifications"
                 label: qsTr("Notify when a download finishes")
                 description: qsTr("Sends a desktop notification")
                 labelWidth: root.rowLabelWidth
@@ -291,6 +310,7 @@ Item {
             width: parent.width
 
             SpinRow {
+                settingId: "epic_download_workers"
                 label: qsTr("Download workers")
                 description: qsTr("Auto lets legendary pick, which is min(2 x CPUs, 16)")
                 width: parent.width
@@ -302,6 +322,7 @@ Item {
             }
 
             SpinRow {
+                settingId: "epic_shared_memory"
                 label: qsTr("Shared memory")
                 description: qsTr("Buffer the workers download into, 1024 when auto")
                 width: parent.width
@@ -320,6 +341,7 @@ Item {
             width: parent.width
 
             SpinRow {
+                settingId: "gog_download_workers"
                 label: qsTr("Download workers")
                 description: qsTr("Auto lets gogdl pick")
                 width: parent.width
@@ -336,6 +358,7 @@ Item {
             width: parent.width
 
             SpinRow {
+                settingId: "gacha_max_connections"
                 label: qsTr("Max connections")
                 description: qsTr("How many files download at the same time")
                 width: parent.width
@@ -346,6 +369,7 @@ Item {
             }
 
             SpinRow {
+                settingId: "gacha_patch_threads"
                 label: qsTr("Patch threads")
                 description: qsTr("Patches applied at once after an update")
                 width: parent.width
@@ -361,6 +385,8 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "unload_store_tabs"
+                keywords: qsTr("memory ram")
                 label: qsTr("Unload store tabs")
                 description: qsTr("After 15s idle")
                 labelWidth: root.rowLabelWidth
@@ -372,6 +398,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "save_game_logs"
                 label: qsTr("Save game logs to disk")
                 description: qsTr("Written to cache/logs/games/")
                 labelWidth: root.rowLabelWidth
@@ -383,6 +410,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "log_files_kept"
                 label: qsTr("Log files kept per game (also applies to app logs)")
                 labelWidth: root.rowLabelWidth
                 width: parent.width

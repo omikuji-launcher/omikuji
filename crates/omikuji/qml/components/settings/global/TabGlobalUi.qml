@@ -110,6 +110,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "language"
                 label: qsTr("Language")
                 description: qsTr("Restart to apply")
                 labelWidth: root.rowLabelWidth
@@ -137,6 +138,8 @@ Item {
 
             SettingsRow {
                 visible: !root.consoleLocked
+                settingId: "interface"
+                keywords: Shells.options().map(o => o.label).join(" ")
                 label: qsTr("Interface")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -152,6 +155,7 @@ Item {
 
             SettingsRow {
                 visible: root.showcaseShell
+                settingId: "showcase_layout"
                 label: qsTr("Layout")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -167,6 +171,7 @@ Item {
 
             SettingsRow {
                 visible: root.showcaseShell
+                settingId: "news_size"
                 label: qsTr("News size")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -183,6 +188,7 @@ Item {
 
             SettingsRow {
                 visible: root.showcaseShell
+                settingId: "frosted_panels"
                 label: qsTr("Frosted panels")
                 description: qsTr("Blur the background behind panels")
                 labelWidth: root.rowLabelWidth
@@ -195,6 +201,7 @@ Item {
 
             SettingsRow {
                 visible: root.showcaseShell
+                settingId: "window_buttons"
                 label: qsTr("Window buttons")
                 description: qsTr("Minimize and close")
                 labelWidth: root.rowLabelWidth
@@ -207,6 +214,7 @@ Item {
 
             SettingsRow {
                 visible: root.consoleShell
+                settingId: "console_zoom"
                 label: qsTr("Console zoom")
                 description: "Ctrl +, Ctrl -"
                 labelWidth: root.rowLabelWidth
@@ -224,6 +232,7 @@ Item {
 
             SettingsRow {
                 visible: root.consoleShell
+                settingId: "shader_backgrounds"
                 label: qsTr("Shader backgrounds")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -235,6 +244,7 @@ Item {
 
             SettingsRow {
                 visible: root.consoleShell
+                settingId: "console_background"
                 label: qsTr("Background")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -251,6 +261,8 @@ Item {
 
             SettingsRow {
                 visible: !root.consoleShell
+                settingId: "ui_zoom"
+                keywords: qsTr("scale")
                 label: qsTr("UI zoom")
                 description: "Ctrl +, Ctrl -"
                 labelWidth: root.rowLabelWidth
@@ -268,6 +280,7 @@ Item {
 
             SettingsRow {
                 visible: !root.consoleShell
+                settingId: "card_size"
                 label: qsTr("Card size")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -284,6 +297,7 @@ Item {
 
             SettingsRow {
                 visible: !root.consoleShell
+                settingId: "card_spacing"
                 label: qsTr("Card spacing")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -300,6 +314,7 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "card_shadow"
                 label: qsTr("Card shadow")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -311,6 +326,8 @@ Item {
 
             SettingsRow {
                 visible: !root.consoleShell
+                settingId: "card_flow"
+                keywords: qsTr("center align")
                 label: qsTr("Card flow")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -334,6 +351,8 @@ Item {
             }
 
             SettingsRow {
+                settingId: "library_sort"
+                keywords: qsTr("order")
                 label: qsTr("Library sort")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -354,6 +373,7 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "card_style"
                 label: qsTr("Card style")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -369,6 +389,7 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "action_bar_style"
                 label: qsTr("Action bar style")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -384,6 +405,7 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "action_bar_height"
                 label: qsTr("Action bar height")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -400,6 +422,8 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "opaque_action_bar"
+                keywords: qsTr("transparency")
                 label: qsTr("Opaque action bar")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -411,6 +435,7 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "card_play_button"
                 label: qsTr("Play button on cards")
                 description: qsTr("Show a play button on a library card while hovering it")
                 labelWidth: root.rowLabelWidth
@@ -422,6 +447,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "show_hidden_games"
                 label: qsTr("Show hidden games")
                 description: qsTr("Keep games marked as hidden visible in the library")
                 labelWidth: root.rowLabelWidth
@@ -434,6 +460,7 @@ Item {
 
             SettingsRow {
                 visible: root.desktopShell
+                settingId: "dim_hidden_games"
                 label: qsTr("Dim hidden games")
                 description: qsTr("Fade hidden games so they stand out while shown")
                 labelWidth: root.rowLabelWidth
@@ -445,6 +472,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "muted_icons"
                 label: qsTr("Muted icons")
                 description: qsTr("Dim icons to ~55% instead of full contrast")
                 labelWidth: root.rowLabelWidth
@@ -456,6 +484,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "filled_icons"
                 label: qsTr("Filled icons")
                 description: qsTr("Use the filled Material Symbols variants")
                 labelWidth: root.rowLabelWidth
@@ -467,6 +496,8 @@ Item {
             }
 
             SettingsRow {
+                settingId: "reduced_motion"
+                keywords: qsTr("animations")
                 label: qsTr("Reduced motion")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -477,6 +508,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "progress_style"
                 label: qsTr("Progress style")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -491,6 +523,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "muted_logs"
                 label: qsTr("Muted text for output logs")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -501,6 +534,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "highlight_logs"
                 label: qsTr("Highlight logs")
                 description: qsTr("Color error, fixme and warning lines in log output")
                 labelWidth: root.rowLabelWidth
@@ -526,6 +560,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "double_click_to_launch"
                 label: qsTr("Double-click card to launch")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -537,6 +572,7 @@ Item {
         }
 
         SettingsSection {
+            settingId: "library_categories"
             label: qsTr("Library categories")
             width: parent.width
 
@@ -725,6 +761,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "steam_tab"
                 label: "Steam"
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -735,6 +772,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "epic_tab"
                 label: "Epic Games"
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -745,6 +783,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "gog_tab"
                 label: "GOG"
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -755,6 +794,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "amazon_tab"
                 label: qsTr("Amazon")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -765,6 +805,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "gachas_tab"
                 label: qsTr("Gachas")
                 labelWidth: root.rowLabelWidth
                 width: parent.width

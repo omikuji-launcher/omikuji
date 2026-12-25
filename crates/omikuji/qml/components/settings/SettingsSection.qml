@@ -4,6 +4,8 @@ import omikuji 1.0
 Item {
     id: root
 
+    property string settingId: ""
+    property string keywords: ""
     property string icon: ""
     property string label: ""
     property string hint: ""

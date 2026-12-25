@@ -70,9 +70,19 @@ Item {
         onClicked: root.reset(fieldKey)
     }
 
+    component FieldRow: Row {
+        required property string settingId
+        property string keywords: ""
+        readonly property string label: SettingLabels.label(settingId)
+
+        width: parent.width
+        spacing: root.badgeGap
+    }
+
     component ToggleRow: SettingsRow {
         id: toggleRow
         property string fieldKey: ""
+        settingId: fieldKey
         property string toggleDescription: ""
         property bool toggleEnabled: true
         label: SettingLabels.label(fieldKey)
@@ -96,13 +106,11 @@ Item {
         }
     }
 
-    component LayerVersionRow: Row {
+    component LayerVersionRow: FieldRow {
         id: layerRow
         property string fieldKey: ""
         property string kind: ""
-
-        width: parent.width
-        spacing: root.badgeGap
+        settingId: fieldKey
 
         M3Dropdown {
             id: layerDd
@@ -153,9 +161,8 @@ Item {
             icon: "download"
             width: parent.width
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "install_dir"
                 M3FileField {
                     id: installDirField
                     label: SettingLabels.label("install_dir")
@@ -179,9 +186,9 @@ Item {
             icon: "wine"
             width: parent.width
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.version"
+                keywords: qsTr("runner proton")
                 M3Dropdown {
                     id: versionDd
                     label: SettingLabels.label("wine.version")
@@ -204,9 +211,8 @@ Item {
                 }
             }
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.prefix"
                 M3FileField {
                     id: prefixField
                     label: SettingLabels.label("wine.prefix")
@@ -224,9 +230,8 @@ Item {
                 }
             }
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.prefix_arch"
                 ArchDropdown {
                     id: archDd
                     width: parent.width - root.badgeSlot
@@ -288,9 +293,8 @@ Item {
 
             ToggleRow { fieldKey: "wine.dpi_scaling" }
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.dpi"
                 visible: root.cfg["wine.dpi_scaling"] === true
                 SettingsRow {
                     label: SettingLabels.label("wine.dpi")
@@ -316,9 +320,8 @@ Item {
             icon: "headphones"
             width: parent.width
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.audio_driver"
                 M3Dropdown {
                     id: audioDd
                     label: SettingLabels.label("wine.audio_driver")
@@ -342,9 +345,8 @@ Item {
                 }
             }
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.graphics_driver"
                 M3Dropdown {
                     id: gfxDd
                     label: SettingLabels.label("wine.graphics_driver")
@@ -374,9 +376,8 @@ Item {
             icon: "build"
             width: parent.width
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "wine.dll_overrides"
                 KeyValueTable {
                     id: dllKvt
                     width: parent.width - root.badgeSlot
@@ -399,9 +400,8 @@ Item {
             icon: "terminal"
             width: parent.width
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "launch.command_prefix"
                 M3TextField {
                     id: cmdPrefixTf
                     label: SettingLabels.label("launch.command_prefix")
@@ -427,9 +427,8 @@ Item {
                 envAsShell: () => root.defaults.envAsShell()
             }
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "launch.env"
                 KeyValueTable {
                     id: envKvt
                     width: parent.width - root.badgeSlot
@@ -455,9 +454,8 @@ Item {
 
             ToggleRow { fieldKey: "graphics.mangohud"; toggleDescription: qsTr("FPS overlay") }
 
-            Row {
-                width: parent.width
-                spacing: root.badgeGap
+            FieldRow {
+                settingId: "graphics.gpu"
                 M3Dropdown {
                     id: gpuDd
                     label: SettingLabels.label("graphics.gpu")
@@ -495,9 +493,8 @@ Item {
                 ToggleRow { fieldKey: "graphics.gamescope.integer_scaling" }
                 ToggleRow { fieldKey: "graphics.gamescope.hdr" }
 
-                Row {
-                    width: parent.width
-                    spacing: root.badgeGap
+                FieldRow {
+                    settingId: "graphics.gamescope.fps"
                     SettingsRow {
                         label: SettingLabels.label("graphics.gamescope.fps")
                         width: parent.width - root.badgeSlot
@@ -518,9 +515,8 @@ Item {
                     }
                 }
 
-                Row {
-                    width: parent.width
-                    spacing: root.badgeGap
+                FieldRow {
+                    settingId: "graphics.gamescope.refresh_rate"
                     SettingsRow {
                         label: SettingLabels.label("graphics.gamescope.refresh_rate")
                         width: parent.width - root.badgeSlot
@@ -541,9 +537,8 @@ Item {
                     }
                 }
 
-                Row {
-                    width: parent.width
-                    spacing: root.badgeGap
+                FieldRow {
+                    settingId: "graphics.gamescope.filter"
                     M3Dropdown {
                         id: filterDd
                         label: SettingLabels.label("graphics.gamescope.filter")
@@ -569,9 +564,8 @@ Item {
                     }
                 }
 
-                Row {
-                    width: parent.width
-                    spacing: root.badgeGap
+                FieldRow {
+                    settingId: "graphics.gamescope.fsr_sharpness"
                     visible: (root.cfg["graphics.gamescope.filter"] || "") === "fsr"
                     M3Slider {
                         id: sharpSlider
@@ -599,6 +593,7 @@ Item {
             ToggleRow { fieldKey: "system.gamemode"; toggleDescription: qsTr("Feral GameMode (gamemoderun)") }
 
             SettingsRow {
+                settingId: "system.cpu_limit"
                 label: SettingLabels.label("system.cpu_limit")
                 description: qsTr("0 = no limit")
                 width: parent.width

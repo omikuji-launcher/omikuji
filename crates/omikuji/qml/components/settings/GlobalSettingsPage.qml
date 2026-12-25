@@ -1,5 +1,6 @@
 import QtQuick
 import omikuji 1.0
+import "../lib/Nav.js" as Nav
 
 // every knob is a live apply* call, no save/cancel flow
 Item {
@@ -51,8 +52,8 @@ Item {
         { label: qsTr("Interface"),  kind: "ui",         icon: "tune" },
         { label: qsTr("Defaults"),   kind: "defaults",   icon: "settings" },
         { label: qsTr("Presets"),    kind: "presets",    icon: "view_list" },
-        { label: qsTr("Components"), kind: "components", icon: "layers" },
-        { label: "Ofuda",            kind: "ofuda",      icon: "ofuda" },
+        { label: qsTr("Components"), kind: "components", icon: "layers", keywords: qsTr("runners wine proton layers dxvk runtime") },
+        { label: "Ofuda",            kind: "ofuda",      icon: "ofuda",  keywords: qsTr("prefixes saves backups") },
         { label: qsTr("Theme"),      kind: "theme",      icon: "imagesmode", pinned: true },
         { label: qsTr("About"),      kind: "about",      icon: "verified",   pinned: true }
     ]
@@ -60,18 +61,92 @@ Item {
     readonly property string currentKind:
         tabs[currentTabIndex] ? tabs[currentTabIndex].kind : "app"
 
-    implicitHeight: contentCol.implicitHeight
+    readonly property bool searchable: true
+    property string searchText: ""
+    property bool searchFocused: false
+    readonly property bool searching: searchText.trim() !== ""
+    readonly property bool indexing: searchFocused || searching
+    readonly property Item currentTab: Array.from(tabStack.children).find(tab => tab.kind === currentKind) || null
 
-    Column {
-        id: contentCol
-        anchors.left: parent.left
-        anchors.right: parent.right
-        spacing: 0
+    implicitHeight: searching ? search.implicitHeight : currentTab ? currentTab.implicitHeight : 0
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "components"
-            visible: active
+    onIndexingChanged: Qt.callLater(search.reindex)
+    onSearchTextChanged: scroller.flick.contentY = 0
+
+    function activateFirstResult() {
+        search.activateFirst()
+    }
+
+    function openResult(entry) {
+        const target = entry.target
+        currentTabIndex = tabs.findIndex(tab => tab.kind === entry.kind)
+        searchText = ""
+        root.forceActiveFocus()
+        if (target) Qt.callLater(_showSetting, target)
+    }
+
+    function _showSetting(target) {
+        const spot = target.mapToItem(root, 0, 0)
+        blink.x = spot.x - Theme.space.sm
+        blink.y = spot.y - Theme.space.sm
+        blink.width = target.width + Theme.space.sm * 2
+        blink.height = target.height + Theme.space.sm * 2
+        blinkAnimation.restart()
+        scroller.revealItem(target, scroller.flick.height / 3)
+        if (InputMode.keyboard) Nav.focusFirst(target)
+    }
+
+    component Tab: Loader {
+        required property string kind
+        property bool preloads: true
+        readonly property bool current: root.currentKind === kind
+        readonly property bool shown: current && !root.searching
+
+        width: parent.width
+        active: current || (preloads && root.indexing)
+        asynchronous: !current
+        visible: active
+        enabled: shown
+        opacity: shown ? 1 : 0
+        onLoaded: if (root.indexing) Qt.callLater(search.reindex)
+    }
+
+    SmoothScroll {
+        id: scroller
+        Component.onCompleted: flick = Nav.scrollParent(root)
+    }
+
+    Rectangle {
+        id: blink
+        radius: Theme.radius.md
+        color: Theme.alpha(Theme.accent, 0.2)
+        opacity: 0
+
+        SequentialAnimation {
+            id: blinkAnimation
+            loops: 2
+            NumberAnimation { target: blink; property: "opacity"; to: 1; duration: Theme.dur.xl }
+            NumberAnimation { target: blink; property: "opacity"; to: 0; duration: Theme.dur.xxl }
+        }
+    }
+
+    SettingsSearch {
+        id: search
+        width: parent.width
+        visible: root.searching
+        tabs: root.tabs
+        pages: tabStack
+        query: root.searchText
+        onResultActivated: (entry) => root.openResult(entry)
+    }
+
+    Item {
+        id: tabStack
+        width: parent.width
+
+        Tab {
+            kind: "components"
+            preloads: false
             sourceComponent: TabGlobalComponents {
                 componentsBridge: root.componentsBridge
                 archiveManager: root.archiveManager
@@ -82,10 +157,9 @@ Item {
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "ofuda"
-            visible: active
+        Tab {
+            kind: "ofuda"
+            preloads: false
             sourceComponent: TabGlobalOfuda {
                 ofudaBridge: root.ofudaBridge
                 savesBridge: root.savesBridge
@@ -96,10 +170,8 @@ Item {
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "defaults"
-            visible: active
+        Tab {
+            kind: "defaults"
             sourceComponent: TabGlobalDefaults {
                 defaults: root.defaults
                 gameModel: root.gameModel
@@ -108,19 +180,15 @@ Item {
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "presets"
-            visible: active
+        Tab {
+            kind: "presets"
             sourceComponent: TabGlobalPresets {
                 onManageSetsRequested: (kind) => root.manageSetsRequested(kind)
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "ui"
-            visible: active
+        Tab {
+            kind: "ui"
             sourceComponent: TabGlobalUi {
                 appSettings: root.appSettings
                 onCategoryAddRequested: root.categoryAddRequested()
@@ -130,19 +198,15 @@ Item {
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "app"
-            visible: active
+        Tab {
+            kind: "app"
             sourceComponent: TabGlobalApp {
                 appSettings: root.appSettings
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "theme"
-            visible: active
+        Tab {
+            kind: "theme"
             sourceComponent: TabGlobalTheme {
                 appSettings: root.appSettings
                 onManageFontSizesRequested: root.manageFontSizesRequested()
@@ -151,10 +215,8 @@ Item {
             }
         }
 
-        Loader {
-            width: parent.width
-            active: root.currentKind === "about"
-            visible: active
+        Tab {
+            kind: "about"
             sourceComponent: TabGlobalAbout {
                 gameModel: root.gameModel
                 onTourRequested: root.tourRequested()

@@ -71,6 +71,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "follow_system_colors"
                 label: qsTr("Follow system")
                 description: qsTr("Use the desktop palette instead of the overrides below")
                 labelWidth: root.rowLabelWidth
@@ -86,6 +87,7 @@ Item {
                     id: tokenRow
                     required property var modelData
                     width: content.width
+                    settingId: modelData.key + "_color"
                     label: modelData.label
                     labelWidth: root.rowLabelWidth
                     opacity: (root.appSettings && !root.appSettings.followSystemColors) ? 1.0 : 0.4
@@ -128,6 +130,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "dimmed_text_opacity"
                 label: qsTr("Dimmed text opacity")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
@@ -149,6 +152,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "follow_system_font"
                 label: qsTr("Follow system")
                 description: qsTr("Use the desktop default font instead of the family below")
                 labelWidth: root.rowLabelWidth
@@ -159,6 +163,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "font_family"
                 label: qsTr("Font family")
                 description: qsTr("Applies app-wide after a restart")
                 labelWidth: root.rowLabelWidth
@@ -173,6 +178,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "mono_font"
                 label: qsTr("Mono font")
                 description: qsTr("Paths, versions and inline values")
                 labelWidth: root.rowLabelWidth
@@ -186,6 +192,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "logs_font"
                 label: qsTr("Logs font")
                 description: qsTr("Log views and preformatted blocks")
                 labelWidth: root.rowLabelWidth
@@ -199,6 +206,7 @@ Item {
             }
 
             SettingsRow {
+                settingId: "font_sizes"
                 label: qsTr("Font sizes")
                 description: qsTr("Per-role text sizes used across the app")
                 labelWidth: root.rowLabelWidth
@@ -216,6 +224,7 @@ Item {
             width: parent.width
 
             SettingsRow {
+                settingId: "corner_radius"
                 label: qsTr("Corner radius")
                 description: qsTr("Per-token corner rounding used across the app")
                 labelWidth: root.rowLabelWidth
