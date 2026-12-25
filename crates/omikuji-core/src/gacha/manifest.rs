@@ -10,7 +10,7 @@ use super::index::GachaIndex;
 use super::module::Effect;
 use super::strategies;
 use crate::archive_source;
-use crate::fs_util::write_atomic;
+use crate::fs_util::{is_windows_executable, set_executable, write_atomic};
 use crate::gachas_dir;
 use crate::library::{CompanionWhen, LaunchConfig};
 use crate::settings;
@@ -343,6 +343,9 @@ impl ManifestCompanion {
         };
         if let Some(revision) = fresh {
             write_atomic(&revision_file, revision)?;
+        }
+        if !is_windows_executable(&exe) {
+            set_executable(&exe)?;
         }
         Ok(exe)
     }
