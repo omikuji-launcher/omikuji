@@ -1,10 +1,13 @@
 mod pad_test;
 
+use clap::builder::styling::{AnsiColor, Style};
 use clap::{Parser, Subcommand};
+use omikuji_core::gacha::endpoints::{self, State};
+use omikuji_core::gacha::remote;
 use omikuji_core::i18n::{Phrase, Text};
 use omikuji_core::library::{Game, Library, id_from_slug_id};
 use omikuji_core::process::{ErrorAction, ErrorNotification};
-use omikuji_core::{desktop, launch, process, updates};
+use omikuji_core::{background, desktop, launch, process, updates};
 
 use crate::single_instance;
 use std::io::{self, IsTerminal, Write};
@@ -43,6 +46,8 @@ pub enum Cmd {
     },
     #[command(about = "List the games in the library")]
     List,
+    #[command(about = "Check that the publisher servers behind every gacha answer")]
+    Endpoints,
     #[command(about = "Open omikuji locked in console (big picture) mode")]
     Console,
     #[command(about = "Print the controller buttons omikuji receives")]
@@ -71,6 +76,7 @@ pub fn dispatch() -> CliAction {
             }
         }
         Some(Cmd::List) => CliAction::Exit(list_games()),
+        Some(Cmd::Endpoints) => CliAction::Exit(check_endpoints()),
         Some(Cmd::Console) => CliAction::Gui {
             silent: false,
             console: true,
@@ -251,27 +257,117 @@ fn list_games() -> i32 {
         })
         .collect();
 
-    let header = ["Name", "ID", "Playtime", "Type"].map(String::from);
-    let widths: [usize; 4] = std::array::from_fn(|column| {
-        rows.iter()
-            .chain([&header])
+    print_table(["Name", "ID", "Playtime", "Type"], &rows);
+    0
+}
+
+fn check_endpoints() -> i32 {
+    eprintln!("Checking every publisher, this can take half a minute...");
+    let report = background::block_on(|| async {
+        if let Err(e) = remote::ensure_all_fetched().await {
+            eprintln!("Using the saved manifests, couldn't refresh them: {e:#}");
+        }
+        endpoints::check_all().await
+    });
+    let report = match report {
+        Ok(report) => report,
+        Err(e) => {
+            eprintln!("Failed to check the endpoints: {e}");
+            return 1;
+        }
+    };
+
+    let rows: Vec<[String; 6]> = report
+        .endpoints
+        .iter()
+        .map(|endpoint| {
+            [
+                endpoint.game.clone(),
+                endpoint.edition.clone(),
+                endpoint.biz.clone(),
+                endpoint.host.clone(),
+                endpoint
+                    .ping
+                    .map_or("-".to_string(), |ping| format!("{} ms", ping.as_millis())),
+                endpoint.state.to_string(),
+            ]
+        })
+        .collect();
+    print_outlined_table(
+        ["Game", "Edition", "Biz", "Endpoint", "Ping", "State"],
+        &rows,
+        |row| match report.endpoints[row].state {
+            State::Up => AnsiColor::Green.on_default(),
+            _ => AnsiColor::Red.on_default(),
+        },
+    );
+
+    let up = report
+        .endpoints
+        .iter()
+        .filter(|endpoint| endpoint.state == State::Up)
+        .count();
+    println!("\n{up} of {} endpoints are up", rows.len());
+    for error in &report.errors {
+        eprintln!("{error}");
+    }
+    i32::from(rows.is_empty() || up < rows.len() || !report.errors.is_empty())
+}
+
+fn aligned<const N: usize>(header: [&str; N], rows: &[[String; N]]) -> Vec<[String; N]> {
+    let header = header.map(String::from);
+    let lines = || [&header].into_iter().chain(rows);
+    let widths: [usize; N] = std::array::from_fn(|column| {
+        lines()
             .map(|row| row[column].width())
             .max()
             .unwrap_or_default()
     });
+    lines()
+        .map(|row| {
+            std::array::from_fn(|column| {
+                let cell = &row[column];
+                format!("{cell}{}", " ".repeat(widths[column] - cell.width()))
+            })
+        })
+        .collect()
+}
+
+fn print_table<const N: usize>(header: [&str; N], rows: &[[String; N]]) {
+    let mut out = io::stdout().lock();
+    for row in aligned(header, rows) {
+        let _ = writeln!(out, "{}", row.join("  ").trim_end());
+    }
+}
+
+fn print_outlined_table<const N: usize>(
+    header: [&str; N],
+    rows: &[[String; N]],
+    last_column: impl Fn(usize) -> Style,
+) {
+    let rows = aligned(header, rows);
+    let border = |left: &str, joint: &str, right: &str| {
+        let dashes = rows[0].each_ref().map(|cell| "─".repeat(cell.width() + 2));
+        format!("{left}{}{right}", dashes.join(joint))
+    };
 
     let mut out = io::stdout().lock();
-    for row in [&header].into_iter().chain(&rows) {
-        let line = row
-            .iter()
-            .zip(widths)
-            .map(|(cell, width)| format!("{cell}{}", " ".repeat(width - cell.width())))
-            .collect::<Vec<_>>()
-            .join("  ");
-        let _ = writeln!(out, "{}", line.trim_end());
+    let colored = out.is_terminal();
+    let _ = writeln!(out, "{}", border("┌", "┬", "┐"));
+    for (i, row) in rows.iter().enumerate() {
+        if i > 0 && row[0] != rows[i - 1][0] {
+            let _ = writeln!(out, "{}", border("├", "┼", "┤"));
+        }
+        let mut row = row.clone();
+        if let (Some(index), Some(cell)) = (i.checked_sub(1), row.last_mut())
+            && colored
+        {
+            let style = last_column(index);
+            *cell = format!("{style}{cell}{style:#}");
+        }
+        let _ = writeln!(out, "│ {} │", row.join(" │ "));
     }
-
-    0
+    let _ = writeln!(out, "{}", border("└", "┴", "┘"));
 }
 
 fn launch_and_wait(game: &Game, report: &Report) -> i32 {

@@ -2,6 +2,7 @@ pub mod actions;
 pub mod art;
 pub mod checksum;
 pub mod controls;
+pub mod endpoints;
 pub mod index;
 pub mod manifest;
 pub mod module;

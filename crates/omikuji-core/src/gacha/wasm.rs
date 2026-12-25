@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, LazyLock, Mutex};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, anyhow, bail};
 use futures_util::StreamExt;
@@ -16,6 +16,7 @@ use tokio::runtime::Handle;
 use tokio::time::sleep;
 
 use super::checksum;
+use super::endpoints::{Reply, ReplyLog};
 use crate::fs_util::{sanitize_rel, write_atomic};
 use crate::http;
 use crate::{cache_dir, gachas_dir};
@@ -81,6 +82,7 @@ pub struct ModuleHost {
     root: Option<PathBuf>,
     user_folder: Option<PathBuf>,
     runtime: Option<Handle>,
+    replies: Option<ReplyLog>,
 }
 
 impl ModuleHost {
@@ -90,11 +92,17 @@ impl ModuleHost {
             root: root.map(Path::to_path_buf),
             user_folder: None,
             runtime,
+            replies: None,
         }
     }
 
     pub fn with_user_folder(mut self, user_folder: Option<PathBuf>) -> Self {
         self.user_folder = user_folder;
+        self
+    }
+
+    pub fn with_reply_log(mut self, replies: Option<ReplyLog>) -> Self {
+        self.replies = replies;
         self
     }
 
@@ -123,7 +131,7 @@ impl Host for ModuleHost {
             .runtime
             .as_ref()
             .context("this question can't reach the network")?;
-        runtime.block_on(fetch(request))
+        runtime.block_on(fetch(request, self.replies.as_ref()))
     }
 
     fn read_game_file(&self, read: FileRead) -> Result<Option<Vec<u8>>> {
@@ -202,7 +210,7 @@ fn list_inside(root: &Path, path: &str) -> Result<Option<Vec<Entry>>> {
     Ok(Some(entries))
 }
 
-async fn fetch(request: Request) -> Result<Response> {
+async fn fetch(request: Request, replies: Option<&ReplyLog>) -> Result<Response> {
     let address = without_query(&request.url).to_string();
     if !request.url.starts_with("https://") {
         bail!("modules can only fetch https urls, not {address}");
@@ -221,7 +229,16 @@ async fn fetch(request: Request) -> Result<Response> {
     for (name, value) in &request.headers {
         builder = builder.header(name, value);
     }
-    let response = builder.send().await.map_err(unreachable)?;
+    let sent = Instant::now();
+    let answer = builder.send().await;
+    if let Some(replies) = replies {
+        replies.push(Reply {
+            url: address.clone(),
+            status: answer.as_ref().ok().map(|r| r.status().as_u16()),
+            took: sent.elapsed(),
+        });
+    }
+    let response = answer.map_err(unreachable)?;
     let status = response.status().as_u16();
     let mut body = Vec::new();
     let mut stream = response.bytes_stream();

@@ -14,6 +14,7 @@ use serde::de::DeserializeOwned;
 use tokio::runtime::Handle;
 use tokio::task;
 
+use super::endpoints::ReplyLog;
 use super::manifest::{self, GachaManifest, ManifestEdition};
 use super::plan::{Job, Plan, Worker};
 use super::wasm::{self, ModuleHost};
@@ -51,7 +52,10 @@ impl<'a> Target<'a> {
     }
 
     pub fn module(&self) -> GameModule<'a> {
-        GameModule { target: *self }
+        GameModule {
+            target: *self,
+            replies: None,
+        }
     }
 
     pub fn app_id(&self) -> String {
@@ -100,9 +104,15 @@ impl TargetBuf {
 
 pub struct GameModule<'a> {
     target: Target<'a>,
+    replies: Option<ReplyLog>,
 }
 
 impl GameModule<'_> {
+    pub fn logging_to(mut self, replies: ReplyLog) -> Self {
+        self.replies = Some(replies);
+        self
+    }
+
     pub async fn install_size(&self, packs: &[String]) -> Result<InstallSize> {
         let packs = packs.to_vec();
         self.ask(Question::InstallSize { packs }, None).await
@@ -203,7 +213,7 @@ impl GameModule<'_> {
                 config: serde_json::to_value(&edition.config)?,
             },
             module: wasm::load(name).with_context(|| format!("module {name}"))?,
-            host: ModuleHost::new(name, root, runtime),
+            host: ModuleHost::new(name, root, runtime).with_reply_log(self.replies.clone()),
         })
     }
 

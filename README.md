@@ -254,6 +254,7 @@ mhhhhhhhh).
 | `omikuji run`     |     `slug_or_id`     |  runs a game from the library headless. This skips updates, errors and such checks. Use it accordingly.		     | 
 | `omikuji run --notify-gui`     |     `slug_or_id`     |  runs a game from the library headless but will open the GUI if any errors, updates, etc. get in the way.		     | 
 | `omikuji list` |     `None`  	       |  lists the games in the library with their id, playtime and type.			     			 | 
+| `omikuji endpoints` |     `None`  	       |  checks that the publisher servers behind every gacha answer and lists their ping.			     			 | 
 | `omikuji console` |     `None`  	       |  runs Omikuji in console mode.			     			 | 
 | `omikuji pad-test` |     `None`  	       |  prints the controller buttons Omikuji receives. Useful when a button does the wrong thing.			     			 | 
 | `omikuji --silent` |     `None`  	       |  starts Omikuji hidden in the tray. Needs `Show tray icon` enabled.			     			 | 
