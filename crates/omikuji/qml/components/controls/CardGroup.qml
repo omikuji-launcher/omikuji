@@ -5,6 +5,7 @@ Squircle {
     id: root
 
     default property alias content: rows.data
+    property alias move: rows.move
 
     width: parent ? parent.width : 400
     implicitHeight: rows.implicitHeight

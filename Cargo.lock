@@ -1585,9 +1585,9 @@ dependencies = [
 
 [[package]]
 name = "kushi"
-version = "0.1.0"
+version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cdbaf7c71f004dfe3cad693fdccef40a53d3b837b59d7a682f5b133be9b9fa8f"
+checksum = "ea69b1125935c4ae79bd1bfe7e9ea3f7e5f236e6d091e8c83d8be3efd5db3eae"
 
 [[package]]
 name = "lazy_static"

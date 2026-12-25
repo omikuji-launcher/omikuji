@@ -26,18 +26,50 @@ Item {
 
         property var downloadModel: null
         property var accepts: row => false
+        property SmoothScroll scroller: null
+        property bool reorderable: false
+        property var queue: []
+
+        function refreshQueue() {
+            const rows = []
+            for (let i = 0; i < repeater.count; i++) {
+                const row = repeater.itemAt(i)
+                if (accepts(row)) rows.push(row)
+            }
+            queue = rows
+        }
+
+        Component.onCompleted: if (reorderable) refreshQueue()
+
+        Connections {
+            target: group.downloadModel
+            enabled: group.reorderable
+            function onState_changed() { group.refreshQueue() }
+        }
+
+        move: Transition {
+            enabled: group.queue.some(row => row.raised)
+            NumberAnimation { properties: "y"; duration: Theme.dur.lg; easing.type: Theme.ease.standard }
+        }
 
         signal cancelRequested(string id, string displayName)
 
         Layout.fillWidth: true
 
         Repeater {
+            id: repeater
             model: group.downloadModel
             delegate: MiniRow {
                 id: item
                 width: group.width
                 downloadModel: group.downloadModel
                 visible: group.accepts(item)
+                reorderable: group.reorderable && group.queue.length > 1
+                dragLayer: group
+                slot: group.queue.indexOf(item)
+                slotCount: group.queue.length
+                onSteppedTo: (to) => group.scroller.revealItem(group.queue[to], Theme.space.sm)
+                onMoveRequested: (from, to) => group.downloadModel.reorder(item.id, group.queue[to].id)
                 onCancelRequested: (id, displayName) => group.cancelRequested(id, displayName)
             }
         }
@@ -72,6 +104,11 @@ Item {
                 font.pixelSize: Theme.type.label.size
             }
         }
+    }
+
+    SmoothScroll {
+        id: listScroller
+        flick: listFlick
     }
 
     Flickable {
@@ -116,6 +153,8 @@ Item {
             RowGroup {
                 visible: root.downloadModel && root.downloadModel.queuedCount > 0
                 downloadModel: root.downloadModel
+                scroller: listScroller
+                reorderable: true
                 accepts: row => (row.status === "Queued" || row.status === "Paused")
                     && row.id !== root.downloadModel.heroId
                 onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)

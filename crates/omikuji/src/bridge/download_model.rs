@@ -199,6 +199,26 @@ impl qobject::DownloadModel {
         downloads::manager().cancel(&id.to_string());
     }
 
+    fn reorder(self: Pin<&mut Self>, id: &QString, target: &QString) {
+        downloads::manager().reorder(&id.to_string(), &target.to_string());
+        self.drain_events();
+    }
+
+    fn move_row(mut self: Pin<&mut Self>, from: usize, to: usize) {
+        let root = QModelIndex::default();
+        let dest = if to > from { to + 1 } else { to };
+        if !self
+            .as_mut()
+            .begin_move_rows(&root, from as i32, from as i32, &root, dest as i32)
+        {
+            return;
+        }
+        let entries = &mut self.as_mut().rust_mut().get_mut().entries;
+        let entry = entries.remove(from);
+        entries.insert(to, entry);
+        self.as_mut().end_move_rows();
+    }
+
     fn retry(self: Pin<&mut Self>, id: &QString) {
         downloads::manager().retry(&id.to_string());
     }
@@ -314,6 +334,13 @@ impl qobject::DownloadModel {
                         let entry = &mut self.as_mut().rust_mut().get_mut().entries[idx];
                         entry.display_name = name;
                         self.as_mut().notify_row_changed(idx as i32);
+                    }
+                }
+                DownloadEvent::Reordered { id, target } => {
+                    if let Some((from, to)) =
+                        downloads::reorder_positions(&self.entries, &id, &target)
+                    {
+                        self.as_mut().move_row(from, to);
                     }
                 }
                 DownloadEvent::Replaced(entry) => {

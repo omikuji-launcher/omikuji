@@ -590,7 +590,7 @@ Item {
                     NumberAnimation { properties: "y"; duration: Theme.dur.lg; easing.type: Theme.ease.standard }
                 }
 
-                delegate: Item {
+                delegate: ReorderRow {
                     id: wrapper
                     required property int index
                     required property var model
@@ -602,147 +602,72 @@ Item {
                     width: ListView.view.width
                     height: 52
 
+                    dragLayer: categoriesList
+                    slot: index
+                    slotCount: categoriesModel.count
+                    onSteppedTo: (to) => pageScroller.revealItem(categoriesList.itemAtIndex(to), 8)
+                    onMoveRequested: (from, to) => categoriesModel.move(from, to, 1)
+                    onCommitted: root._persistFromModel()
+
                     Behavior on y {
                         NumberAnimation { duration: Theme.dur.lg; easing.type: Theme.ease.standard }
                     }
 
-                    Item {
-                        id: rowBody
+                    Row {
                         anchors.left: parent.left
-                        anchors.right: parent.right
+                        anchors.leftMargin: wrapper.contentInset
                         anchors.verticalCenter: parent.verticalCenter
-                        height: 52
+                        spacing: 14
 
-                        scale: dragArea.raised ? 1.02 : 1.0
-                        opacity: dragArea.raised ? 0.92 : 1.0
-                        z: dragArea.raised ? 2 : 0
-                        Behavior on scale { NumberAnimation { duration: Theme.dur.sm } }
-                        Behavior on opacity { NumberAnimation { duration: Theme.dur.sm } }
-
-                        states: State {
-                            when: dragArea.held
-                            ParentChange { target: rowBody; parent: categoriesList }
-                            AnchorChanges {
-                                target: rowBody
-                                anchors.left: undefined
-                                anchors.right: undefined
-                                anchors.verticalCenter: undefined
-                            }
+                        SvgIcon {
+                            name: wrapper.icon
+                            size: 20
+                            color: Theme.icon
+                            anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        Row {
-                            anchors.left: parent.left
-                            anchors.leftMargin: 12
+                        Column {
+                            spacing: 2
                             anchors.verticalCenter: parent.verticalCenter
-                            spacing: 14
 
-                            SvgIcon {
-                                id: gripIcon
-                                anchors.verticalCenter: parent.verticalCenter
-                                name: "drag_indicator"
-                                size: 20
-                                color: dragArea.raised || dragArea.containsMouse ? Theme.iconHover : Theme.icon
+                            Text {
+                                text: CategoryLabels.label(wrapper)
+                                color: Theme.text
+                                font.pixelSize: Theme.type.subtitle.size
                             }
-
-                            SvgIcon {
-                                name: wrapper.icon
-                                size: 20
-                                color: Theme.icon
-                                anchors.verticalCenter: parent.verticalCenter
-                            }
-
-                            Column {
-                                spacing: 2
-                                anchors.verticalCenter: parent.verticalCenter
-
-                                Text {
-                                    text: CategoryLabels.label(wrapper)
-                                    color: Theme.text
-                                    font.pixelSize: Theme.type.subtitle.size
-                                }
-                                Text {
-                                    text: CategoryLabels.subtitle(wrapper)
-                                    color: Theme.textSubtle
-                                    font.pixelSize: Theme.type.caption.size
-                                }
-                            }
-                        }
-
-                        Row {
-                            anchors.right: parent.right
-                            anchors.rightMargin: 98
-                            anchors.verticalCenter: parent.verticalCenter
-                            spacing: 8
-
-                            IconButton {
-                                icon: "tune"
-                                size: 32
-                                onClicked: root.categoryEditRequested(wrapper.index, root._categoryEntry(wrapper.index))
-                            }
-                            IconButton {
-                                icon: "close"
-                                size: 32
-                                danger: true
-                                onClicked: root.categoryDeleteRequested(wrapper.index, root._categoryEntry(wrapper.index))
-                            }
-                            Item {
-                                width: 44
-                                height: 32
-                                M3Switch {
-                                    anchors.centerIn: parent
-                                    checked: wrapper.model.enabled
-                                    onToggled: (v) => root._setCategoryEnabled(wrapper.index, v)
-                                }
+                            Text {
+                                text: CategoryLabels.subtitle(wrapper)
+                                color: Theme.textSubtle
+                                font.pixelSize: Theme.type.caption.size
                             }
                         }
                     }
 
-                    MouseArea {
-                        id: dragArea
-                        property bool held: false
-                        readonly property bool raised: held || keyReorder.lifted
+                    Row {
+                        anchors.right: parent.right
+                        anchors.rightMargin: 98
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
 
-                        readonly property bool navigable: true
-                        readonly property real navRingRadius: Theme.radius.sm
-                        function navRectItem() { return gripIcon }
-                        function navActivate() { keyReorder.lift() }
-
-                        KeyReorder {
-                            id: keyReorder
-                            index: wrapper.index
-                            count: categoriesModel.count
-                            onMoveRequested: (from, to) => {
-                                pageScroller.revealItem(categoriesList.itemAtIndex(to), 8)
-                                categoriesModel.move(from, to, 1)
+                        IconButton {
+                            icon: "tune"
+                            size: 32
+                            onClicked: root.categoryEditRequested(wrapper.index, root._categoryEntry(wrapper.index))
+                        }
+                        IconButton {
+                            icon: "close"
+                            size: 32
+                            danger: true
+                            onClicked: root.categoryDeleteRequested(wrapper.index, root._categoryEntry(wrapper.index))
+                        }
+                        Item {
+                            width: 44
+                            height: 32
+                            M3Switch {
+                                anchors.centerIn: parent
+                                checked: wrapper.model.enabled
+                                onToggled: (v) => root._setCategoryEnabled(wrapper.index, v)
                             }
-                            onCommitted: root._persistFromModel()
-                        }
-
-                        Keys.onShortcutOverride: (event) => keyReorder.handleShortcutOverride(event)
-                        Keys.onPressed: (event) => keyReorder.handleKey(event)
-                        onActiveFocusChanged: if (!activeFocus) keyReorder.drop(false)
-
-                        anchors.left: parent.left
-                        anchors.top: parent.top
-                        anchors.bottom: parent.bottom
-                        width: 44
-
-                        hoverEnabled: true
-                        cursorShape: held ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        pressAndHoldInterval: 150
-
-                        drag.target: held ? rowBody : undefined
-                        drag.axis: Drag.YAxis
-
-                        onPressAndHold: held = true
-                        onPositionChanged: {
-                            if (!held) return
-                            const slot = Math.max(0, Math.min(categoriesModel.count - 1, Math.floor((rowBody.y + rowBody.height / 2) / wrapper.height)))
-                            if (slot !== wrapper.index) categoriesModel.move(wrapper.index, slot, 1)
-                        }
-                        onReleased: {
-                            if (held) root._persistFromModel()
-                            held = false
                         }
                     }
                 }

@@ -3,7 +3,7 @@ import omikuji 1.0
 import QtQuick.Layouts
 import "../lib/Format.js" as Format
 
-Item {
+ReorderRow {
     id: row
 
     required property string id
@@ -17,6 +17,7 @@ Item {
     required property string error
 
     property var downloadModel: null
+    reorderable: false
 
     signal cancelRequested(string id, string displayName)
 
@@ -32,7 +33,7 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: Theme.space.md
+        anchors.leftMargin: row.reorderable ? row.contentInset : Theme.space.md
         anchors.rightMargin: Theme.space.md
         height: 58
         spacing: Theme.space.md

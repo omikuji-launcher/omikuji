@@ -375,6 +375,7 @@ fn main() {
         .custom_invokable_raw("fn pause(self: Pin<&mut DownloadModel>, id: &QString);")
         .custom_invokable_raw("fn resume(self: Pin<&mut DownloadModel>, id: &QString);")
         .custom_invokable_raw("fn cancel(self: Pin<&mut DownloadModel>, id: &QString);")
+        .custom_invokable_raw("fn reorder(self: Pin<&mut DownloadModel>, id: &QString, target: &QString);")
         .custom_invokable_raw("fn retry(self: Pin<&mut DownloadModel>, id: &QString);")
         .custom_invokable_raw("fn dismiss(self: Pin<&mut DownloadModel>, id: &QString);")
         .custom_invokable_raw("fn clear_completed(self: Pin<&mut DownloadModel>);")

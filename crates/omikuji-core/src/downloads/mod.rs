@@ -209,6 +209,10 @@ pub enum DownloadEvent {
     Completed(Box<DownloadEntry>),
     Failed(String, String),
     Removed(String),
+    Reordered {
+        id: String,
+        target: String,
+    },
     Renamed(String, String),
     Replaced(Box<DownloadEntry>),
 }
@@ -356,6 +360,16 @@ fn finish_bar(id: &str, name: &str, status: &str) {
 
 pub fn manager() -> &'static DownloadManager {
     &MANAGER
+}
+
+pub fn reorder_positions(
+    entries: &[DownloadEntry],
+    id: &str,
+    target: &str,
+) -> Option<(usize, usize)> {
+    let position = |id: &str| entries.iter().position(|e| e.id == id);
+    let (from, to) = (position(id)?, position(target)?);
+    (from != to).then_some((from, to))
 }
 
 impl DownloadManager {
@@ -534,6 +548,20 @@ impl DownloadManager {
         } else {
             finish_bar(id, &entry.display_name, "removed");
         }
+    }
+
+    pub fn reorder(&self, id: &str, target: &str) {
+        let mut inner = self.inner.lock().unwrap();
+        let Some((from, to)) = reorder_positions(&inner.entries, id, target) else {
+            return;
+        };
+        let entry = inner.entries.remove(from);
+        inner.entries.insert(to, entry);
+        inner.events.push_back(DownloadEvent::Reordered {
+            id: id.to_string(),
+            target: target.to_string(),
+        });
+        save_queue(&inner.entries);
     }
 
     fn source_for(&self, entry: &DownloadEntry) -> Option<Arc<dyn DownloadSource>> {
