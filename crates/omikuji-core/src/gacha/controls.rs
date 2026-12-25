@@ -161,14 +161,14 @@ pub fn pack_fallback(game: &Game, control: LaunchControl, removing: &str) -> Opt
 fn option_toggle(option: &ManifestOption) -> LaunchControl {
     let choice = ControlChoice {
         id: option.id.clone(),
-        label: option.label.clone(),
-        description: option.description.clone(),
+        label: option.label.to_string(),
+        description: option.description.to_string(),
         available: true,
         effect: option.effect.clone(),
     };
     LaunchControl::new(
         option.id.clone(),
-        option.label.clone(),
+        option.label.to_string(),
         ControlKind::Toggle,
         vec![choice],
     )

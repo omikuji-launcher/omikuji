@@ -15,14 +15,17 @@ use crate::template_vars::TemplateVars;
 pub enum EnvPurpose {
     Session,
     Companion,
+    Action,
     Tool,
 }
 
 impl EnvPurpose {
-    fn busy_verb(self) -> ProtonVerb {
+    fn proton_verb(self, prefix: &Path) -> ProtonVerb {
         match self {
-            Self::Companion => ProtonVerb::RunInPrefix,
-            _ => ProtonVerb::Run,
+            // the only verb that hands back the program's output
+            Self::Action => ProtonVerb::RunInPrefix,
+            Self::Companion => ProtonVerb::for_prefix(prefix, ProtonVerb::RunInPrefix),
+            Self::Session | Self::Tool => ProtonVerb::for_prefix(prefix, ProtonVerb::Run),
         }
     }
 }
@@ -70,9 +73,7 @@ pub fn build_env(
         );
         env.insert(
             "PROTON_VERB".to_string(),
-            ProtonVerb::for_prefix(&prefix, purpose.busy_verb())
-                .as_str()
-                .to_string(),
+            purpose.proton_verb(&prefix).as_str().to_string(),
         );
         if let Some(store) = game.source.kind.umu_store() {
             env.insert("STORE".to_string(), store.to_string());

@@ -5,7 +5,19 @@ use cxx_qt_lib::QString;
 use omikuji_core::i18n::{self, Text};
 
 unsafe extern "C" {
+    fn omikuji_languages(lang: *const c_char) -> *const c_char;
     fn omikuji_translate(context: *const c_char, text: *const c_char) -> *const c_char;
+}
+
+pub fn use_languages_of(lang: &CStr) {
+    let languages = unsafe { CStr::from_ptr(omikuji_languages(lang.as_ptr())) };
+    i18n::set_languages(
+        languages
+            .to_string_lossy()
+            .split(',')
+            .map(String::from)
+            .collect(),
+    );
 }
 
 pub fn translate(text: &Text) -> QString {

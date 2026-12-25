@@ -227,43 +227,36 @@ pub async fn check_game_for_update(game: &Game) -> Option<GachaUpdateInfo> {
     Some(info)
 }
 
-pub fn launch_params(game: &Game) -> LaunchEffect {
+pub fn launch_params(game: &Game) -> Result<LaunchEffect> {
     let root = game_install_root(game);
     let game_dir = prefixes::host_path_in_prefix(&launch::resolve_prefix(game), &root);
-    at_launch(game, "launch params", move |owned| async move {
+    at_launch(game, move |owned| async move {
         owned.target().module().launch_params(&root, game_dir).await
     })
     .map(Into::into)
-    .unwrap_or_default()
 }
 
-pub fn refresh_companion(game: &Game) {
+pub fn refresh_companion(game: &Game) -> Result<()> {
     if game.launch.companion.is_empty() {
-        return;
+        return Ok(());
     }
     let exe = PathBuf::from(&game.launch.companion);
-    at_launch(game, "companion refresh", move |owned| async move {
+    at_launch(game, move |owned| async move {
         match owned.target().edition.companion_at(&exe) {
             Some(companion) => companion.ensure().await.map(drop),
             None => Ok(()),
         }
-    });
+    })
 }
 
-fn at_launch<F, Fut, T>(game: &Game, what: &str, ask: F) -> Option<T>
+fn at_launch<F, Fut, T>(game: &Game, ask: F) -> Result<T>
 where
     F: FnOnce(TargetBuf) -> Fut + Send + 'static,
     Fut: Future<Output = Result<T>>,
     T: Send + 'static,
 {
-    let asked = TargetBuf::for_game(game).and_then(|owned| {
-        background::block_on(move || ask(owned))
-            .map_err(|e| anyhow!(e))
-            .and_then(|answer| answer)
-    });
-    asked
-        .inspect_err(|e| tracing::warn!("{what} for {}: {e:#}", game.metadata.name))
-        .ok()
+    let owned = TargetBuf::for_game(game)?;
+    background::block_on(move || ask(owned)).map_err(|e| anyhow!(e))?
 }
 
 pub fn game_install_root(game: &Game) -> PathBuf {

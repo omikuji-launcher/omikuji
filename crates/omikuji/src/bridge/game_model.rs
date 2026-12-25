@@ -737,6 +737,12 @@ pub mod qobject {
         fn gacha_packs(self: &GameModel, game_id: &QString) -> QString;
 
         #[qinvokable]
+        fn gacha_actions(self: &GameModel, game_id: &QString) -> QString;
+
+        #[qinvokable]
+        fn run_gacha_action(self: &GameModel, game_id: &QString, action: &QString);
+
+        #[qinvokable]
         fn remove_gacha_pack(
             self: Pin<&mut GameModel>,
             game_id: &QString,
@@ -784,7 +790,7 @@ pub mod qobject {
         );
 
         #[qinvokable]
-        fn gacha_display_name(
+        fn gacha_folder_name(
             self: &GameModel,
             manifest_id: &QString,
             edition_id: &QString,

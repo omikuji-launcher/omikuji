@@ -80,8 +80,14 @@ pub fn error_text(e: &anyhow::Error) -> Text {
 pub fn prepare_launch(game: &Game) -> Result<ResolvedLaunch> {
     let mut game = options::applied(game).into_owned();
     if game.source.kind == SourceKind::Gacha {
-        strategies::refresh_companion(&game);
-        strategies::launch_params(&game).apply_under(&mut game.launch);
+        let name = &game.metadata.name;
+        if let Err(e) = strategies::refresh_companion(&game) {
+            tracing::warn!("companion refresh for {name}: {e:#}");
+        }
+        match strategies::launch_params(&game) {
+            Ok(params) => params.apply_under(&mut game.launch),
+            Err(e) => tracing::warn!("launch params for {name}: {e:#}"),
+        }
     }
     let game = &game;
     let config = assemble_launch(game, EnvPurpose::Session)?;

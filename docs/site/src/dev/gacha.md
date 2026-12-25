@@ -54,6 +54,11 @@ label = "Launcher check"
 required = true
 companion = { name = "mylogin", repo = "https://github.com/me/mylogin", exe = "mylogin.exe", when = "wrap" }
 
+[editions.china.actions.sign_out]
+label = { en = "Sign out", it = "Esci" }
+color = "error"
+companion = { name = "mylogin", repo = "https://github.com/me/mylogin", exe = "mylogin.exe", args = ["--sign-out"] }
+
 [editions.bilibili]
 extends = "china"
 label = "Bilibili"
@@ -77,6 +82,7 @@ An edition can set any of these fields:
 | `runner` | release link of the runner to recommend |
 | `args`, `env` | launch arguments and environment variables of a new library entry |
 | `options` | toggles, companions and anything else applied on top |
+| `actions` | extra buttons in the game's context menu |
 | `art` | files next to the manifest to use for `grid`, `hero` or `icon` in the library |
 | `background_edition` | id of the edition to take the showcase background from |
 | `news_edition` | same for the news |
@@ -84,12 +90,36 @@ An edition can set any of these fields:
 
 This is how an edition gets its values:
 
-- Tables like `config`, `env` and `options` are merged key by key at any depth.
+- Tables like `config`, `env`, `options` and `actions` are merged key by key at any depth.
 - Any other value replaces the inherited one. That includes lists like `args`.
 - `false` removes an inherited table, list, text or number.
 - `extends` starts from another edition instead of the top of the file. That edition has to come first.
 
+The `label` of an edition, option or action and the `description` of an option can be translated:
+
+```toml
+label = { en = "Sign out", it = "Esci", ja = "サインアウト" }
+```
+
+The codes are the ones in `crates/omikuji/i18n`. `en` is required and shown to anyone whose language is missing.
+
 `app_id_prefix` is the first half of the app id saved in the library and defaults to `id`. Set it only when a game was released with a different one.
+
+#### Actions
+
+Each entry under `actions` is a button in the **Manage** submenu of the game. It has a `label` and the `companion` to run. `color` can be `text`, `accent` or `error` and defaults to `text`. Omikuji downloads the companion and runs it with its `args`. `when` and `delay` do nothing here. `${game_args}` in `args` becomes the arguments the game would get on a normal launch.
+
+Windows programs run in the game's prefix with its runner. Anything else runs directly on the system.
+
+A companion can show a message by printing a line that starts with `omikuji:`
+
+```
+omikuji: Signed out
+```
+
+Omikuji shows the last one when the companion closes. An exit code other than 0 turns it into an error. Without a message only a failure is shown. All the output ends up in Omikuji's log so don't print anything private.
+
+The buttons are disabled while the game or another action is running.
 
 ## A minimal module
 

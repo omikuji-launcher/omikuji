@@ -17,6 +17,19 @@ const QString k_i18n_dir = QStringLiteral(":/qt/qml/omikuji/i18n");
 const QString k_source_lang = QStringLiteral("en");
 }
 
+namespace {
+QLocale pick_locale(const char* lang) {
+    const QString code = QString::fromUtf8(lang);
+    return (code.isEmpty() || code == QStringLiteral("system")) ? QLocale::system() : QLocale(code);
+}
+}
+
+extern "C" const char* omikuji_languages(const char* lang) {
+    static thread_local std::string buf;
+    buf = pick_locale(lang).uiLanguages().join(QLatin1Char(',')).toStdString();
+    return buf.c_str();
+}
+
 extern "C" void omikuji_install_translator(const char* lang) {
     QCoreApplication* app = QCoreApplication::instance();
     if (!app) return;
@@ -27,13 +40,8 @@ extern "C" void omikuji_install_translator(const char* lang) {
         s_translator = nullptr;
     }
 
-    QString code = lang ? QString::fromUtf8(lang) : QString();
-    QLocale locale = (code.isEmpty() || code == QStringLiteral("system"))
-        ? QLocale::system()
-        : QLocale(code);
-
     QTranslator* t = new QTranslator(app);
-    if (t->load(locale, QStringLiteral("omikuji"), QStringLiteral("_"), k_i18n_dir)) {
+    if (t->load(pick_locale(lang), QStringLiteral("omikuji"), QStringLiteral("_"), k_i18n_dir)) {
         app->installTranslator(t);
         s_translator = t;
     } else {

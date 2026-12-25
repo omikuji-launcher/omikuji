@@ -92,7 +92,7 @@ DialogCard {
 
     readonly property string displayName: root.manifest ? root.manifest.display_name : ""
     readonly property string installFolderName:
-        gameModel && editionId !== "" ? Paths.folderName(gameModel.gacha_display_name(manifestId, editionId)) : ""
+        gameModel && editionId !== "" ? Paths.folderName(gameModel.gacha_folder_name(manifestId, editionId)) : ""
     readonly property var editions:
         root.manifest && root.manifest.editions ? root.manifest.editions : []
     readonly property string packsContext: editionId + "|" + existingInstall + "|" + installedPacks.join(",")

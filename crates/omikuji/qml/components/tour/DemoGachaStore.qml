@@ -32,7 +32,7 @@ Item {
                 ]
             })
         }
-        function gacha_display_name(id, edition) { return demoStore.get(0).title }
+        function gacha_folder_name(id, edition) { return demoStore.get(0).title }
         function gacha_pack_picker(id, edition) { return "[]" }
         function gacha_detect_edition(id, path) { return "" }
         function gacha_check_existing_install(id, edition, path, temp) { return "{}" }

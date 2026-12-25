@@ -8,7 +8,7 @@ use omikuji_core::defaults::Defaults;
 use omikuji_core::gacha::module::TargetBuf;
 use omikuji_core::gacha::pulls_history;
 use omikuji_core::gacha::showcase::Showcase;
-use omikuji_core::gacha::{controls, strategies};
+use omikuji_core::gacha::{actions, controls, strategies};
 use omikuji_core::library::{Game, Library, SourceKind, generate_id};
 use omikuji_core::media::MediaSlot;
 use omikuji_core::{anyhow, background, gacha, install_sizes, shell_args};
@@ -50,6 +50,23 @@ impl super::qobject::GameModel {
         QString::from(
             &serde_json::to_string(&strategies::packs(game)).unwrap_or_else(|_| "[]".into()),
         )
+    }
+
+    pub fn gacha_actions(&self, game_id: &QString) -> QString {
+        let actions = self
+            .library
+            .game(&game_id.to_string())
+            .map(actions::list)
+            .unwrap_or_default();
+        QString::from(&serde_json::to_string(&actions).unwrap_or_else(|_| "[]".into()))
+    }
+
+    pub fn run_gacha_action(&self, game_id: &QString, action: &QString) {
+        let id = game_id.to_string();
+        match self.library.game(&id) {
+            Some(game) => actions::start(game.clone(), action.to_string()),
+            None => tracing::warn!("game '{}' not found", id),
+        }
     }
 
     pub fn gacha_pack_removal(&self, pack: &QString) -> QString {
@@ -281,11 +298,11 @@ impl super::qobject::GameModel {
         });
     }
 
-    pub fn gacha_display_name(&self, manifest_id: &QString, edition_id: &QString) -> QString {
+    pub fn gacha_folder_name(&self, manifest_id: &QString, edition_id: &QString) -> QString {
         TargetBuf::find(&manifest_id.to_string(), &edition_id.to_string())
             .map(|owned| {
                 let target = owned.target();
-                QString::from(&target.manifest.display_name_for(target.edition))
+                QString::from(&target.manifest.folder_name_for(target.edition))
             })
             .unwrap_or_default()
     }

@@ -9,6 +9,7 @@ use anyhow::{Result, anyhow, bail};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{LazyLock, Mutex, MutexGuard};
 
 static STARTING: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(Default::default);
@@ -27,8 +28,16 @@ impl Drop for StartGuard {
     }
 }
 
+fn start_key(game_id: &str, tool: &str) -> String {
+    format!("{}:{}", game_id, tool)
+}
+
+pub fn is_starting(game_id: &str, tool: &str) -> bool {
+    starting().contains(&start_key(game_id, tool))
+}
+
 pub fn try_start(game_id: &str, tool: &str) -> Option<StartGuard> {
-    let key = format!("{}:{}", game_id, tool);
+    let key = start_key(game_id, tool);
     starting()
         .insert(key.clone())
         .then(move || StartGuard { key })
@@ -147,15 +156,7 @@ pub fn run_streamed<F: FnMut(&str)>(game: &Game, tool: WineTool, mut on_line: F)
     let mut child = cmd
         .spawn()
         .map_err(|e| anyhow!("failed to spawn wine tool: {}", e))?;
-    let (tx, rx) = std::sync::mpsc::channel();
-    if let Some(out) = child.stdout.take() {
-        pipe_lines(out, tx.clone());
-    }
-    if let Some(err) = child.stderr.take() {
-        pipe_lines(err, tx.clone());
-    }
-    drop(tx);
-    for line in rx {
+    for line in output_lines(&mut child) {
         on_line(&line);
     }
     let status = child.wait()?;
@@ -179,7 +180,18 @@ where
     });
 }
 
-fn pipe_lines<R: std::io::Read + Send + 'static>(reader: R, tx: std::sync::mpsc::Sender<String>) {
+pub fn output_lines(child: &mut Child) -> Receiver<String> {
+    let (tx, rx) = channel();
+    if let Some(out) = child.stdout.take() {
+        pipe_lines(out, tx.clone());
+    }
+    if let Some(err) = child.stderr.take() {
+        pipe_lines(err, tx);
+    }
+    rx
+}
+
+fn pipe_lines<R: std::io::Read + Send + 'static>(reader: R, tx: Sender<String>) {
     std::thread::spawn(move || {
         use std::io::BufRead;
         for line in std::io::BufReader::new(reader)

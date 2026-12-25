@@ -1,3 +1,4 @@
+pub mod actions;
 pub mod art;
 pub mod checksum;
 pub mod controls;

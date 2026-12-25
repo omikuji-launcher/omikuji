@@ -12,9 +12,11 @@ use super::strategies;
 use crate::archive_source;
 use crate::fs_util::{is_windows_executable, set_executable, write_atomic};
 use crate::gachas_dir;
+use crate::i18n::Localized;
 use crate::library::{CompanionWhen, LaunchConfig};
 use crate::settings;
 use crate::store::StoreGame;
+use crate::string_enum::string_enum;
 
 const SCHEMA_VERSION: i64 = 3;
 const EXTENDS: &str = "extends";
@@ -132,6 +134,10 @@ impl GachaManifest {
         format!("{} ({})", self.display_name, edition.label)
     }
 
+    pub fn folder_name_for(&self, edition: &ManifestEdition) -> String {
+        format!("{} ({})", self.display_name, edition.label.source())
+    }
+
     pub fn edition(&self, id: &str) -> Option<&ManifestEdition> {
         self.editions.iter().find(|e| e.id == id)
     }
@@ -203,9 +209,9 @@ fn options_by_id<'de, D: Deserializer<'de>>(
 pub struct ManifestOption {
     #[serde(skip_deserializing)]
     pub id: String,
-    pub label: String,
+    pub label: Localized,
     #[serde(default)]
-    pub description: String,
+    pub description: Localized,
     #[serde(flatten)]
     pub effect: LaunchEffect,
     #[serde(default)]
@@ -214,6 +220,28 @@ pub struct ManifestOption {
     pub at_install: bool,
     #[serde(default)]
     pub required: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ActionColor {
+    #[default]
+    Text,
+    Accent,
+    Error,
+}
+
+string_enum!(ActionColor {
+    Text => "text",
+    Accent => "accent",
+    Error => "error",
+});
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ManifestAction {
+    pub label: Localized,
+    #[serde(default)]
+    pub color: ActionColor,
+    pub companion: ManifestCompanion,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -355,7 +383,7 @@ impl ManifestCompanion {
 pub struct ManifestEdition {
     #[serde(skip_deserializing)]
     pub id: String,
-    pub label: String,
+    pub label: Localized,
     #[serde(default)]
     pub publisher: String,
 
@@ -371,6 +399,8 @@ pub struct ManifestEdition {
     pub effect: LaunchEffect,
     #[serde(default, deserialize_with = "options_by_id")]
     pub options: Vec<ManifestOption>,
+    #[serde(default)]
+    pub actions: IndexMap<String, ManifestAction>,
 
     #[serde(default)]
     pub art: IndexMap<String, String>,

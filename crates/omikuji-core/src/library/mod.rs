@@ -318,7 +318,7 @@ pub struct LaunchConfig {
     pub store_option: String,
 }
 
-const GAME_ARGS_ARG: &str = "${game_args}";
+pub const GAME_ARGS_ARG: &str = "${game_args}";
 
 impl LaunchConfig {
     pub fn prune_companion(&mut self) {
@@ -335,8 +335,11 @@ impl LaunchConfig {
     }
 
     pub fn spliced_companion_args(&self) -> Vec<String> {
-        self.companion_args
-            .iter()
+        self.splice_game_args(&self.companion_args)
+    }
+
+    pub fn splice_game_args(&self, args: &[String]) -> Vec<String> {
+        args.iter()
             .flat_map(|a| match a.as_str() {
                 GAME_ARGS_ARG => self.args.clone(),
                 _ => vec![a.clone()],

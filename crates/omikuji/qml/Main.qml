@@ -921,6 +921,7 @@ property real cardZoom: appSettings.cardZoom
             if (gameActions.selectedIndex === idx) gameActions.selectedIndex = -1
         }
         onWineToolRequested: (action) => root.runWineTool(action)
+        onGachaActionRequested: (idx, gid, action) => root.withPrefix(idx, () => gameModel.run_gacha_action(gid, action))
     }
 
     ArchiveManageDialog {

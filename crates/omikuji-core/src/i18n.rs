@@ -1,7 +1,10 @@
 use std::ffi::CStr;
 use std::fmt;
+use std::iter;
+use std::sync::OnceLock;
 
-use serde::{Deserialize, Serialize};
+use indexmap::IndexMap;
+use serde::{Deserialize, Serialize, Serializer};
 
 pub const CONTEXT: &CStr = c"Phrase";
 
@@ -52,7 +55,8 @@ phrases! {
     ToolFailed => QT_TRANSLATE_NOOP!("Phrase", "%1 failed"),
     ToolStarting => QT_TRANSLATE_NOOP!("Phrase", "%1 is already starting"),
     ToolOpened => QT_TRANSLATE_NOOP!("Phrase", "Opened %1"),
-    PrefixStopped => QT_TRANSLATE_NOOP!("Phrase", "Stopped everything running in this prefix"),
+    ActionRunning => QT_TRANSLATE_NOOP!("Phrase", "Another action is still running for this game"),
+    PrefixStopped =>QT_TRANSLATE_NOOP!("Phrase", "Stopped everything running in this prefix"),
     ExeRunning => QT_TRANSLATE_NOOP!("Phrase", "Running %1"),
     ExeRunFailed => QT_TRANSLATE_NOOP!("Phrase", "Couldn't run executable"),
     ExeFailed => QT_TRANSLATE_NOOP!("Phrase", "`%1` failed: %2"),
@@ -125,6 +129,94 @@ impl From<Phrase> for Text {
             phrase,
             args: Vec::new(),
         }
+    }
+}
+
+const SOURCE_LANGUAGE: &str = "en";
+
+static LANGUAGES: OnceLock<Vec<String>> = OnceLock::new();
+
+pub fn set_languages(preferred: Vec<String>) {
+    let _ = LANGUAGES.set(preferred);
+}
+
+fn same_language(a: &str, b: &str) -> bool {
+    a.replace('_', "-")
+        .eq_ignore_ascii_case(&b.replace('_', "-"))
+}
+
+fn broader_languages(language: &str) -> impl Iterator<Item = &str> {
+    iter::successors(Some(language), |l| l.rfind(['-', '_']).map(|cut| &l[..cut]))
+}
+
+#[derive(Deserialize)]
+#[serde(untagged, expecting = "expected text or a table of languages")]
+enum LocalizedForm {
+    Source(String),
+    Translated(IndexMap<String, String>),
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Deserialize)]
+#[serde(try_from = "LocalizedForm")]
+pub struct Localized {
+    source: String,
+    translations: IndexMap<String, String>,
+}
+
+impl Localized {
+    pub fn source(&self) -> &str {
+        &self.source
+    }
+
+    pub fn get(&self) -> &str {
+        self.pick(LANGUAGES.get().map_or(&[], Vec::as_slice))
+    }
+
+    fn pick(&self, preferred: &[String]) -> &str {
+        preferred
+            .iter()
+            .flat_map(|language| broader_languages(language))
+            .find_map(|wanted| {
+                if same_language(wanted, SOURCE_LANGUAGE) {
+                    return Some(self.source.as_str());
+                }
+                self.translations
+                    .iter()
+                    .find(|(language, _)| same_language(language, wanted))
+                    .map(|(_, text)| text.as_str())
+            })
+            .unwrap_or(&self.source)
+    }
+}
+
+impl TryFrom<LocalizedForm> for Localized {
+    type Error = String;
+
+    fn try_from(form: LocalizedForm) -> Result<Self, Self::Error> {
+        match form {
+            LocalizedForm::Source(source) => Ok(Self {
+                source,
+                translations: IndexMap::new(),
+            }),
+            LocalizedForm::Translated(mut translations) => Ok(Self {
+                source: translations
+                    .shift_remove(SOURCE_LANGUAGE)
+                    .ok_or_else(|| format!("a translated text needs `{SOURCE_LANGUAGE}`"))?,
+                translations,
+            }),
+        }
+    }
+}
+
+impl Serialize for Localized {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.get())
+    }
+}
+
+impl fmt::Display for Localized {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str(self.get())
     }
 }
 

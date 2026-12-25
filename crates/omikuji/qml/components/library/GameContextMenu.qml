@@ -22,6 +22,7 @@ Item {
     signal categoriesRequested(var gameIds)
     signal removeRequested(int index)
     signal wineToolRequested(string action)
+    signal gachaActionRequested(int index, string gameId, string action)
 
     property int currentGameIndex: -1
     property var targetIds: []
@@ -95,6 +96,18 @@ Item {
             text: qsTr("Versions"),
             submenu: picks.concat([{ separator: true }, { text: qsTr("Unmerge"), action: "unmerge" }])
         }]
+    }
+
+    readonly property string _gachaActionPrefix: "gacha_action:"
+
+    function _gachaActionItems(gameId) {
+        return JSON.parse(ctrl.gameModel.gacha_actions(gameId)).map(a => ({
+            text: a.label,
+            action: ctrl._gachaActionPrefix + a.id,
+            accent: a.color === "accent",
+            danger: a.color === "error",
+            disabled: a.busy
+        }))
     }
 
     function _reselect(id) {
@@ -222,6 +235,7 @@ Item {
         if (ctrl.gameModel.game_supports_repair(game.gameId)) {
             manage.push({ text: qsTr("Repair"), action: "repair", accent: true })
         }
+        if (isGacha) manage.push(...ctrl._gachaActionItems(game.gameId))
         if (isEpic) {
             manage.push({ text: qsTr("Uninstall (Epic Games)"), action: "uninstall_store", danger: true })
         } else if (isGog) {
@@ -315,6 +329,11 @@ Item {
             const id = action.slice(ctrl._versionPrefix.length)
             ctrl.gameModel.showVersion(id)
             ctrl._reselect(id)
+            return
+        }
+
+        if (action.startsWith(ctrl._gachaActionPrefix)) {
+            ctrl.gachaActionRequested(idx, gid, action.slice(ctrl._gachaActionPrefix.length))
             return
         }
 

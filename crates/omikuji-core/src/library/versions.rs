@@ -111,7 +111,7 @@ fn source_labels(
                     .iter()
                     .find(|m| m.app_id_prefix == prefix)
                     .and_then(|m| m.edition(edition))
-                    .map(|e| e.label.clone()),
+                    .map(|e| e.label.to_string()),
                 None => game.source.kind.store_name().map(String::from),
             }
         })

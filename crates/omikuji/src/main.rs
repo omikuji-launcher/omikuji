@@ -102,6 +102,7 @@ async fn main() {
 
     if let Ok(lang) = CString::new(ui.language) {
         unsafe { omikuji_install_translator(lang.as_ptr()) };
+        i18n::use_languages_of(&lang);
     }
 
     if let Ok(name) = CString::new("io.github.reakjra.omikuji") {
