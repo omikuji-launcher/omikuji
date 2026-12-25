@@ -191,6 +191,13 @@ QtObject {
         return true
     }
 
+    function launchKeepingSave(index, option, side) {
+        if (!root.gameModel.launch_keeping_save(index, option, side)) return false
+        root.isLaunching = true
+        root.forceLaunched(index)
+        return true
+    }
+
     function stop(gameId = "") {
         let id = gameId.length > 0 ? gameId : root.selectedGameId
         if (id.length === 0) return false

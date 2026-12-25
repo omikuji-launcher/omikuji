@@ -5,6 +5,7 @@ use clap::{Parser, Subcommand};
 use omikuji_core::gacha::endpoints::{self, State};
 use omikuji_core::gacha::remote;
 use omikuji_core::i18n::{Phrase, Text};
+use omikuji_core::launch::SaveConflict;
 use omikuji_core::library::{Game, Library, id_from_slug_id};
 use omikuji_core::process::{ErrorAction, ErrorNotification};
 use omikuji_core::{background, desktop, launch, process, updates};
@@ -390,11 +391,14 @@ fn launch_and_wait(game: &Game, report: &Report) -> i32 {
     let config = match launch::prepare_launch(game) {
         Ok(c) => c,
         Err(e) => {
-            report.error(
-                Phrase::LaunchFailed,
-                launch::error_text(&e),
-                ErrorAction::for_launch_error(&e),
-            );
+            match e.downcast_ref::<SaveConflict>() {
+                Some(conflict) if report.gui => process::notify_save_conflict(conflict.clone()),
+                _ => report.error(
+                    Phrase::LaunchFailed,
+                    launch::error_text(&e),
+                    ErrorAction::for_launch_error(&e),
+                ),
+            }
             return 1;
         }
     };

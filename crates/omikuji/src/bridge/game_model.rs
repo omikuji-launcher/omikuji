@@ -162,6 +162,16 @@ pub mod qobject {
             action: &QString,
         );
 
+        #[qsignal]
+        #[cxx_name = "saveConflict"]
+        fn save_conflict(
+            self: Pin<&mut GameModel>,
+            game_id: &QString,
+            option: &QString,
+            local_secs: f64,
+            cloud_secs: f64,
+        );
+
         #[cxx_name = "rowCount"]
         #[cxx_override]
         fn row_count(self: &GameModel, parent: &QModelIndex) -> i32;
@@ -267,6 +277,14 @@ pub mod qobject {
 
         #[qinvokable]
         fn launch_game_force(self: &GameModel, index: i32, option: &QString) -> bool;
+
+        #[qinvokable]
+        fn launch_keeping_save(
+            self: &GameModel,
+            index: i32,
+            option: &QString,
+            side: &QString,
+        ) -> bool;
 
         #[qinvokable]
         fn launch_options(self: &GameModel, index: i32) -> QString;
@@ -511,6 +529,9 @@ pub mod qobject {
 
         #[qinvokable]
         fn drain_errors(self: Pin<&mut GameModel>);
+
+        #[qinvokable]
+        fn drain_save_conflicts(self: Pin<&mut GameModel>);
 
         #[qinvokable]
         fn index_of_id(self: &GameModel, game_id: &QString) -> i32;
@@ -845,6 +866,12 @@ pub mod qobject {
         #[qinvokable]
         fn epic_set_cloud_saves(self: Pin<&mut GameModel>, game_id: &QString, enable: bool)
         -> bool;
+
+        #[qinvokable]
+        fn has_save_backups(self: &GameModel, game_id: &QString) -> bool;
+
+        #[qinvokable]
+        fn open_save_backups(self: &GameModel, game_id: &QString) -> bool;
     }
 
     unsafe extern "RustQt" {

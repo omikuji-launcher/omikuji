@@ -6,9 +6,11 @@ use cxx_qt_lib::QString;
 
 use omikuji_core::components_config::ArchiveSource;
 use omikuji_core::i18n::Phrase;
+use omikuji_core::launch::SaveConflict;
 use omikuji_core::library::Game;
 use omikuji_core::media::{self, MediaType};
 use omikuji_core::process::{self, ErrorAction};
+use omikuji_core::store::epic::cloud_saves::{self, SaveSide};
 use omikuji_core::store::steam::local::with_steam_wine;
 use omikuji_core::template_vars::TemplateVars;
 use omikuji_core::wine_tools::{self, Invoked, RunTarget, WineTool};
@@ -57,6 +59,32 @@ impl super::qobject::GameModel {
             return false;
         };
         self.try_spawn_launch(&game)
+    }
+
+    pub fn launch_keeping_save(&self, index: i32, option: &QString, side: &QString) -> bool {
+        let Some(game) = self.game_with_store_option(index, option) else {
+            tracing::warn!("launch_keeping_save: invalid index {}", index);
+            return false;
+        };
+        let Ok(side) = side.to_string().parse::<SaveSide>() else {
+            tracing::warn!("launch_keeping_save: unknown side '{}'", side);
+            return false;
+        };
+        if refuse_if_busy(&game) {
+            return false;
+        }
+
+        process::mark_launching(&game.metadata.id);
+        std::thread::spawn(move || match cloud_saves::resolve(&game, side) {
+            Ok(()) => {
+                do_spawn_launch(&game);
+            }
+            Err(e) => {
+                tracing::error!("couldn't settle the save conflict: {e:#}");
+                notify_launch_failed(game.metadata.id.clone(), &e);
+            }
+        });
+        true
     }
 
     pub fn launch_options(&self, index: i32) -> QString {
@@ -501,6 +529,10 @@ fn refuse_if_busy(game: &Game) -> bool {
 
 fn notify_launch_failed(game_id: String, e: &anyhow::Error) {
     process::notify_game_exited(&game_id);
+    if let Some(conflict) = e.downcast_ref::<SaveConflict>() {
+        process::notify_save_conflict(conflict.clone());
+        return;
+    }
     let action = ErrorAction::for_launch_error(e);
     process::notify_error(process::ErrorNotification {
         game_id,

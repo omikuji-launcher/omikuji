@@ -149,7 +149,7 @@ pub fn back_up(
         .arg("--out")
         .arg(saves_dir())
         .arg("--keep")
-        .arg(snapshots_kept())
+        .arg(AppSettings::load().behavior.kept_snapshots().to_string())
         .args(game_flags(games));
     transfer(cmd, on_progress)
 }
@@ -167,14 +167,6 @@ pub fn restore(
         .args(target.flags())
         .args(["--game", game, "--snapshot", snapshot]);
     transfer(cmd, on_progress)
-}
-
-fn snapshots_kept() -> String {
-    AppSettings::load()
-        .behavior
-        .snapshots_kept
-        .clamp(1, 20)
-        .to_string()
 }
 
 pub fn forget(games: &[String], snapshot: Option<&str>) -> Result<()> {

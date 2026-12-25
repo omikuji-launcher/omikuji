@@ -5,6 +5,7 @@ use crate::fs_util::is_executable;
 use crate::gacha::{remote, strategies};
 use crate::i18n::{Phrase, Text};
 use crate::library::{Game, RunnerType, SourceKind};
+use crate::store::epic::cloud_saves;
 use crate::template_vars::TemplateVars;
 
 mod assemble;
@@ -65,11 +66,35 @@ impl StoreSignedOut {
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct SaveConflict {
+    pub game_id: String,
+    pub store_option: String,
+    pub local: i64,
+    pub cloud: i64,
+}
+
+impl std::fmt::Display for SaveConflict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.text().fmt(f)
+    }
+}
+
+impl std::error::Error for SaveConflict {}
+
+impl SaveConflict {
+    fn text(&self) -> Text {
+        Phrase::SaveConflict.into()
+    }
+}
+
 pub fn error_text(e: &anyhow::Error) -> Text {
     if let Some(missing) = e.downcast_ref::<ComponentMissing>() {
         missing.text()
     } else if let Some(signed_out) = e.downcast_ref::<StoreSignedOut>() {
         signed_out.text()
+    } else if let Some(conflict) = e.downcast_ref::<SaveConflict>() {
+        conflict.text()
     } else if let Some(text) = e.downcast_ref::<Text>() {
         text.clone()
     } else {
@@ -95,6 +120,7 @@ pub fn prepare_launch(game: &Game) -> Result<ResolvedLaunch> {
     reject_slop_env(&config)?;
     run_pre_launch_script(game, &config);
     validate_exe(game)?;
+    cloud_saves::before_launch(game)?;
     Ok(config)
 }
 

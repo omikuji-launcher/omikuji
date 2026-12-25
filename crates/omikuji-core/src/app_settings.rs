@@ -216,6 +216,12 @@ pub struct BehaviorSettings {
     pub steam_shortcut_on_add: bool,
 }
 
+impl BehaviorSettings {
+    pub fn kept_snapshots(&self) -> usize {
+        self.snapshots_kept.clamp(1, 20) as usize
+    }
+}
+
 impl Default for BehaviorSettings {
     fn default() -> Self {
         Self {

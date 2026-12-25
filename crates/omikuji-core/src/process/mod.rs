@@ -1,10 +1,13 @@
 use crate::app_settings::AppSettings;
 use crate::event_queue::EventQueue;
 use crate::i18n::Text;
-use crate::launch::{self, ComponentMissing, ResolvedLaunch, StoreSignedOut, companion};
+use crate::launch::{
+    self, ComponentMissing, ResolvedLaunch, SaveConflict, StoreSignedOut, companion,
+};
 use crate::library::{Game, Library};
+use crate::store::epic::cloud_saves;
+use crate::store::gog;
 use crate::store::gog::comet::Comet;
-use crate::store::{epic, gog};
 use crate::{discord, dll_packs, game_logs, log_files, runners};
 use anyhow::Result;
 use fs_err::OpenOptions;
@@ -95,15 +98,6 @@ fn prepare_wine(game: &Game, env: &HashMap<String, String>) {
 fn prepare_runtime(game: &Game, env: &HashMap<String, String>) {
     if game.runner.runner_type.is_wine() {
         prepare_wine(game, env);
-    }
-
-    // download saves before the game opens its save files
-    if game.is_epic()
-        && game.source.cloud_saves
-        && !game.source.save_path.is_empty()
-        && let Err(e) = epic::sync_saves_download(&game.source.app_id, &game.source.save_path)
-    {
-        tracing::warn!("cloud save download failed: {} (launching anyway)", e);
     }
 }
 
@@ -245,13 +239,8 @@ impl ProcessManager {
                 }
 
                 // upload only after game has quit and released save files
-                if game.is_epic()
-                    && game.source.cloud_saves
-                    && !game.source.save_path.is_empty()
-                    && let Err(e) =
-                        epic::sync_saves_upload(&game.source.app_id, &game.source.save_path)
-                {
-                    tracing::warn!(pid, "cloud save upload failed: {}", e);
+                if let Err(e) = cloud_saves::after_exit(&game) {
+                    tracing::warn!(pid, "cloud save upload failed: {e:#}");
                 }
             }
             drop(comet);
@@ -558,6 +547,16 @@ pub fn notify_error(n: ErrorNotification) {
 
 pub fn take_errors() -> Vec<ErrorNotification> {
     ERRORS.drain()
+}
+
+static SAVE_CONFLICTS: EventQueue<SaveConflict> = EventQueue::new(10);
+
+pub fn notify_save_conflict(conflict: SaveConflict) {
+    SAVE_CONFLICTS.push(conflict);
+}
+
+pub fn take_save_conflicts() -> Vec<SaveConflict> {
+    SAVE_CONFLICTS.drain()
 }
 
 pub fn manager() -> &'static ProcessManager {

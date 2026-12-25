@@ -92,6 +92,14 @@ Item {
                     width: parent.width
                     onTextEdited: (t) => root.updateField("source.save_path", t)
                 }
+
+                M3Button {
+                    text: qsTr("Open backups")
+                    variant: "tonal"
+                    icon: "folder"
+                    visible: root.gameModel !== null && root.gameModel.has_save_backups(root.gameId)
+                    onClicked: root.gameModel.open_save_backups(root.gameId)
+                }
             }
         }
 

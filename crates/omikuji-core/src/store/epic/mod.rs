@@ -1,3 +1,4 @@
+pub mod cloud_saves;
 pub mod eos_overlay;
 pub mod source;
 pub mod updates;
@@ -613,38 +614,6 @@ pub fn discover_save_path(game: &Game) -> Result<String> {
     Ok(installed_record(app_name)
         .and_then(|r| r.save_path)
         .unwrap_or_default())
-}
-
-pub fn sync_saves_download(app_name: &str, save_path: &str) -> Result<()> {
-    if save_path.is_empty() {
-        return Ok(());
-    }
-    tracing::info!("downloading saves for '{}' to '{}'", app_name, save_path);
-    legendary_output(legendary_command()?.args([
-        "sync-saves",
-        app_name,
-        "--skip-upload",
-        "--save-path",
-        save_path,
-        "-y",
-    ]))?;
-    Ok(())
-}
-
-pub fn sync_saves_upload(app_name: &str, save_path: &str) -> Result<()> {
-    if save_path.is_empty() {
-        return Ok(());
-    }
-    tracing::info!("uploading saves for '{}' from '{}'", app_name, save_path);
-    legendary_output(legendary_command()?.args([
-        "sync-saves",
-        app_name,
-        "--skip-download",
-        "--save-path",
-        save_path,
-        "-y",
-    ]))?;
-    Ok(())
 }
 
 fn thumbnail_url(url: &str) -> String {

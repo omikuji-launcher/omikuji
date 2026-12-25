@@ -82,6 +82,7 @@ phrases! {
     SavePathResolved => QT_TRANSLATE_NOOP!("Phrase", "Save path resolved: %1"),
     SavePathMissing => QT_TRANSLATE_NOOP!("Phrase", "No cloud save path found. Enter one manually below if the game supports Epic cloud saves."),
     SavePathFailed => QT_TRANSLATE_NOOP!("Phrase", "Discovery failed: %1"),
+    SaveConflict => QT_TRANSLATE_NOOP!("Phrase", "Your local and cloud saves both changed. Start the game from Omikuji to pick which one to keep."),
     Gachas => QT_TRANSLATE_NOOP!("Phrase", "Gachas"),
     ManifestFetchFailed => QT_TRANSLATE_NOOP!("Phrase", "Couldn't fetch manifests. Existing cached games still work."),
 }

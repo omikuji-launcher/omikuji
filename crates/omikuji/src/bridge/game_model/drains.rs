@@ -74,6 +74,17 @@ impl super::qobject::GameModel {
         }
     }
 
+    pub fn drain_save_conflicts(mut self: Pin<&mut Self>) {
+        for conflict in process::take_save_conflicts() {
+            self.as_mut().save_conflict(
+                &QString::from(&conflict.game_id),
+                &QString::from(&conflict.store_option),
+                conflict.local as f64,
+                conflict.cloud as f64,
+            );
+        }
+    }
+
     pub fn drain_install_sizes(mut self: Pin<&mut Self>) {
         for r in install_sizes::take_pending() {
             let payload = serde_json::json!({

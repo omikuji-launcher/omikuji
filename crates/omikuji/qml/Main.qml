@@ -656,6 +656,7 @@ ApplicationWindow {
             gameModel.drain_launch_requests()
             gameModel.drain_update_notifications()
             gameModel.drain_errors()
+            gameModel.drain_save_conflicts()
             gameModel.drain_install_sizes()
             gameModel.drain_game_details()
             gameModel.drain_game_log_events()
@@ -679,6 +680,9 @@ ApplicationWindow {
                 deltaSupported: deltaSupported,
                 kind: kind
             })
+        }
+        function onSaveConflict(gameId, option, localSecs, cloudSecs) {
+            saveConflictDialog.show(gameId, option, localSecs, cloudSecs)
         }
         function onError_required(gameId, displayName, title, message, action) {
             errorDialog.show({
@@ -1159,6 +1163,12 @@ property real cardZoom: appSettings.cardZoom
         id: launchOptionDialog
         anchors.fill: parent
         gameModel: root.gameModelRef
+    }
+
+    SaveConflictDialog {
+        id: saveConflictDialog
+        anchors.fill: parent
+        onKeepRequested: (gid, option, side) => gameActions.launchKeepingSave(gameModel.index_of_id(gid), option, side)
     }
 
     ConfigRootNoticeDialog {
