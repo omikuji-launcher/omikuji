@@ -198,6 +198,25 @@ fn qt_private_include_dirs() -> Vec<String> {
     }
 }
 
+fn write_clangd_flags(private_includes: &[String]) {
+    let Some(headers) = qmake_query("QT_INSTALL_HEADERS") else {
+        return;
+    };
+    let modules = ["Core", "Gui", "Qml", "Quick", "Widgets", "DBus"];
+    let mut flags = vec!["-xc++".into(), "-std=c++17".into(), format!("-I{headers}")];
+    flags.extend(modules.map(|module| format!("-I{headers}/Qt{module}")));
+    flags.extend(private_includes.iter().map(|dir| format!("-I{dir}")));
+
+    let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
+    let target_dir = out_dir
+        .ancestors()
+        .find(|dir| dir.ends_with("build"))
+        .and_then(|build| build.ancestors().nth(2))
+        .expect("target dir");
+    fs::write(target_dir.join("compile_flags.txt"), flags.join("\n"))
+        .expect("write compile_flags.txt");
+}
+
 fn main() {
     let (icon_paths, icon_names) = collect_icons();
     write_icon_names(&icon_names);
@@ -456,6 +475,7 @@ fn main() {
         "src/threaded_animated_image.cpp",
     ];
     let qt_private_includes = qt_private_include_dirs();
+    write_clangd_flags(&qt_private_includes);
     let builder = unsafe {
         builder.cc_builder(move |cc| {
             cc.flag_if_supported("-Wno-sfinae-incomplete");

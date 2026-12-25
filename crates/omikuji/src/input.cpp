@@ -6,6 +6,8 @@
 #include <QtGui/QKeyEvent>
 #include <QtGui/QMouseEvent>
 #include <QtGui/QWindow>
+#include <QtQuick/QQuickItem>
+#include <QtQuick/QQuickWindow>
 #include <qpa/qwindowsysteminterface.h>
 
 namespace {
@@ -83,6 +85,37 @@ private:
     QPointF m_lastPointer;
 };
 
+bool isGliding(const QQuickItem* item) {
+    return item->inherits("QQuickFlickable") && item->property("moving").toBool()
+        && !item->property("dragging").toBool();
+}
+
+void stopGlidesAt(QQuickItem* item, const QPointF& scenePos) {
+    if (!item->isVisible()) {
+        return;
+    }
+    if (isGliding(item) && item->contains(item->mapFromScene(scenePos))) {
+        QMetaObject::invokeMethod(item, "cancelFlick");
+    }
+    for (QQuickItem* child : item->childItems()) {
+        stopGlidesAt(child, scenePos);
+    }
+}
+
+class GlideStopFilter : public QObject {
+public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() == QEvent::MouseButtonPress) {
+            if (const auto* window = qobject_cast<QQuickWindow*>(watched)) {
+                stopGlidesAt(window->contentItem(), static_cast<QMouseEvent*>(event)->scenePosition());
+            }
+        }
+        return false;
+    }
+};
+
 } // namespace
 
 extern "C" void omikuji_inject_key(int key, int modifiers, bool pressed, bool auto_repeat) {
@@ -104,4 +137,8 @@ extern "C" void omikuji_watch_input_mode(void* ctx, ModeCallback callback) {
     }
     filter = new InputModeFilter(ctx, callback, qApp);
     qApp->installEventFilter(filter);
+}
+
+extern "C" void omikuji_stop_glides_on_press() {
+    qApp->installEventFilter(new GlideStopFilter(qApp));
 }

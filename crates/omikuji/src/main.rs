@@ -20,6 +20,7 @@ use std::ffi::{CString, c_void};
 unsafe extern "C" {
     fn omikuji_app_init();
     fn omikuji_app_exec() -> std::os::raw::c_int;
+    fn omikuji_stop_glides_on_press();
     fn omikuji_set_window_icon(path: *const std::os::raw::c_char);
     fn omikuji_set_desktop_file_name(name: *const std::os::raw::c_char);
     fn omikuji_capture_default_font();
@@ -96,7 +97,10 @@ async fn main() {
         pulls_history::add_edition_to_old_files();
     }
 
-    unsafe { omikuji_app_init() };
+    unsafe {
+        omikuji_app_init();
+        omikuji_stop_glides_on_press();
+    }
 
     let ui = AppSettings::load();
 
