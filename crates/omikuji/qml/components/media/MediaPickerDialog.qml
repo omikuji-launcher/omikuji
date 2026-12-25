@@ -107,7 +107,7 @@ DialogCard {
             visible: root.gameOptions.length > 1
             label: qsTr("SteamGridDB match")
             options: root.gameOptions
-            currentIndex: Math.max(0, root.gameOptions.findIndex(o => o.value === root.sgdbGameId))
+            selectedValue: root.sgdbGameId
             onSelected: (v) => {
                 if (v === root.sgdbGameId) return
                 root.sgdbGameId = v

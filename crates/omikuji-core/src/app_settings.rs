@@ -379,8 +379,13 @@ impl Default for ThemeSettings {
 pub struct ShowcaseSettings {
     pub zoom: f64,
     pub layout: String,
+    pub alignment: String,
+    pub news: bool,
     pub news_zoom: f64,
     pub frosted_panels: bool,
+    pub frost_strength: f64,
+    pub frost_quality: String,
+    pub add_on_top: bool,
     pub window_buttons: bool,
 }
 
@@ -389,8 +394,13 @@ impl Default for ShowcaseSettings {
         Self {
             zoom: 0.0,
             layout: "floating".into(),
+            alignment: "center".into(),
+            news: true,
             news_zoom: 1.0,
             frosted_panels: true,
+            frost_strength: 1.0,
+            frost_quality: "medium".into(),
+            add_on_top: false,
             window_buttons: true,
         }
     }

@@ -5,7 +5,10 @@ MultiEffect {
     id: root
 
     required property Item background
-    readonly property int shrink: 4
+    property real strength: 1
+    property string quality: "medium"
+    readonly property int shrink: ({ low: 8, medium: 4, high: 2 })[quality] || 4
+    readonly property int radius: 96
 
     width: Math.ceil(background.width / shrink)
     height: Math.ceil(background.height / shrink)
@@ -18,7 +21,7 @@ MultiEffect {
     }
     autoPaddingEnabled: false
     blurEnabled: true
-    blur: 1
-    blurMax: 24
+    blur: strength
+    blurMax: radius / shrink
     saturation: 0.2
 }

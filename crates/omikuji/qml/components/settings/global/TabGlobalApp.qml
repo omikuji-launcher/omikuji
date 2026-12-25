@@ -219,12 +219,12 @@ Item {
             }
 
             SettingsRow {
+                visible: appSettings ? appSettings.autoCheckUpdatesOnBoot : false
                 settingId: "queue_predownloads"
                 label: qsTr("Queue pre-downloads for Gachas on app launch")
                 labelWidth: root.rowLabelWidth
                 width: parent.width
                 M3Switch {
-                    enabled: appSettings ? appSettings.autoCheckUpdatesOnBoot : false
                     checked: appSettings ? appSettings.autoQueuePredownloadsOnBoot : false
                     onToggled: (val) => appSettings.applyAutoQueuePredownloadsOnBoot(val)
                 }

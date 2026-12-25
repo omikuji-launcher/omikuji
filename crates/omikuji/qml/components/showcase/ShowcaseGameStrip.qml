@@ -16,12 +16,14 @@ ShowcasePanel {
     property var menuObstacles: []
     property real availableHeight: 0
     property bool docked: false
+    property string alignment: "center"
+    property bool showAdd: true
     readonly property int maxTiles: docked ? list.count : 8
 
     readonly property int tileSize: 48
     readonly property int step: tileSize + list.spacing
     readonly property int shownTiles: Math.max(0, Math.min(list.count, maxTiles,
-        Math.floor((availableHeight - padding * 2 - _listTop - addButton.height) / step)))
+        Math.floor((availableHeight - padding * 2 - _listTop - _footerHeight + list.spacing) / step)))
     readonly property bool reorderActive: appSettings.cardSort === "custom"
     readonly property string currentBanner: list.currentItem ? list.currentItem.banner : ""
     readonly property string currentBackground: list.currentItem ? list.currentItem.background : ""
@@ -31,7 +33,14 @@ ShowcasePanel {
 
     radius: docked ? 0 : Theme.radius.lg
     width: tileSize + padding * 2
-    height: docked ? availableHeight : _listEnd + addButton.height + padding * 2
+    height: docked ? availableHeight : (showAdd ? _listEnd + addButton.height : _listTop + _listHeight) + padding * 2
+    visible: docked || showAdd || categoryButton.useful || list.count > 0
+
+    function alignedY(size, top, bottom, extent) {
+        if (alignment === "top") return top
+        if (alignment === "bottom") return bottom - size
+        return Math.max(top, Math.min(bottom - size, Math.round((extent - size) / 2)))
+    }
 
     function matchedIds() {
         const out = []
@@ -53,7 +62,9 @@ ShowcasePanel {
     property real _pointerY: 0
     readonly property real _scrolled: list.contentY - list.originY
     readonly property real _listTop: categoryButton.visible ? categoryButton.height + Theme.space.sm : 0
-    readonly property real _listY: docked ? addButton.y - Theme.space.sm - _listHeight : _listTop
+    readonly property real _listY: docked
+        ? alignedY(_listHeight, _listTop, height - padding * 2 - _footerHeight, height - padding * 2) : _listTop
+    readonly property real _footerHeight: showAdd ? addButton.height + Theme.space.sm : 0
     readonly property real _listHeight: shownTiles > 0 ? shownTiles * step - list.spacing : 0
     readonly property real _listEnd: _listTop + _listHeight + (_listHeight > 0 ? Theme.space.sm : 0)
 
@@ -341,7 +352,7 @@ ShowcasePanel {
                     if (next >= 0 && next < count) root._selectTo(next)
                     return
                 }
-                event.accepted = step !== 0 && (next >= 0 || categoryButton.visible)
+                event.accepted = step !== 0 && (next >= 0 || categoryButton.visible) && (next < count || root.showAdd)
                 if (!event.accepted) return
                 if (next < 0) Nav.focusFirst(categoryButton)
                 else if (next < count) root._select(next)
@@ -413,6 +424,7 @@ ShowcasePanel {
 
     IconButton {
         id: addButton
+        visible: root.showAdd
         y: root.docked ? parent.height - height : root._listEnd
         anchors.horizontalCenter: parent.horizontalCenter
         icon: "add_bold"

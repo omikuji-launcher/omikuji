@@ -116,7 +116,7 @@ DialogCard {
             label: qsTr("Kind")
             width: parent.width
             options: root.kindOptions
-            currentIndex: Math.max(0, root.kindOptions.findIndex(o => o.value === root.kindValue))
+            selectedValue: root.kindValue
             onSelected: (v) => root.kindValue = v
         }
 

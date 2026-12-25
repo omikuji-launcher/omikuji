@@ -164,13 +164,42 @@ Item {
                 M3Dropdown {
                     width: Theme.scaled(200)
                     options: ShowcaseLayouts.options()
-                    currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.showcaseLayout : "floating")))
+                    selectedValue: appSettings ? appSettings.showcaseLayout : "floating"
                     onSelected: (value) => appSettings.applyShowcaseLayout(value)
                 }
             }
 
             SettingsRow {
                 visible: root.showcaseShell
+                settingId: "games_alignment"
+                label: qsTr("Games alignment")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3Dropdown {
+                    width: Theme.scaled(200)
+                    options: ShowcaseLayouts.alignments()
+                    selectedValue: appSettings ? appSettings.showcaseAlignment : "center"
+                    onSelected: (value) => appSettings.applyShowcaseAlignment(value)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell
+                settingId: "news"
+                label: qsTr("News")
+                description: qsTr("Banners and posts from the game's publisher")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.showcaseNews : true
+                    onToggled: (val) => appSettings.applyShowcaseNews(val)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell && appSettings.showcaseNews
                 settingId: "news_size"
                 label: qsTr("News size")
                 labelWidth: root.rowLabelWidth
@@ -196,6 +225,52 @@ Item {
                 M3Switch {
                     checked: appSettings ? appSettings.showcaseFrostedPanels : true
                     onToggled: (val) => appSettings.applyShowcaseFrostedPanels(val)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell && appSettings.showcaseFrostedPanels
+                settingId: "frost_strength"
+                label: qsTr("Frost strength")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3SpinBox {
+                    from: 0
+                    to: 100
+                    stepSize: 5
+                    value: appSettings ? Math.round(appSettings.showcaseFrostStrength * 100) : 100
+                    onMoved: (val) => appSettings.applyShowcaseFrostStrength(val / 100)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell && appSettings.showcaseFrostedPanels
+                settingId: "frost_quality"
+                label: qsTr("Frost quality")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                contentRightMargin: 74
+
+                M3Dropdown {
+                    width: Theme.scaled(200)
+                    options: ShowcaseLayouts.frostQualities()
+                    selectedValue: appSettings ? appSettings.showcaseFrostQuality : "medium"
+                    onSelected: (value) => appSettings.applyShowcaseFrostQuality(value)
+                }
+            }
+
+            SettingsRow {
+                visible: root.showcaseShell
+                settingId: "add_button_on_top"
+                label: qsTr("Add button on top")
+                description: qsTr("Next to the store and downloads buttons")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.showcaseAddOnTop : false
+                    onToggled: (val) => appSettings.applyShowcaseAddOnTop(val)
                 }
             }
 
@@ -243,7 +318,7 @@ Item {
             }
 
             SettingsRow {
-                visible: root.consoleShell
+                visible: root.consoleShell && appSettings.consoleShaderBackgrounds
                 settingId: "console_background"
                 label: qsTr("Background")
                 labelWidth: root.rowLabelWidth
@@ -252,9 +327,8 @@ Item {
 
                 M3Dropdown {
                     width: Theme.scaled(200)
-                    enabled: appSettings ? appSettings.consoleShaderBackgrounds : true
                     options: root._consoleBackgrounds
-                    currentIndex: Math.max(0, root._consoleBackgrounds.findIndex(o => o.value === (appSettings ? appSettings.consoleBackground : "")))
+                    selectedValue: appSettings ? appSettings.consoleBackground : ""
                     onSelected: (value) => appSettings.applyConsoleBackground(value)
                 }
             }
@@ -366,7 +440,7 @@ Item {
                         { label: qsTr("Name Z-A"),   value: "z-a" },
                         { label: qsTr("Custom"),     value: "custom" }
                     ]
-                    currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.cardSort : "default")))
+                    selectedValue: appSettings ? appSettings.cardSort : "default"
                     onSelected: (value) => appSettings.applyCardSort(value)
                 }
             }
@@ -382,7 +456,7 @@ Item {
                 M3Dropdown {
                     width: Theme.scaled(200)
                     options: CardStyles.options()
-                    currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.cardStyle : "normal")))
+                    selectedValue: appSettings ? appSettings.cardStyle : "normal"
                     onSelected: (value) => appSettings.applyCardStyle(value)
                 }
             }
@@ -398,7 +472,7 @@ Item {
                 M3Dropdown {
                     width: Theme.scaled(200)
                     options: FloatingBarStyles.options()
-                    currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.floatingBarStyle : "floating")))
+                    selectedValue: appSettings ? appSettings.floatingBarStyle : "floating"
                     onSelected: (value) => appSettings.applyFloatingBarStyle(value)
                 }
             }
@@ -517,7 +591,7 @@ Item {
                 M3Dropdown {
                     width: Theme.scaled(200)
                     options: ProgressStyles.options()
-                    currentIndex: Math.max(0, options.findIndex(o => o.value === (appSettings ? appSettings.progressStyle : "rope")))
+                    selectedValue: appSettings ? appSettings.progressStyle : "rope"
                     onSelected: (value) => appSettings.applyProgressStyle(value)
                 }
             }

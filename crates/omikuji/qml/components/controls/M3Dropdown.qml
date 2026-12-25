@@ -3,12 +3,14 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import omikuji 1.0
 import "../lib/Nav.js" as Nav
+import "../lib/RunnerGrouping.js" as RG
 
 Item {
     id: root
 
     property var options: []
-    property int currentIndex: 0
+    property var selectedValue
+    property int currentIndex: Math.max(0, RG.indexOfValue(options, selectedValue))
     property var currentValue: {
         if (options.length === 0) return ""
         var opt = options[currentIndex]

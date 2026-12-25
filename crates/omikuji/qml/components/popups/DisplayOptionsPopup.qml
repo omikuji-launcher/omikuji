@@ -123,7 +123,7 @@ Popup {
                     M3Dropdown {
                         width: parent.width
                         options: CardSorts.options()
-                        currentIndex: Math.max(0, options.findIndex(o => o.value === root.sortValue))
+                        selectedValue: root.sortValue
                         onSelected: (value) => root.sortSelected(value)
                     }
                 }
@@ -142,7 +142,7 @@ Popup {
                     M3Dropdown {
                         width: parent.width
                         options: CardStyles.options()
-                        currentIndex: Math.max(0, options.findIndex(o => o.value === root.cardStyleValue))
+                        selectedValue: root.cardStyleValue
                         onSelected: (value) => root.cardStyleSelected(value)
                     }
                 }

@@ -108,7 +108,11 @@ Item {
     Loader {
         id: blurLoader
         active: root.app.appSettingsRef.showcaseFrostedPanels
-        sourceComponent: ShowcaseBlur { background: background }
+        sourceComponent: ShowcaseBlur {
+            background: background
+            strength: root.app.appSettingsRef.showcaseFrostStrength
+            quality: root.app.appSettingsRef.showcaseFrostQuality
+        }
     }
 
     component AppButton: IconButton {
@@ -194,6 +198,13 @@ Item {
             y: root.edge
 
             AppButton {
+                icon: "add_bold"
+                label: qsTr("Add")
+                visible: root.app.appSettingsRef.showcaseAddOnTop
+                onClicked: root.app.openAddMenu()
+            }
+
+            AppButton {
                 icon: "storefront"
                 label: qsTr("Store")
                 visible: root.app.shownStores.length > 0
@@ -253,12 +264,15 @@ Item {
 
             readonly property real topLimit: windowButtons.visible
                 ? windowButtons.y + windowButtons.height + Theme.space.md : root.edge
+            readonly property real bottomLimit: playButton.y - root.edge
 
             backdrop: blurLoader.item
             docked: root.docked
+            alignment: root.app.appSettingsRef.showcaseAlignment
+            showAdd: !root.app.appSettingsRef.showcaseAddOnTop
             x: docked ? 0 : parent.width - width - root.edge
-            y: docked ? 0 : Math.max(topLimit, Math.round((playButton.y - height) / 2))
-            availableHeight: docked ? parent.height : playButton.y - root.edge - topLimit
+            y: docked ? 0 : alignedY(height, topLimit, bottomLimit, playButton.y)
+            availableHeight: docked ? parent.height : bottomLimit - topLimit
             gameModel: root.app.gameModelRef
             actions: root.actions
             appSettings: root.app.appSettingsRef
@@ -290,8 +304,8 @@ Item {
             zoom: root.app.appSettingsRef.showcaseNewsZoom
             availableWidth: playButton.x - root.edge - x
             availableHeight: parent.height - appButtons.y - appButtons.height - root.edge * 2
-            banners: feed.banners
-            tabs: feed.tabs
+            banners: root.app.appSettingsRef.showcaseNews ? feed.banners : []
+            tabs: root.app.appSettingsRef.showcaseNews ? feed.tabs : []
         }
     }
 
