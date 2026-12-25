@@ -98,7 +98,19 @@ function _gap(a0, a1, b0, b1) {
     return Math.max(0, b0 - a1, a0 - b1)
 }
 
-function _score(a, b, dx, dy) {
+function _encloses(outer, inner) {
+    return outer.x <= inner.x && outer.y <= inner.y
+        && outer.x + outer.width >= inner.x + inner.width
+        && outer.y + outer.height >= inner.y + inner.height
+}
+
+function _center(r) {
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2, width: 0, height: 0 }
+}
+
+function _score(a, target, dx, dy) {
+    const around = _encloses(target, a)
+    const b = around ? _center(target) : target
     const beyond = dx > 0 ? b.x >= a.x + a.width / 2
         : dx < 0 ? b.x + b.width <= a.x + a.width / 2
         : dy > 0 ? b.y >= a.y + a.height / 2
@@ -108,6 +120,7 @@ function _score(a, b, dx, dy) {
         : dx < 0 ? a.x - (b.x + b.width)
         : dy > 0 ? b.y - (a.y + a.height)
         : a.y - (b.y + b.height)
+    if (around && primary < 0) return Infinity
     const cross = dx !== 0
         ? _gap(a.y, a.y + a.height, b.y, b.y + b.height)
         : _gap(a.x, a.x + a.width, b.x, b.x + b.width)

@@ -14,7 +14,10 @@ Item {
     }
     property rect ownerRect: Qt.rect(0, 0, 0, 0)
     property real ownerRadius: 0
-    property color ringColor: Theme.accent
+    readonly property color ringColor: {
+        if (owner && owner.navRingColor !== undefined) return owner.navRingColor
+        return owner && owner.danger === true ? Theme.error : Theme.accent
+    }
     property real squeeze: 0
     readonly property real inset: gap - squeeze
     property var _offActivate: null
@@ -45,7 +48,6 @@ Item {
         squeeze = 0
         if (!owner) return
         ownerRadius = owner.navRingRadius
-        ringColor = owner.danger === true ? Theme.error : Theme.accent
         _sync()
     }
 

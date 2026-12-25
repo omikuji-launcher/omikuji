@@ -22,6 +22,7 @@ Item {
     readonly property alias faceY: bg.y
     readonly property alias faceHeight: bg.height
     readonly property real cornerRadius: pill ? Math.min(bg.height / 2, Theme.radius.pill) : radius
+    readonly property color contentColor: _fg
 
     signal clicked()
 

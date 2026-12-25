@@ -102,6 +102,7 @@ Item {
 
         IconButton {
             id: menuButton
+            readonly property color navRingColor: root.flat ? Theme.accent : button.contentColor
             anchors.left: parent.left
             anchors.leftMargin: (parent.height - height) / 2
             anchors.verticalCenter: parent.verticalCenter
