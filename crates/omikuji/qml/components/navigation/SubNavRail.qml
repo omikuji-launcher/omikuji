@@ -42,14 +42,14 @@ Item {
         return out
     }
 
-    function _rowY(index, top, bottom, railHeight) {
-        let step = itemHeight + gap
-        let t = top.findIndex(r => r.index === index)
-        if (t >= 0) return t * step
-        let b = bottom.findIndex(r => r.index === index)
-        if (b < 0) return 0
-        return railHeight - bottom.length * step + gap + b * step
+    readonly property int _topPos: topRows.findIndex(r => r.index === currentIndex)
+    readonly property int _bottomPos: bottomRows.findIndex(r => r.index === currentIndex)
+
+    function _revealCurrent() {
+        if (_topPos >= 0) scroller.revealItem(topSection.rowAt(_topPos), 0)
     }
+
+    onCurrentIndexChanged: Qt.callLater(_revealCurrent)
 
     component RailRow: Item {
         id: railRow
@@ -114,7 +114,10 @@ Item {
         width: root.width
         spacing: root.gap
 
+        function rowAt(pos) { return repeater.itemAt(pos) }
+
         Repeater {
+            id: repeater
             model: section.rows
 
             RailRow {
@@ -135,26 +138,57 @@ Item {
         }
     }
 
-    Squircle {
-        id: pill
-        readonly property int inset: Theme.space.xs
-        x: inset
-        width: parent.width - inset * 2
-        height: root.itemHeight - inset * 2
-        radius: Theme.radius.md
-        fillColor: Theme.alpha(Theme.accent, 0.16)
-        y: root._rowY(root.currentIndex, root.topRows, root.bottomRows, root.height) + inset
-        visible: root.currentIndex >= 0 && root.currentIndex < root.items.length
-
-        Behavior on y { BounceAnimation {} }
+    SmoothScroll {
+        id: scroller
+        flick: topScroll
     }
 
-    RailSection {
+    Item {
+        width: parent.width
+        height: root._topPos >= 0 && !scrollShareSlide.running ? topScroll.height : parent.height
+        clip: true
+
+        Squircle {
+            id: pill
+            readonly property int inset: Theme.space.xs
+            readonly property real step: root.itemHeight + root.gap
+            property real baseY: root._bottomPos >= 0
+                ? bottomSection.y + root._bottomPos * step
+                : Math.max(0, root._topPos) * step
+            property real scrollShare: root._bottomPos >= 0 ? 0 : 1
+
+            x: inset
+            y: baseY - topScroll.contentY * scrollShare + inset
+            width: parent.width - inset * 2
+            height: root.itemHeight - inset * 2
+            radius: Theme.radius.md
+            fillColor: Theme.alpha(Theme.accent, 0.16)
+            visible: root.currentIndex >= 0 && root.currentIndex < root.items.length
+
+            Behavior on baseY { BounceAnimation {} }
+            Behavior on scrollShare { BounceAnimation { id: scrollShareSlide } }
+        }
+    }
+
+    Flickable {
+        id: topScroll
         anchors.top: parent.top
-        rows: root.topRows
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: bottomSection.top
+        anchors.bottomMargin: root.bottomRows.length > 0 ? root.gap : 0
+        contentHeight: topSection.height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+
+        RailSection {
+            id: topSection
+            rows: root.topRows
+        }
     }
 
     RailSection {
+        id: bottomSection
         anchors.bottom: parent.bottom
         rows: root.bottomRows
     }
