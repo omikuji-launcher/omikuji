@@ -357,83 +357,93 @@
 <context>
     <name>CategoryEditDialog</name>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="23"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="25"/>
         <source>All games</source>
         <translation>Wszystkie gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="24"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="26"/>
         <source>Favourites</source>
         <translation>Ulubione</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="25"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="27"/>
         <source>Hidden</source>
         <translation>Ukryte</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="26"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="28"/>
         <source>Recent</source>
         <translation>Ostatnie</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="27"/>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="171"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="29"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="167"/>
         <source>Runner</source>
         <translation>Środowisko</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="28"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="30"/>
         <source>Tag</source>
         <translation>Tag</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="52"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="54"/>
         <source>Add category</source>
         <translation>Dodaj kategorię</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="52"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="54"/>
         <source>Edit category</source>
         <translation>Edytuj kategorię</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="102"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="107"/>
         <source>Name</source>
         <translation>Nazwa</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="112"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="117"/>
         <source>Icon</source>
         <translation>Ikona</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="139"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="135"/>
         <source>Change</source>
         <translation>Zmień</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="151"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="147"/>
         <source>Kind</source>
         <translation>Rodzaj</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="161"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="157"/>
         <source>Tag value</source>
         <translation>Wartość tagu</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="162"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="158"/>
         <source>e.g. anime, speedrun</source>
         <translation>np. anime, speedrun</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="182"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="175"/>
+        <source>Exclude tags</source>
+        <translation>Wyklucz tagi</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="176"/>
+        <source>e.g. epic games, gacha</source>
+        <translation>np. epic games, gacha</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="186"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="188"/>
+        <location filename="../qml/components/categories/CategoryEditDialog.qml" line="192"/>
         <source>Save</source>
         <translation>Zapisz</translation>
     </message>
@@ -526,6 +536,29 @@
         <location filename="../qml/components/controls/CheckAllHeader.qml" line="46"/>
         <source>Check all</source>
         <translation>Zaznacz wszystkie</translation>
+    </message>
+</context>
+<context>
+    <name>CloudSavesSection</name>
+    <message>
+        <location filename="../qml/components/settings/game/CloudSavesSection.qml" line="14"/>
+        <source>Cloud Saves</source>
+        <translation>Zapisy w chmurze</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/CloudSavesSection.qml" line="19"/>
+        <source>Auto-sync</source>
+        <translation>Automatyczna synchronizacja</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/CloudSavesSection.qml" line="20"/>
+        <source>Download before launch, upload after exit</source>
+        <translation>Pobieraj przed uruchomieniem, wysyłaj po wyjściu</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/game/CloudSavesSection.qml" line="28"/>
+        <source>Open backups</source>
+        <translation>Otwórz kopie zapasowe</translation>
     </message>
 </context>
 <context>
@@ -1383,42 +1416,42 @@ albo ustaw zmienną środowiskową:</translation>
 <context>
     <name>DownloadsPage</name>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="63"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="111"/>
         <source>No active downloads</source>
         <translation>Brak aktywnych pobrań</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="70"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="118"/>
         <source>Install a game from one of the connected stores to see it here.</source>
         <translation>Zainstaluj grę z jednego z połączonych sklepów, aby ją tu zobaczyć.</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="93"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="146"/>
         <source>Now downloading</source>
         <translation>Teraz pobierane</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="93"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="146"/>
         <source>Paused</source>
         <translation>Wstrzymane</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="111"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="164"/>
         <source>Up next</source>
         <translation>Następne</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="125"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="185"/>
         <source>Failed</source>
         <translation>Niepowodzenie</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="145"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="204"/>
         <source>Completed</source>
         <translation>Ukończone</translation>
     </message>
     <message>
-        <location filename="../qml/components/downloads/DownloadsPage.qml" line="151"/>
+        <location filename="../qml/components/downloads/DownloadsPage.qml" line="210"/>
         <source>Clear</source>
         <translation>Wyczyść</translation>
     </message>
@@ -1528,6 +1561,7 @@ albo ustaw zmienną środowiskową:</translation>
     <name>ErrorDialog</name>
     <message>
         <location filename="../qml/components/dialogs/ErrorDialog.qml" line="13"/>
+        <location filename="../qml/components/dialogs/ErrorDialog.qml" line="32"/>
         <source>Couldn&apos;t launch</source>
         <translation>Nie udało się uruchomić</translation>
     </message>
@@ -2127,23 +2161,23 @@ albo ustaw zmienną środowiskową:</translation>
 <context>
     <name>GachaInstallDialog</name>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="488"/>
         <source>Install %1</source>
         <translation>Zainstaluj %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="475"/>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="748"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="488"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="767"/>
         <source>Install</source>
         <translation>Zainstaluj</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="485"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="498"/>
         <source>Edition</source>
         <translation>Edycja</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="562"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="581"/>
         <source>Installation path</source>
         <translation>Ścieżka instalacji</translation>
     </message>
@@ -2168,117 +2202,117 @@ albo ustaw zmienną środowiskową:</translation>
         <translation type="vanished">wykryto istniejącą instalację · v%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="130"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="132"/>
         <source>Unknown version</source>
         <translation>Nieznana wersja</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="600"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="619"/>
         <source>Select the region this folder holds. Importing the wrong one will not match these files.</source>
         <translation>Wybierz region, który jest w tym folderze. Import złego regionu nie będzie pasował do tych plików.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="603"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="622"/>
         <source>This folder holds the %1 version, and it has been selected for you, baby.</source>
         <translation>W tym folderze jest wersja %1 i została już dla Ciebie wybrana, kochanie.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="617"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="636"/>
         <source>Temp path (optional)</source>
         <translation>Ścieżka tymczasowa (opcjonalnie)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="618"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="637"/>
         <source>next to install path (auto)</source>
         <translation>obok ścieżki instalacji (automatycznie)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="646"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="665"/>
         <source>created per game (auto)</source>
         <translation>tworzony dla każdej gry (automatycznie)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="135"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="137"/>
         <source>Found existing files · %1</source>
         <translation>Znaleziono istniejące pliki · %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="129"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="131"/>
         <source>Existing install detected · v%1</source>
         <translation>Wykryto istniejącą instalację · v%1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="137"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="139"/>
         <source>%1 download</source>
         <translation>Pobieranie: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="500"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="513"/>
         <source>Merge with the edition in your library</source>
         <translation>Połącz z edycją z Twojej biblioteki</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="501"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="514"/>
         <source>Both share one card. Versions in its menu picks which one it shows.</source>
         <translation>Obie mają jedną wspólną kartę. W jej menu, w „Wersje”, wybierzesz, którą pokazuje.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="604"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="623"/>
         <source>This folder holds the %1 version.</source>
         <translation>W tym folderze jest wersja %1.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="645"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="664"/>
         <source>Prefix path (optional)</source>
         <translation>Ścieżka prefiksu (opcjonalnie)</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="656"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="675"/>
         <source>Runner</source>
         <translation>Środowisko</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="659"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="678"/>
         <source>This runner is advised to play this game, and is installed.</source>
         <translation>To środowisko jest zalecane do tej gry i jest zainstalowane.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="661"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="680"/>
         <source>This runner is advised to play this game. It downloads on first launch.</source>
         <translation>To środowisko jest zalecane do tej gry. Pobierze się przy pierwszym uruchomieniu.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="662"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="681"/>
         <source>This runner is advised to play this game.</source>
         <translation>To środowisko jest zalecane do tej gry.</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="678"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="697"/>
         <source>Release file</source>
         <translation>Plik wydania</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="694"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="713"/>
         <source>Installing the runner... %1</source>
         <translation>Instalowanie środowiska… %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="711"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="730"/>
         <source>Misc</source>
         <translation>Inne</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="741"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="760"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="747"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="766"/>
         <source>Import</source>
         <translation>Importuj</translation>
     </message>
     <message>
-        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="748"/>
+        <location filename="../qml/components/store/gacha/GachaInstallDialog.qml" line="767"/>
         <source>Resume</source>
         <translation>Wznów</translation>
     </message>
@@ -2391,204 +2425,204 @@ albo ustaw zmienną środowiskową:</translation>
 <context>
     <name>GameContextMenu</name>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="122"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="136"/>
         <source>Remove desktop shortcut</source>
         <translation>Usuń skrót z pulpitu</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="122"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="136"/>
         <source>Create desktop shortcut</source>
         <translation>Utwórz skrót na pulpicie</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="125"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="139"/>
         <source>Remove application menu shortcut</source>
         <translation>Usuń skrót z menu aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="125"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="139"/>
         <source>Create application menu shortcut</source>
         <translation>Utwórz skrót w menu aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="143"/>
         <source>Remove Steam shortcut</source>
         <translation>Usuń skrót ze Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="143"/>
         <source>Create Steam shortcut</source>
         <translation>Utwórz skrót w Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="115"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="129"/>
         <source>Play</source>
         <translation>Graj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="113"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="127"/>
         <source>Starting</source>
         <translation>Uruchamianie</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="114"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="128"/>
         <source>Stop</source>
         <translation>Zatrzymaj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="206"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
         <source>Configure</source>
         <translation>Konfiguruj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="174"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="188"/>
         <source>Categories</source>
         <translation>Kategorie</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="216"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
         <source>Browse files</source>
         <translation>Przeglądaj pliki</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="189"/>
         <source>Remove from favorites</source>
         <translation>Usuń z ulubionych</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="79"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="80"/>
         <source>Wine tools</source>
         <translation>Narzędzia Wine</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="89"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="90"/>
         <source>%1 (running)</source>
         <translation>%1 (uruchomiona)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="95"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="96"/>
         <source>Versions</source>
         <translation>Wersje</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="96"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="97"/>
         <source>Unmerge</source>
         <translation>Rozdziel</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="123"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="137"/>
         <source>Create desktop shortcuts</source>
         <translation>Utwórz skróty na pulpicie</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="123"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="137"/>
         <source>Remove desktop shortcuts</source>
         <translation>Usuń skróty z pulpitu</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="126"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="140"/>
         <source>Create application menu shortcuts</source>
         <translation>Utwórz skróty w menu aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="126"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="140"/>
         <source>Remove application menu shortcuts</source>
         <translation>Usuń skróty z menu aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="130"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="144"/>
         <source>Create Steam shortcuts</source>
         <translation>Utwórz skróty w Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="130"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="144"/>
         <source>Remove Steam shortcuts</source>
         <translation>Usuń skróty ze Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="175"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="189"/>
         <source>Add to favorites</source>
         <translation>Dodaj do ulubionych</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="190"/>
         <source>Unhide</source>
         <translation>Odkryj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="176"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="190"/>
         <source>Hide</source>
         <translation>Ukryj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="177"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="191"/>
         <source>Shortcuts</source>
         <translation>Skróty</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="198"/>
         <source>Remove + prefixes</source>
         <translation>Usuń + prefiksy</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="217"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="231"/>
         <source>Duplicate</source>
         <translation>Duplikuj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="213"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="241"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="227"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="256"/>
         <source>Move</source>
         <translation>Przenieś</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="220"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="234"/>
         <source>Check for updates</source>
         <translation>Sprawdź aktualizacje</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="223"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="237"/>
         <source>Repair</source>
         <translation>Napraw</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="226"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="241"/>
         <source>Uninstall (Epic Games)</source>
         <translation>Odinstaluj (Epic Games)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="228"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="243"/>
         <source>Uninstall (GOG)</source>
         <translation>Odinstaluj (GOG)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="230"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="245"/>
         <source>Uninstall (Amazon)</source>
         <translation>Odinstaluj (Amazon)</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="233"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="248"/>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="184"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="198"/>
         <source>Remove + prefix</source>
         <translation>Usuń + prefiks</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="252"/>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="371"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="267"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="391"/>
         <source>this game</source>
         <translation>ta gra</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="253"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="268"/>
         <source>Remove %1 + prefix?</source>
         <translation>Usunąć %1 + prefiks?</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="255"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="270"/>
         <source>This removes %1 and deletes its prefix. %n other game(s) use this prefix and will lose it too. It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>To usunie %1 i skasuje jego prefiks. %n inna gra używa tego prefiksu i też go straci. Nie będzie można tego cofnąć.</numerusform>
@@ -2597,57 +2631,57 @@ albo ustaw zmienną środowiskową:</translation>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="256"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="271"/>
         <source>This removes %1 and deletes its prefix. It won&apos;t be recoverable.</source>
         <translation>To usunie %1 i skasuje jego prefiks. Nie będzie można tego cofnąć.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="371"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="391"/>
         <source>Uninstall %1?</source>
         <translation>Odinstalować %1?</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="374"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="394"/>
         <source>The game files will be deleted from disk. This cannot be undone.</source>
         <translation>Pliki gry zostaną usunięte z dysku. Tego nie da się cofnąć.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="373"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="393"/>
         <source>Legendary will delete the game files from disk. This cannot be undone.</source>
         <translation>Legendary usunie pliki gry z dysku. Tego nie da się cofnąć.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="198"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="212"/>
         <source>Show window</source>
         <translation>Pokaż okno</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="213"/>
         <source>Open folder</source>
         <translation>Otwórz folder</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="199"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="213"/>
         <source>No logs on disk for this game yet</source>
         <translation>Na dysku nie ma jeszcze logów tej gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="205"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="219"/>
         <source>Logs</source>
         <translation>Logi</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="232"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="247"/>
         <source>Manage</source>
         <translation>Zarządzaj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="239"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="254"/>
         <source>Merge</source>
         <translation>Połącz</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="243"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="258"/>
         <source>Remove %n game(s)</source>
         <translation>
             <numerusform>Usuń %n grę</numerusform>
@@ -2656,7 +2690,7 @@ albo ustaw zmienną środowiskową:</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="258"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="273"/>
         <source>Remove %n game(s) + prefixes?</source>
         <translation>
             <numerusform>Usunąć %n grę + prefiksy?</numerusform>
@@ -2665,7 +2699,7 @@ albo ustaw zmienną środowiskową:</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="260"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="275"/>
         <source>This removes %n game(s) and deletes their prefixes.</source>
         <translation>
             <numerusform>To usunie %n grę i skasuje jej prefiksy.</numerusform>
@@ -2674,7 +2708,7 @@ albo ustaw zmienną środowiskową:</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/components/library/GameContextMenu.qml" line="261"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="276"/>
         <source>%n other game(s) use them and will lose them too.</source>
         <translation>
             <numerusform>%n inna gra ich używa i też je straci.</numerusform>
@@ -2683,27 +2717,27 @@ albo ustaw zmienną środowiskową:</translation>
         </translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="262"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="277"/>
         <source>It won&apos;t be recoverable.</source>
         <translation>Nie będzie można tego cofnąć.</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="389"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="409"/>
         <source>Uninstall</source>
         <translation>Odinstaluj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="390"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="410"/>
         <source>Keep</source>
         <translation>Zostaw</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="400"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="420"/>
         <source>Remove + delete</source>
         <translation>Usuń + skasuj</translation>
     </message>
     <message>
-        <location filename="../qml/components/library/GameContextMenu.qml" line="401"/>
+        <location filename="../qml/components/library/GameContextMenu.qml" line="421"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
@@ -2815,42 +2849,52 @@ albo ustaw zmienną środowiskową:</translation>
 <context>
     <name>GlobalSettingsPage</name>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="38"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="39"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="50"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="51"/>
         <source>App</source>
         <translation>Aplikacja</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="51"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="52"/>
         <source>Interface</source>
         <translation>Interfejs</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="52"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="53"/>
         <source>Defaults</source>
         <translation>Domyślne</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="53"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="54"/>
         <source>Presets</source>
         <translation>Presety</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="54"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="55"/>
         <source>Components</source>
         <translation>Składniki</translation>
     </message>
     <message>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="55"/>
+        <source>runners wine proton layers dxvk runtime</source>
+        <translation>środowiska wine proton warstwy dxvk runtime</translation>
+    </message>
+    <message>
         <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="56"/>
+        <source>prefixes saves backups</source>
+        <translation>prefiksy zapisy kopie zapasowe</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="57"/>
         <source>Theme</source>
         <translation>Motyw</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="57"/>
+        <location filename="../qml/components/settings/GlobalSettingsPage.qml" line="58"/>
         <source>About</source>
         <translation>O programie</translation>
     </message>
@@ -3336,32 +3380,32 @@ albo ustaw zmienną środowiskową:</translation>
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="794"/>
+        <location filename="../qml/Main.qml" line="802"/>
         <source>Cancel download?</source>
         <translation>Anulować pobieranie?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="795"/>
+        <location filename="../qml/Main.qml" line="803"/>
         <source>Cancel &amp; delete</source>
         <translation>Anuluj i usuń</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="796"/>
+        <location filename="../qml/Main.qml" line="804"/>
         <source>Keep</source>
         <translation>Zostaw</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="804"/>
+        <location filename="../qml/Main.qml" line="812"/>
         <source>Pause download?</source>
         <translation>Wstrzymać pobieranie?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="805"/>
+        <location filename="../qml/Main.qml" line="813"/>
         <source>Pause anyway</source>
         <translation>Wstrzymaj mimo to</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="806"/>
+        <location filename="../qml/Main.qml" line="814"/>
         <source>Keep downloading</source>
         <translation>Pobieraj dalej</translation>
     </message>
@@ -3374,91 +3418,91 @@ albo ustaw zmienną środowiskową:</translation>
         <translation type="vanished">Zastępuje zapisany baner, okładkę i ikonę świeżo pobranymi z SteamGridDB. Twoje ręczne zmiany nie zostaną ruszone.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="816"/>
+        <location filename="../qml/Main.qml" line="824"/>
         <source>Refetch</source>
         <translation>Pobierz ponownie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="817"/>
-        <location filename="../qml/Main.qml" line="1230"/>
-        <location filename="../qml/Main.qml" line="1240"/>
-        <location filename="../qml/Main.qml" line="1250"/>
+        <location filename="../qml/Main.qml" line="825"/>
+        <location filename="../qml/Main.qml" line="1245"/>
+        <location filename="../qml/Main.qml" line="1255"/>
+        <location filename="../qml/Main.qml" line="1265"/>
         <source>Cancel</source>
         <translation>Anuluj</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="831"/>
+        <location filename="../qml/Main.qml" line="839"/>
         <source>Art preview</source>
         <translation>Podgląd grafiki</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="855"/>
+        <location filename="../qml/Main.qml" line="863"/>
         <source>Environment sets</source>
         <translation>Zestawy zmiennych</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="856"/>
+        <location filename="../qml/Main.qml" line="864"/>
         <source>Manage env sets</source>
         <translation>Zarządzaj zestawami zmiennych</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="867"/>
+        <location filename="../qml/Main.qml" line="875"/>
         <source>DLL override sets</source>
         <translation>Zestawy nadpisań DLL</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="868"/>
+        <location filename="../qml/Main.qml" line="876"/>
         <source>Manage DLL sets</source>
         <translation>Zarządzaj zestawami DLL</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="944"/>
+        <location filename="../qml/Main.qml" line="953"/>
         <source>Removes &quot;%1&quot; from your sources. Installed versions stay on disk and keep working; adding a source with the same name picks them up again.</source>
         <translation>Usuwa „%1” z Twoich źródeł. Zainstalowane wersje zostają na dysku i dalej działają; dodanie źródła o tej samej nazwie znowu je wykryje.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="973"/>
+        <location filename="../qml/Main.qml" line="982"/>
         <source>%1 deleted</source>
         <translation>Usunięto %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="986"/>
+        <location filename="../qml/Main.qml" line="995"/>
         <source>Couldn&apos;t update Steam links</source>
         <translation>Nie udało się zaktualizować skrótów Steam</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="991"/>
+        <location filename="../qml/Main.qml" line="1000"/>
         <source>Steam links updated for %1</source>
         <translation>Zaktualizowano skróty Steam dla %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="991"/>
-        <location filename="../qml/Main.qml" line="1002"/>
+        <location filename="../qml/Main.qml" line="1000"/>
+        <location filename="../qml/Main.qml" line="1011"/>
         <source>Restart Steam to see it.</source>
         <translation>Uruchom ponownie Steam, aby to zobaczyć.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1002"/>
+        <location filename="../qml/Main.qml" line="1011"/>
         <source>%1 moved to Steam</source>
         <translation>Przeniesiono %1 do Steam</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1010"/>
+        <location filename="../qml/Main.qml" line="1019"/>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1015"/>
+        <location filename="../qml/Main.qml" line="1024"/>
         <source>Couldn&apos;t remove source</source>
         <translation>Nie udało się usunąć źródła</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1044"/>
+        <location filename="../qml/Main.qml" line="1053"/>
         <source>Update queued</source>
         <translation>Aktualizacja w kolejce</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1041"/>
+        <location filename="../qml/Main.qml" line="1050"/>
         <source>Update failed</source>
         <translation>Aktualizacja nie powiodła się</translation>
     </message>
@@ -3468,32 +3512,32 @@ albo ustaw zmienną środowiskową:</translation>
         <translation>Spróbuj ponownie w Ustawienia &gt; Składniki.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="972"/>
+        <location filename="../qml/Main.qml" line="981"/>
         <source>Couldn&apos;t delete %1</source>
         <translation>Nie udało się usunąć %1</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1041"/>
+        <location filename="../qml/Main.qml" line="1050"/>
         <source>Could not enqueue update</source>
         <translation>Nie udało się dodać aktualizacji do kolejki</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1045"/>
+        <location filename="../qml/Main.qml" line="1054"/>
         <source>Pre-download queued</source>
         <translation>Wstępne pobieranie w kolejce</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1083"/>
+        <location filename="../qml/Main.qml" line="1092"/>
         <source>Installing umu-run</source>
         <translation>Instalowanie umu-run</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1084"/>
+        <location filename="../qml/Main.qml" line="1093"/>
         <source>See Downloads for progress.</source>
         <translation>Postęp znajdziesz w Pobranych.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1138"/>
+        <location filename="../qml/Main.qml" line="1147"/>
         <source>Game added</source>
         <translation>Dodano grę</translation>
     </message>
@@ -3542,32 +3586,32 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
         <translation type="vanished">Nie teraz</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1173"/>
+        <location filename="../qml/Main.qml" line="1188"/>
         <source>Use XDG folders?</source>
         <translation>Używać folderów XDG?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1175"/>
+        <location filename="../qml/Main.qml" line="1190"/>
         <source>Do you want Omikuji to use XDG compliant paths? Otherwise the cache and logs stay under %1.</source>
         <translation>Czy Omikuji ma używać ścieżek zgodnych z XDG? W przeciwnym razie pamięć podręczna i logi zostaną w %1.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1176"/>
+        <location filename="../qml/Main.qml" line="1191"/>
         <source>Yes</source>
         <translation>Tak</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1177"/>
+        <location filename="../qml/Main.qml" line="1192"/>
         <source>No</source>
         <translation>Nie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1184"/>
+        <location filename="../qml/Main.qml" line="1199"/>
         <source>Couldn&apos;t save the folder layout</source>
         <translation>Nie udało się zapisać układu folderów</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1197"/>
+        <location filename="../qml/Main.qml" line="1212"/>
         <source>This deletes the prefix and everything in it. %n game(s) use it, and it won&apos;t be recoverable.</source>
         <translation>
             <numerusform>To skasuje prefiks i całą jego zawartość. Używa go %n gra. Nie będzie można tego cofnąć.</numerusform>
@@ -3576,17 +3620,17 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1198"/>
+        <location filename="../qml/Main.qml" line="1213"/>
         <source>This deletes the prefix and everything in it. It won&apos;t be recoverable.</source>
         <translation>To skasuje prefiks i całą jego zawartość. Nie będzie można tego cofnąć.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1216"/>
+        <location filename="../qml/Main.qml" line="1231"/>
         <source>This deletes the %1 snapshot of %2. It won&apos;t be recoverable.</source>
         <translation>To skasuje migawkę %1 gry %2. Nie będzie można tego cofnąć.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../qml/Main.qml" line="1220"/>
+        <location filename="../qml/Main.qml" line="1235"/>
         <source>This deletes every snapshot of %n game(s). It won&apos;t be recoverable.</source>
         <translation>
             <numerusform>To skasuje wszystkie migawki %n gry. Nie będzie można tego cofnąć.</numerusform>
@@ -3595,24 +3639,24 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
         </translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1228"/>
+        <location filename="../qml/Main.qml" line="1243"/>
         <source>Delete selected backups?</source>
         <translation>Usunąć zaznaczone kopie zapasowe?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1238"/>
+        <location filename="../qml/Main.qml" line="1253"/>
         <source>Delete snapshot?</source>
         <translation>Usunąć migawkę?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1248"/>
+        <location filename="../qml/Main.qml" line="1263"/>
         <source>Delete prefix?</source>
         <translation>Usunąć prefiks?</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1229"/>
-        <location filename="../qml/Main.qml" line="1239"/>
-        <location filename="../qml/Main.qml" line="1249"/>
+        <location filename="../qml/Main.qml" line="1244"/>
+        <location filename="../qml/Main.qml" line="1254"/>
+        <location filename="../qml/Main.qml" line="1264"/>
         <source>Delete</source>
         <translation>Usuń</translation>
     </message>
@@ -3652,17 +3696,17 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
         <translation>Zakończ wineserver</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="814"/>
+        <location filename="../qml/Main.qml" line="822"/>
         <source>Refetch art</source>
         <translation>Pobierz grafiki ponownie</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="815"/>
+        <location filename="../qml/Main.qml" line="823"/>
         <source>Replaces the downloaded art. Manual overrides you&apos;ve set won&apos;t be touched.</source>
         <translation>Zastępuje pobrane grafiki. Twoje ręczne zmiany nie zostaną ruszone.</translation>
     </message>
     <message>
-        <location filename="../qml/Main.qml" line="1292"/>
+        <location filename="../qml/Main.qml" line="1307"/>
         <source>Select EXE to run in prefix</source>
         <translation>Wybierz EXE do uruchomienia w prefiksie</translation>
     </message>
@@ -4020,202 +4064,277 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
 <context>
     <name>Phrase</name>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="32"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="35"/>
         <source>Couldn&apos;t launch</source>
         <translation>Nie udało się uruchomić</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="33"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="36"/>
         <source>Already running</source>
         <translation>Gra już działa</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="34"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="37"/>
         <source>This game is already running or still starting up.</source>
         <translation>Ta gra jest już uruchomiona lub wciąż się uruchamia.</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="35"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="38"/>
         <source>This game is no longer in the library.</source>
         <translation>Tej gry nie ma już w bibliotece.</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="36"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="39"/>
+        <source>No executable set</source>
+        <translation>Nie ustawiono pliku wykonywalnego</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="40"/>
+        <source>Native runner requires an executable</source>
+        <translation>Środowisko natywne wymaga pliku wykonywalnego</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="41"/>
+        <source>Game executable not found at `%1`</source>
+        <translation>Nie znaleziono pliku wykonywalnego gry w `%1`</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="42"/>
+        <source>`%1` is not executable. Mark it executable (chmod +x) and try again.</source>
+        <translation>`%1` nie ma uprawnień do wykonywania. Nadaj je (chmod +x) i spróbuj ponownie.</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="43"/>
+        <source>Steam runner requires an Application ID</source>
+        <translation>Środowisko Steam wymaga ID aplikacji</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="44"/>
+        <source>Flatpak runner requires an Application ID (e.g. org.foo.App)</source>
+        <translation>Środowisko Flatpak wymaga ID aplikacji (np. org.foo.App)</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
+        <source>Flatpak Application ID must look like tld.domain.app, got: %1</source>
+        <translation>ID aplikacji Flatpak musi mieć postać tld.domain.app, podano: %1</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
+        <source>Runner `%1` not found.</source>
+        <translation>Nie znaleziono środowiska `%1`.</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
+        <source>%1 is being updated right now, try again once it finishes</source>
+        <translation>Trwa aktualizacja: %1. Spróbuj ponownie po jej zakończeniu</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
+        <source>`%1` not found</source>
+        <translation>Nie znaleziono `%1`</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
+        <source>You are signed out of %1, so it cannot start the game.</source>
+        <translation>Nie zalogowano do %1, więc nie można uruchomić gry.</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
         <source>Failed to load the library: %1</source>
         <translation>Nie udało się wczytać biblioteki: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="37"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
         <source>Several games match `%1`. Launch it by its id.</source>
         <translation>Do `%1` pasuje kilka gier. Uruchom grę po jej ID.</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="38"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
         <source>No game matches `%1`</source>
         <translation>Żadna gra nie pasuje do `%1`</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="39"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
         <source>Failed to start the tokio runtime: %1</source>
         <translation>Nie udało się uruchomić środowiska wykonawczego tokio: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="40"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
         <source>Launching through Steam... any errors will show in Steam itself</source>
         <translation>Uruchamianie przez Steam... błędy pojawią się w samym Steamie</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="41"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
+        <source>Installing prerequisites before the first launch...</source>
+        <translation>Instalowanie wymaganych składników przed pierwszym uruchomieniem…</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
         <source>%1 failed</source>
         <translation>%1 – niepowodzenie</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="42"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
         <source>%1 is already starting</source>
         <translation>%1 już się uruchamia</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="43"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
         <source>Opened %1</source>
         <translation>Otwarto %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="44"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
+        <source>Another action is still running for this game</source>
+        <translation>Inna akcja dla tej gry jest jeszcze w toku</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
         <source>Stopped everything running in this prefix</source>
         <translation>Zatrzymano wszystko, co działało w tym prefiksie</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="45"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
         <source>Running %1</source>
         <translation>Uruchomiono %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="46"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
         <source>Couldn&apos;t run executable</source>
         <translation>Nie udało się uruchomić pliku wykonywalnego</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="47"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
         <source>`%1` failed: %2</source>
         <translation>Błąd `%1`: %2</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="48"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
         <source>Download failed</source>
         <translation>Pobieranie nie powiodło się</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="49"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
         <source>Couldn&apos;t load game</source>
         <translation>Nie udało się wczytać gry</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="50"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
         <source>Remove failed</source>
         <translation>Usuwanie nie powiodło się</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="51"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
         <source>Couldn&apos;t delete the game&apos;s library file: %1</source>
         <translation>Nie udało się usunąć pliku gry z biblioteki: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="52"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
         <source>Uninstalling...</source>
         <translation>Odinstalowywanie…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="53"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
         <source>Uninstalled</source>
         <translation>Odinstalowano</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="54"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
         <source>Uninstall failed</source>
         <translation>Odinstalowanie nie powiodło się</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="55"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="71"/>
         <source>Could not remove the DLC: %1</source>
         <translation>Nie udało się usunąć DLC: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="56"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="72"/>
         <source>Couldn&apos;t remove %1</source>
         <translation>Nie udało się usunąć %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="57"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="73"/>
         <source>Checking for updates...</source>
         <translation>Sprawdzanie aktualizacji…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="58"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="74"/>
         <source>You&apos;re on the latest version</source>
         <translation>Masz najnowszą wersję</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="59"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="75"/>
         <source>Enabling for %1…</source>
         <translation>Włączanie dla %1…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="60"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="76"/>
         <source>Disabling for %1…</source>
         <translation>Wyłączanie dla %1…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="61"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="77"/>
         <source>Enabled for %1</source>
         <translation>Włączono dla %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="62"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="78"/>
         <source>Disabled for %1</source>
         <translation>Wyłączono dla %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="63"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="79"/>
         <source>Enabling failed: %1</source>
         <translation>Włączanie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="64"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="80"/>
         <source>Disabling failed: %1</source>
         <translation>Wyłączanie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="65"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="81"/>
         <source>Cloud Saves</source>
         <translation>Zapisy w chmurze</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="66"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="82"/>
         <source>Discovering save path for %1…</source>
         <translation>Wyszukiwanie ścieżki zapisów dla %1…</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="67"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="83"/>
         <source>Save path resolved: %1</source>
         <translation>Znaleziono ścieżkę zapisów: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="68"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="84"/>
         <source>No cloud save path found. Enter one manually below if the game supports Epic cloud saves.</source>
         <translation>Nie znaleziono ścieżki zapisów w chmurze. Wpisz ją ręcznie poniżej, jeśli gra obsługuje zapisy w chmurze Epic.</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="69"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="85"/>
+        <source>%1 has no cloud saves on GOG.</source>
+        <translation>Gra %1 nie ma zapisów w chmurze na GOG.</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="86"/>
         <source>Discovery failed: %1</source>
         <translation>Wyszukiwanie nie powiodło się: %1</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="70"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="87"/>
+        <source>Your local and cloud saves both changed. Start the game from Omikuji to pick which one to keep.</source>
+        <translation>Zapis lokalny i zapis w chmurze uległy zmianie. Uruchom grę z Omikuji, aby wybrać, który zachować.</translation>
+    </message>
+    <message>
+        <location filename="../../omikuji-core/src/i18n.rs" line="88"/>
         <source>Gachas</source>
         <translation>Gacha</translation>
     </message>
     <message>
-        <location filename="../../omikuji-core/src/i18n.rs" line="71"/>
+        <location filename="../../omikuji-core/src/i18n.rs" line="89"/>
         <source>Couldn&apos;t fetch manifests. Existing cached games still work.</source>
         <translation>Nie udało się pobrać manifestów. Gry zapisane w pamięci podręcznej nadal działają.</translation>
     </message>
@@ -4870,6 +4989,39 @@ Czy Omikuji ma przenieść te gry za Ciebie? Po migracji będą działać tak ja
     </message>
 </context>
 <context>
+    <name>SaveConflictDialog</name>
+    <message>
+        <location filename="../qml/components/library/SaveConflictDialog.qml" line="18"/>
+        <source>Which save do you want to keep?</source>
+        <translation>Który zapis chcesz zachować?</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/SaveConflictDialog.qml" line="24"/>
+        <source>This computer</source>
+        <translation>Ten komputer</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/SaveConflictDialog.qml" line="25"/>
+        <source>Cloud</source>
+        <translation>Chmura</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/SaveConflictDialog.qml" line="39"/>
+        <source>Your local save and the one in the cloud are different. Picking the cloud one backs up your local save first.</source>
+        <translation>Zapis lokalny różni się od zapisu w chmurze. Wybranie zapisu z chmury najpierw utworzy kopię zapasową zapisu lokalnego.</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/SaveConflictDialog.qml" line="60"/>
+        <source>Cancel</source>
+        <translation>Anuluj</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/library/SaveConflictDialog.qml" line="65"/>
+        <source>Play</source>
+        <translation>Graj</translation>
+    </message>
+</context>
+<context>
     <name>ScriptBrowserDialog</name>
     <message>
         <location filename="../qml/components/scripts/ScriptBrowserDialog.qml" line="57"/>
@@ -5326,6 +5478,22 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
     </message>
 </context>
 <context>
+    <name>SettingsModal</name>
+    <message>
+        <location filename="../qml/components/settings/SettingsModal.qml" line="178"/>
+        <source>Search settings...</source>
+        <translation>Szukaj w ustawieniach…</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsSearch</name>
+    <message>
+        <location filename="../qml/components/settings/SettingsSearch.qml" line="86"/>
+        <source>nothing matches that</source>
+        <translation>nic nie pasuje</translation>
+    </message>
+</context>
+<context>
     <name>Shells</name>
     <message>
         <location filename="../qml/components/singletons/Shells.qml" line="8"/>
@@ -5361,7 +5529,7 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>ShowcaseGameStrip</name>
     <message>
-        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="368"/>
+        <location filename="../qml/components/showcase/ShowcaseGameStrip.qml" line="433"/>
         <source>Add</source>
         <translation>Dodaj</translation>
     </message>
@@ -5377,6 +5545,36 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="9"/>
         <source>Docked</source>
         <translation>Zadokowany</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="15"/>
+        <source>Top</source>
+        <translation>Do góry</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="16"/>
+        <source>Center</source>
+        <translation>Do środka</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="17"/>
+        <source>Bottom</source>
+        <translation>Do dołu</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="23"/>
+        <source>Low</source>
+        <translation>Niska</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="24"/>
+        <source>Medium</source>
+        <translation>Średnia</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/singletons/ShowcaseLayouts.qml" line="25"/>
+        <source>High</source>
+        <translation>Wysoka</translation>
     </message>
 </context>
 <context>
@@ -5400,58 +5598,63 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>ShowcaseShell</name>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="166"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="170"/>
         <source>nothing here yet</source>
         <translation>na razie pusto</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="167"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="171"/>
         <source>open the store to install games, or add one yourself with the + button</source>
         <translation>otwórz sklep, aby instalować gry, albo dodaj ją samodzielnie przyciskiem +</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="180"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="184"/>
         <source>this game has no showcase art!</source>
         <translation>ta gra nie ma grafiki do witryny!</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="181"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="185"/>
         <source>add a banner or a background in its settings</source>
         <translation>dodaj baner albo tło w jej ustawieniach</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="198"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="202"/>
+        <source>Add</source>
+        <translation>Dodaj</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="209"/>
         <source>Store</source>
         <translation>Sklep</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="205"/>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="346"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="216"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="360"/>
         <source>Downloads</source>
         <translation>Pobrane</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="212"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="223"/>
         <source>Draw a fortune</source>
         <translation>Wylosuj wróżbę</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="218"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="229"/>
         <source>Console Mode</source>
         <translation>Tryb konsoli</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="224"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="235"/>
         <source>Settings</source>
         <translation>Ustawienia</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="240"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="251"/>
         <source>Minimize</source>
         <translation>Minimalizuj</translation>
     </message>
     <message>
-        <location filename="../qml/components/shell/ShowcaseShell.qml" line="246"/>
+        <location filename="../qml/components/shell/ShowcaseShell.qml" line="257"/>
         <source>Close</source>
         <translation>Zamknij</translation>
     </message>
@@ -5632,42 +5835,39 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>instaluje się przy pierwszym włączeniu – jednorazowe pobranie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="59"/>
         <source>Cloud Saves</source>
-        <translation>Zapisy w chmurze</translation>
+        <translation type="vanished">Zapisy w chmurze</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="65"/>
         <source>Auto-sync</source>
-        <translation>Automatyczna synchronizacja</translation>
+        <translation type="vanished">Automatyczna synchronizacja</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="66"/>
         <source>Download before launch, upload after exit</source>
-        <translation>Pobieraj przed uruchomieniem, wysyłaj po wyjściu</translation>
+        <translation type="vanished">Pobieraj przed uruchomieniem, wysyłaj po wyjściu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="90"/>
+        <location filename="../qml/components/settings/game/TabEpic.qml" line="82"/>
         <source>detected path (auto)</source>
         <translation>wykryta ścieżka (automatycznie)</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="80"/>
+        <location filename="../qml/components/settings/game/TabEpic.qml" line="72"/>
         <source>No save path detected yet - a toast will appear when discovery finishes, or enter one manually below.</source>
         <translation>Nie wykryto jeszcze ścieżki zapisów – gdy wykrywanie się skończy, pojawi się powiadomienie; możesz też wpisać ją ręcznie poniżej.</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="81"/>
+        <location filename="../qml/components/settings/game/TabEpic.qml" line="73"/>
         <source>Save path: %1</source>
         <translation>Ścieżka zapisów: %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="89"/>
+        <location filename="../qml/components/settings/game/TabEpic.qml" line="81"/>
         <source>Save Path Override</source>
         <translation>Własna ścieżka zapisów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabEpic.qml" line="99"/>
+        <location filename="../qml/components/settings/game/TabEpic.qml" line="91"/>
         <source>DLC</source>
         <translation>DLC</translation>
     </message>
@@ -5675,57 +5875,57 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>TabGacha</name>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="68"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="63"/>
         <source>None</source>
         <translation>Brak</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="70"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="65"/>
         <source>not installed</source>
         <translation>nie zainstalowano</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="88"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="87"/>
         <source>Remove %1?</source>
         <translation>Usunąć %1?</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="90"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="89"/>
         <source>Active pack switches to %1</source>
         <translation>Aktywna paczka zmieni się na %1</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="91"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="90"/>
         <source>No other pack is installed to switch to</source>
         <translation>Nie ma innej zainstalowanej paczki do przełączenia</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="92"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="91"/>
         <source>Remove</source>
         <translation>Usuń</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="134"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="133"/>
         <source>Launch</source>
         <translation>Uruchom</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="184"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="192"/>
         <source>Installed</source>
         <translation>Zainstalowane</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="194"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="202"/>
         <source>Available</source>
         <translation>Dostępne</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="198"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="207"/>
         <source>Already downloading. Check the Downloads tab</source>
         <translation>Już się pobiera. Sprawdź kartę Pobrane</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGacha.qml" line="205"/>
+        <location filename="../qml/components/settings/game/TabGacha.qml" line="214"/>
         <source>Install selected</source>
         <translation>Zainstaluj zaznaczone</translation>
     </message>
@@ -5841,92 +6041,92 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Przewodnik</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="69"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="70"/>
         <source>Guided tour</source>
         <translation>Przewodnik krok po kroku</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="75"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="76"/>
         <source>Start</source>
         <translation>Start</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="83"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="84"/>
         <source>Logs</source>
         <translation>Logi</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="87"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="89"/>
         <source>Session log</source>
         <translation>Log sesji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="93"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="95"/>
         <source>Open</source>
         <translation>Otwórz</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="101"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="104"/>
         <source>Clear logs</source>
         <translation>Wyczyść logi</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="102"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="105"/>
         <source>%1 on disk. Logs still being written are kept</source>
         <translation>%1 na dysku. Logi, które są jeszcze zapisywane, zostaną</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="107"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="110"/>
         <source>Clear</source>
         <translation>Wyczyść</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="119"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="123"/>
         <source>License</source>
         <translation>Licencja</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="70"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="71"/>
         <source>A quick walk through the library, adding a game and the stores</source>
         <translation>Szybki przegląd biblioteki, dodawania gier i sklepów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="88"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="90"/>
         <source>Everything Omikuji logged since it started</source>
         <translation>Wszystko, co Omikuji zapisało w logu od uruchomienia</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="123"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="127"/>
         <source>GPL-3.0-or-later. Omikuji is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</source>
         <translation>GPL-3.0-or-later. Omikuji jest wolnym oprogramowaniem: możesz je rozpowszechniać i/lub modyfikować na warunkach Powszechnej Licencji Publicznej GNU opublikowanej przez Free Software Foundation, w wersji 3 tej licencji albo (według Twojego wyboru) dowolnej późniejszej.</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="133"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="138"/>
         <source>Links</source>
         <translation>Linki</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="142"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="147"/>
         <source>Source</source>
         <translation>Kod źródłowy</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="143"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="148"/>
         <source>Assets</source>
         <translation>Zasoby</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="144"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="149"/>
         <source>Docs</source>
         <translation>Dokumentacja</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="175"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="181"/>
         <source>System</source>
         <translation>System</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="202"/>
+        <location filename="../qml/components/settings/global/TabGlobalAbout.qml" line="208"/>
         <source>Copy</source>
         <translation>Kopiuj</translation>
     </message>
@@ -5934,222 +6134,257 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>TabGlobalApp</name>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="66"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="67"/>
         <source>Window</source>
         <translation>Okno</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="70"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="72"/>
+        <source>minimize</source>
+        <translation>minimalizuj</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="73"/>
         <source>Hide while playing</source>
         <translation>Ukryj podczas gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="80"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="84"/>
         <source>Show tray icon</source>
         <translation>Pokaż ikonę w zasobniku</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="90"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="95"/>
         <source>Remember last selected category on start</source>
         <translation>Przy starcie przywracaj ostatnio wybraną kategorię</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="101"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="106"/>
         <source>Shortcuts for new games</source>
         <translation>Skróty dla nowych gier</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="105"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="111"/>
         <source>Desktop</source>
         <translation>Pulpit</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="115"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="122"/>
         <source>App menu</source>
         <translation>Menu aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="125"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="133"/>
         <source>Steam</source>
         <translation>Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="126"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="134"/>
         <source>Shows up after Steam restarts</source>
         <translation>Pojawi się po ponownym uruchomieniu Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="137"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="145"/>
         <source>Runners</source>
         <translation>Środowiska</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="141"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="150"/>
         <source>Ignore Steam runners</source>
         <translation>Ignoruj środowiska Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="142"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="151"/>
         <source>Runners found in Steam&apos;s folders</source>
         <translation>Środowiska znalezione w folderach Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="153"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="162"/>
         <source>Saves</source>
         <translation>Zapisy</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="157"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="167"/>
+        <source>backups</source>
+        <translation>kopie zapasowe</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="168"/>
         <source>Snapshots kept per game</source>
         <translation>Liczba migawek na grę</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="171"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="182"/>
+        <source>Playtime</source>
+        <translation>Czas gry</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="187"/>
+        <source>Sync with Epic and GOG</source>
+        <translation>Synchronizuj z Epic i GOG</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="188"/>
+        <source>Keeps playtime in sync with your accounts</source>
+        <translation>Synchronizuje czas gry z twoimi kontami</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="199"/>
         <source>Updates</source>
         <translation>Aktualizacje</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="175"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="204"/>
         <source>Check EG games updates on run</source>
         <translation>Sprawdzaj aktualizacje gier Epic przy uruchomieniu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="176"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="205"/>
         <source>Might slowdown start times for Epic games</source>
         <translation>Może spowolnić uruchamianie gier Epic</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="186"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="216"/>
         <source>Check GOG games updates on run</source>
         <translation>Sprawdzaj aktualizacje gier GOG przy uruchomieniu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="187"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="217"/>
         <source>Might slowdown start times for GOG games</source>
         <translation>Może spowolnić uruchamianie gier GOG</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="197"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="228"/>
         <source>Check for updates on app launch</source>
         <translation>Sprawdzaj aktualizacje przy starcie aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="198"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="229"/>
         <source>Queues updates in the downloads page on startup</source>
         <translation>Przy starcie dodaje aktualizacje do kolejki na stronie pobrań</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="208"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="241"/>
         <source>Queue pre-downloads for Gachas on app launch</source>
         <translation>Przy starcie aplikacji kolejkuj wstępne pobieranie gier gacha</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="220"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="252"/>
         <source>Discord</source>
         <translation>Discord</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="224"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="257"/>
         <source>Show app name in Discord RPC</source>
         <translation>Pokazuj nazwę aplikacji w Discord RPC</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="235"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="268"/>
         <source>API keys</source>
         <translation>Klucze API</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="236"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="269"/>
         <source>Saved to settings.toml, changes apply after a restart</source>
         <translation>Zapisywane w settings.toml, zmiany działają po ponownym uruchomieniu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="241"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="274"/>
         <source>SteamGridDB</source>
         <translation>SteamGridDB</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="242"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="275"/>
         <source>Fetches banners, covers and icons</source>
         <translation>Pobiera banery, okładki i ikony</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="243"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="276"/>
         <source>Using the built-in key</source>
         <translation>Używany jest wbudowany klucz</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="248"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="281"/>
         <source>Steam Web API</source>
         <translation>Steam Web API</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="249"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="282"/>
         <source>Imports playtime for Steam games</source>
         <translation>Importuje czas gry w grach Steam</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="254"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="287"/>
         <source>GitHub token</source>
         <translation>Token GitHub</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="255"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="288"/>
         <source>Raises the rate limit when checking for updates</source>
         <translation>Podnosi limit zapytań przy sprawdzaniu aktualizacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="260"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="293"/>
         <source>Downloads</source>
         <translation>Pobrane</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="264"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="298"/>
+        <source>speed</source>
+        <translation>prędkość szybkość</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="299"/>
         <source>Bandwidth limit</source>
         <translation>Limit przepustowości</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="265"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="300"/>
         <source>Applies to every download, whatever the source</source>
         <translation>Dotyczy każdego pobierania, niezależnie od źródła</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="279"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="315"/>
         <source>Sends a desktop notification</source>
         <translation>Wysyła powiadomienie na pulpicie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="295"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="332"/>
         <source>Auto lets legendary pick, which is min(2 x CPUs, 16)</source>
         <translation>Auto pozwala legendary wybrać, czyli min(2 x CPU, 16)</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="306"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="344"/>
         <source>Buffer the workers download into, 1024 when auto</source>
         <translation>Bufor, do którego pobierają wątki; przy auto 1024</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="324"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="363"/>
         <source>Auto lets gogdl pick</source>
         <translation>Auto pozwala gogdl wybrać</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="340"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="380"/>
         <source>How many files download at the same time</source>
         <translation>Ile plików pobiera się jednocześnie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="350"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="391"/>
         <source>Patches applied at once after an update</source>
         <translation>Łatki stosowane naraz po aktualizacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="376"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="406"/>
+        <source>memory ram</source>
+        <translation>pamięć ram</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="420"/>
         <source>Written to cache/logs/games/</source>
         <translation>Zapisywane w cache/logs/games/</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="272"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="307"/>
         <source>Unlimited</source>
         <translation>Bez limitu</translation>
     </message>
@@ -6159,75 +6394,75 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Nie ustawiono</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="278"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="314"/>
         <source>Notify when a download finishes</source>
         <translation>Powiadamiaj o zakończeniu pobierania</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="290"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="326"/>
         <source>Epic downloads</source>
         <translation>Pobieranie z Epic</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="294"/>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="323"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="331"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="362"/>
         <source>Download workers</source>
         <translation>Wątki pobierania</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="299"/>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="312"/>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="328"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="336"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="350"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="367"/>
         <source>Auto</source>
         <translation>Auto</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="305"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="343"/>
         <source>Shared memory</source>
         <translation>Pamięć współdzielona</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="319"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="357"/>
         <source>GOG downloads</source>
         <translation>Pobieranie z GOG</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="335"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="374"/>
         <source>Gacha downloads</source>
         <translation>Pobieranie gier gacha</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="339"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="379"/>
         <source>Max connections</source>
         <translation>Maks. połączeń</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="349"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="390"/>
         <source>Patch threads</source>
         <translation>Wątki łatek</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="360"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="401"/>
         <source>Resources</source>
         <translation>Zasoby</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="364"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="407"/>
         <source>Unload store tabs</source>
         <translation>Zwalniaj karty sklepów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="365"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="408"/>
         <source>After 15s idle</source>
         <translation>Po 15 s bezczynności</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="375"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="419"/>
         <source>Save game logs to disk</source>
         <translation>Zapisuj logi gier na dysku</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="386"/>
+        <location filename="../qml/components/settings/global/TabGlobalApp.qml" line="431"/>
         <source>Log files kept per game (also applies to app logs)</source>
         <translation>Liczba plików logów na grę (dotyczy też logów aplikacji)</translation>
     </message>
@@ -6383,7 +6618,7 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>TabGlobalDefaults</name>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="146"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="154"/>
         <source>Apply to existing games</source>
         <translation>Zastosuj do istniejących gier</translation>
     </message>
@@ -6400,24 +6635,24 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation type="vanished">brak</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="253"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="258"/>
         <source>Only applied when the default Wine version is Proton</source>
         <translation>Stosowane tylko, gdy domyślną wersją Wine jest Proton</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="270"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="275"/>
         <source>Nvidia DLSS support</source>
         <translation>Obsługa Nvidia DLSS</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="327"/>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="353"/>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="465"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="330"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="355"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="463"/>
         <source>Default</source>
         <translation>Domyślne</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="386"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="387"/>
         <source>Add override</source>
         <translation>Dodaj nadpisanie</translation>
     </message>
@@ -6427,67 +6662,72 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>dodawany przed poleceniem każdej gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="439"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="438"/>
         <source>Add variable</source>
         <translation>Dodaj zmienną</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="456"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="455"/>
         <source>FPS overlay</source>
         <translation>Nakładka FPS</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="486"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="484"/>
         <source>run every game inside gamescope</source>
         <translation>uruchamiaj każdą grę w gamescope</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="118"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="126"/>
         <source>Built-in</source>
         <translation>Wbudowany</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="213"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="191"/>
+        <source>runner proton</source>
+        <translation>środowisko proton</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="219"/>
         <source>created per game (auto)</source>
         <translation>tworzony dla każdej gry (automatycznie)</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="552"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="547"/>
         <source>None</source>
         <translation>Brak</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="553"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="548"/>
         <source>Nearest</source>
         <translation>Najbliższy</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="554"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="549"/>
         <source>Linear</source>
         <translation>Liniowy</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="557"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="552"/>
         <source>Pixel</source>
         <translation>Pikselowy</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="599"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="593"/>
         <source>Feral GameMode (gamemoderun)</source>
         <translation>Feral GameMode (gamemoderun)</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="603"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="598"/>
         <source>0 = no limit</source>
         <translation>0 = bez limitu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="638"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="633"/>
         <source>inhibit screensaver and sleep</source>
         <translation>blokuj wygaszacz ekranu i usypianie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="646"/>
+        <location filename="../qml/components/settings/global/TabGlobalDefaults.qml" line="641"/>
         <source>show the game on your Discord profile while it runs</source>
         <translation>pokazuj grę na profilu Discord, gdy jest uruchomiona</translation>
     </message>
@@ -6558,7 +6798,7 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>TabGlobalPresets</name>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="41"/>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="42"/>
         <source>Environment Sets</source>
         <translation>Zestawy zmiennych</translation>
     </message>
@@ -6568,27 +6808,32 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Zarządzaj</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="46"/>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="47"/>
         <source>Reusable env sets, applied or copied per game</source>
         <translation>Zestawy zmiennych do wielokrotnego użytku, stosowane lub kopiowane dla każdej gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="52"/>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="54"/>
         <source>DLL Override Sets</source>
         <translation>Zestawy nadpisań DLL</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="57"/>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="59"/>
         <source>Reusable DLL override sets, applied or copied per game</source>
         <translation>Zestawy nadpisań DLL do wielokrotnego użytku, stosowane lub kopiowane dla każdej gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="68"/>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="66"/>
+        <source>variables</source>
+        <translation>zmienne</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="72"/>
         <source>Custom ${variable} tokens for launch fields, prefix, install paths, scripts and image overrides</source>
         <translation>Własne tokeny ${variable} dla pól uruchamiania, prefiksu, ścieżek instalacji, skryptów i własnych obrazów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="63"/>
+        <location filename="../qml/components/settings/global/TabGlobalPresets.qml" line="67"/>
         <source>Template Literals</source>
         <translation>Literały szablonów</translation>
     </message>
@@ -6651,48 +6896,48 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Kolory</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="74"/>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="152"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="75"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="156"/>
         <source>Follow system</source>
         <translation>Zgodnie z systemem</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="177"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="183"/>
         <source>Paths, versions and inline values</source>
         <translation>Ścieżki, wersje i wartości w tekście</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="190"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="197"/>
         <source>Log views and preformatted blocks</source>
         <translation>Widoki logów i bloki preformatowane</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="203"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="211"/>
         <source>Per-role text sizes used across the app</source>
         <translation>Rozmiary tekstu dla poszczególnych ról w całej aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="220"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="229"/>
         <source>Per-token corner rounding used across the app</source>
         <translation>Zaokrąglenie rogów dla poszczególnych tokenów w całej aplikacji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="107"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="109"/>
         <source>system</source>
         <translation>systemowa</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="131"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="134"/>
         <source>Dimmed text opacity</source>
         <translation>Przezroczystość przygaszonego tekstu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="148"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="151"/>
         <source>Font</source>
         <translation>Czcionka</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="162"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="167"/>
         <source>Font family</source>
         <translation>Rodzina czcionki</translation>
     </message>
@@ -6702,48 +6947,48 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Domyślna</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="75"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="76"/>
         <source>Use the desktop palette instead of the overrides below</source>
         <translation>Używaj palety pulpitu zamiast nadpisań poniżej</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="153"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="157"/>
         <source>Use the desktop default font instead of the family below</source>
         <translation>Używaj domyślnej czcionki pulpitu zamiast rodziny poniżej</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="163"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="168"/>
         <source>Applies app-wide after a restart</source>
         <translation>Działa w całej aplikacji po ponownym uruchomieniu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="176"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="182"/>
         <source>Mono font</source>
         <translation>Czcionka o stałej szerokości</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="189"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="196"/>
         <source>Logs font</source>
         <translation>Czcionka logów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="202"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="210"/>
         <source>Font sizes</source>
         <translation>Rozmiary czcionek</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="207"/>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="224"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="215"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="233"/>
         <source>Manage</source>
         <translation>Zarządzaj</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="215"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="223"/>
         <source>Shape</source>
         <translation>Kształt</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="219"/>
+        <location filename="../qml/components/settings/global/TabGlobalTheme.qml" line="228"/>
         <source>Corner radius</source>
         <translation>Zaokrąglenie rogów</translation>
     </message>
@@ -6757,23 +7002,23 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Domyślny systemowy</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="104"/>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="108"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="109"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="114"/>
         <source>Language</source>
         <translation>Język</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="109"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="115"/>
         <source>Restart to apply</source>
         <translation>Uruchom ponownie, aby zastosować</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="130"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="136"/>
         <source>Display</source>
         <translation>Wyświetlanie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="135"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="143"/>
         <source>Interface</source>
         <translation>Interfejs</translation>
     </message>
@@ -6790,197 +7035,257 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation type="vanished">Konsola</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="150"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="159"/>
         <source>Layout</source>
         <translation>Układ</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="165"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="175"/>
+        <source>Games alignment</source>
+        <translation>Wyrównanie gier</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="191"/>
+        <source>News</source>
+        <translation>Wiadomości</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="192"/>
+        <source>Banners and posts from the game&apos;s publisher</source>
+        <translation>Banery i wpisy od wydawcy gry</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="204"/>
         <source>News size</source>
         <translation>Rozmiar wiadomości</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="181"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="221"/>
         <source>Frosted panels</source>
         <translation>Panele z matowego szkła</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="182"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="222"/>
         <source>Blur the background behind panels</source>
         <translation>Rozmywa tło za panelami</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="193"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="234"/>
+        <source>Frost strength</source>
+        <translation>Intensywność matowego szkła</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="251"/>
+        <source>Frost quality</source>
+        <translation>Jakość matowego szkła</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="267"/>
+        <source>Add button on top</source>
+        <translation>Przycisk dodawania na górze</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="268"/>
+        <source>Next to the store and downloads buttons</source>
+        <translation>Obok przycisków sklepów i pobierania</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="280"/>
         <source>Window buttons</source>
         <translation>Przyciski okna</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="194"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="281"/>
         <source>Minimize and close</source>
         <translation>Minimalizowanie i zamykanie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="249"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="339"/>
+        <source>scale</source>
+        <translation>skala skalowanie</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="340"/>
         <source>UI zoom</source>
         <translation>Powiększenie interfejsu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="266"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="358"/>
         <source>Card size</source>
         <translation>Rozmiar kart</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="282"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="375"/>
         <source>Card spacing</source>
         <translation>Odstęp między kartami</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="298"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="392"/>
         <source>Card shadow</source>
         <translation>Cień kart</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="309"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="404"/>
+        <source>center align</source>
+        <translation>środek wyśrodkuj wyrównanie</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="405"/>
         <source>Card flow</source>
         <translation>Układ kart</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="317"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="413"/>
         <source>Left</source>
         <translation>Do lewej</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="318"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="414"/>
         <source>Center</source>
         <translation>Do środka</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="319"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="415"/>
         <source>Right</source>
         <translation>Do prawej</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="332"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="429"/>
+        <source>order</source>
+        <translation>kolejność</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="430"/>
         <source>Library sort</source>
         <translation>Sortowanie biblioteki</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="340"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="438"/>
         <source>Date added</source>
         <translation>Data dodania</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="341"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="439"/>
         <source>Name A-Z</source>
         <translation>Nazwa A-Z</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="342"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="440"/>
         <source>Name Z-A</source>
         <translation>Nazwa Z-A</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="343"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="441"/>
         <source>Custom</source>
         <translation>Własne</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="352"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="451"/>
         <source>Card style</source>
         <translation>Styl kart</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="367"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="467"/>
         <source>Action bar style</source>
         <translation>Styl paska akcji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="382"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="483"/>
         <source>Action bar height</source>
         <translation>Wysokość paska akcji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="398"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="500"/>
+        <source>transparency</source>
+        <translation>przezroczystość</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="501"/>
         <source>Opaque action bar</source>
         <translation>Nieprzezroczysty pasek akcji</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="409"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="513"/>
         <source>Play button on cards</source>
         <translation>Przycisk Graj na kartach</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="410"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="514"/>
         <source>Show a play button on a library card while hovering it</source>
         <translation>Pokazuj przycisk Graj na karcie w bibliotece po najechaniu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="420"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="525"/>
         <source>Show hidden games</source>
         <translation>Pokaż ukryte gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="421"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="526"/>
         <source>Keep games marked as hidden visible in the library</source>
         <translation>Pokazuj w bibliotece gry oznaczone jako ukryte</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="432"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="538"/>
         <source>Dim hidden games</source>
         <translation>Przygaszaj ukryte gry</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="433"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="539"/>
         <source>Fade hidden games so they stand out while shown</source>
         <translation>Przygaszaj ukryte gry, żeby się wyróżniały, gdy są widoczne</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="443"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="550"/>
         <source>Muted icons</source>
         <translation>Stonowane ikony</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="444"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="551"/>
         <source>Dim icons to ~55% instead of full contrast</source>
         <translation>Przygaszaj ikony do ok. 55% zamiast pełnego kontrastu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="454"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="562"/>
         <source>Filled icons</source>
         <translation>Wypełnione ikony</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="455"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="563"/>
         <source>Use the filled Material Symbols variants</source>
         <translation>Używaj wypełnionych wariantów Material Symbols</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="465"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="574"/>
+        <source>animations</source>
+        <translation>animacje</translation>
+    </message>
+    <message>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="575"/>
         <source>Reduced motion</source>
         <translation>Ograniczony ruch</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="475"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="586"/>
         <source>Progress style</source>
         <translation>Styl postępu</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="489"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="601"/>
         <source>Muted text for output logs</source>
         <translation>Stonowany tekst w logach wyjścia</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="499"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="612"/>
         <source>Highlight logs</source>
         <translation>Wyróżniaj logi</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="500"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="613"/>
         <source>Color error, fixme and warning lines in log output</source>
         <translation>Koloruj linie error, fixme i warning w logach</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="512"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="625"/>
         <source>Manage colors</source>
         <translation>Zarządzaj kolorami</translation>
     </message>
@@ -6989,52 +7294,52 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation type="vanished">Tryb konsoli</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="205"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="293"/>
         <source>Console zoom</source>
         <translation>Powiększenie konsoli</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="222"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="311"/>
         <source>Shader backgrounds</source>
         <translation>Tła z shaderów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="233"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="323"/>
         <source>Background</source>
         <translation>Tło</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="520"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="633"/>
         <source>Interaction</source>
         <translation>Interakcja</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="524"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="638"/>
         <source>Double-click card to launch</source>
         <translation>Uruchamiaj grę dwuklikiem na karcie</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="535"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="650"/>
         <source>Library categories</source>
         <translation>Kategorie biblioteki</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="717"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="751"/>
         <source>Add category</source>
         <translation>Dodaj kategorię</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="725"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="759"/>
         <source>Store tabs</source>
         <translation>Karty sklepów</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="759"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="797"/>
         <source>Amazon</source>
         <translation>Amazon</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="769"/>
+        <location filename="../qml/components/settings/global/TabGlobalUi.qml" line="808"/>
         <source>Gachas</source>
         <translation>Gacha</translation>
     </message>
@@ -7047,12 +7352,12 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
         <translation>Synchronizuje osiągnięcia i statystyki z Twoim profilem GOG</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGog.qml" line="47"/>
+        <location filename="../qml/components/settings/game/TabGog.qml" line="54"/>
         <source>DLC</source>
         <translation>DLC</translation>
     </message>
     <message>
-        <location filename="../qml/components/settings/game/TabGog.qml" line="64"/>
+        <location filename="../qml/components/settings/game/TabGog.qml" line="71"/>
         <source>gogdl cannot remove a single DLC. Dropping one means reinstalling the game without it. Fantastic, right?</source>
         <translation>gogdl nie umie usunąć pojedynczego DLC. Pozbycie się jednego oznacza ponowną instalację gry bez niego. Fantastycznie, prawda?</translation>
     </message>
@@ -7660,27 +7965,27 @@ Poszukaj skryptów społeczności albo użyj pliku lokalnego.</translation>
 <context>
     <name>TopBar</name>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="113"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="75"/>
         <source>Search games...</source>
         <translation>Szukaj gier…</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="139"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="98"/>
         <source>Draw a fortune</source>
         <translation>Wylosuj wróżbę</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="155"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="114"/>
         <source>Console Mode</source>
         <translation>Tryb konsoli</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="171"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="130"/>
         <source>Quick Settings</source>
         <translation>Szybkie ustawienia</translation>
     </message>
     <message>
-        <location filename="../qml/components/navigation/TopBar.qml" line="189"/>
+        <location filename="../qml/components/navigation/TopBar.qml" line="148"/>
         <source>Add</source>
         <translation>Dodaj</translation>
     </message>
