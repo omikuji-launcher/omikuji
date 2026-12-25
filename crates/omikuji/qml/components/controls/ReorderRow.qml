@@ -8,7 +8,9 @@ Item {
     property Item dragLayer: null
     property int slot: -1
     property int slotCount: 0
+    property real slotSpacing: 0
     property bool reorderable: true
+    property real liftScale: 1.02
 
     readonly property real contentInset: reorderable ? handle.width : 0
     readonly property bool raised: handle.held || keyReorder.lifted
@@ -26,7 +28,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         height: root.height
 
-        scale: root.raised ? 1.02 : 1.0
+        scale: root.raised ? root.liftScale : 1.0
         opacity: root.raised ? 0.92 : 1.0
         z: root.raised ? 2 : 0
         Behavior on scale { NumberAnimation { duration: Theme.dur.sm } }
@@ -48,6 +50,7 @@ Item {
             anchors.left: parent.left
             anchors.leftMargin: Theme.space.md
             anchors.verticalCenter: parent.verticalCenter
+            z: 1
             visible: root.reorderable
             name: "drag_indicator"
             size: 20
@@ -95,7 +98,7 @@ Item {
         onPressAndHold: held = true
         onPositionChanged: {
             if (!held) return
-            const to = Math.max(0, Math.min(root.slotCount - 1, Math.floor((body.y + body.height / 2) / root.height)))
+            const to = Math.max(0, Math.min(root.slotCount - 1, Math.floor((body.y + body.height / 2) / (root.height + root.slotSpacing))))
             if (to !== root.slot) root.moveRequested(root.slot, to)
         }
         onReleased: {

@@ -26,51 +26,67 @@ Item {
 
         property var downloadModel: null
         property var accepts: row => false
-        property SmoothScroll scroller: null
-        property bool reorderable: false
-        property var queue: []
-
-        function refreshQueue() {
-            const rows = []
-            for (let i = 0; i < repeater.count; i++) {
-                const row = repeater.itemAt(i)
-                if (accepts(row)) rows.push(row)
-            }
-            queue = rows
-        }
-
-        Component.onCompleted: if (reorderable) refreshQueue()
-
-        Connections {
-            target: group.downloadModel
-            enabled: group.reorderable
-            function onState_changed() { group.refreshQueue() }
-        }
-
-        move: Transition {
-            enabled: group.queue.some(row => row.raised)
-            NumberAnimation { properties: "y"; duration: Theme.dur.lg; easing.type: Theme.ease.standard }
-        }
-
-        signal cancelRequested(string id, string displayName)
 
         Layout.fillWidth: true
 
         Repeater {
-            id: repeater
             model: group.downloadModel
             delegate: MiniRow {
                 id: item
                 width: group.width
                 downloadModel: group.downloadModel
                 visible: group.accepts(item)
-                reorderable: group.reorderable && group.queue.length > 1
-                dragLayer: group
-                slot: group.queue.indexOf(item)
-                slotCount: group.queue.length
-                onSteppedTo: (to) => group.scroller.revealItem(group.queue[to], Theme.space.sm)
-                onMoveRequested: (from, to) => group.downloadModel.reorder(item.id, group.queue[to].id)
-                onCancelRequested: (id, displayName) => group.cancelRequested(id, displayName)
+            }
+        }
+    }
+
+    component QueueList: Column {
+        id: list
+
+        property var downloadModel: null
+        property SmoothScroll scroller: null
+        property var queue: []
+
+        signal cancelRequested(string id, string displayName)
+
+        function refreshQueue() {
+            const cards = []
+            for (let i = 0; i < repeater.count; i++) {
+                const card = repeater.itemAt(i)
+                if (card.queued) cards.push(card)
+            }
+            queue = cards
+        }
+
+        Component.onCompleted: refreshQueue()
+
+        Connections {
+            target: list.downloadModel
+            function onState_changed() { list.refreshQueue() }
+        }
+
+        move: Transition {
+            enabled: list.queue.some(card => card.raised)
+            NumberAnimation { properties: "y"; duration: Theme.dur.lg; easing.type: Theme.ease.standard }
+        }
+
+        Repeater {
+            id: repeater
+            model: list.downloadModel
+            delegate: QueueCard {
+                id: queueCard
+                readonly property bool queued: isWaiting && id !== list.downloadModel.heroId
+                width: list.width
+                downloadModel: list.downloadModel
+                visible: queued
+                reorderable: list.queue.length > 1
+                dragLayer: list.parent
+                slot: list.queue.indexOf(queueCard)
+                slotCount: list.queue.length
+                slotSpacing: list.spacing
+                onSteppedTo: (to) => list.scroller.revealItem(list.queue[to], Theme.space.sm)
+                onMoveRequested: (from, to) => list.downloadModel.reorder(queueCard.id, list.queue[to].id)
+                onCancelRequested: (id, displayName) => list.cancelRequested(id, displayName)
             }
         }
     }
@@ -150,14 +166,19 @@ Item {
                 Layout.topMargin: Theme.space.md
             }
 
-            RowGroup {
+            Item {
+                Layout.fillWidth: true
+                implicitHeight: queueList.implicitHeight
                 visible: root.downloadModel && root.downloadModel.queuedCount > 0
-                downloadModel: root.downloadModel
-                scroller: listScroller
-                reorderable: true
-                accepts: row => (row.status === "Queued" || row.status === "Paused")
-                    && row.id !== root.downloadModel.heroId
-                onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
+
+                QueueList {
+                    id: queueList
+                    width: parent.width
+                    spacing: Theme.space.sm
+                    downloadModel: root.downloadModel
+                    scroller: listScroller
+                    onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
+                }
             }
 
             SectionHeader {
@@ -171,7 +192,6 @@ Item {
                 visible: root.downloadModel && root.downloadModel.failedCount > 0
                 downloadModel: root.downloadModel
                 accepts: row => row.isFailed
-                onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
             }
 
             RowLayout {
@@ -196,7 +216,6 @@ Item {
                 visible: root.downloadModel && root.downloadModel.completedCount > 0
                 downloadModel: root.downloadModel
                 accepts: row => row.isDone
-                onCancelRequested: (id, displayName) => root.cancelRequested(id, displayName)
             }
         }
     }
