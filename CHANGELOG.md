@@ -13,6 +13,33 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.27.0
+
+Added:
+- Search bar in the settings
+- Playtime sync for Epic and GOG
+- Cloud saves for GOG
+- Dialog to pick between local and cloud saves when they don't match (Epic and GOG)
+- Epic games' prerequisites installation on launch
+- Showcase mode: games alignment, news toggle, frost strength and quality, add button on top toggle (Settings -> Interface)
+- Drag to reorder queued downloads
+- Gacha actions manifest fields in the game context menu
+- Exclude tags field for library categories
+- cli: omikuji endpoints
+- auto chmod gachas companions 
+
+Changed:
+- Gacha manifests overhaul
+- Auto fetch unedited gachas icons 
+- Keycap lip for buttons, fields, etc.
+- Restyled queued downloads
+
+Removed:
+- fill_fields theme key (who even used this)
+
+Fixes:
+- Clicks not clicking because Qt thought the view was still gliding (literally annoying as hell)
+
 ## 0.26.0
 
 Added:

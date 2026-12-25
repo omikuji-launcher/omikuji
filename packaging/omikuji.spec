@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.26.0
+Version:        0.27.0
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -56,6 +56,25 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Sat Dec 26 2026 reakjra <reakjra@proton.me> - 0.27.0-1
+- Added: Search bar in the settings
+- Added: Playtime sync for Epic and GOG
+- Added: Cloud saves for GOG
+- Added: Dialog to pick between local and cloud saves when they don't match (Epic and GOG)
+- Added: Epic games' prerequisites installation on launch
+- Added: Showcase mode: games alignment, news toggle, frost strength and quality, add button on top toggle (Settings -> Interface)
+- Added: Drag to reorder queued downloads
+- Added: Gacha actions manifest fields in the game context menu
+- Added: Exclude tags field for library categories
+- Added: cli: omikuji endpoints
+- Added: auto chmod gachas companions
+- Changed: Gacha manifests overhaul
+- Changed: Auto fetch unedited gachas icons
+- Changed: Keycap lip for buttons, fields, etc.
+- Changed: Restyled queued downloads
+- Removed: fill_fields theme key (who even used this)
+- Fixed: Clicks not clicking because Qt thought the view was still gliding (literally annoying as hell)
+
 * Thu Dec 24 2026 reakjra <reakjra@proton.me> - 0.26.0-1
 - Added: Docked layout for showcase mode (Settings -> Interface -> Layout)
 - Added: News size setting for showcase mode

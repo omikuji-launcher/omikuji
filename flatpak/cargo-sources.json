@@ -2056,14 +2056,14 @@
     {
         "type": "archive",
         "archive-type": "tar-gzip",
-        "url": "https://static.crates.io/crates/kushi/kushi-0.1.0.crate",
-        "sha256": "cdbaf7c71f004dfe3cad693fdccef40a53d3b837b59d7a682f5b133be9b9fa8f",
-        "dest": "cargo/vendor/kushi-0.1.0"
+        "url": "https://static.crates.io/crates/kushi/kushi-0.1.1.crate",
+        "sha256": "ea69b1125935c4ae79bd1bfe7e9ea3f7e5f236e6d091e8c83d8be3efd5db3eae",
+        "dest": "cargo/vendor/kushi-0.1.1"
     },
     {
         "type": "inline",
-        "contents": "{\"package\": \"cdbaf7c71f004dfe3cad693fdccef40a53d3b837b59d7a682f5b133be9b9fa8f\", \"files\": {}}",
-        "dest": "cargo/vendor/kushi-0.1.0",
+        "contents": "{\"package\": \"ea69b1125935c4ae79bd1bfe7e9ea3f7e5f236e6d091e8c83d8be3efd5db3eae\", \"files\": {}}",
+        "dest": "cargo/vendor/kushi-0.1.1",
         "dest-filename": ".cargo-checksum.json"
     },
     {

@@ -24,6 +24,29 @@
     </p>
   </description>
   <releases>
+    <release version="0.27.0" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Added: Search bar in the settings</li>
+          <li>Added: Playtime sync for Epic and GOG</li>
+          <li>Added: Cloud saves for GOG</li>
+          <li>Added: Dialog to pick between local and cloud saves when they don't match (Epic and GOG)</li>
+          <li>Added: Epic games' prerequisites installation on launch</li>
+          <li>Added: Showcase mode: games alignment, news toggle, frost strength and quality, add button on top toggle (Settings -> Interface)</li>
+          <li>Added: Drag to reorder queued downloads</li>
+          <li>Added: Gacha actions manifest fields in the game context menu</li>
+          <li>Added: Exclude tags field for library categories</li>
+          <li>Added: cli: omikuji endpoints</li>
+          <li>Added: auto chmod gachas companions</li>
+          <li>Changed: Gacha manifests overhaul</li>
+          <li>Changed: Auto fetch unedited gachas icons</li>
+          <li>Changed: Keycap lip for buttons, fields, etc.</li>
+          <li>Changed: Restyled queued downloads</li>
+          <li>Removed: fill_fields theme key (who even used this)</li>
+          <li>Fixed: Clicks not clicking because Qt thought the view was still gliding (literally annoying as hell)</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.26.0" date="2026-12-24">
       <description>
         <ul>

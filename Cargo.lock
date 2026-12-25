@@ -1893,7 +1893,7 @@ dependencies = [
 
 [[package]]
 name = "omikuji"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "cc",
  "clap",
@@ -1918,7 +1918,7 @@ dependencies = [
 
 [[package]]
 name = "omikuji-core"
-version = "0.26.0"
+version = "0.27.0"
 dependencies = [
  "anyhow",
  "ash",
