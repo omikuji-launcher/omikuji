@@ -105,6 +105,14 @@ The codes are the ones in `crates/omikuji/i18n`. `en` is required and shown to a
 
 `app_id_prefix` is the first half of the app id saved in the library and defaults to `id`. Set it only when a game was released with a different one.
 
+#### Options
+
+Each entry under `options` is a toggle with a `label` and an optional `description`. It can bring `args`, `env` and a `companion`.
+
+- `default = true` turns it on for new installs.
+- `at_install = false` hides it from the install dialog.
+- `required = true` keeps it always on and hides it everywhere.
+
 #### Actions
 
 Each entry under `actions` is a button in the **Manage** submenu of the game. It has a `label` and the `companion` to run. `color` can be `text`, `accent` or `error` and defaults to `text`. Omikuji downloads the companion and runs it with its `args`. `when` and `delay` do nothing here. `${game_args}` in `args` becomes the arguments the game would get on a normal launch.

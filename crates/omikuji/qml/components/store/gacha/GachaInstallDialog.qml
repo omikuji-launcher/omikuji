@@ -47,14 +47,17 @@ DialogCard {
     property string manifestId: ""
     property var manifest: null
 
-    readonly property var optionRows:
-        selectedEdition && selectedEdition.options ? selectedEdition.options.filter(o => o.at_install && !o.required) : []
-    property var acceptedOptions: ({})
+    readonly property var editionOptions:
+        selectedEdition && selectedEdition.options ? selectedEdition.options.filter(o => !o.required) : []
+    readonly property var optionRows: editionOptions.filter(o => o.at_install)
+    property var toggledOptions: ({})
+
+    function optionEnabled(option) {
+        return root.toggledOptions[option.id] ?? option.default
+    }
 
     function optionsCsv() {
-        return Object.keys(root.acceptedOptions)
-            .filter(id => root.acceptedOptions[id])
-            .join(",")
+        return root.editionOptions.filter(root.optionEnabled).map(o => o.id).join(",")
     }
 
     signal installEnqueued(string downloadId)
@@ -238,7 +241,7 @@ DialogCard {
         runnerPhase = ""
         runnerPercent = 0
         runnerError = ""
-        acceptedOptions = ({})
+        toggledOptions = ({})
         mergeEditions = true
         sizeFetchDebounce.stop()
     }
@@ -739,11 +742,11 @@ DialogCard {
                         : (modelData.companion && modelData.companion.repo
                             ? modelData.companion.repo.replace(/^https?:\/\//, "")
                             : "")
-                    checked: root.acceptedOptions[modelData.id] === true
+                    checked: root.optionEnabled(modelData)
                     onToggled: (val) => {
-                        let next = Object.assign({}, root.acceptedOptions)
+                        let next = Object.assign({}, root.toggledOptions)
                         next[modelData.id] = val
-                        root.acceptedOptions = next
+                        root.toggledOptions = next
                     }
                 }
             }

@@ -261,6 +261,8 @@ pub struct ManifestOption {
     #[serde(default = "default_true")]
     pub at_install: bool,
     #[serde(default)]
+    pub default: bool,
+    #[serde(default)]
     pub required: bool,
 }
 
