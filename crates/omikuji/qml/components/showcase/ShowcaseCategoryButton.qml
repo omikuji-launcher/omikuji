@@ -28,13 +28,15 @@ IconButton {
     function _items() {
         const games = []
         for (let i = 0; i < root.gameModel.count; i++) games.push(root.gameModel.get_game(i))
-        const recent = CF.computeRecent(root.gameModel)
-        return root.categories.map((category, i) => ({
-            text: CategoryLabels.label(category),
-            action: String(i),
-            accent: category === root.current,
-            disabled: !games.some(game => CF.accepts(category, game, root.appSettings.showHidden, recent))
-        }))
+        return root.categories.map((category, i) => {
+            const recent = CF.computeRecent(category, root.gameModel)
+            return {
+                text: CategoryLabels.label(category),
+                action: String(i),
+                accent: category === root.current,
+                disabled: !games.some(game => CF.accepts(category, game, root.appSettings.showHidden, recent))
+            }
+        })
     }
 
     Component.onCompleted: _load(CF.startKey(root.appSettings))

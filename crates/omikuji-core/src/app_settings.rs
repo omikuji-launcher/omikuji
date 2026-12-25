@@ -86,7 +86,23 @@ pub struct CategoryEntry {
     #[serde(default)]
     pub value: String,
     #[serde(default)]
+    pub exclude: Vec<String>,
+    #[serde(default)]
     pub auto_name: bool,
+}
+
+impl CategoryEntry {
+    fn stock(name: &str, icon: &str, kind: &str, value: &str) -> Self {
+        Self {
+            enabled: true,
+            name: name.into(),
+            icon: icon.into(),
+            kind: kind.into(),
+            value: value.into(),
+            exclude: Vec::new(),
+            auto_name: true,
+        }
+    }
 }
 
 fn default_true() -> bool {
@@ -95,46 +111,11 @@ fn default_true() -> bool {
 
 fn default_categories() -> Vec<CategoryEntry> {
     vec![
-        CategoryEntry {
-            enabled: true,
-            name: "All Games".into(),
-            icon: "sports_esports".into(),
-            kind: "all".into(),
-            value: String::new(),
-            auto_name: true,
-        },
-        CategoryEntry {
-            enabled: true,
-            name: "Favourites".into(),
-            icon: "star".into(),
-            kind: "favourite".into(),
-            value: String::new(),
-            auto_name: true,
-        },
-        CategoryEntry {
-            enabled: true,
-            name: "Recent".into(),
-            icon: "schedule".into(),
-            kind: "recent".into(),
-            value: String::new(),
-            auto_name: true,
-        },
-        CategoryEntry {
-            enabled: true,
-            name: "Wine".into(),
-            icon: "wine".into(),
-            kind: "runner".into(),
-            value: "wine".into(),
-            auto_name: true,
-        },
-        CategoryEntry {
-            enabled: true,
-            name: "Native".into(),
-            icon: "terminal".into(),
-            kind: "runner".into(),
-            value: "native".into(),
-            auto_name: true,
-        },
+        CategoryEntry::stock("All Games", "sports_esports", "all", ""),
+        CategoryEntry::stock("Favourites", "star", "favourite", ""),
+        CategoryEntry::stock("Recent", "schedule", "recent", ""),
+        CategoryEntry::stock("Wine", "wine", "runner", "wine"),
+        CategoryEntry::stock("Native", "terminal", "runner", "native"),
     ]
 }
 

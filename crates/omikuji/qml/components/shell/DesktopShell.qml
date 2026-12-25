@@ -226,8 +226,7 @@ Item {
             actions: root.gameActions
             active: root.app.currentView === "library"
             searchText: topBar.searchText
-            filterKind: navTabs.tabs[navTabs.currentIndex]?.kind || "all"
-            filterValue: navTabs.tabs[navTabs.currentIndex]?.value || ""
+            category: navTabs.tabs[navTabs.currentIndex] || { kind: "all" }
             showHidden: root.appSettings.showHidden
             dimHidden: root.appSettings.dimHidden
             cardZoom: root.app.cardZoom

@@ -120,7 +120,7 @@ ShowcasePanel {
     property var _recentIds: ({})
 
     function _refilter() {
-        if (categoryButton.current.kind === "recent") root._recentIds = CF.computeRecent(root.gameModel)
+        root._recentIds = CF.computeRecent(categoryButton.current, root.gameModel)
         filtered.refilter()
     }
 

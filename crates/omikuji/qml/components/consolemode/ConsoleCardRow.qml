@@ -82,7 +82,7 @@ Item {
 
     function _refilter() {
         if (!gameModelRef) return
-        if (_currentCategory.kind === "recent") _recentIds = CF.computeRecent(gameModelRef)
+        _recentIds = CF.computeRecent(_currentCategory, gameModelRef)
         const all = filtered.items
         for (let i = 0; i < all.count; i++) {
             const item = all.get(i)

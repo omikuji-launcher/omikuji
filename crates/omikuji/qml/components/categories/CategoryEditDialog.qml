@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import omikuji 1.0
 import QtQuick.Layouts
+import "../lib/CategoryFilter.js" as CF
 
 DialogCard {
     id: root
@@ -18,6 +19,7 @@ DialogCard {
     property string formIcon: "star"
     property string formKind: "tag"
     property string formValue: ""
+    property string formExclude: ""
 
     readonly property var kindOptions: [
         { label: qsTr("All games"),  value: "all" },
@@ -60,6 +62,7 @@ DialogCard {
         formIcon = "star"
         formKind = "tag"
         formValue = ""
+        formExclude = ""
         open()
     }
 
@@ -71,6 +74,7 @@ DialogCard {
         formIcon = entry.icon || "star"
         formKind = entry.kind || "tag"
         formValue = entry.value || ""
+        formExclude = CF.excludedTags(entry).join(", ")
         open()
     }
 
@@ -86,6 +90,7 @@ DialogCard {
             icon: formIcon,
             kind: formKind,
             value: v,
+            exclude: CF.parseTags(formExclude),
             auto_name: root._origAutoName && formName.trim() === root._origName
         }
     }
@@ -119,20 +124,11 @@ DialogCard {
                 Layout.fillWidth: true
                 spacing: Theme.space.md
 
-                Rectangle {
-                    Layout.preferredWidth: 48
-                    Layout.preferredHeight: 48
-                    radius: 10
-                    color: Theme.alpha(Theme.text, 0.06)
-                    border.width: 1
-                    border.color: Theme.alpha(Theme.text, 0.12)
-
-                    SvgIcon {
-                        anchors.centerIn: parent
-                        name: root.formIcon
-                        size: 22
-                        color: Theme.icon
-                    }
+                IconTile {
+                    Layout.preferredWidth: Theme.scaled(48)
+                    Layout.preferredHeight: Theme.scaled(48)
+                    iconSize: 22
+                    icon: root.formIcon
                 }
 
                 M3Button {
@@ -172,6 +168,14 @@ DialogCard {
             options: root.runnerOptions
             currentIndex: root._runnerIndex
             onSelected: (value) => root.formValue = value
+        }
+
+        M3TextField {
+            Layout.fillWidth: true
+            label: qsTr("Exclude tags")
+            placeholder: qsTr("e.g. epic games, gacha")
+            text: root.formExclude
+            onTextEdited: (t) => root.formExclude = t
         }
     }
 

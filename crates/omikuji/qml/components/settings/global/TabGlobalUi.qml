@@ -43,6 +43,7 @@ Item {
     function _refreshLanguageOptions() { _languageOptions = _buildLanguageOptions() }
 
     ListModel { id: categoriesModel }
+    property var _categoryEntries: []
 
     SmoothScroll {
         id: pageScroller
@@ -53,6 +54,7 @@ Item {
         if (!appSettings) return
         let arr = []
         try { arr = JSON.parse(appSettings.categoriesJson()) } catch (e) { arr = [] }
+        root._categoryEntries = arr
         categoriesModel.clear()
         for (let i = 0; i < arr.length; i++) {
             let c = arr[i]
@@ -62,18 +64,21 @@ Item {
                 icon: c.icon || "",
                 kind: c.kind || "tag",
                 value: c.value || "",
-                auto_name: c.auto_name === true
+                auto_name: c.auto_name === true,
+                sourceIndex: i
             })
         }
+    }
+
+    function _categoryEntry(index) {
+        const row = categoriesModel.get(index)
+        return Object.assign({}, root._categoryEntries[row.sourceIndex], { enabled: row.enabled })
     }
 
     function _persistFromModel() {
         if (!appSettings) return
         let arr = []
-        for (let i = 0; i < categoriesModel.count; i++) {
-            let e = categoriesModel.get(i)
-            arr.push({ enabled: e.enabled, name: e.name, icon: e.icon, kind: e.kind, value: e.value, auto_name: e.auto_name === true })
-        }
+        for (let i = 0; i < categoriesModel.count; i++) arr.push(root._categoryEntry(i))
         root._selfApplying = true
         appSettings.applyCategoriesJson(JSON.stringify(arr))
         root._selfApplying = false
@@ -636,19 +641,13 @@ Item {
                             IconButton {
                                 icon: "tune"
                                 size: 32
-                                onClicked: root.categoryEditRequested(wrapper.index, {
-                                    enabled: wrapper.model.enabled, name: wrapper.name, icon: wrapper.icon,
-                                    kind: wrapper.kind, value: wrapper.value, auto_name: wrapper.model.auto_name
-                                })
+                                onClicked: root.categoryEditRequested(wrapper.index, root._categoryEntry(wrapper.index))
                             }
                             IconButton {
                                 icon: "close"
                                 size: 32
                                 danger: true
-                                onClicked: root.categoryDeleteRequested(wrapper.index, {
-                                    enabled: wrapper.model.enabled, name: wrapper.name, icon: wrapper.icon,
-                                    kind: wrapper.kind, value: wrapper.value
-                                })
+                                onClicked: root.categoryDeleteRequested(wrapper.index, root._categoryEntry(wrapper.index))
                             }
                             Item {
                                 width: 44

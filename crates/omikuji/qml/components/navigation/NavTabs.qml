@@ -52,15 +52,15 @@ Item {
     property bool _selfApplying: false
 
     function _syncFromModel() {
-        let selected = root.tabs[root.currentIndex]
-        let next = []
+        const selected = root.tabs[root.currentIndex]
+        const next = []
         for (let i = 0; i < tabsModel.count; i++) {
-            let t = tabsModel.get(i)
-            next.push({ label: t.label, icon: t.icon, kind: t.kind, value: t.value, sourceIndex: t.sourceIndex })
+            const sourceIndex = tabsModel.get(i).sourceIndex
+            next.push(root.tabs.find(t => t.sourceIndex === sourceIndex))
         }
         root.tabs = next
         if (!selected) return
-        let idx = next.findIndex(t => t.kind === selected.kind && t.value === selected.value)
+        const idx = next.findIndex(t => t.sourceIndex === selected.sourceIndex)
         if (idx >= 0) root.currentIndex = idx
     }
 
@@ -110,12 +110,12 @@ Item {
         for (let i = 0; i < parsed.length; i++) {
             let c = parsed[i]
             if (c.enabled === false) continue
-            next.push({ label: CategoryLabels.label(c), icon: c.icon, kind: c.kind, value: c.value || "", sourceIndex: i })
+            next.push({ label: CategoryLabels.label(c), icon: c.icon, kind: c.kind, value: c.value || "", exclude: c.exclude, sourceIndex: i })
         }
         let prev = root.tabs[root.currentIndex]
         root.tabs = next
         tabsModel.clear()
-        for (let n = 0; n < next.length; n++) tabsModel.append(next[n])
+        for (const tab of next) tabsModel.append({ label: tab.label, icon: tab.icon, sourceIndex: tab.sourceIndex })
 
         // the selection follows the category itself, since editing the list shifts indices
         const idx = CF.indexOfKey(next, prev ? CF.categoryKey(prev) : CF.startKey(appSettings))
@@ -434,7 +434,7 @@ Item {
                         root.currentIndex = index
                         root.currentStore = ""
                         root.tabSelected(index)
-                        root.appSettings.applyLastCategory(CF.categoryKey(model))
+                        root.appSettings.applyLastCategory(CF.categoryKey(root.tabs[index]))
                     }
                     onMenuRequested: (x, y) => root.categoryMenuRequested(model.sourceIndex, x, y)
                     onReorderMoved: (winY) => {

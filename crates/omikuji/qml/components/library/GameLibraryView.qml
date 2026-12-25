@@ -14,8 +14,8 @@ FadePanel {
     property bool active: false
 
     property string searchText: ""
-    property string filterKind: "all"
-    property string filterValue: ""
+    property var category: ({ kind: "all" })
+    readonly property string categoryKey: CF.categoryKey(category)
     property bool showHidden: false
     property bool dimHidden: false
 
@@ -46,7 +46,7 @@ FadePanel {
         if (!root.active || event.modifiers !== Qt.NoModifier) return false
         if (Nav.isVersionKey(event, root.Window.activeFocusItem)) {
             return root.selectionVisible
-                && root.actions.cycleVersion({ kind: root.filterKind, value: root.filterValue }, root.showHidden)
+                && root.actions.cycleVersion(root.category, root.showHidden)
         }
         switch (event.key) {
         case Qt.Key_E:
@@ -83,7 +83,7 @@ FadePanel {
     property var _recentIds: ({})
 
     function _recomputeRecent() {
-        root._recentIds = CF.computeRecent(root.gameModel)
+        root._recentIds = CF.computeRecent(root.category, root.gameModel)
     }
 
     function _passingGame(index) {
@@ -156,38 +156,34 @@ FadePanel {
     }
 
     function _refreshDerived() {
-        if (root.filterKind === "recent") root._recomputeRecent()
+        if (root.category.kind === "recent") root._recomputeRecent()
         root._recomputeEmpty()
     }
 
     function hiddenSplit(hidden) {
-        return CF.hiddenSplit(root.filterKind, hidden, root.showHidden)
+        return CF.hiddenSplit(root.category.kind, hidden, root.showHidden)
     }
 
     function passes(index, name, hidden, favourite) {
         if (!CF.cardMatches(root.gameModel, index, name, root.searchText)) return false
         if (root.hiddenSplit(hidden)) return false
 
-        let verdict = CF.cardVerdict(root.filterKind, hidden, favourite)
+        let verdict = CF.cardVerdict(root.category, hidden, favourite)
         if (verdict !== null) return verdict
         if (!root.gameModel) return true
 
         let game = root.gameModel.get_game(index)
         if (!game) return false
-        return CF.gameVerdict(root.filterKind, root.filterValue, game, root._recentIds)
+        return CF.gameVerdict(root.category, game, root._recentIds)
     }
 
     function _clearBatch() {
         if (root.actions) root.actions.clearBatch()
     }
 
-    onFilterKindChanged: {
+    onCategoryKeyChanged: {
         root._clearBatch()
         root._refreshDerived()
-    }
-    onFilterValueChanged: {
-        root._clearBatch()
-        root._recomputeEmpty()
     }
     onSearchTextChanged: root._recomputeEmpty()
     onShowHiddenChanged: root._recomputeEmpty()
