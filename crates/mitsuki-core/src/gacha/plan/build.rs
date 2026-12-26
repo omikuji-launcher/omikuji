@@ -2,7 +2,6 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::thread::available_parallelism;
 
 use anyhow::{Context, Result, bail};
 use fs_err::File;
@@ -16,6 +15,7 @@ use super::Worker;
 use super::install::{Existing, apply_install};
 use super::journal::Journal;
 use super::patch::{CancelFn, ProgressFn, ProgressReport, Stage};
+use crate::downloads::limits::cpu_threads;
 use crate::fs_util::{move_dir_all, move_file, sanitize_rel};
 use crate::gacha::checksum;
 
@@ -99,7 +99,7 @@ pub async fn run(
                 (build, outcome)
             })
         })
-        .buffer_unordered(available_parallelism().map_or(1, |n| n.get().min(4)));
+        .buffer_unordered(cpu_threads().min(4));
 
     let mut ready: Vec<String> = Vec::new();
     let mut failed = Vec::new();

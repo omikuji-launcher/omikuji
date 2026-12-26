@@ -1,9 +1,16 @@
+use std::num::NonZero;
+use std::thread::available_parallelism;
+
 use crate::app_settings::AppSettings;
 
 const MAX_CONNECTIONS: i32 = 128;
 const MAX_PATCH_THREADS: i32 = 32;
 const MAX_WORKERS: i32 = 128;
 const MAX_SHARED_MEMORY_MB: i32 = 16384;
+
+pub fn cpu_threads() -> usize {
+    available_parallelism().map_or(1, NonZero::get)
+}
 
 #[derive(Debug, Clone, Copy)]
 pub struct GachaLimits {

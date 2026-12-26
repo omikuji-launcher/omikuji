@@ -5,6 +5,7 @@ use futures_util::stream::{self, StreamExt};
 use mitsuki_module::plan::{Chunk, File, Range, Source, Unpack};
 use reqwest::StatusCode;
 use reqwest::header::RANGE;
+use std::cmp::Reverse;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -13,7 +14,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use super::Worker;
 use super::journal::Journal;
 use super::patch::{CancelFn, DEFAULT_RETRIES, ProgressFn, ProgressReport, Stage};
-use crate::downloads::limits::GachaLimits;
+use crate::downloads::limits::{GachaLimits, cpu_threads};
 use crate::downloads::throttle;
 use crate::fs_util::{create_parent, sanitize_rel};
 use crate::gacha::checksum::{self, Hash};
@@ -70,6 +71,27 @@ pub async fn apply_install(
         Existing::TrustSize => files,
         Existing::Verify => verify(files, &target_dir, &on_progress, &is_cancelled).await?,
     };
+    download(
+        files,
+        sources,
+        target_dir,
+        CHUNKS_PER_FILE,
+        worker,
+        on_progress,
+        is_cancelled,
+    )
+    .await
+}
+
+pub async fn download(
+    files: Vec<File>,
+    sources: Vec<Source>,
+    target_dir: PathBuf,
+    chunks_per_file: usize,
+    worker: Option<Arc<dyn Worker>>,
+    on_progress: ProgressFn,
+    is_cancelled: CancelFn,
+) -> Result<()> {
     if files.is_empty() {
         return Ok(());
     }
@@ -84,7 +106,7 @@ pub async fn apply_install(
     progress.report(0, 0);
 
     let sources = Arc::new(sources);
-    let (parallel_files, parallel_chunks) = GachaLimits::load().nested(CHUNKS_PER_FILE);
+    let (parallel_files, parallel_chunks) = GachaLimits::load().nested(chunks_per_file);
 
     let results: Vec<Result<()>> =
         stream::iter(files.into_iter().enumerate().map(|(idx, file)| {
@@ -261,7 +283,7 @@ async fn fetch_chunk(url: &str, range: Option<Range>) -> Result<Vec<u8>> {
 }
 
 async fn verify(
-    files: Vec<File>,
+    mut files: Vec<File>,
     target_dir: &Path,
     on_progress: &ProgressFn,
     is_cancelled: &CancelFn,
@@ -274,7 +296,7 @@ async fn verify(
         .sum();
     let checked = AtomicU64::new(0);
     let total = files.len() as u64;
-    let (parallel, _) = GachaLimits::load().nested(CHUNKS_PER_FILE);
+    files.sort_by_key(|file| Reverse(file.size));
     let results: Vec<Result<Option<File>>> = stream::iter(files.into_iter().enumerate())
         .map(|(idx, file)| {
             let (dest, checked) = (dest(&file), &checked);
@@ -297,7 +319,7 @@ async fn verify(
                 Ok(Some(file))
             }
         })
-        .buffer_unordered(parallel)
+        .buffer_unordered(cpu_threads())
         .collect()
         .await;
     results.into_iter().filter_map(Result::transpose).collect()

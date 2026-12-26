@@ -462,6 +462,7 @@ fn archive_stage(
         sources: plan.sources.clone(),
         scratch,
         worker: worker(target, plan)?,
+        unpack_early: matches!(entry.kind, DownloadKind::Install),
         on_progress: callbacks.on_progress,
         is_cancelled: callbacks.is_cancelled,
     })

@@ -36,7 +36,7 @@ md-5 = "0.10"
 sha1 = "0.10"
 sha2 = "0.10"
 regex = "1"
-flate2 = "1"
+flate2 = { version = "1", features = ["zlib-rs"] }
 tar = "0.4"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 xz2 = "0.1"

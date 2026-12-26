@@ -15,7 +15,7 @@ use crate::components;
 use crate::downloads::limits::GachaLimits;
 use crate::downloads::throttle;
 use crate::external::hpatchz;
-use crate::fs_util::{create_parent, sanitize_rel};
+use crate::fs_util::{create_parent, move_file, sanitize_rel};
 use crate::gacha::checksum::{self, Hash};
 use crate::http::{self, ResponseExt};
 
@@ -57,10 +57,6 @@ impl FileTask {
     fn original_path(&self, game_dir: &Path) -> Option<PathBuf> {
         let original = self.file.original.as_ref()?;
         Some(game_dir.join(sanitize_rel(&original.path)))
-    }
-
-    fn tmp_src_filename(&self) -> String {
-        format!("{}-{}.tmp", self.seq, self.file.hash.hex())
     }
 
     fn tmp_out_filename(&self) -> String {
@@ -149,7 +145,7 @@ fn add_user_write_perm(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn finalize_file(tmp: &Path, target: &Path, size: u64, hash: &Hash) -> Result<()> {
+fn verify_file(tmp: &Path, size: u64, hash: &Hash) -> Result<()> {
     if !check_file(tmp, size, hash)? {
         return Err(anyhow!(
             "file hash mismatch for {}: expected {}, got {}",
@@ -158,9 +154,21 @@ fn finalize_file(tmp: &Path, target: &Path, size: u64, hash: &Hash) -> Result<()
             hash_of(tmp, hash)
         ));
     }
+    Ok(())
+}
+
+fn copy_verified(tmp: &Path, target: &Path, size: u64, hash: &Hash) -> Result<()> {
+    verify_file(tmp, size, hash)?;
     create_parent(target)?;
     add_user_write_perm(target)?;
     fs_err::copy(tmp, target)?;
+    Ok(())
+}
+
+fn move_verified(tmp: &Path, target: &Path, size: u64, hash: &Hash) -> Result<()> {
+    verify_file(tmp, size, hash)?;
+    add_user_write_perm(target)?;
+    move_file(tmp, target)?;
     Ok(())
 }
 
@@ -342,16 +350,11 @@ fn apply_file_task_blocking(
             ));
         }
 
-        let tmp_src = files_dir.join(task.tmp_src_filename());
         let tmp_out = files_dir.join(task.tmp_out_filename());
 
-        fs_err::copy(&orig, &tmp_src).map_err(|e| anyhow!("copy orig to tmp: {}", e))?;
-        hpatchz::patch(&tmp_src, artifact, &tmp_out).map_err(|e| anyhow!("hpatchz: {}", e))?;
+        hpatchz::patch(&orig, artifact, &tmp_out).map_err(|e| anyhow!("hpatchz: {}", e))?;
 
-        finalize_file(&tmp_out, &effective_target, task.file.size, &task.file.hash)?;
-
-        let _ = fs_err::remove_file(&tmp_src);
-        let _ = fs_err::remove_file(&tmp_out);
+        move_verified(&tmp_out, &effective_target, task.file.size, &task.file.hash)?;
     } else {
         let mut f = File::open(artifact).map_err(|e| anyhow!("open artifact: {}", e))?;
         let blob_path = match hdiff13_payload(&mut f) {
@@ -360,7 +363,7 @@ fn apply_file_task_blocking(
             }
             None => artifact.clone(),
         };
-        finalize_file(
+        copy_verified(
             &blob_path,
             &effective_target,
             task.file.size,
@@ -553,7 +556,7 @@ pub async fn apply_update(
             let target = last.target_path(&game_dir);
             let last_c = last.clone();
             tokio::task::spawn_blocking(move || -> Result<()> {
-                finalize_file(&tmp, &target, last_c.file.size, &last_c.file.hash)
+                move_verified(&tmp, &target, last_c.file.size, &last_c.file.hash)
             })
             .await
             .map_err(|e| anyhow!("last-file finalize panicked: {}", e))??;

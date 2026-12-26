@@ -1,15 +1,35 @@
+use std::array;
 use std::io::{self, BufReader, Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use anyhow::{Context, Result};
 use fs_err::File;
 use zip::read::{ArchiveOffset, Config, read_zipfile_from_stream};
 use zip::{CompressionMethod, ZipArchive};
 
-use crate::fs_util::{create_parent, remove_all};
+use crate::fs_util::{create_parent, remove_all, write_atomic};
 
 const STREAM_BUFFER: usize = 1 << 20;
 const HEADER_BUFFER: usize = 1 << 12;
+
+const LOCAL_HEADER: u64 = 30;
+const DIRECTORY_HEADER: usize = 46;
+const ENCRYPTED: u16 = 1;
+const SIZE_AFTER_DATA: u16 = 1 << 3;
+const STORED: u16 = 0;
+const DEFLATED: u16 = 8;
+
+const END_RECORD: usize = 22;
+const END_RECORD64: usize = 56;
+const LOCATOR64: usize = 20;
+const MAX_TAIL: u64 = (LOCATOR64 + END_RECORD) as u64 + u16::MAX as u64;
+const DIRECTORY_MAGIC: &[u8] = b"PK\x01\x02";
+const END_MAGIC: &[u8] = b"PK\x05\x06";
+const END64_MAGIC: &[u8] = b"PK\x06\x06";
+const LOCATOR64_MAGIC: &[u8] = b"PK\x06\x07";
+
+pub type WaitForPart = Arc<dyn Fn(&Path, u64) -> bool + Send + Sync>;
 
 pub struct Part {
     pub path: PathBuf,
@@ -77,17 +97,28 @@ struct Parts {
     spans: Spans,
     pos: u64,
     opened: Option<Opened>,
+    wait: Option<WaitForPart>,
 }
 
 impl Parts {
     fn opened_at(&mut self, index: usize) -> io::Result<&mut Opened> {
         let opened = match self.opened.take() {
             Some(opened) if opened.index == index => opened,
-            _ => Opened {
-                index,
-                file: File::open(&self.spans.0[index].path)?,
-                cursor: 0,
-            },
+            _ => {
+                let Span { path, start, end } = &self.spans.0[index];
+                if self
+                    .wait
+                    .as_ref()
+                    .is_some_and(|wait| !wait(path, end - start))
+                {
+                    return Err(io::Error::other("the next part never arrived"));
+                }
+                Opened {
+                    index,
+                    file: File::open(path)?,
+                    cursor: 0,
+                }
+            }
         };
         Ok(self.opened.insert(opened))
     }
@@ -124,14 +155,52 @@ impl Seek for Parts {
     }
 }
 
+fn read_array<const N: usize>(reader: &mut impl Read) -> io::Result<[u8; N]> {
+    let mut bytes = [0; N];
+    reader.read_exact(&mut bytes)?;
+    Ok(bytes)
+}
+
+fn array_at<const N: usize>(bytes: &[u8], at: usize) -> [u8; N] {
+    array::from_fn(|i| bytes[at + i])
+}
+
+fn u16_at(bytes: &[u8], at: usize) -> u16 {
+    u16::from_le_bytes(array_at(bytes, at))
+}
+
+fn u32_at(bytes: &[u8], at: usize) -> u32 {
+    u32::from_le_bytes(array_at(bytes, at))
+}
+
+fn u64_at(bytes: &[u8], at: usize) -> u64 {
+    u64::from_le_bytes(array_at(bytes, at))
+}
+
+pub fn resume_offset(journal: &Path) -> u64 {
+    fs_err::read_to_string(journal)
+        .ok()
+        .and_then(|offset| offset.trim().parse().ok())
+        .unwrap_or(0)
+}
+
 pub struct SplitZip {
     spans: Spans,
+    wait: Option<WaitForPart>,
 }
 
 impl SplitZip {
     pub fn new(parts: Vec<Part>) -> Self {
         Self {
             spans: Spans::new(parts),
+            wait: None,
+        }
+    }
+
+    pub fn waiting(self, wait: WaitForPart) -> Self {
+        Self {
+            wait: Some(wait),
+            ..self
         }
     }
 
@@ -140,8 +209,72 @@ impl SplitZip {
             spans: self.spans.clone(),
             pos: 0,
             opened: None,
+            wait: self.wait.clone(),
         };
         BufReader::with_capacity(capacity, parts)
+    }
+
+    pub fn directory_is_streamable(&self) -> bool {
+        self.packed_tightly().unwrap_or(false)
+    }
+
+    fn packed_tightly(&self) -> io::Result<bool> {
+        let mut reader = self.reader(STREAM_BUFFER);
+        let Some((directory, entries)) = self.find_directory(&mut reader)? else {
+            return Ok(false);
+        };
+        reader.seek(SeekFrom::Start(directory))?;
+        let mut data_end = 0;
+        for _ in 0..entries {
+            let header: [u8; DIRECTORY_HEADER] = read_array(&mut reader)?;
+            let (flags, method) = (u16_at(&header, 8), u16_at(&header, 10));
+            let (packed, name) = (u32_at(&header, 20), u16_at(&header, 28));
+            if !header.starts_with(DIRECTORY_MAGIC)
+                || flags & (ENCRYPTED | SIZE_AFTER_DATA) != 0
+                || !matches!(method, STORED | DEFLATED)
+                || packed == u32::MAX
+            {
+                return Ok(false);
+            }
+            data_end += LOCAL_HEADER + u64::from(name) + u64::from(packed);
+            let extras = [name, u16_at(&header, 30), u16_at(&header, 32)];
+            reader.seek_relative(extras.into_iter().map(i64::from).sum())?;
+        }
+        Ok(data_end == directory)
+    }
+
+    fn find_directory(&self, reader: &mut BufReader<Parts>) -> io::Result<Option<(u64, u64)>> {
+        let Some(last) = self.spans.0.last() else {
+            return Ok(None);
+        };
+        let tail_start = last.start.max(last.end.saturating_sub(MAX_TAIL));
+        reader.seek(SeekFrom::Start(tail_start))?;
+        let mut tail = Vec::new();
+        reader.read_to_end(&mut tail)?;
+        let Some(at) = tail
+            .windows(END_RECORD)
+            .rposition(|record| record.starts_with(END_MAGIC))
+        else {
+            return Ok(None);
+        };
+        let end = &tail[at..];
+        let (entries, directory) = (u16_at(end, 10), u32_at(end, 16));
+        if entries != u16::MAX && directory != u32::MAX {
+            return Ok(Some((directory.into(), entries.into())));
+        }
+
+        let Some(locator) = at
+            .checked_sub(LOCATOR64)
+            .map(|start| &tail[start..at])
+            .filter(|locator| locator.starts_with(LOCATOR64_MAGIC))
+        else {
+            return Ok(None);
+        };
+        reader.seek(SeekFrom::Start(u64_at(locator, 8)))?;
+        let end: [u8; END_RECORD64] = read_array(reader)?;
+        Ok(end
+            .starts_with(END64_MAGIC)
+            .then(|| (u64_at(&end, 48), u64_at(&end, 32))))
     }
 
     pub fn streamable(&self) -> Result<bool> {
@@ -175,10 +308,7 @@ impl SplitZip {
         is_cancelled: impl Fn() -> bool,
     ) -> Result<Extraction> {
         let total = self.spans.len();
-        let mut at = fs_err::read_to_string(journal)
-            .ok()
-            .and_then(|offset| offset.trim().parse().ok())
-            .unwrap_or(0);
+        let mut at = resume_offset(journal);
         let mut reader = self.reader(STREAM_BUFFER);
         reader.seek(SeekFrom::Start(at))?;
         loop {
@@ -202,7 +332,7 @@ impl SplitZip {
             }
             drop(entry);
             at = reader.stream_position()?;
-            fs_err::write(journal, at.to_string())?;
+            write_atomic(journal, at.to_string())?;
         }
         on_progress(total, total);
         Ok(Extraction::Finished)
