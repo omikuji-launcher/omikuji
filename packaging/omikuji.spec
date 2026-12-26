@@ -1,7 +1,7 @@
 %global debug_package %{nil}
 
 Name:           omikuji
-Version:        0.27.0
+Version:        0.27.1
 Release:        1%{?dist}
 Summary:        Qt/QML based wine apps launcher for Linux
 
@@ -56,6 +56,10 @@ install -Dm0644 packaging/io.github.reakjra.omikuji.metainfo.xml %{buildroot}%{_
 %{_datadir}/metainfo/io.github.reakjra.omikuji.metainfo.xml
 
 %changelog
+* Sat Dec 26 2026 reakjra <reakjra@proton.me> - 0.27.1-1
+- Added: Inline template literals (Settings -> Interface)
+- Added: Notice about Omikuji renaming to Mitsuki
+
 * Sat Dec 26 2026 reakjra <reakjra@proton.me> - 0.27.0-1
 - Added: Search bar in the settings
 - Added: Playtime sync for Epic and GOG

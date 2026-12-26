@@ -13,6 +13,12 @@ Changed:
 Removed:
 - removed 45% of the working code.
 
+## 0.27.1
+
+Added:
+- Inline template literals (Settings -> Interface)
+- Notice about Omikuji renaming to Mitsuki
+
 ## 0.27.0
 
 Added:
