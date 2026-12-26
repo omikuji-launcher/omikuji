@@ -66,9 +66,9 @@ To skip compiling, add the Cachix cache:
 
 ```nix
 nix.settings = {
-    substituters = [ "https://omikuji.cachix.org" ];
-    trusted-substituters = [ "https://omikuji.cachix.org" ];
-    trusted-public-keys = [ "omikuji.cachix.org-1:dS6sbpMxarHWIIk3y0R7KXz3eVHUg1lo/y3gMbv4JhM=" ];
+    substituters = [ "https://mitsuki.cachix.org" ];
+    trusted-substituters = [ "https://mitsuki.cachix.org" ];
+    trusted-public-keys = [ "mitsuki.cachix.org-1:UHXKx2teB+4Xwk3sVeYhi3Lep0O5sN7K2jBJvl0OfTw=" ];
 };
 ```
 
