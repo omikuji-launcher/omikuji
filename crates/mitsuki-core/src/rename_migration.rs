@@ -1,15 +1,16 @@
 use crate::config_root;
+use crate::desktop;
 use crate::fs_util::{self, walk};
 use crate::packaging::{Packaging, in_flatpak};
 use crate::process::procfs;
 use crate::store::steam::{local as steam_local, shortcuts};
 use fs_err as fs;
+use fs_err::os::unix::fs::symlink;
 use serde::Serialize;
 use std::collections::BTreeSet;
 use std::ffi::OsStr;
 use std::fs::FileType;
 use std::io;
-use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -182,7 +183,9 @@ pub fn blockers() -> Vec<Blocker> {
         .filter(|pid| {
             procfs::env_var(*pid, OLD_GAME_ID_VAR).is_some()
                 || procfs::comm(*pid).as_deref() == Some(OLD)
-                || used_dirs.iter().any(|dir| procfs::holds_files_under(*pid, dir))
+                || used_dirs
+                    .iter()
+                    .any(|dir| procfs::holds_files_under(*pid, dir))
         })
         .filter_map(procfs::comm)
         .collect();
@@ -235,15 +238,18 @@ impl PathRewriter {
         let home = dirs::home_dir().unwrap_or_default();
         let mut pairs = Vec::new();
         // flatpak already moved its folder but the paths saved in there still have the old id
-        let flatpak = in_flatpak().then(|| home.join(".var/app")).map(|apps| Root {
-            old: apps.join(OLD_APP_ID),
-            new: apps.join(NEW_APP_ID),
-        });
+        let flatpak = in_flatpak()
+            .then(|| home.join(".var/app"))
+            .map(|apps| Root {
+                old: apps.join(OLD_APP_ID),
+                new: apps.join(NEW_APP_ID),
+            });
         for root in flatpak.iter().chain(roots) {
             let (old, new) = (root.old.to_string_lossy(), root.new.to_string_lossy());
             pairs.push((old.clone().into_owned(), new.clone().into_owned()));
             // wine maps the home folder to more than one drive letter
-            if let (Ok(old), Ok(new)) = (root.old.strip_prefix(&home), root.new.strip_prefix(&home)) {
+            if let (Ok(old), Ok(new)) = (root.old.strip_prefix(&home), root.new.strip_prefix(&home))
+            {
                 let (old, new) = (old.to_string_lossy(), new.to_string_lossy());
                 let wine = |path: &str| format!("\\\\{}", path.replace('/', "\\\\"));
                 pairs.push((wine(&old), wine(&new)));
@@ -464,7 +470,7 @@ fn walk_skipping(root: &Path, skip: &Path, report: &mut Report) -> Vec<(PathBuf,
     let mut out = Vec::new();
     let mut pending = vec![root.to_path_buf()];
     while let Some(dir) = pending.pop() {
-        let entries = match std::fs::read_dir(&dir) {
+        let entries = match fs::read_dir(&dir) {
             Ok(entries) => entries,
             Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
             Err(e) => {
@@ -473,7 +479,9 @@ fn walk_skipping(root: &Path, skip: &Path, report: &mut Report) -> Vec<(PathBuf,
             }
         };
         for entry in entries.flatten() {
-            let Ok(kind) = entry.file_type() else { continue };
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
             let path = entry.path();
             if kind.is_dir() && path != skip {
                 pending.push(path.clone());
@@ -540,7 +548,9 @@ fn known_paths() -> KnownPaths {
     };
     let library = configured("library_dir", "library");
     for file in fs::read_dir(library).into_iter().flatten().flatten() {
-        let Some(game) = read_toml(&file.path()) else { continue };
+        let Some(game) = read_toml(&file.path()) else {
+            continue;
+        };
         collect_strings(&game, "", &mut |key, value| {
             let path = expand(value);
             if !path.is_absolute() {
@@ -585,7 +595,7 @@ fn rename_hidden_leftovers(paths: &KnownPaths, report: &mut Report) {
         .filter(|dir| dir.parent().is_some())
         .collect();
     for dir in dirs {
-        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
             let path = entry.path();
             let Some((old, new)) = GAME_FOLDER_NAMES
                 .into_iter()
@@ -607,7 +617,10 @@ fn rename_part_files(dir: &Path, report: &mut Report) {
         .filter(|path| path.extension() == Some(OsStr::new("omikuji-parts")))
         .collect();
     for path in parts {
-        report.note(&path, fs::rename(&path, path.with_extension("mitsuki-parts")));
+        report.note(
+            &path,
+            fs::rename(&path, path.with_extension("mitsuki-parts")),
+        );
     }
 }
 
@@ -617,8 +630,10 @@ fn on_missing_drive(path: &Path) -> bool {
             .ancestors()
             .find(|dir| dir.exists())
             .is_some_and(|dir| {
-                REMOVABLE_MOUNTS.iter().any(|mount| Path::new(mount).starts_with(dir))
-                    || std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_none())
+                REMOVABLE_MOUNTS
+                    .iter()
+                    .any(|mount| Path::new(mount).starts_with(dir))
+                    || fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_none())
                     || dir.parent().is_some_and(|up| up == Path::new("/run/media"))
             })
 }
@@ -629,7 +644,10 @@ fn prefixes(paths: &KnownPaths, report: &mut Report) -> BTreeSet<PathBuf> {
         .flat_map(|dir| fs_util::subdirs(&dir.join("compatdata")).collect::<Vec<_>>());
     let listed = paths.prefixes.iter().cloned();
     let mut out = BTreeSet::new();
-    for prefix in fs_util::subdirs(&paths.prefixes_dir).chain(steam).chain(listed) {
+    for prefix in fs_util::subdirs(&paths.prefixes_dir)
+        .chain(steam)
+        .chain(listed)
+    {
         match fs::canonicalize(&prefix) {
             Ok(real) => {
                 out.insert(real);
@@ -644,7 +662,11 @@ fn prefixes(paths: &KnownPaths, report: &mut Report) -> BTreeSet<PathBuf> {
 fn fix_prefix(prefix: &Path, rewriter: &PathRewriter, report: &mut Report) {
     // umu makes pfx a link to its own parent
     let inner = prefix.join("pfx");
-    let wine = if is_real_dir(&inner) { inner.as_path() } else { prefix };
+    let wine = if is_real_dir(&inner) {
+        inner.as_path()
+    } else {
+        prefix
+    };
 
     let links: Vec<PathBuf> = walk(&wine.join("drive_c"))
         .chain(walk(&wine.join("dosdevices")))
@@ -667,9 +689,12 @@ fn fix_prefix(prefix: &Path, rewriter: &PathRewriter, report: &mut Report) {
                 report.note(&file, rewriter.file(&file));
             }
         }
-        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        for entry in fs::read_dir(dir).into_iter().flatten().flatten() {
             let path = entry.path();
-            report.note(&path, rename_start(&path, ".omikuji-", ".mitsuki-").map(drop));
+            report.note(
+                &path,
+                rename_start(&path, ".omikuji-", ".mitsuki-").map(drop),
+            );
         }
     }
 }
@@ -680,7 +705,10 @@ fn relaunch_command(command: &str) -> Option<String> {
         return None;
     }
     let tail = &command[command.rfind(" run ")? + 1..];
-    Some(format!("{} {tail}", Packaging::detect().host_invocation().join(" ")))
+    Some(format!(
+        "{} {tail}",
+        Packaging::detect().host_invocation().join(" ")
+    ))
 }
 
 fn rewrite_desktop_entry(bytes: &[u8]) -> Option<Vec<u8>> {
@@ -717,15 +745,15 @@ fn relink_app_entry(path: &Path) -> io::Result<()> {
 }
 
 fn fix_desktop(rewriter: &PathRewriter, report: &mut Report) {
-    let applications = crate::desktop::applications_dir();
-    let config = crate::desktop::host_config_dir();
+    let applications = desktop::applications_dir();
+    let config = desktop::host_config_dir();
     let folders = [
         Some(applications.clone()),
-        Some(crate::desktop::desktop_dir()),
+        Some(desktop::desktop_dir()),
         Some(config.join("autostart")),
     ];
     for path in folders.iter().flatten().flat_map(|dir| {
-        std::fs::read_dir(dir)
+        fs::read_dir(dir)
             .into_iter()
             .flatten()
             .flatten()
@@ -746,7 +774,10 @@ fn fix_desktop(rewriter: &PathRewriter, report: &mut Report) {
         report.note(&path, edited);
     }
 
-    for list in [config.join("mimeapps.list"), applications.join("mimeapps.list")] {
+    for list in [
+        config.join("mimeapps.list"),
+        applications.join("mimeapps.list"),
+    ] {
         if list.is_file() {
             let edited = edit_file(&list, |bytes| {
                 contains(bytes, OLD_APP_ID.as_bytes())
@@ -756,7 +787,7 @@ fn fix_desktop(rewriter: &PathRewriter, report: &mut Report) {
         }
     }
 
-    for entry in std::fs::read_dir(crate::desktop::icons_dir())
+    for entry in fs::read_dir(desktop::icons_dir())
         .into_iter()
         .flatten()
         .flatten()
@@ -781,7 +812,7 @@ fn replace_all(bytes: &[u8], old: &[u8], new: &[u8]) -> Vec<u8> {
 fn fix_steam(rewriter: &PathRewriter, report: &mut Report) {
     for tool in steam_local::iter_compat_tools_dirs()
         .into_iter()
-        .flat_map(|dir| std::fs::read_dir(dir).into_iter().flatten().flatten())
+        .flat_map(|dir| fs::read_dir(dir).into_iter().flatten().flatten())
         .map(|entry| entry.path())
     {
         if tool.is_symlink() {

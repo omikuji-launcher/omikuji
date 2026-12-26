@@ -13,7 +13,7 @@ depends=('qt6-base>=6.12' 'qt6-base<6.13' 'qt6-declarative>=6.12' 'qt6-declarati
 optdepends=('plasma-integration: KDE Plasma theme integration'
             'vulkan-icd-loader: GPU selection and dxvk/vkd3d layers')
 provides=("$_pkgname=$pkgver")
-conflicts=("$_pkgname")
+conflicts=("$_pkgname" 'omikuji')
 options=('!strip')
 _tarball="mitsuki-${pkgver}-x86_64.tar.zst"
 source=("${url}/releases/download/v${pkgver}/${_tarball}")
