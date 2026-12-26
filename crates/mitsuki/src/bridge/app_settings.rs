@@ -9,6 +9,7 @@ use mitsuki_core::app_settings::{
     theme_settings_path,
 };
 use mitsuki_core::fs_watcher::FileWatcher;
+use mitsuki_core::launch::set_theme_colors;
 use mitsuki_core::settings::ApiKey;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -154,6 +155,10 @@ impl qobject::AppSettingsBridge {
         let json =
             serde_json::to_string(&self.color_overrides).unwrap_or_else(|_| "{}".to_string());
         cxx_qt_lib::QString::from(&json)
+    }
+
+    fn share_colors(&self, colors: &cxx_qt_lib::QString) {
+        set_theme_colors(colors.to_string());
     }
 
     fn available_fonts_json(&self) -> cxx_qt_lib::QString {

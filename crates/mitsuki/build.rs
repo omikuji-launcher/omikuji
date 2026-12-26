@@ -341,6 +341,7 @@ fn main() {
         .custom_invokable("colorOverride", "fn color_override(self: &AppSettingsBridge, token: &QString) -> QString;")
         .custom_invokable("setColorOverride", "fn set_color_override(self: Pin<&mut AppSettingsBridge>, token: &QString, hex: &QString);")
         .custom_invokable("overridesJson", "fn overrides_json(self: &AppSettingsBridge) -> QString;")
+        .custom_invokable("shareColors", "fn share_colors(self: &AppSettingsBridge, colors: &QString);")
         .custom_invokable("availableFontsJson", "fn available_fonts_json(self: &AppSettingsBridge) -> QString;")
         .custom_invokable("availableLanguagesJson", "fn available_languages_json(self: &AppSettingsBridge) -> QString;")
         .custom_invokable("apiKey", "fn api_key(self: &AppSettingsBridge, kind: &QString) -> QString;")

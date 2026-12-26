@@ -210,6 +210,11 @@ QtObject {
 
     property QtObject _settings: null
 
+    readonly property string _sharedColors: Object.entries({ bg, text, accent, accent_text: accentOn, error })
+        .map(([name, color]) => `${name}=${alpha(color, 1)}`).join(",")
+    on_SharedColorsChanged: _shareColors()
+    function _shareColors() { if (_settings) _settings.shareColors(_sharedColors) }
+
     function bindSettings(s) {
         mutedIcons = Qt.binding(() => s.mutedIcons)
         mutedLogs = Qt.binding(() => s.mutedLogs)
@@ -227,6 +232,7 @@ QtObject {
         _loadOverrides()
         _loadFontSizes()
         _loadRadiusOverrides()
+        _shareColors()
     }
 
     function _loadOverrides() { overrides = JSON.parse(_settings.overridesJson()) }
