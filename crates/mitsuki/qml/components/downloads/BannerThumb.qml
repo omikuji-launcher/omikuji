@@ -1,0 +1,53 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import mitsuki 1.0
+
+Item {
+    id: root
+
+    property string source: ""
+    property real cornerRadius: Theme.radius.md
+    property string fallbackFrom: ""
+    property real fallbackTextSize: 30
+
+    readonly property bool ready: img.status === Image.Ready
+
+    Item {
+        id: content
+        anchors.fill: parent
+        visible: root.ready
+        layer.enabled: true
+        layer.textureSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
+        layer.effect: RoundedRectMask {
+            radius: root.cornerRadius
+        }
+
+        Image {
+            id: img
+            anchors.fill: parent
+            source: root.visible ? root.source : ""
+            sourceSize: Theme.layerTextureSize(width, height, Screen.devicePixelRatio)
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            cache: false
+        }
+    }
+
+    Squircle {
+        anchors.fill: parent
+        radius: root.cornerRadius
+        smoothing: 0.75
+        fillColor: Theme.alpha(Theme.text, 0.05)
+        visible: !root.ready
+    }
+
+    Text {
+        anchors.centerIn: parent
+        text: root.fallbackFrom ? root.fallbackFrom.charAt(0) : "?"
+        color: Theme.textFaint
+        font.pixelSize: root.fallbackTextSize
+        font.weight: Font.Bold
+        visible: !root.ready
+    }
+}

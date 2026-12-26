@@ -5,13 +5,13 @@ on:
     branches:
       - master
     paths:
-      - 'crates/omikuji/qml/**'
-      - 'crates/omikuji/tests/qml/**'
+      - 'crates/mitsuki/qml/**'
+      - 'crates/mitsuki/tests/qml/**'
       - 'scripts/check-nav.sh'
   pull_request:
     paths:
-      - 'crates/omikuji/qml/**'
-      - 'crates/omikuji/tests/qml/**'
+      - 'crates/mitsuki/qml/**'
+      - 'crates/mitsuki/tests/qml/**'
       - 'scripts/check-nav.sh'
   workflow_dispatch:
 

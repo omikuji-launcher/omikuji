@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-DEFAULT_COMPONENTS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/omikuji/components/layers"
-BUILD_ROOT="${TMPDIR:-/tmp}/omikuji-component-build"
+DEFAULT_COMPONENTS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/mitsuki/components/layers"
+BUILD_ROOT="${TMPDIR:-/tmp}/mitsuki-component-build"
 
 DXVK_REPO="https://github.com/doitsujin/dxvk.git"
 VKD3D_REPO="https://github.com/HansKristian-Work/vkd3d-proton.git"
@@ -31,9 +31,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-printf '\n%s%s  omikuji component builder%s\n' "$B" "$C" "$X"
+printf '\n%s%s  mitsuki component builder%s\n' "$B" "$C" "$X"
 hr
-printf '%sbuilds dxvk / vkd3d-proton from master and installs into omikuji%s\n\n' "$D" "$X"
+printf '%sbuilds dxvk / vkd3d-proton from master and installs into mitsuki%s\n\n' "$D" "$X"
 
 printf '%schecking build deps%s\n' "$B" "$X"
 MISSING=()
@@ -118,13 +118,13 @@ cp -r "$BUILT/x64" "$DEST/"
 for d in x32 x86; do
     [[ -d "$BUILT/$d" ]] && cp -r "$BUILT/$d" "$DEST/"
 done
-printf '{"source":"%s","tag":"%s"}\n' "$NAME" "$TAG" > "$DEST/.omikuji.json"
+printf '{"source":"%s","tag":"%s"}\n' "$NAME" "$TAG" > "$DEST/.mitsuki.json"
 
 printf '\n%s%s  done > %s %s installed%s\n' "$B" "$G" "$NAME" "$TAG" "$X"
 hr
 printf '  %s%s%s\n' "$C" "$DEST" "$X"
 for d in "$DEST"/*/; do printf '    %s%s%s\n' "$D" "$(basename "$d")/" "$X"; done
 hr
-printf '\n%spick %s%s%s under %s in omikuji > settings > components.%s\n' "$B" "$C" "$TAG" "$X" "$NAME" "$X"
+printf '\n%spick %s%s%s under %s in mitsuki > settings > components.%s\n' "$B" "$C" "$TAG" "$X" "$NAME" "$X"
 [[ "$PERSIST" == y ]] && printf '%sbuild files kept in %s%s\n' "$D" "$BUILD_ROOT" "$X"
 printf '\n'

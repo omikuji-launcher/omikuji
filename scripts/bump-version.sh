@@ -4,15 +4,15 @@ set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-CARGO_APP="crates/omikuji/Cargo.toml"
-CARGO_CORE="crates/omikuji-core/Cargo.toml"
+CARGO_APP="crates/mitsuki/Cargo.toml"
+CARGO_CORE="crates/mitsuki-core/Cargo.toml"
 PKGBUILD_BIN="packaging/PKGBUILD-bin"
-FLATPAK="flatpak/io.github.reakjra.omikuji.yaml"
-SPEC="packaging/omikuji.spec"
-METAINFO="packaging/io.github.reakjra.omikuji.metainfo.xml"
+FLATPAK="flatpak/io.github.reakjra.mitsuki.yaml"
+SPEC="packaging/mitsuki.spec"
+METAINFO="packaging/io.github.reakjra.mitsuki.metainfo.xml"
 
 MAINTAINER="reakjra <reakjra@proton.me>"
-COPR_URL="https://copr.fedorainfracloud.org/coprs/reakjra/omikuji/"
+COPR_URL="https://copr.fedorainfracloud.org/coprs/reakjra/mitsuki/"
 
 if [[ -t 1 ]]; then
     B=$'\e[1m'; D=$'\e[2m'; G=$'\e[32m'; C=$'\e[36m'; Y=$'\e[33m'; X=$'\e[0m'
@@ -21,7 +21,7 @@ else
 fi
 hr() { printf '%s──────────────────────────────────────────%s\n' "$D" "$X"; }
 
-printf '\n%s%s  omikuji release bump%s\n' "$B" "$C" "$X"
+printf '\n%s%s  mitsuki release bump%s\n' "$B" "$C" "$X"
 hr
 printf '\n'
 
@@ -81,7 +81,7 @@ printf '\n%s%sAfter the release CI finishes%s\n' "$B" "$Y" "$X"
 printf '  %srebuild COPR%s  (New Build > SCM, committish master)\n' "$B" "$X"
 printf '    %s%s%s\n\n' "$C" "$COPR_URL" "$X"
 printf '  %supdate AUR -bin%s  (needs the published AppImage first)\n' "$B" "$X"
-printf '    %scd into omikuji-bin aur folder (wherever the PKGBUILD is), then:%s\n\n' "$D" "$X"
+printf '    %scd into mitsuki-bin aur folder (wherever the PKGBUILD is), then:%s\n\n' "$D" "$X"
 printf '    %scp %s/%s ./PKGBUILD%s\n' "$C" "$ROOT" "$PKGBUILD_BIN" "$X"
 printf '    %supdpkgsums && makepkg --printsrcinfo > .SRCINFO%s\n' "$C" "$X"
 printf '    %sgit add PKGBUILD .SRCINFO%s\n' "$C" "$X"

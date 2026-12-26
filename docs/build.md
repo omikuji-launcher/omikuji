@@ -39,7 +39,7 @@ export PATH="/usr/lib/qt6/bin:$PATH"
 
 3. Compile the app
 ```sh
-cargo build --release -p omikuji
+cargo build --release -p mitsuki
 ```
 
 4.Run `./packaging/make-appimage.sh` to make an appimage.

@@ -1,0 +1,22 @@
+[package]
+name = "mitsuki-module-host"
+version = "0.1.0"
+description = "Runs mitsuki's gacha modules"
+license = "GPL-3.0-or-later"
+edition = "2024"
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow = "1"
+fs-err = "3"
+getrandom = "0.3"
+mitsuki-module = { path = "../mitsuki-module" }
+serde = "1"
+serde_json = "1"
+wasmtime = { version = "51", default-features = false, features = ["runtime", "cranelift", "parallel-compilation", "cache", "std"] }
+zstd = "0.14"
+
+[dev-dependencies]
+wasmtime = { version = "51", default-features = false, features = ["wat"] }

@@ -17,24 +17,24 @@ let
   literalExpression
   ;
 
-  cfg = config.programs.omikuji;
+  cfg = config.programs.mitsuki;
   tomlFormat = pkgs.formats.toml { };
 in
 {
   imports = [
     (lib.mkRenamedOptionModule
-      [ "programs" "omikuji" "settings" "ui" ]
-      [ "programs" "omikuji" "settings" "apps" ]
+      [ "programs" "mitsuki" "settings" "ui" ]
+      [ "programs" "mitsuki" "settings" "apps" ]
     )
     (lib.mkRenamedOptionModule
-      [ "programs" "omikuji" "settings" "mutableUi" ]
-      [ "programs" "omikuji" "settings" "mutableApps" ]
+      [ "programs" "mitsuki" "settings" "mutableUi" ]
+      [ "programs" "mitsuki" "settings" "mutableApps" ]
     )
   ];
   
-  options.programs.omikuji = {
-    enable = mkEnableOption "omikuji";
-    package = mkPackageOption self.packages.${pkgs.stdenv.hostPlatform.system} "omikuji" { nullable = true; };
+  options.programs.mitsuki = {
+    enable = mkEnableOption "mitsuki";
+    package = mkPackageOption self.packages.${pkgs.stdenv.hostPlatform.system} "mitsuki" { nullable = true; };
 
     extraPackages = mkOption {
       type = with types; listOf package;
@@ -61,7 +61,7 @@ in
       default = [ ];
       example = "[ pkgs.wineWow64Packages.full ]";
       description = ''
-        List of wine packages to be added for omikuji to use.
+        List of wine packages to be added for mitsuki to use.
       '';
     };
 
@@ -70,7 +70,7 @@ in
       default = [ ];
       example = "[ pkgs.proton-ge-bin ]";
       description = ''
-        List of proton packages to be added for omikuji to use with umu-launcher.
+        List of proton packages to be added for mitsuki to use with umu-launcher.
       '';
     };
 
@@ -89,7 +89,7 @@ in
         type = types.bool;
         default = true;
         description = ''
-          Wether configuration in `defaults.toml` can be updated by omikuji.
+          Wether configuration in `defaults.toml` can be updated by mitsuki.
         '';
       };
 
@@ -113,7 +113,7 @@ in
         '';
         description = ''
           Configuration written to
-          {file}`$XDG_CONFIG_HOME/omikuji/defaults.toml`.
+          {file}`$XDG_CONFIG_HOME/mitsuki/defaults.toml`.
         '';
       };
 
@@ -121,7 +121,7 @@ in
         type = types.bool;
         default = true;
         description = ''
-          Wether configuration in `settings.toml` can be updated by omikuji.
+          Wether configuration in `settings.toml` can be updated by mitsuki.
         '';
       };
 
@@ -158,7 +158,7 @@ in
         '';
         description = ''
           Configuration written to
-          {file}`$XDG_CONFIG_HOME/omikuji/settings.toml`.
+          {file}`$XDG_CONFIG_HOME/mitsuki/settings.toml`.
         '';
       };
 
@@ -166,7 +166,7 @@ in
         type = types.bool;
         default = true;
         description = ''
-          Wether configuration in `app.toml` can be updated by omikuji.
+          Wether configuration in `app.toml` can be updated by mitsuki.
         '';
       };
 
@@ -184,7 +184,7 @@ in
         '';
         description = ''
           Configuration written to
-          {file}`$XDG_CONFIG_HOME/omikuji/app.toml`.
+          {file}`$XDG_CONFIG_HOME/mitsuki/app.toml`.
         '';
       };
       
@@ -192,7 +192,7 @@ in
         type = types.bool;
         default = true;
         description = ''
-          Wether configuration in `theme.toml` can be updated by omikuji.
+          Wether configuration in `theme.toml` can be updated by mitsuki.
         '';
       };
 
@@ -214,7 +214,7 @@ in
         '';
         description = ''
           Configuration written to
-          {file}`$XDG_CONFIG_HOME/omikuji/theme.toml`.
+          {file}`$XDG_CONFIG_HOME/mitsuki/theme.toml`.
         '';
       };
     };
@@ -244,10 +244,10 @@ in
       impureConfigMerger initialConfig generatedConfig
     ));
 
-    defaultsToml = tomlFormat.generate "omikuji-config-defaults" defaultSettingsMerged;
-    settingsToml = tomlFormat.generate "omikuji-config-settings" cfg.settings.settings;
-    appsToml = tomlFormat.generate "omikuji-config-apps" cfg.settings.apps;
-    themeToml = tomlFormat.generate "omikuji-config-theme" cfg.settings.theme;
+    defaultsToml = tomlFormat.generate "mitsuki-config-defaults" defaultSettingsMerged;
+    settingsToml = tomlFormat.generate "mitsuki-config-settings" cfg.settings.settings;
+    appsToml = tomlFormat.generate "mitsuki-config-apps" cfg.settings.apps;
+    themeToml = tomlFormat.generate "mitsuki-config-theme" cfg.settings.theme;
   in
   mkIf cfg.enable
   {
@@ -260,27 +260,27 @@ in
 
       activation = {
         # Generating settings
-        omikujiDefaultsSettings = mkIf (defaultSettingsMerged != { } && cfg.settings.mutableDefaults) (impureConfigActivation "${config.xdg.configHome}/omikuji/defaults.toml" defaultsToml);
-        omikujiSettingsSettings = mkIf (cfg.settings.settings != { } && cfg.settings.mutableSettings) (impureConfigActivation "${config.xdg.configHome}/omikuji/settings.toml" settingsToml);
-        omikujiAppsSettings = mkIf (cfg.settings.apps != { } && cfg.settings.mutableApps) (impureConfigActivation "${config.xdg.configHome}/omikuji/app.toml" appsToml);
-        omikujiThemeSettings = mkIf (cfg.settings.theme != { } && cfg.settings.mutableTheme) (impureConfigActivation "${config.xdg.configHome}/omikuji/theme.toml" themeToml);
+        mitsukiDefaultsSettings = mkIf (defaultSettingsMerged != { } && cfg.settings.mutableDefaults) (impureConfigActivation "${config.xdg.configHome}/mitsuki/defaults.toml" defaultsToml);
+        mitsukiSettingsSettings = mkIf (cfg.settings.settings != { } && cfg.settings.mutableSettings) (impureConfigActivation "${config.xdg.configHome}/mitsuki/settings.toml" settingsToml);
+        mitsukiAppsSettings = mkIf (cfg.settings.apps != { } && cfg.settings.mutableApps) (impureConfigActivation "${config.xdg.configHome}/mitsuki/app.toml" appsToml);
+        mitsukiThemeSettings = mkIf (cfg.settings.theme != { } && cfg.settings.mutableTheme) (impureConfigActivation "${config.xdg.configHome}/mitsuki/theme.toml" themeToml);
       };
     };
 
     xdg.configFile = {
-      "omikuji/defaults.toml" = mkIf (defaultSettingsMerged != { } && !cfg.settings.mutableDefaults) {
+      "mitsuki/defaults.toml" = mkIf (defaultSettingsMerged != { } && !cfg.settings.mutableDefaults) {
         source = defaultsToml;
       };
 
-      "omikuji/settings.toml" = mkIf (cfg.settings.settings != { } && !cfg.settings.mutableSettings) {
+      "mitsuki/settings.toml" = mkIf (cfg.settings.settings != { } && !cfg.settings.mutableSettings) {
         source = settingsToml;
       };
 
-      "omikuji/app.toml" = mkIf (cfg.settings.apps != { } && !cfg.settings.mutableApps) {
+      "mitsuki/app.toml" = mkIf (cfg.settings.apps != { } && !cfg.settings.mutableApps) {
         source = appsToml;
       };
       
-      "omikuji/theme.toml" = mkIf (cfg.settings.theme != { } && !cfg.settings.mutableTheme) {
+      "mitsuki/theme.toml" = mkIf (cfg.settings.theme != { } && !cfg.settings.mutableTheme) {
         source = themeToml;
       };
     };
@@ -292,7 +292,7 @@ in
         map (
           # lutris seems to not detect wine/proton if the name has some caps
           package:
-          (lib.nameValuePair "omikuji/components/runners/${formatWineName package}" {
+          (lib.nameValuePair "mitsuki/components/runners/${formatWineName package}" {
             source = package;
           })
         ) packages;

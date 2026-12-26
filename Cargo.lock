@@ -1762,6 +1762,99 @@ dependencies = [
 ]
 
 [[package]]
+name = "mitsuki"
+version = "0.27.1"
+dependencies = [
+ "cc",
+ "clap",
+ "cxx",
+ "cxx-qt",
+ "cxx-qt-build",
+ "cxx-qt-lib",
+ "dirs",
+ "fs-err",
+ "gilrs",
+ "kushi",
+ "libc",
+ "mitsuki-core",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+ "unicode-width 0.2.2",
+]
+
+[[package]]
+name = "mitsuki-core"
+version = "0.27.1"
+dependencies = [
+ "anyhow",
+ "ash",
+ "async-trait",
+ "chrono",
+ "crc32fast",
+ "crc64fast",
+ "dirs",
+ "discord-rich-presence",
+ "flate2",
+ "fs-err",
+ "futures-util",
+ "indexmap",
+ "indicatif",
+ "json5",
+ "libc",
+ "md-5",
+ "mitsuki-module",
+ "mitsuki-module-host",
+ "nix 0.29.0",
+ "notify",
+ "prost-build",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "shellexpand",
+ "tar",
+ "tempfile",
+ "tokio",
+ "toml 0.9.12+spec-1.1.0",
+ "tracing",
+ "unicode-normalization",
+ "which 7.0.3",
+ "xz2",
+ "zip",
+ "zstd",
+]
+
+[[package]]
+name = "mitsuki-module"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "indexmap",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mitsuki-module-host"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "fs-err",
+ "getrandom 0.3.4",
+ "mitsuki-module",
+ "serde",
+ "serde_json",
+ "wasmtime",
+ "zstd",
+]
+
+[[package]]
 name = "multimap"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1889,99 +1982,6 @@ dependencies = [
  "hashbrown 0.17.0",
  "indexmap",
  "memchr",
-]
-
-[[package]]
-name = "omikuji"
-version = "0.27.1"
-dependencies = [
- "cc",
- "clap",
- "cxx",
- "cxx-qt",
- "cxx-qt-build",
- "cxx-qt-lib",
- "dirs",
- "fs-err",
- "gilrs",
- "kushi",
- "libc",
- "omikuji-core",
- "regex",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "tracing-subscriber",
- "unicode-width 0.2.2",
-]
-
-[[package]]
-name = "omikuji-core"
-version = "0.27.1"
-dependencies = [
- "anyhow",
- "ash",
- "async-trait",
- "chrono",
- "crc32fast",
- "crc64fast",
- "dirs",
- "discord-rich-presence",
- "flate2",
- "fs-err",
- "futures-util",
- "indexmap",
- "indicatif",
- "json5",
- "libc",
- "md-5",
- "nix 0.29.0",
- "notify",
- "omikuji-module",
- "omikuji-module-host",
- "prost-build",
- "regex",
- "reqwest",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "shellexpand",
- "tar",
- "tempfile",
- "tokio",
- "toml 0.9.12+spec-1.1.0",
- "tracing",
- "unicode-normalization",
- "which 7.0.3",
- "xz2",
- "zip",
- "zstd",
-]
-
-[[package]]
-name = "omikuji-module"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "indexmap",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "omikuji-module-host"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "fs-err",
- "getrandom 0.3.4",
- "omikuji-module",
- "serde",
- "serde_json",
- "wasmtime",
- "zstd",
 ]
 
 [[package]]

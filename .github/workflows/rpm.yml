@@ -28,19 +28,19 @@ jobs:
         run: cargo build --release --target-dir target-fedora
 
       - name: Stage packaging icon
-        run: cp crates/omikuji/qml/icons/app.png packaging/io.github.reakjra.omikuji.png
+        run: cp crates/mitsuki/qml/icons/app.png packaging/io.github.reakjra.mitsuki.png
 
       - name: Build rpm
-        run: cargo generate-rpm -p crates/omikuji -o omikuji.rpm
+        run: cargo generate-rpm -p crates/mitsuki -o mitsuki.rpm
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: omikuji-rpm
-          path: omikuji.rpm
+          name: mitsuki-rpm
+          path: mitsuki.rpm
 
       - name: Attach to release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: omikuji.rpm
+          files: mitsuki.rpm

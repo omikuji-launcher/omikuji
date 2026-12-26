@@ -1,5 +1,5 @@
 {
-  description = "Omikuji flake";
+  description = "Mitsuki flake";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
@@ -20,8 +20,8 @@
           overlays = [
             (import inputs.rust-overlay)
             (final: prev: {
-              omikuji = final.callPackage ./packaging/nix/package { };
-              omikuji-unwrapped = final.callPackage ./packaging/nix/package/unwrapped.nix { flakeRoot = self; };
+              mitsuki = final.callPackage ./packaging/nix/package { };
+              mitsuki-unwrapped = final.callPackage ./packaging/nix/package/unwrapped.nix { flakeRoot = self; };
             })
           ];
           config = { };
@@ -30,15 +30,15 @@
         devShells.default = import ./packaging/nix/shell.nix { inherit pkgs; };
 
         packages = {
-          omikuji = pkgs.omikuji;
-          omikuji-unwrapped = pkgs.omikuji-unwrapped;
-          default = self'.packages.omikuji;
+          mitsuki = pkgs.mitsuki;
+          mitsuki-unwrapped = pkgs.mitsuki-unwrapped;
+          default = self'.packages.mitsuki;
         };
       };
 
       flake.homeModules = {
-        omikuji = import ./packaging/nix/module.nix self;
-        default = self.homeModules.omikuji;
+        mitsuki = import ./packaging/nix/module.nix self;
+        default = self.homeModules.mitsuki;
       };
     };
 }

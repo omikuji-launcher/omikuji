@@ -8,7 +8,7 @@ body:
     attributes:
       label: Before asking
       options:
-        - label: I've read the [docs](https://omikuji-launcher.github.io/omikuji/user/guide.html) and consulted the [Q&A](https://omikuji-launcher.github.io/omikuji/user/guide.html#qa)
+        - label: I've read the [docs](https://mitsuki-launcher.github.io/mitsuki/user/guide.html) and consulted the [Q&A](https://mitsuki-launcher.github.io/mitsuki/user/guide.html#qa)
           required: true
 
   - type: textarea

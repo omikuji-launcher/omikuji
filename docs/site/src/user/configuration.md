@@ -1,6 +1,6 @@
 # Configuration files
 
-Main config lives at `~/.config/omikuji/settings.toml`, next to `app.toml`, `theme.toml`, `defaults.toml` and `components.toml`. Set the `OMIKUJI_ROOT` environment variable to keep all five in another folder, for example `OMIKUJI_ROOT=~/.local/share/omikuji` for the folder older versions used. Edit it and restart to apply (`app.toml` and the others are live-watched).
+Main config lives at `~/.config/mitsuki/settings.toml`, next to `app.toml`, `theme.toml`, `defaults.toml` and `components.toml`. Set the `MITSUKI_ROOT` environment variable to keep all five in another folder, for example `MITSUKI_ROOT=~/.local/share/mitsuki` for the folder older versions used. Edit it and restart to apply (`app.toml` and the others are live-watched).
 
 Most sections rarely need touching. However older installs may be missing some keys added in later versions. The app fallbacks internally, but if you need to override one that misses in your `settings.toml` just check down here.
 
@@ -8,29 +8,29 @@ Most sections rarely need touching. However older installs may be missing some k
 
 ### `[paths]`
 
-Where omikuji keeps its data.
+Where mitsuki keeps its data.
 
 ```toml
 [paths]
-library_dir = "/home/reakjra/.local/share/omikuji/library"
-gachas_dir = "/home/reakjra/.local/share/omikuji/gachas"
-pulls_history_dir = "/home/reakjra/.local/share/omikuji/gachas/pulls_history"
-components_dir = "/home/reakjra/.local/share/omikuji/components"
-runners_dir = "/home/reakjra/.local/share/omikuji/components/runners"
-layers_dir = "/home/reakjra/.local/share/omikuji/components/layers"
-tools_dir = "/home/reakjra/.local/share/omikuji/components/tools"
-prefixes_dir = "/home/reakjra/.local/share/omikuji/prefixes"
-cache_dir = "/home/reakjra/.local/share/omikuji/cache"
-logs_dir = "/home/reakjra/.local/share/omikuji/cache/logs"
-runtime_dir = "/home/reakjra/.local/share/omikuji/runtime"
-scripts_dir = "/home/reakjra/.local/share/omikuji/scripts"
-saves_dir = "/home/reakjra/.local/share/omikuji/saves"
+library_dir = "/home/reakjra/.local/share/mitsuki/library"
+gachas_dir = "/home/reakjra/.local/share/mitsuki/gachas"
+pulls_history_dir = "/home/reakjra/.local/share/mitsuki/gachas/pulls_history"
+components_dir = "/home/reakjra/.local/share/mitsuki/components"
+runners_dir = "/home/reakjra/.local/share/mitsuki/components/runners"
+layers_dir = "/home/reakjra/.local/share/mitsuki/components/layers"
+tools_dir = "/home/reakjra/.local/share/mitsuki/components/tools"
+prefixes_dir = "/home/reakjra/.local/share/mitsuki/prefixes"
+cache_dir = "/home/reakjra/.local/share/mitsuki/cache"
+logs_dir = "/home/reakjra/.local/share/mitsuki/cache/logs"
+runtime_dir = "/home/reakjra/.local/share/mitsuki/runtime"
+scripts_dir = "/home/reakjra/.local/share/mitsuki/scripts"
+saves_dir = "/home/reakjra/.local/share/mitsuki/saves"
 desktop_dir = "/home/reakjra/Desktop"
 ```
 
 A leading `~` is expanded to `$HOME` on read (crazy right?).
 
-Answering Yes to the XDG question on first launch seeds `cache_dir` as `~/.cache/omikuji` and `logs_dir` as `~/.local/state/omikuji/logs` instead.
+Answering Yes to the XDG question on first launch seeds `cache_dir` as `~/.cache/mitsuki` and `logs_dir` as `~/.local/state/mitsuki/logs` instead.
 
 `desktop_dir` is where desktop shortcuts go. It starts as your XDG desktop folder, if somehow you manage to not have any set, `~/Desktop` is used as a fallback.
 
@@ -40,7 +40,7 @@ Where gacha manifests and artwork are fetched from.
 
 ```toml
 [assets]
-fetch_url = "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/dist"
+fetch_url = "https://raw.githubusercontent.com/mitsuki-launcher/mitsuki-assets/dist"
 ```
 
 ### `[scripts]`
@@ -49,7 +49,7 @@ Where the community scripts registry is fetched from. Point it elsewhere to use 
 
 ```toml
 [scripts]
-fetch_url = "https://raw.githubusercontent.com/omikuji-launcher/omikuji-scripts/master"
+fetch_url = "https://raw.githubusercontent.com/mitsuki-launcher/mitsuki-scripts/master"
 ```
 
 ### `[components]`
@@ -63,7 +63,7 @@ hpatchz = "https://api.github.com/repos/sisong/HDiffPatch/releases/latest"
 legendary = "https://api.github.com/repos/derrod/legendary/releases/latest"
 gogdl = "https://api.github.com/repos/Heroic-Games-Launcher/heroic-gogdl/releases/latest"
 nile = "https://api.github.com/repos/imLinguin/nile/releases/latest"
-egl_dummy = "https://raw.githubusercontent.com/omikuji-launcher/omikuji-assets/main/runtime/epic/EpicGamesLauncher.exe"
+egl_dummy = "https://raw.githubusercontent.com/mitsuki-launcher/mitsuki-assets/main/runtime/epic/EpicGamesLauncher.exe"
 ```
 
 ### `[steam]`
@@ -76,7 +76,7 @@ install_dirs = [""]
 
 Optional Steam Web API key ([get one here](https://steamcommunity.com/dev/apikey)). Without it, Steam library listing still works (read locally from ACF files), only remote playtime sync is off.
 
-`install_dirs` points omikuji at Steam installations outside the checked locations (`~/.steam`, `~/.local/share/Steam`, the Flatpak and Snap paths, `/usr/share/steam`), for example `install_dirs = ["/mnt/games/Steam"]`. Entries are read before the built-in locations and in the order given, so they also decide which install is used when more than one exists, and they cover library listing, Proton detection and compatibility tool links. Library folders on other drives are read from `libraryfolders.vdf` and do not need listing here.
+`install_dirs` points mitsuki at Steam installations outside the checked locations (`~/.steam`, `~/.local/share/Steam`, the Flatpak and Snap paths, `/usr/share/steam`), for example `install_dirs = ["/mnt/games/Steam"]`. Entries are read before the built-in locations and in the order given, so they also decide which install is used when more than one exists, and they cover library listing, Proton detection and compatibility tool links. Library folders on other drives are read from `libraryfolders.vdf` and do not need listing here.
 
 ### `[media]`
 
@@ -190,7 +190,7 @@ require_asset_match = false
 prefix_install_version = ""
 ```
 
-`prefix_install_version` is the layer version installed into every prefix omikuji creates, set from `Settings -> Components`. Empty installs nothing.
+`prefix_install_version` is the layer version installed into every prefix mitsuki creates, set from `Settings -> Components`. Empty installs nothing.
 
 ## `defaults.toml`
 

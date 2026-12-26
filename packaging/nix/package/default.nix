@@ -3,13 +3,13 @@
 {
   lib,
   buildFHSEnv,
-  omikuji-unwrapped,
+  mitsuki-unwrapped,
   extraPkgs ? pkgs: [ ],
   extraLibraries ? pkgs: [ ],
 }:
 
 let
-  unwrapped = omikuji-unwrapped;
+  unwrapped = mitsuki-unwrapped;
 
   qt6Deps = pkgs: with pkgs.qt6; [ qtbase ];
   gnomeDeps =
@@ -53,11 +53,11 @@ let
 
 in
 buildFHSEnv {
-  pname = "omikuji";
+  pname = "mitsuki";
   inherit (unwrapped) version meta;
 
-  executableName = "omikuji";
-  runScript = "omikuji";
+  executableName = "mitsuki";
+  runScript = "mitsuki";
 
   # Many native and WINE games need 32bit
   multiArch = true;

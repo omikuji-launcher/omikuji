@@ -29,7 +29,7 @@ You needn't touch most of them. Three deserve a glance:
 
 \- **Version**: the wine or proton build it runs on. Choose one from the list. If the list is bare, slip into Settings and install a runner first, then come back.
 
-\- **Prefix**: the little fake `C:` drive your game will call home. Leave it empty and omikuji quietly conjures a fresh one just for this game, which is exactly what you want.
+\- **Prefix**: the little fake `C:` drive your game will call home. Leave it empty and mitsuki quietly conjures a fresh one just for this game, which is exactly what you want.
 
 Should your goose demand finer graphics, the **Translation Layers** section holds toggles like DXVK and VKD3D. Flick them on if it asks. Every last knob in here is catalogued, calmly and exhaustively, over in [Game Settings](guide.md#game-settings). For now, we keep things simple.
 

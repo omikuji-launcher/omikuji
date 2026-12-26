@@ -1,0 +1,56 @@
+[package]
+name = "mitsuki"
+version = "0.27.1"
+description = "Qt/QML based wine apps launcher for Linux"
+license = "GPL-3.0-or-later"
+edition = "2024"
+
+[lints]
+workspace = true
+
+[dependencies]
+cxx = "1.0"
+cxx-qt = "0.10"
+cxx-qt-lib = { version = "0.10", features = ["qt_full"] }
+
+# core logic
+mitsuki-core = { path = "../mitsuki-core" }
+
+# gui-only deps
+tokio = { version = "1", features = ["full"] }
+fs-err = "3"
+serde = "1"
+serde_json = "1"
+regex = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+dirs = "6"
+libc = "0.2"
+clap = { version = "4", features = ["derive"] }
+gilrs = "0.11"
+unicode-width = "0.2"
+
+[build-dependencies]
+cxx-qt-build = { version = "0.10", features = ["link_qt_object_files"] }
+kushi = "0.1"
+cc = { version = "1", features = ["parallel"] }
+fs-err = "3"
+
+[package.metadata.generate-rpm]
+auto-req = "no"
+assets = [
+    { source = "../../target-fedora/release/mitsuki", dest = "/usr/bin/mitsuki", mode = "755" },
+    { source = "../../packaging/io.github.reakjra.mitsuki.png", dest = "/usr/share/pixmaps/io.github.reakjra.mitsuki.png", mode = "644" },
+    { source = "../../packaging/io.github.reakjra.mitsuki.desktop.in", dest = "/usr/share/applications/io.github.reakjra.mitsuki.desktop", mode = "644" },
+    { source = "../../packaging/io.github.reakjra.mitsuki.metainfo.xml", dest = "/usr/share/metainfo/io.github.reakjra.mitsuki.metainfo.xml", mode = "644" },
+    { source = "../../LICENSE", dest = "/usr/share/licenses/mitsuki/LICENSE", mode = "644" },
+]
+
+[package.metadata.generate-rpm.obsoletes]
+omikuji = "< 1"
+
+[package.metadata.generate-rpm.requires]
+qt6-qtbase = "*"
+qt6-qtdeclarative = "*"
+qt6-qtsvg = "*"
+qt6-qtwayland = "*"

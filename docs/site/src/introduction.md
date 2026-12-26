@@ -1,7 +1,7 @@
 <div align="left">
     <img src="chisa-wuwa-wuwa.gif" alt="chisa!" width="28" />
     <a>
-        <b>Omikuji documentation</b>
+        <b>Mitsuki documentation</b>
     </a>
 </div>
 

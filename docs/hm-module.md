@@ -1,10 +1,10 @@
 # NixOS Module Options
 
 
-<a id="options-programs-omikuji-enable"></a>
-## [`options.programs.omikuji.enable`](module.nix#L36)
+<a id="options-programs-mitsuki-enable"></a>
+## [`options.programs.mitsuki.enable`](module.nix#L36)
 
-Whether to enable omikuji.
+Whether to enable mitsuki.
 
 **Type:** `boolean`
 
@@ -12,17 +12,17 @@ Whether to enable omikuji.
 
 **Example:** `true`
 
-<a id="options-programs-omikuji-package"></a>
-## [`options.programs.omikuji.package`](module.nix#L37)
+<a id="options-programs-mitsuki-package"></a>
+## [`options.programs.mitsuki.package`](module.nix#L37)
 
-The omikuji package to use.
+The mitsuki package to use.
 
 **Type:** `package`
 
-**Default:** `pkgs.omikuji`
+**Default:** `pkgs.mitsuki`
 
-<a id="options-programs-omikuji-extraPackages"></a>
-## [`options.programs.omikuji.extraPackages`](module.nix#L39)
+<a id="options-programs-mitsuki-extraPackages"></a>
+## [`options.programs.mitsuki.extraPackages`](module.nix#L39)
 
 
 List of packages to pass as extraPkgs to lutris.
@@ -35,8 +35,8 @@ Please note runners are not detected properly this way, use a proper option for 
 
 **Example:** `"with pkgs; [mangohud winetricks gamescope gamemode umu-launcher]"`
 
-<a id="options-programs-omikuji-steamPackage"></a>
-## [`options.programs.omikuji.steamPackage`](module.nix#L49)
+<a id="options-programs-mitsuki-steamPackage"></a>
+## [`options.programs.mitsuki.steamPackage`](module.nix#L49)
 
 
 This must be the same you use for your system, or two instances will conflict,
@@ -49,11 +49,11 @@ for example, if you configure steam through the nixos module, a good value is "o
 
 **Example:** `"pkgs.steam or osConfig.programs.steam.package"`
 
-<a id="options-programs-omikuji-winePackages"></a>
-## [`options.programs.omikuji.winePackages`](module.nix#L59)
+<a id="options-programs-mitsuki-winePackages"></a>
+## [`options.programs.mitsuki.winePackages`](module.nix#L59)
 
 
-List of wine packages to be added for omikuji to use.
+List of wine packages to be added for mitsuki to use.
 
 
 **Type:** `list of package`
@@ -62,11 +62,11 @@ List of wine packages to be added for omikuji to use.
 
 **Example:** `"[ pkgs.wineWow64Packages.full ]"`
 
-<a id="options-programs-omikuji-protonPackages"></a>
-## [`options.programs.omikuji.protonPackages`](module.nix#L68)
+<a id="options-programs-mitsuki-protonPackages"></a>
+## [`options.programs.mitsuki.protonPackages`](module.nix#L68)
 
 
-List of proton packages to be added for omikuji to use with umu-launcher.
+List of proton packages to be added for mitsuki to use with umu-launcher.
 
 
 **Type:** `list of package`
@@ -75,8 +75,8 @@ List of proton packages to be added for omikuji to use with umu-launcher.
 
 **Example:** `"[ pkgs.proton-ge-bin ]"`
 
-<a id="options-programs-omikuji-defaultWinePackage"></a>
-## [`options.programs.omikuji.defaultWinePackage`](module.nix#L77)
+<a id="options-programs-mitsuki-defaultWinePackage"></a>
+## [`options.programs.mitsuki.defaultWinePackage`](module.nix#L77)
 
 
 Default wine/proton package used in the settings.
@@ -88,23 +88,23 @@ Default wine/proton package used in the settings.
 
 **Example:** `"pkgs.proton-ge-bin"`
 
-<a id="options-programs-omikuji-settings-mutableDefaults"></a>
-## [`options.programs.omikuji.settings.mutableDefaults`](module.nix#L88)
+<a id="options-programs-mitsuki-settings-mutableDefaults"></a>
+## [`options.programs.mitsuki.settings.mutableDefaults`](module.nix#L88)
 
 
-Wether configuration in `defaults.toml` can be updated by omikuji.
+Wether configuration in `defaults.toml` can be updated by mitsuki.
 
 
 **Type:** `boolean`
 
 **Default:** `true`
 
-<a id="options-programs-omikuji-settings-defaults"></a>
-## [`options.programs.omikuji.settings.defaults`](module.nix#L96)
+<a id="options-programs-mitsuki-settings-defaults"></a>
+## [`options.programs.mitsuki.settings.defaults`](module.nix#L96)
 
 
 Configuration written to
-`$XDG_CONFIG_HOME/omikuji/defaults.toml`.
+`$XDG_CONFIG_HOME/mitsuki/defaults.toml`.
 
 
 **Type:** `any`
@@ -128,23 +128,23 @@ graphics.mangohud = true;
 system.gamemode = true;
 ```
 
-<a id="options-programs-omikuji-settings-mutableSettings"></a>
-## [`options.programs.omikuji.settings.mutableSettings`](module.nix#L120)
+<a id="options-programs-mitsuki-settings-mutableSettings"></a>
+## [`options.programs.mitsuki.settings.mutableSettings`](module.nix#L120)
 
 
-Wether configuration in `settings.toml` can be updated by omikuji.
+Wether configuration in `settings.toml` can be updated by mitsuki.
 
 
 **Type:** `boolean`
 
 **Default:** `true`
 
-<a id="options-programs-omikuji-settings-settings"></a>
-## [`options.programs.omikuji.settings.settings`](module.nix#L128)
+<a id="options-programs-mitsuki-settings-settings"></a>
+## [`options.programs.mitsuki.settings.settings`](module.nix#L128)
 
 
 Configuration written to
-`$XDG_CONFIG_HOME/omikuji/settings.toml`.
+`$XDG_CONFIG_HOME/mitsuki/settings.toml`.
 
 
 **Type:** `any`
@@ -182,23 +182,23 @@ dll_packs = [
 ];
 ```
 
-<a id="options-programs-omikuji-settings-mutableApps"></a>
-## [`options.programs.omikuji.settings.mutableApps`](module.nix#L165)
+<a id="options-programs-mitsuki-settings-mutableApps"></a>
+## [`options.programs.mitsuki.settings.mutableApps`](module.nix#L165)
 
 
-Wether configuration in `app.toml` can be updated by omikuji.
+Wether configuration in `app.toml` can be updated by mitsuki.
 
 
 **Type:** `boolean`
 
 **Default:** `true`
 
-<a id="options-programs-omikuji-settings-apps"></a>
-## [`options.programs.omikuji.settings.apps`](module.nix#L173)
+<a id="options-programs-mitsuki-settings-apps"></a>
+## [`options.programs.mitsuki.settings.apps`](module.nix#L173)
 
 
 Configuration written to
-`$XDG_CONFIG_HOME/omikuji/app.toml`.
+`$XDG_CONFIG_HOME/mitsuki/app.toml`.
 
 
 **Type:** `any`
@@ -231,19 +231,19 @@ console_mode = {
 };
 ```
 
-<a id="options-programs-omikuji-settings-ui"></a>
-## [`options.programs.omikuji.settings.ui`](module.nix#L25)
+<a id="options-programs-mitsuki-settings-ui"></a>
+## [`options.programs.mitsuki.settings.ui`](module.nix#L25)
 
 > [!WARNING]
-> This option was renamed. Use [`programs.omikuji.settings.apps`](#options-programs-omikuji-settings-apps) instead.
+> This option was renamed. Use [`programs.mitsuki.settings.apps`](#options-programs-mitsuki-settings-apps) instead.
 
 **Type:** `renamed option`
 
-<a id="options-programs-omikuji-settings-mutableUi"></a>
-## [`options.programs.omikuji.settings.mutableUi`](module.nix#L29)
+<a id="options-programs-mitsuki-settings-mutableUi"></a>
+## [`options.programs.mitsuki.settings.mutableUi`](module.nix#L29)
 
 > [!WARNING]
-> This option was renamed. Use [`programs.omikuji.settings.mutableApps`](#options-programs-omikuji-settings-mutableApps) instead.
+> This option was renamed. Use [`programs.mitsuki.settings.mutableApps`](#options-programs-mitsuki-settings-mutableApps) instead.
 
 **Type:** `renamed option`
 

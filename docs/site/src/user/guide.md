@@ -14,9 +14,9 @@
 
 ![welcome page](ss/welcome_page.png)
 
-This is the welcome page where you can get started with omikuji. Yes it's very tiny. From here you can click the 'install runner' button to install a runner from the default list.
+This is the welcome page where you can get started with mitsuki. Yes it's very tiny. From here you can click the 'install runner' button to install a runner from the default list.
 
-`Interface` picks how omikuji looks: `Desktop`, `Showcase` or `Console`. It applies once the page closes and can be changed later from `Settings -> Interface`. If the app tour is on, it runs in the desktop interface first. All three are explained in [Interfaces](#interfaces).
+`Interface` picks how mitsuki looks: `Desktop`, `Showcase` or `Console`. It applies once the page closes and can be changed later from `Settings -> Interface`. If the app tour is on, it runs in the desktop interface first. All three are explained in [Interfaces](#interfaces).
 
 If your system lacks umu, as you can see, you can choose to let it install by keeping the toggle on. It'll install a built-in umu-run. If it happens that you have umu-run already installed system-wide, it'll hide the option.
 
@@ -26,7 +26,7 @@ If your system lacks umu, as you can see, you can choose to let it install by ke
 
 This is the welcome component installer where you can install a runner from the default list by clicking install (optionally you can choose which version of each release with the filter, if more than one option is available (_v3, x86_64, etc.)).
 
-The 'Latest' option will install the latest release and it'll update automatically the next time you start omikuji, if a new release is available.
+The 'Latest' option will install the latest release and it'll update automatically the next time you start mitsuki, if a new release is available.
 
 ### Logging into Epic Games / GOG / Amazon Games
 
@@ -42,7 +42,7 @@ For Epic Games, you need to copy the authorizationCode key.
 For GOG, you need to copy the authorization code from the link itself after the `code=` text (mind it's very long. make sure to copy it all). 
 ![login_gog_redirect](ss/login_gog_redirect.png)
 
-For Amazon Games, the login lands you on a normal Amazon page. Copy the full link from the address bar and paste that, omikuji pulls the code out of it. Copying just the `openid.oa2.authorization_code=` value works too.
+For Amazon Games, the login lands you on a normal Amazon page. Copy the full link from the address bar and paste that, mitsuki pulls the code out of it. Copying just the `openid.oa2.authorization_code=` value works too.
 
 Paste the code into the input field and click 'Login'.
 
@@ -50,7 +50,7 @@ Paste the code into the input field and click 'Login'.
 
 ### Adding/Installing a Game
 
-Omikuji has a bunch of ways to install games. 
+Mitsuki has a bunch of ways to install games. 
 
 #### Stores
 
@@ -67,7 +67,7 @@ Steam doesn't install anything from the launcher, you need to install games from
 ![epic](ss/epic_page.png)
 
 
-Omikuji uses `Legendary` to manage your Epic Games library, `gogdl` for GOG and `nile` for Amazon Games. You can scroll the page to see all the games you can install. By clicking the `+`, it opens an install dialog.
+Mitsuki uses `Legendary` to manage your Epic Games library, `gogdl` for GOG and `nile` for Amazon Games. You can scroll the page to see all the games you can install. By clicking the `+`, it opens an install dialog.
 
 ![epic_install](ss/epic_install.png)
 
@@ -117,7 +117,7 @@ In the `Game Info` tab, a `Name` is the only thing actually required, everything
 
 ![runner_short](ss/runner_short.png)
 
-In the `Runner` tab you'll want the `Path` to the executable (for `Steam` and `Flatpak` you get an `Application ID` field instead), a `Version` (the wine or proton build it runs on, install one from Settings > Components if the list is empty or just drop one manually in the runners dir) and optionally a `Prefix`. Leave the prefix empty and omikuji creates a fresh one for that game.
+In the `Runner` tab you'll want the `Path` to the executable (for `Steam` and `Flatpak` you get an `Application ID` field instead), a `Version` (the wine or proton build it runs on, install one from Settings > Components if the list is empty or just drop one manually in the runners dir) and optionally a `Prefix`. Leave the prefix empty and mitsuki creates a fresh one for that game.
 
 `Create` adds it to the library, `Create & Play` adds it and launches it right away.
 
@@ -137,7 +137,7 @@ For all three, there are two situations:
 
 \- The game is installed but there's no entry in `Legendary`/`gogdl`/`nile` `.json` files. This will let you choose the `path` manually, since we want to import, you have to specify the path where the game is currently installed. Pressing `import` will add the game to the library with that path.
 
-For **Repairs**, the game has to be installed and in the library. You'll find the game in the store, open the install dialog, it should resolve the installed path automatically (since it needs to be registered in the `Legendary`/`gogdl`/`nile` `.json` files). Hit `repair` and it'll check every file and re-download the ones that don't match. Careful! Repairing a `GOG` game that you imported instead of installing through Omikuji will re-download the whole game. Repairing an outdated `nile` game will also update it.
+For **Repairs**, the game has to be installed and in the library. You'll find the game in the store, open the install dialog, it should resolve the installed path automatically (since it needs to be registered in the `Legendary`/`gogdl`/`nile` `.json` files). Hit `repair` and it'll check every file and re-download the ones that don't match. Careful! Repairing a `GOG` game that you imported instead of installing through Mitsuki will re-download the whole game. Repairing an outdated `nile` game will also update it.
 
 ##### Gacha
 
@@ -165,7 +165,7 @@ From the page you can see the net speed, the disk usage, and the progress of the
 
 Per-game settings open from the library: right-click a game and click `Configure`, or use the gear button on the bottom floating bar. Changes are staged until you hit Save or Save & Play.
 
-The `Game Info` tab has a `Playtime` field to edit the game's playtime by hand. It's locked for Steam games when a Steam Web API key is set, since the playtime comes from Steam. For Epic and GOG games, the playtime is synced with your accounts. Omikuji sends your play sessions when the game closes and gets the hours from your accounts when it starts or right after you install the game. You can turn this off in `Settings -> App -> Playtime`.
+The `Game Info` tab has a `Playtime` field to edit the game's playtime by hand. It's locked for Steam games when a Steam Web API key is set, since the playtime comes from Steam. For Epic and GOG games, the playtime is synced with your accounts. Mitsuki sends your play sessions when the game closes and gets the hours from your accounts when it starts or right after you install the game. You can turn this off in `Settings -> App -> Playtime`.
 
 ### Runner type
 
@@ -222,7 +222,7 @@ Wine/proton config. Only shown for Wine games. (we'll see the settings per heade
 
 \- **DXVK-NVAPI**: exposes NVIDIA features (DLSS, Reflex).
 
-Toggling a layer on shows a version dropdown under it. `Built-in` leaves the dlls alone and uses what is already there. Picking a version, instead, makes omikuji install that version.
+Toggling a layer on shows a version dropdown under it. `Built-in` leaves the dlls alone and uses what is already there. Picking a version, instead, makes mitsuki install that version.
 
 Off sets the layer's dlls to `Wine`'s builtin ones (`=b`), so the layer's own dlls never load even if they are in the prefix. The game gets wined3d instead of DXVK and Wine's own `d3d12` (built on Wine's `vkd3d`) instead of `VKD3D-Proton`. `DXVK-NVAPI` off leaves no nvapi at all, since Wine has no builtin nvapi. On `Proton` the same overrides are held in place through the runner, explained further down.
 
@@ -232,11 +232,11 @@ Off sets the layer's dlls to `Wine`'s builtin ones (`=b`), so the layer's own dl
 
 `Built-in` differs per runner. On `Wine` it is whatever dlls are already in the prefix. If the prefix has none for that layer, `Built-in` is greyed out if a toggle is on, because Wine would fall back to its own Direct3D without saying so. For a prefix that does not exist yet and you're adding a new game, the note under the dropdown says whether the layer gets installed when the prefix is created at launch, which follows that layer's `auto-install on prefix` setting in `Settings -> Components`. On `Proton` it is the layer bundled in the runner's files, which Proton deploys into the prefix at launch.
 
-Installing a version works the same on both. omikuji copies the version's dlls into the prefix at launch, and a layer on `Built-in` gets the runner's bundled dlls copied instead, so a prefix shared by two games always holds what the game being launched asked for. The runner's own files are never changed.
+Installing a version works the same on both. mitsuki copies the version's dlls into the prefix at launch, and a layer on `Built-in` gets the runner's bundled dlls copied instead, so a prefix shared by two games always holds what the game being launched asked for. The runner's own files are never changed.
 
-On Proton neither turning a layer off nor picking a version can be done with an environment variable alone. Proton writes its own dll overrides after every hook it exposes, and copies its bundled dlls over the prefix at launch. omikuji writes a `user_settings.py` into the runner folder, a file Proton imports when present, which reads two environment variables set at launch: one holds the overrides of the layers turned off, the other stops Proton from copying the dlls of the layers with a picked version. Each layer is handled on its own, so a picked `DXVK` version does not change what happens to `VKD3D-Proton`. It does nothing when those variables are absent, so the runner behaves normally for Steam and for anything else launching it. I will gladly say Proton, fuck you.
+On Proton neither turning a layer off nor picking a version can be done with an environment variable alone. Proton writes its own dll overrides after every hook it exposes, and copies its bundled dlls over the prefix at launch. mitsuki writes a `user_settings.py` into the runner folder, a file Proton imports when present, which reads two environment variables set at launch: one holds the overrides of the layers turned off, the other stops Proton from copying the dlls of the layers with a picked version. Each layer is handled on its own, so a picked `DXVK` version does not change what happens to `VKD3D-Proton`. It does nothing when those variables are absent, so the runner behaves normally for Steam and for anything else launching it. I will gladly say Proton, fuck you.
 
-If a runner already has its own `user_settings.py`, omikuji leaves it alone and these toggles and versions will not apply. The Runner tab says so, and the same warning shows for a Proton build without the hook.
+If a runner already has its own `user_settings.py`, mitsuki leaves it alone and these toggles and versions will not apply. The Runner tab says so, and the same warning shows for a Proton build without the hook.
 
 **Misc**
 
@@ -322,7 +322,7 @@ When you fill the path field, it'll show you three more options below it:
 
 \- `Before the game`: launches the companion, then the game.
 
-\- `Instead of the game`: omikuji launches only the companion with its own arguments and starting the game is up to the companion. Nothing is implictly passed to it so anything it needs goes in `Arguments`, for example `--game ${game_exe} --dir ${game_dir}`. The game's own launch arguments are not passed either, add `${game_args}` to include them. For Wine games a Windows companion runs as `wine <companion> <arguments>` with the game's runner, prefix and environment variables. A script or a Linux binary runs directly with the game's environment variables. Not available for Steam games, since Steam starts them on its own and it's whatever Steam wants to be as usual.
+\- `Instead of the game`: mitsuki launches only the companion with its own arguments and starting the game is up to the companion. Nothing is implictly passed to it so anything it needs goes in `Arguments`, for example `--game ${game_exe} --dir ${game_dir}`. The game's own launch arguments are not passed either, add `${game_args}` to include them. For Wine games a Windows companion runs as `wine <companion> <arguments>` with the game's runner, prefix and environment variables. A script or a Linux binary runs directly with the game's environment variables. Not available for Steam games, since Steam starts them on its own and it's whatever Steam wants to be as usual.
 
 `Delay`: delay in seconds for the wait between the two (game and companion). For example, if `When` is `After the game` and you set `delay` to `10`, the game will launch first and then wait 10 seconds before running the companion.
  
@@ -396,7 +396,7 @@ Here's a little explanation of the settings tabs.
 
 \- **Components**: Here you can manage your layers (`dxvk`, `vkd3d`), runners (`Wine-Spritz`, `Proton-GE`, `Proton-Cachyos`, etc.) and runtime (`umu-run`, `legendary`, `gogdl`, `nile`, `noisette`, etc.) components. You can add sources for layers and runners from the `Add Source` button. Manage the already existing ones from the `Manage` button on each item (changing values, installing from Git releases, etc.). Runtime has a 'Check for Updates' button that checks if there's an update available for any of the runtime components. Also you can reinstall them or delete them with the `x` button on the right. The `Add Source` dialog is explained in [Adding a component source](#adding-a-component-source) below. `Manage found runners` and `Manage found layers` list the runners and layers on disk from any source, grouped by the folder they were found in. You can delete them from there with the `x` button and found runners also have the Steam button, explained in [Move / Symlink to Steam](#move--symlink-to-steam-compatibilitytoolsd).
 
-\- **Ofuda**: Essentially a prefix manager. Here it shows all your prefixes (in omikuji's `prefixes_path` *and* any prefix used by a game in the library). You can check their sizes, how many games use each prefix (`orphan` if no game uses it anymore). You can also manage them with the `Manage` button. It will open a dialog with some information about the prefix and some actions, such as `delete prefix` and basic `winetools` commands (`winecfg`, `winetricks`, `run wine command`, `kill wineserver`, etc.). It will also tell you precisely which games use the prefix. There's also a `new prefix` button on the top right of the page. It'll open a dialog to create a new prefix with a `Name` field, `Runner` and `Set` dropdowns. The `Set` is essentially `Game` or `Application` (they just install a bunch of stuff in the prefix). The `Manage` dialog also has a `Saves` action, and once `noisette` is installed a `Native` section shows up at the top of the page with a `Home` row for the saves of native Linux games. Both are explained in [Save backups](#save-backups).
+\- **Ofuda**: Essentially a prefix manager. Here it shows all your prefixes (in mitsuki's `prefixes_path` *and* any prefix used by a game in the library). You can check their sizes, how many games use each prefix (`orphan` if no game uses it anymore). You can also manage them with the `Manage` button. It will open a dialog with some information about the prefix and some actions, such as `delete prefix` and basic `winetools` commands (`winecfg`, `winetricks`, `run wine command`, `kill wineserver`, etc.). It will also tell you precisely which games use the prefix. There's also a `new prefix` button on the top right of the page. It'll open a dialog to create a new prefix with a `Name` field, `Runner` and `Set` dropdowns. The `Set` is essentially `Game` or `Application` (they just install a bunch of stuff in the prefix). The `Manage` dialog also has a `Saves` action, and once `noisette` is installed a `Native` section shows up at the top of the page with a `Home` row for the saves of native Linux games. Both are explained in [Save backups](#save-backups).
 
 \- **Theme**: Here you can change the theme of the application. There's a `follow system` toggle for colors, if enabled it will use `KDEPlasmaPlatformTheme6.so` to follow the system theme. If off, you can change the `Window background`, `content surface`, `accent`, `accent text`, `text`, `error`, `success`, `warning` colors. Also a Font section, same follow system toggle, a font family picker (needs restart) and font sizes dialog that has `display`, `headline`, `title`, `subtitle`, `body`, `label`, `caption`, and `micro` spinboxes (also a `reset all` button). At the bottom there's a `Corner radius` section that lets you manage various rounding spinboxes.
 
@@ -404,15 +404,15 @@ Here's a little explanation of the settings tabs.
 
 ### Adding a component source
 
-The `Add Source` button in `Components` lets you point omikuji at any repo that publishes runners or layers as release archives.
+The `Add Source` button in `Components` lets you point mitsuki at any repo that publishes runners or layers as release archives.
 
 ![add source](ss/add_runner.png)
 
-`Name` and `Releases URL` are the only required fields. `Description` is optional and `Kind` tells omikuji what the thing actually is (`Proton` or `Wine` for runners, `DXVK`, `VKD3D`, `DXVK-NVAPI` or `Other` for layers).
+`Name` and `Releases URL` are the only required fields. `Description` is optional and `Kind` tells mitsuki what the thing actually is (`Proton` or `Wine` for runners, `DXVK`, `VKD3D`, `DXVK-NVAPI` or `Other` for layers).
 
-`Releases URL` takes a plain repo link, like `https://github.com/owner/repo`. You don't need to hunt down the API endpoint yourself, links get converted to their releases API automatically. When the link you typed differs from what omikuji will actually call, the converted URL shows up in small monospace right under the field, so you can check it resolved to what you expected. You can also directly enter the releases API URL if you know it.
+`Releases URL` takes a plain repo link, like `https://github.com/owner/repo`. You don't need to hunt down the API endpoint yourself, links get converted to their releases API automatically. When the link you typed differs from what mitsuki will actually call, the converted URL shows up in small monospace right under the field, so you can check it resolved to what you expected. You can also directly enter the releases API URL if you know it.
 
-`Latest build priority` only shows up for runners, and it's what makes the `-Latest` slot pick the right file. Some projects ship several builds per release (`_v3`, `_x86_64_v3`, `aarch64`, and so on) and you probably want a specific one every time. Write the tokens space separated, and the first one that matches wins, so anything further right is a lower priority fallback. If none of them match, omikuji falls back to its normal pick instead of giving up.
+`Latest build priority` only shows up for runners, and it's what makes the `-Latest` slot pick the right file. Some projects ship several builds per release (`_v3`, `_x86_64_v3`, `aarch64`, and so on) and you probably want a specific one every time. Write the tokens space separated, and the first one that matches wins, so anything further right is a lower priority fallback. If none of them match, mitsuki falls back to its normal pick instead of giving up.
 
 `Skip releases with no match` toggle appears once you've written a priority, and it changes what happens when the newest release has nothing matching your tokens. `Off`, `-Latest` takes that latest release anyway with the normal pick and follows the priority list. `On`, it skips an entire release if no match is found. Useful when a project occasionally publishes a release that doesn't include your build flavour and you'd rather stay on an older one than get the wrong file and/or undesired version.
 
@@ -420,13 +420,13 @@ The `Add Source` button in `Components` lets you point omikuji at any repo that 
 
 ![runner_move_to_steam](ss/runner_move_to_steam.png)
 
-If you want, you can move an installed runner that is in the runners dir to the `compatibilitytools.d` directory to make it available to Steam (and omikuji), you can just click the Steam button in the runner manager, it'll open a dialog with the found Steam paths. If there's only one path it'll just move it there, if there are multiple paths (and you select more than one, since you could just select one), it'll copy the runner in each selected path. 
+If you want, you can move an installed runner that is in the runners dir to the `compatibilitytools.d` directory to make it available to Steam (and mitsuki), you can just click the Steam button in the runner manager, it'll open a dialog with the found Steam paths. If there's only one path it'll just move it there, if there are multiple paths (and you select more than one, since you could just select one), it'll copy the runner in each selected path. 
 
-It changes a bit for the `-Latest` type of runners. In that case, it won't copy nor move, it'll symlink the folder to the `compatibilitytools.d` directory of each selected path. Why? Primarily because this way `-Latest` runners won't be duplicated in the runner selection dropdowns, and then because we have to manage the update of the runner on new releases. Also, only when we symlink, omikuji will overwrite the `compatibilitytool.vdf` file in the runner's folder to a generic `<runnername>-Latest`, with this when updating the runner, Steam won't deselect it for games that use it. (yes, Steam reads that file, if the display or internal name of the runner changes, Steam will deselect it from the games you're using it on, this prevents that.). Also, if you re-open the dialog, and there's a symlink already, you will be able to uncheck the path and remove the symlink (once you apply the edits ofc).
+It changes a bit for the `-Latest` type of runners. In that case, it won't copy nor move, it'll symlink the folder to the `compatibilitytools.d` directory of each selected path. Why? Primarily because this way `-Latest` runners won't be duplicated in the runner selection dropdowns, and then because we have to manage the update of the runner on new releases. Also, only when we symlink, mitsuki will overwrite the `compatibilitytool.vdf` file in the runner's folder to a generic `<runnername>-Latest`, with this when updating the runner, Steam won't deselect it for games that use it. (yes, Steam reads that file, if the display or internal name of the runner changes, Steam will deselect it from the games you're using it on, this prevents that.). Also, if you re-open the dialog, and there's a symlink already, you will be able to uncheck the path and remove the symlink (once you apply the edits ofc).
 
 ### Save backups
 
-Save backups are done by [noisette](https://github.com/reakjra/noisette) which omikuji installs as a runtime component. If missing, the saves dialog shows an `Install noisette` button or you can install it from `Settings -> Components`.
+Save backups are done by [noisette](https://github.com/reakjra/noisette) which mitsuki installs as a runtime component. If missing, the saves dialog shows an `Install noisette` button or you can install it from `Settings -> Components`.
 
 The saves dialog opens from the `Saves` action in a prefix's `Manage` dialog in Ofuda. For native Linux games it opens from the `Home` row in the `Native` section at the top of the Ofuda page. It has two tabs:
 
@@ -456,7 +456,7 @@ Right clicking on a game card will open a context menu. Its entries are:
 
 \- **Versions**: only on merged games. Lists the games under the card and clicking one makes the card show it. `Unmerge` gives every game its own card back.
 
-\- **Logs**: opens the game logs subdialog. `Show window`, opens a seperate Omikuji window with the game's logs. `Open folder`, opens the folder with the game's store log files.
+\- **Logs**: opens the game logs subdialog. `Show window`, opens a seperate Mitsuki window with the game's logs. `Open folder`, opens the folder with the game's store log files.
 
 \- **Configure**: opens the game settings dialog.
 
@@ -504,13 +504,13 @@ Right clicking on a game card will open a context menu. Its entries are:
 
 ## Interfaces
 
-Omikuji has three interfaces. They share the same process, so it shouldn't be a problem for downloads and such. Switch between them from `Settings -> Interface`.
+Mitsuki has three interfaces. They share the same process, so it shouldn't be a problem for downloads and such. Switch between them from `Settings -> Interface`.
 
 \- **Desktop**: the default one, described in [Library Overview](#library-overview).
 
 \- **Showcase**: one game at a time with its artwork as the background.
 
-\- **Console**: fullscreen and made for controllers. It also opens from the `Console Mode` button in the other two. `Esc` or `B` in its library goes back to the previous interface. Running `omikuji console` starts omikuji locked in it: there's no way back to the other interfaces and the quick settings menu has a `Quit` button.
+\- **Console**: fullscreen and made for controllers. It also opens from the `Console Mode` button in the other two. `Esc` or `B` in its library goes back to the previous interface. Running `mitsuki console` starts mitsuki locked in it: there's no way back to the other interfaces and the quick settings menu has a `Quit` button.
 
 ### Showcase
 
@@ -538,29 +538,29 @@ With this interface on, `Settings -> Interface` has a few more settings. `Layout
 
 ![community_scripts](ss/community_scripts.png)
 
-Community scripts are essentially a DSL, made with `.toml` files and hosted in the [scripts repository](https://github.com/omikuji-launcher/omikuji-scripts). They allow a user to run them for installing launchers, editing prefixes and such. 
+Community scripts are essentially a DSL, made with `.toml` files and hosted in the [scripts repository](https://github.com/mitsuki-launcher/mitsuki-scripts). They allow a user to run them for installing launchers, editing prefixes and such. 
 
 To install one, click the `+` button and select `Install Script` in the tiny popup. The dialog will normally just show the locally installed scripts in the scripts directory. To query online ones, just type something in the search bar. They'll get listed. A script item has: an icon, a name, a small download icon beside it if it's not installed, below them a short description and on the far right the author name on top of the last updated date. 
 
-Clicking a script pulls it locally and opens a new dialog. The fields in it are all declared in the script's `.toml` file. The only thing that is always present is the `show source` button that expands a code block with the script's source code. For more information, see the [scripts documentation](https://github.com/omikuji-launcher/omikuji-scripts/blob/master/README.md).
+Clicking a script pulls it locally and opens a new dialog. The fields in it are all declared in the script's `.toml` file. The only thing that is always present is the `show source` button that expands a code block with the script's source code. For more information, see the [scripts documentation](https://github.com/mitsuki-launcher/mitsuki-scripts/blob/master/README.md).
 
-## Run with Omikuji
+## Run with Mitsuki
 
-Omikuji can run any Windows `.exe` or open a link like `magnet:` or `novetus://` inside a prefix without adding it to the library. Right click a `.exe` in your file manager and pick `Open With` > `Omikuji` or run it from a terminal:
+Mitsuki can run any Windows `.exe` or open a link like `magnet:` or `novetus://` inside a prefix without adding it to the library. Right click a `.exe` in your file manager and pick `Open With` > `Mitsuki` or run it from a terminal:
 
 ```sh
-omikuji /path/to/setup.exe
-omikuji 'magnet:?xt=urn:btih:...'
+mitsuki /path/to/setup.exe
+mitsuki 'magnet:?xt=urn:btih:...'
 ```
 
 Pick a runner and a prefix or select a game to use its settings.
 
 The output of each run is saved to the `runs` folder in the logs directory. Turn on `Show logs` to also open the log window when the program starts.
 
-If you want browsers to forward specific links directly to Omikuji:
+If you want browsers to forward specific links directly to Mitsuki:
 
 ```sh
-xdg-mime default io.github.reakjra.omikuji.desktop x-scheme-handler/<scheme>
+xdg-mime default io.github.reakjra.mitsuki.desktop x-scheme-handler/<scheme>
 ```
 
 ## Keyboard and Controller
@@ -629,17 +629,17 @@ Buttons are named after the Xbox layout, the position is the same on other contr
 
 ## Q&A
 
-### Where does omikuji install its own stuff, creates prefixes and store stuff? and can I change it?
+### Where does mitsuki install its own stuff, creates prefixes and store stuff? and can I change it?
 
 See [Configuration > `[paths]`](configuration.md#paths).
 
-### What does omikuji manage on disk?
+### What does mitsuki manage on disk?
 
-Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.local/share/omikuji` are the defaults and follow whatever you set in [`[paths]`](configuration.md#paths).
+Everything mitsuki creates or edits, grouped by where it lives. Paths under `~/.local/share/mitsuki` are the defaults and follow whatever you set in [`[paths]`](configuration.md#paths).
 
-#### Omikuji's own folders
+#### Mitsuki's own folders
 
-\- `~/.config/omikuji/`: `settings.toml`, `app.toml`, `theme.toml`, `defaults.toml` and `components.toml`. `[paths]` can't move this folder since `settings.toml` is the file that says where every other folder is, use the `OMIKUJI_ROOT` env var instead.
+\- `~/.config/mitsuki/`: `settings.toml`, `app.toml`, `theme.toml`, `defaults.toml` and `components.toml`. `[paths]` can't move this folder since `settings.toml` is the file that says where every other folder is, use the `MITSUKI_ROOT` env var instead.
 
 \- `library/`: one `.toml` per game.
 
@@ -647,7 +647,7 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 \- `components/tools`: companion tools that run alongside a game, like the ones a gacha manifest suggests.
 
-\- `prefixes/`: wine prefixes created by omikuji.
+\- `prefixes/`: wine prefixes created by mitsuki.
 
 \- `gachas/`: gacha manifests fetched from the registry and versions storing.
 
@@ -659,17 +659,17 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 \- `cache/`: stores' libraries, cover art, and `cache/downloads/queue.json` (downloads page entries).
 
-\- `cache/logs/`: `app/` holds omikuji's own logs (`omikuji_<date>_<time>.log`, the newest one is the current session) and `games/<slug>_<id>/` holds game logs when saving them to disk is enabled. Each folder keeps the newest 3 files by default, set by `Log files kept per game` in Settings > App. Settings > About > Clear logs deletes every log that isn't being written.
+\- `cache/logs/`: `app/` holds mitsuki's own logs (`mitsuki_<date>_<time>.log`, the newest one is the current session) and `games/<slug>_<id>/` holds game logs when saving them to disk is enabled. Each folder keeps the newest 3 files by default, set by `Log files kept per game` in Settings > App. Settings > About > Clear logs deletes every log that isn't being written.
 
 #### Runner folders
 
-\- `.omikuji.json`: written inside every runner omikuji installs. It holds the source and release tag the runner came from.
+\- `.mitsuki.json`: written inside every runner mitsuki installs. It holds the source and release tag the runner came from.
 
 \- `<Source>-Latest` (e.g. `GE-Proton-Latest`): a normal runner folder with a fixed name. When a newer release comes out, its content is replaced and the name stays the same, so games using it never need to be edited.
 
-\- `user_settings.py`: written into a `Proton` runner the first time a game on it turns a translation layer off (`DXVK`, `VKD3D-Proton`, etc.) or picks a version for one. `Proton` imports this file on its own, and omikuji uses it to stop `Proton` from putting back the DLL overrides you disabled, or from copying its own DLLs over the version you picked. It does nothing unless the game was launched by omikuji with a layer turned off or a version picked, so the same runner used by Steam or other launchers behaves as if nothing was touched. If a runner already has a `user_settings.py` that isn't omikuji's, it is left alone and the layer toggles and versions won't apply on that runner (also noted in the UI with a warning).
+\- `user_settings.py`: written into a `Proton` runner the first time a game on it turns a translation layer off (`DXVK`, `VKD3D-Proton`, etc.) or picks a version for one. `Proton` imports this file on its own, and mitsuki uses it to stop `Proton` from putting back the DLL overrides you disabled, or from copying its own DLLs over the version you picked. It does nothing unless the game was launched by mitsuki with a layer turned off or a version picked, so the same runner used by Steam or other launchers behaves as if nothing was touched. If a runner already has a `user_settings.py` that isn't mitsuki's, it is left alone and the layer toggles and versions won't apply on that runner (also noted in the UI with a warning).
 
-\- `.omikuji-dll-override.json` and `*.omikuji-bak`: left by older omikuji versions, which swapped a runner's bundled DLLs in `files/lib/wine/` for the picked version. The next launch of a game on that runner puts the original files back and deletes both.
+\- `.omikuji-dll-override.json` and `*.omikuji-bak`: left by older versions, which swapped a runner's bundled DLLs in `files/lib/wine/` for the picked version. The next launch of a game on that runner puts the original files back and deletes both.
 
 #### Wine prefixes
 
@@ -687,7 +687,7 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 #### Desktop & Others
 
-\- `~/.local/share/applications/omikuji.<slug>-<id>.desktop` or `~/Desktop/omikuji.<slug>-<id>.desktop`: desktop shortcuts, running `omikuji run <slug>_<id> --notify-gui`.
+\- `~/.local/share/applications/mitsuki.<slug>-<id>.desktop` or `~/Desktop/mitsuki.<slug>-<id>.desktop`: desktop shortcuts, running `mitsuki run <slug>_<id> --notify-gui`.
 
 \- `~/.local/share/icons/hicolor/256x256/apps/steam_icon_<appid>.png`: a symlink to the game's icon, (for anything like docks, shell previews, etc.).
 
@@ -696,19 +696,19 @@ Everything omikuji creates or edits, grouped by where it lives. Paths under `~/.
 
 These only exist while an install or update is in progress, paused, or failed. They are removed when it finishes or is cancelled.
 
-\- `.omikuji-dl-<game>`: downloaded archive parts of an install. Created next to the install path, or inside the temp path if one is set.
+\- `.mitsuki-dl-<game>`: downloaded archive parts of an install. Created next to the install path, or inside the temp path if one is set.
 
-\- `.omikuji-update-<game>`: the same for updates.
+\- `.mitsuki-update-<game>`: the same for updates.
 
-\- `.omikuji-patch`: a staging folder inside the install path while a patch is being applied.
+\- `.mitsuki-patch`: a staging folder inside the install path while a patch is being applied.
 
-\- `*.parts` and `*.omikuji-parts`: small journals next to a partially downloaded file, recording which pieces are already done so a paused download resumes where it stopped.
+\- `*.parts` and `*.mitsuki-parts`: small journals next to a partially downloaded file, recording which pieces are already done so a paused download resumes where it stopped.
 
 ### My store page is empty, or it says I'm not logged in
 
 See [Logging into Epic Games / GOG / Amazon Games](#logging-into-epic-games--gog--amazon-games).
 
-### Why can't I install Steam games from omikuji?
+### Why can't I install Steam games from mitsuki?
 
 See [Steam](#steam).
 
@@ -722,7 +722,7 @@ See [Installing DLC (Epic Games / GOG)](#epic-games--gog--amazon-games).
 
 ### How do I run a random `.exe` inside a game's prefix?
 
-See [Run with Omikuji](#run-with-omikuji) or the Wine button in [Library Overview](#library-overview).
+See [Run with Mitsuki](#run-with-mitsuki) or the Wine button in [Library Overview](#library-overview).
 
 ### What's the difference between copying and syncing an env set?
 
@@ -736,7 +736,7 @@ See [Move / Symlink to Steam `compatibilitytools.d`](#move--symlink-to-steam-com
 
 See [Community Scripts](#community-scripts).
 
-### How do I point omikuji at my own scripts registry?
+### How do I point mitsuki at my own scripts registry?
 
 See [Configuration > `[scripts]`](configuration.md#scripts).
 
@@ -748,9 +748,9 @@ See [Quick Settings](#quick-settings).
 
 see [Uninstalling a Game](#library-overview)
 
-### Can omikuji use wine and proton builds already installed on my system?
+### Can mitsuki use wine and proton builds already installed on my system?
 
-Yes, they're picked up automatically, no configuration needed. The runner dropdown lists omikuji's own runners, every Proton in Steam's various `compatibilitytools.d` directories and your system wine.
+Yes, they're picked up automatically, no configuration needed. The runner dropdown lists mitsuki's own runners, every Proton in Steam's various `compatibilitytools.d` directories and your system wine.
 
 ### How do I update a game?
 
@@ -766,11 +766,11 @@ All of them share the `Settings -> App -> Check for updates on app launch` toggl
 
 ### Do I need umu?
 
-Only for Proton. The app doesn't implicitly install umu for you. You have a toggle in the welcome page or you can install it `Settings -> Components -> Runtime -> Install` on umu's button. It will ask you if you want to install umu in other occasions such as when you launch a game with proton but umu is not installed. Also if you have umu installed system-wide, omikuji will use that.
+Only for Proton. The app doesn't implicitly install umu for you. You have a toggle in the welcome page or you can install it `Settings -> Components -> Runtime -> Install` on umu's button. It will ask you if you want to install umu in other occasions such as when you launch a game with proton but umu is not installed. Also if you have umu installed system-wide, mitsuki will use that.
 
 ### A game ran once and now my DLL overrides (layers) are still in place
 
-The runner itself is never changed, the picked version lives in the game's prefix. On `Proton`, set the layer back to `Built-in` (or turn its toggle off) and run the game again, and omikuji copies the runner's own dlls back into the prefix. On `Wine` the dlls stay in the prefix, and turning the toggle off makes the game ignore them.
+The runner itself is never changed, the picked version lives in the game's prefix. On `Proton`, set the layer back to `Built-in` (or turn its toggle off) and run the game again, and mitsuki copies the runner's own dlls back into the prefix. On `Wine` the dlls stay in the prefix, and turning the toggle off makes the game ignore them.
 
 ### Where are the logs?
 
@@ -780,6 +780,6 @@ For games, logs can be seen by right clicking the game card and selecting `Show 
 
 For Epic Games, GOG and Amazon Games, no. But you can install as many copies as you want of a gacha game.
 
-### Can I use omikuji for regular apps instead of games?
+### Can I use mitsuki for regular apps instead of games?
 
 Yes. Add the app the same way as a game and assign it a custom category. There is no separate "Apps" section, so it will also appear under All Games. For apps, `Wine-Staging` is usually a better runner than a Proton one, since Proton carries fixes meant for games (i think. maybe. i dont know to be fair i just read it is better).

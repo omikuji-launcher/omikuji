@@ -1,23 +1,23 @@
 # Gacha integrations
 
-Omikuji doesn't know how to install any gacha game. Each publisher's logic lives in a game module: a small Rust crate compiled to WebAssembly that Omikuji downloads together with the manifests and runs in a sandbox.
+Mitsuki doesn't know how to install any gacha game. Each publisher's logic lives in a game module: a small Rust crate compiled to WebAssembly that Mitsuki downloads together with the manifests and runs in a sandbox.
 
-A module answers questions about a game (how big the install is, whether there's an update, which voice packs exist) and turns a job like "install" or "update to 4.0" into a plan. Omikuji runs the plan: downloads, hash checks, patching, extraction and moving files into place. The module never writes to the disk itself.
+A module answers questions about a game (how big the install is, whether there's an update, which voice packs exist) and turns a job like "install" or "update to 4.0" into a plan. Mitsuki runs the plan: downloads, hash checks, patching, extraction and moving files into place. The module never writes to the disk itself.
 
 A new game from a publisher that already has a module only needs a manifest. A new publisher needs a new module.
 
-The full API lives in the [module reference](../api/omikuji_module/index.html).
+The full API lives in the [module reference](../api/mitsuki_module/index.html).
 
 ## Layout
 
-Modules and manifests live in [omikuji-assets](https://github.com/omikuji-launcher/omikuji-assets):
+Modules and manifests live in [mitsuki-assets](https://github.com/mitsuki-launcher/mitsuki-assets):
 
 - `gacha/<game>/manifest.toml` describes a game and names its module.
 - `modules/` is a cargo workspace with one crate per module plus `kit`, the helpers they share.
 
-Omikuji fetches every manifest from `[assets] fetch_url` and then `modules/<name>.wasm` for each module a manifest names.
+Mitsuki fetches every manifest from `[assets] fetch_url` and then `modules/<name>.wasm` for each module a manifest names.
 
-The contract is the `omikuji-module` crate in this repo. It holds the types both sides share and only changes with an Omikuji release (hopefully the least possible lmao).
+The contract is the `mitsuki-module` crate in this repo. It holds the types both sides share and only changes with an Mitsuki release (hopefully the least possible lmao).
 
 ### The manifest
 
@@ -101,7 +101,7 @@ The `label` of an edition, option or action and the `description` of an option c
 label = { en = "Sign out", it = "Esci", ja = "サインアウト" }
 ```
 
-The codes are the ones in `crates/omikuji/i18n`. `en` is required and shown to anyone whose language is missing.
+The codes are the ones in `crates/mitsuki/i18n`. `en` is required and shown to anyone whose language is missing.
 
 `app_id_prefix` is the first half of the app id saved in the library and defaults to `id`. Set it only when a game was released with a different one.
 
@@ -115,17 +115,17 @@ Each entry under `options` is a toggle with a `label` and an optional `descripti
 
 #### Actions
 
-Each entry under `actions` is a button in the **Manage** submenu of the game. It has a `label` and the `companion` to run. `color` can be `text`, `accent`, `secondary` or `error` and defaults to `text`. Omikuji downloads the companion and runs it with its `args`. `when` and `delay` do nothing here. `${game_args}` in `args` becomes the arguments the game would get on a normal launch.
+Each entry under `actions` is a button in the **Manage** submenu of the game. It has a `label` and the `companion` to run. `color` can be `text`, `accent`, `secondary` or `error` and defaults to `text`. Mitsuki downloads the companion and runs it with its `args`. `when` and `delay` do nothing here. `${game_args}` in `args` becomes the arguments the game would get on a normal launch.
 
 Windows programs run in the game's prefix with its runner. Anything else runs directly on the system.
 
-A companion can show a message by printing a line that starts with `omikuji:`
+A companion can show a message by printing a line that starts with `mitsuki:`
 
 ```
-omikuji: Signed out
+mitsuki: Signed out
 ```
 
-Omikuji shows the last one when the companion closes. An exit code other than 0 turns it into an error. Without a message only a failure is shown. All the output ends up in Omikuji's log so don't print anything private.
+Mitsuki shows the last one when the companion closes. An exit code other than 0 turns it into an error. Without a message only a failure is shown. All the output ends up in Mitsuki's log so don't print anything private.
 
 The buttons are disabled while the game or another action is running.
 
@@ -145,7 +145,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 kit.workspace = true
-omikuji-module.workspace = true
+mitsuki-module.workspace = true
 serde.workspace = true
 ```
 
@@ -153,10 +153,10 @@ This one installs a game from a made-up api that lists every file of the latest 
 
 ```rust
 use kit::version::dotversion;
-use omikuji_module::anyhow::Result;
-use omikuji_module::http::Request;
-use omikuji_module::plan::{File, Hash, Job, Plan, Source};
-use omikuji_module::{Game, GameModule, InstallSize, Update, export};
+use mitsuki_module::anyhow::Result;
+use mitsuki_module::http::Request;
+use mitsuki_module::plan::{File, Hash, Job, Plan, Source};
+use mitsuki_module::{Game, GameModule, InstallSize, Update, export};
 use serde::Deserialize;
 
 struct MyPublisher;
@@ -245,9 +245,9 @@ The plan lists one `Source` with the cdn as base url and every file name is appe
 
 ## How a job runs
 
-Most questions come from the UI. The install dialog asks `install_size`, `packs` and `pack_sizes`. The update check asks `check_for_update` with the installed version Omikuji has stored. Importing a folder asks `owns_install` for every edition and then `installed_version`. The showcase interface asks `background` and `news` when a game is selected and keeps the answers for half an hour. Refreshing the pull history asks `pulls_history` and adds the new pulls to the ones saved for that account.
+Most questions come from the UI. The install dialog asks `install_size`, `packs` and `pack_sizes`. The update check asks `check_for_update` with the installed version Mitsuki has stored. Importing a folder asks `owns_install` for every edition and then `installed_version`. The showcase interface asks `background` and `news` when a game is selected and keeps the answers for half an hour. Refreshing the pull history asks `pulls_history` and adds the new pulls to the ones saved for that account.
 
-Installs, updates, repairs, imports and pack downloads all go through `plan`. Omikuji runs the plan in a fixed order:
+Installs, updates, repairs, imports and pack downloads all go through `plan`. Mitsuki runs the plan in a fixed order:
 
 1. archives
 2. patches
@@ -267,7 +267,7 @@ Two hooks let a module do the work itself when the files can't just be downloade
 
 A source with `Unpack::Module` sends every chunk it downloads to `unpack` and the module returns the real bytes. It's meant for custom compression or encryption. The result has to be exactly the chunk's `size`.
 
-A `Build` makes files out of other files, like a publisher's own diff format. Omikuji downloads its `fetch` files, opens them together with its `originals` from the game folder and calls `build` with the build's id. The module reads inputs through `Files` and writes every output in full. `Input::zstd` decompresses on the host where it runs a lot faster than in wasm. Omikuji checks each output's hash afterwards. If a build fails, its outputs get downloaded through their own chunks instead.
+A `Build` makes files out of other files, like a publisher's own diff format. Mitsuki downloads its `fetch` files, opens them together with its `originals` from the game folder and calls `build` with the build's id. The module reads inputs through `Files` and writes every output in full. `Input::zstd` decompresses on the host where it runs a lot faster than in wasm. Mitsuki checks each output's hash afterwards. If a build fails, its outputs get downloaded through their own chunks instead.
 
 ### Pre-downloads
 
@@ -281,24 +281,24 @@ Modules build for `wasm32-unknown-unknown` and need the target installed:
 rustup target add wasm32-unknown-unknown
 ```
 
-`scripts/serve-assets.sh` in omikuji-assets builds every module and serves the repo on `127.0.0.1:8377`. It works with any installed Omikuji.
+`scripts/serve-assets.sh` in mitsuki-assets builds every module and serves the repo on `127.0.0.1:8377`. It works with any installed Mitsuki.
 
-Modules build against the contract pinned in `modules/Cargo.toml`. To use a local one pass the path of the omikuji repo:
+Modules build against the contract pinned in `modules/Cargo.toml`. To use a local one pass the path of the mitsuki repo:
 
 ```sh
-scripts/serve-assets.sh ../omikuji
+scripts/serve-assets.sh ../mitsuki
 ```
 
-While it runs `fetch_url` under `[assets]` in `settings.toml` points at the local copy. Stopping it with Ctrl+C puts the old value back. Restart Omikuji after both.
+While it runs `fetch_url` under `[assets]` in `settings.toml` points at the local copy. Stopping it with Ctrl+C puts the old value back. Restart Mitsuki after both.
 
-The script copies everything when it starts. After changing a manifest restart the script and then Omikuji.
+The script copies everything when it starts. After changing a manifest restart the script and then Mitsuki.
 
-Module code has a faster loop. Omikuji loads `modules/<name>.wasm` from its gachas folder (`~/.local/share/omikuji/gachas` by default) and reloads it whenever the file changes. Copying a new build there is enough for the next question to use it:
+Module code has a faster loop. Mitsuki loads `modules/<name>.wasm` from its gachas folder (`~/.local/share/mitsuki/gachas` by default) and reloads it whenever the file changes. Copying a new build there is enough for the next question to use it:
 
 ```sh
 cd modules
 cargo build --release --target wasm32-unknown-unknown
-cp target/wasm32-unknown-unknown/release/mypublisher.wasm ~/.local/share/omikuji/gachas/modules/
+cp target/wasm32-unknown-unknown/release/mypublisher.wasm ~/.local/share/mitsuki/gachas/modules/
 ```
 
 ## Limits

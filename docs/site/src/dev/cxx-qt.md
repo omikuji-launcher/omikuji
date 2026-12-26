@@ -1,6 +1,6 @@
 # The cxx-qt bridge
 
-A bridge is a QObject whose state and methods live in Rust. QML instantiates it, reads its properties, calls its methods, and reacts to its signals. Each bridge is one file in `crates/omikuji/src/bridge/`.
+A bridge is a QObject whose state and methods live in Rust. QML instantiates it, reads its properties, calls its methods, and reacts to its signals. Each bridge is one file in `crates/mitsuki/src/bridge/`.
 
 ## Anatomy
 
@@ -66,12 +66,12 @@ Forgetting to register a new `.qml` is the usual trip: use `MyWidget {}` somewhe
 Once registered, QML imports the module and instantiates the type:
 
 ```qml
-import omikuji 1.0
+import mitsuki 1.0
 
 Counter { id: counter }
 ```
 
-The module name is set in `build.rs` with `QmlModule::new("omikuji")`.
+The module name is set in `build.rs` with `QmlModule::new("mitsuki")`.
 
 ## Properties, signals, invokables
 

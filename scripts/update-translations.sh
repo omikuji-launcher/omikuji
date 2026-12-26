@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CRATE="$SCRIPT_DIR/../crates/omikuji"
+CRATE="$SCRIPT_DIR/../crates/mitsuki"
 I18N="$CRATE/i18n"
 
 lupdate_bin="$(command -v lupdate6 || command -v lupdate || true)"
@@ -18,10 +18,10 @@ if [ "$#" -gt 0 ]; then
     langs=("$@")
 else
     langs=()
-    for f in "$I18N"/omikuji_*.ts; do
+    for f in "$I18N"/mitsuki_*.ts; do
         [ -e "$f" ] || continue
         base="$(basename "$f" .ts)"
-        langs+=("${base#omikuji_}")
+        langs+=("${base#mitsuki_}")
     done
 fi
 
@@ -32,13 +32,13 @@ fi
 
 ts_args=()
 for lang in "${langs[@]}"; do
-    ts_args+=("-ts" "$I18N/omikuji_$lang.ts")
+    ts_args+=("-ts" "$I18N/mitsuki_$lang.ts")
 done
 
-"$lupdate_bin" "$CRATE/qml" "$CRATE/src/tray_native.cpp" "$SCRIPT_DIR/../crates/omikuji-core/src/i18n.rs" "${ts_args[@]}"
+"$lupdate_bin" "$CRATE/qml" "$CRATE/src/tray_native.cpp" "$SCRIPT_DIR/../crates/mitsuki-core/src/i18n.rs" "${ts_args[@]}"
 
 for lang in "${langs[@]}"; do
-    "$lrelease_bin" "$I18N/omikuji_$lang.ts" -qm "$I18N/omikuji_$lang.qm"
+    "$lrelease_bin" "$I18N/mitsuki_$lang.ts" -qm "$I18N/mitsuki_$lang.qm"
 done
 
 echo "done: ${langs[*]}"

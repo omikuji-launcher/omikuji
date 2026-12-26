@@ -1,0 +1,87 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import mitsuki 1.0
+
+DialogCard {
+    sizeKey: "prefix_prep"
+    id: root
+
+    property var gameModel: null
+    property var onReady: null
+    property bool cancelled: false
+    property string outputText: ""
+
+    readonly property bool busy: gameModel ? gameModel.preparing : false
+
+    maxWidth: 640
+    demandWidth: root.logDemandWidth
+    fillHeight: true
+    preferredHeight: 440
+    scrollable: false
+    title: qsTr("Preparing prefix")
+
+    function start(prepare, then) {
+        onReady = then
+        cancelled = false
+        errorText = ""
+        outputText = ""
+        open()
+        prepare()
+    }
+
+    onCloseRequested: { root.cancelled = true; close() }
+
+    headerRight: HoppingSpirit {
+        visible: root.busy
+        running: root.busy
+    }
+
+    Connections {
+        target: root.gameModel
+        enabled: root.gameModel !== null
+        function onPrepareOutput(line) {
+            root.outputText += (root.outputText.length ? "\n" : "") + line
+        }
+        function onPrepareFinished(ok, error) {
+            if (root.cancelled) return
+            if (ok) {
+                root.close()
+                if (root.onReady) root.onReady()
+            } else {
+                root.errorText = (error && error.length > 0) ? error : qsTr("prefix setup failed")
+            }
+        }
+    }
+
+    body: Item {
+        width: parent.width
+        height: parent.height
+
+        Text {
+            id: prepHeader
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            text: qsTr("This game's wine prefix doesn't exist yet, setting it up first. It'll continue once this finishes.")
+            color: Theme.textMuted
+            font.pixelSize: Theme.type.caption.size
+            wrapMode: Text.WordWrap
+        }
+
+        OutputLog {
+            anchors.top: prepHeader.bottom
+            anchors.topMargin: Theme.space.sm
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            text: root.outputText
+        }
+    }
+
+    actions: M3Button {
+        text: root.busy ? qsTr("Cancel") : qsTr("Close")
+        variant: "tonal"
+        onClicked: { root.cancelled = true; root.close() }
+    }
+}

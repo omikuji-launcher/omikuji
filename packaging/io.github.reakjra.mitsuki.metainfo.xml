@@ -1,0 +1,799 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.reakjra.mitsuki</id>
+  <replaces>
+    <id>io.github.reakjra.omikuji</id>
+  </replaces>
+  <url type="homepage">https://github.com/mitsuki-launcher/mitsuki</url>
+  <url type="bugtracker">https://github.com/mitsuki-launcher/mitsuki/issues</url>
+  <url type="vcs-browser">https://github.com/mitsuki-launcher/mitsuki</url>
+  <developer id="io.github.reakjra">
+    <name>reakjra</name>
+  </developer>
+  <name>Mitsuki</name>
+  <summary>QtQuick games/apps launcher for Linux</summary>
+  <icon type="stock">io.github.reakjra.mitsuki</icon>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>Game</category>
+    <category>PackageManager</category>
+  </categories>
+  <description>
+    <p>
+     Wine/Proton, native, Flatpak and Steam games. Epic Games, GOG and Amazon stores, plus Gacha games. Prefix, runner and layer management. Community scripts and other functions. (˶&gt;⩊&lt;˶)
+    </p>
+  </description>
+  <releases>
+    <release version="0.27.1" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Added: Inline template literals (Settings -> Interface)</li>
+          <li>Added: Notice about Omikuji renaming to Mitsuki</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.27.0" date="2026-12-26">
+      <description>
+        <ul>
+          <li>Added: Search bar in the settings</li>
+          <li>Added: Playtime sync for Epic and GOG</li>
+          <li>Added: Cloud saves for GOG</li>
+          <li>Added: Dialog to pick between local and cloud saves when they don't match (Epic and GOG)</li>
+          <li>Added: Epic games' prerequisites installation on launch</li>
+          <li>Added: Showcase mode: games alignment, news toggle, frost strength and quality, add button on top toggle (Settings -> Interface)</li>
+          <li>Added: Drag to reorder queued downloads</li>
+          <li>Added: Gacha actions manifest fields in the game context menu</li>
+          <li>Added: Exclude tags field for library categories</li>
+          <li>Added: cli: omikuji endpoints</li>
+          <li>Added: auto chmod gachas companions</li>
+          <li>Changed: Gacha manifests overhaul</li>
+          <li>Changed: Auto fetch unedited gachas icons</li>
+          <li>Changed: Keycap lip for buttons, fields, etc.</li>
+          <li>Changed: Restyled queued downloads</li>
+          <li>Removed: fill_fields theme key (who even used this)</li>
+          <li>Fixed: Clicks not clicking because Qt thought the view was still gliding (literally annoying as hell)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.26.0" date="2026-12-24">
+      <description>
+        <ul>
+          <li>Added: Docked layout for showcase mode (Settings -&gt; Interface -&gt; Layout)</li>
+          <li>Added: News size setting for showcase mode</li>
+          <li>Added: Batch selection with keyboard and controller in showcase mode</li>
+          <li>Added: Switchable edition when importing a gacha already in the library</li>
+          <li>Added: cli: omikuji pad-test</li>
+          <li>Added: Desktop and showcase separate zooms</li>
+          <li>Changed: Enhanced showcase mode a little (shadows, play button, store cards, etc.)</li>
+          <li>Changed: Moved some of the game context menu's entries into a 'Manage' submenu</li>
+          <li>Changed: Check Epic and GOG games for updates on launch by default setting</li>
+          <li>Changed: Fetch Steam games' arts from Steam's store and SGDB</li>
+          <li>Changed: Updated JP, KO, ZH, PL translations</li>
+          <li>Fixed: Gachas downloads failing when the connection drops for a moment (lovely)</li>
+          <li>Fixed: Context menus, display options, dropdowns and logs getting cut off in small windows or with a big biggie zoom</li>
+          <li>Fixed: Store tabs losing focus with kb/controller navigation in showcase mode</li>
+          <li>Fixed: Minor UI fixes</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.25.0" date="2026-12-23">
+      <description>
+        <ul>
+          <li>Added: Showcase mode interface (Settings -&gt; Interface -&gt; Interface... huh)</li>
+          <li>Added: Showcase's background art field in game settings</li>
+          <li>Added: Pull history section for Gacha games (Settings -&gt; Gacha tab (Only for some rn until the others get updated~))</li>
+          <li>Added: Merge function for library games (Read the docs) + app tour steps</li>
+          <li>Added: Interface picker in the welcome dialog</li>
+          <li>Changed: cli: omikuji console stays locked in console mode!</li>
+          <li>Changed: Library categories' tags are now case insensitive</li>
+          <li>Removed: Migrations from 0.20.2 and older (update to 0.24.0 first and open it once)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.24.0" date="2026-12-22">
+      <description>
+        <ul>
+          <li>Added: Azur Promilia (Japan, China, TW/HK/MO, Bilibili)</li>
+          <li>Added: Silver Palace</li>
+          <li>Added: Bilibili editions for Genshin Impact, Honkai: Star Rail, Zenless Zone Zero and Petit Planet</li>
+          <li>Added: Yes i added those in the changelog because im that proud of it</li>
+          <li>Added: Simplified Chinese translation</li>
+          <li>Added: Prefix preparation dialog in Run with Omikuji</li>
+          <li>Changed: Moved gacha logic into WASM modules</li>
+          <li>Changed: Append edition to gacha install folders</li>
+          <li>Changed: Cache gacha posters</li>
+          <li>Changed: Restyled downloads page sections</li>
+          <li>Changed: Updated Japanese, Korean and Polish translations</li>
+          <li>Fixed: Crash when closing the app when qt logs (hopefully)</li>
+          <li>Fixed: Kill Wineserver getting stuck behind a hung game</li>
+          <li>Fixed: Honkai: Star Rail updates failing on tiny patch files (fuck you)</li>
+          <li>Fixed: Retrying a gacha update deleting its pre-download files</li>
+          <li>Fixed: Minor ui fixes</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.23.2" date="2026-12-20">
+      <description>
+        <ul>
+          <li>Added: Log files for apps launched with Run with Exe dialog + show logs toggle</li>
+          <li>Added: .zsync file for AppImage</li>
+          <li>Added: Read layers' x32/x64 folders under /build</li>
+          <li>Added: Polish translation (thanks kahntrazt)</li>
+          <li>Added: Japanese translation</li>
+          <li>Added: Korean translation</li>
+          <li>Changed: Restyled disk space indicator in the install dialogs</li>
+          <li>Changed: Bigger dialogs' text and widgets in console mode</li>
+          <li>Fixed: Hide GOG packs with nothing to install</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.23.1" date="2026-12-13">
+      <description>
+        <ul>
+          <li>Added: --silent cli flag</li>
+          <li>Changed: Moved theme settings to theme.toml</li>
+          <li>Fixed: Epic repairs + dlc updates</li>
+          <li>Fixed: GOG updates</li>
+          <li>Fixed: App window opening when closing a game ran through a shortcut</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.23.0" date="2026-12-09">
+      <description>
+        <ul>
+          <li>Playtime editor in game settings</li>
+          <li>Manage found layers dialog in Settings &gt; Components</li>
+          <li>Clear logs button in Settings &gt; About</li>
+          <li>API keys section in Settings &gt; App (SteamGridDB, Steam Web API, GitHub token)</li>
+          <li>Wine-Staging built-in runner source</li>
+          <li>OMIKUJI_ROOT env var for root config files</li>
+          <li>First-run dialog qeustion to use XDG paths</li>
+          <li>Keep downloads queue order</li>
+          <li>Moved config files to ~/.config/omikuji by default</li>
+          <li>Overhauled console mode</li>
+          <li>use game's icon art for Discord RPC</li>
+          <li>Query base game sizes for Epic/GOG (also recalc on DLC selection)</li>
+          <li>Fixed fall back on store art when a game has none for updates</li>
+          <li>Fixed expand template literals for key-value tables on copy-for-steam</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.22.0" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Games save files backups for prefixes and native games (noisette)</li>
+          <li>Multiple cards selection (and drag) in library</li>
+          <li>Ctrl+F keybind to focus the search bar</li>
+          <li>Error dialog when launching a game with an empty executable field</li>
+          <li>New category icons</li>
+          <li>Tabs for Epic and GOG install dialogs (Install, About, System Requirements)</li>
+          <li>Tweaked some svg icons</li>
+          <li>Keep VKD3D toggle dimmed on DXVK disabled</li>
+          <li>Skip nightlies on Proton-Cachyos Latest on default</li>
+          <li>Disabled Protonfixes for helpers and companions</li>
+          <li>Fixed card widths</li>
+          <li>Fixed hiding Epic Games marketplace items from the store</li>
+          <li>Fixed proper prefixes sizes in Ofuda</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.21.0" date="2026-11-16">
+      <description>
+        <ul>
+          <li>added launch options dialog for epic and gog</li>
+          <li>added gog install scripts (ISI) support </li>
+          <li>added Comet for GOG games</li>
+          <li>install/repair blacklist for HSR</li>
+          <li>per-game window class for umu games</li>
+          <li>new app icon (again)</li>
+          <li>refresh stores arts on url change</li>
+          <li>expand template variables in wrapper field</li>
+          <li>fixed GOG download speed and ETA</li>
+          <li>minor ui fixes</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.10" date="2026-11-12">
+      <description>
+        <ul>
+          <li>Fix Wuthering Waves updates</li>
+          <li>Added URI forwarding to Prefixes</li>
+          <li>Added selectable games list in Run with Omikuji dialog</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.9" date="2026-11-06">
+      <description>
+        <ul>
+          <li>Actual steam flatpak and omikuji flatpak shortcuts</li>
+          <li>list cli command</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.8" date="2026-11-06">
+      <description>
+        <ul>
+          <li>tempfs warning on installation path</li>
+          <li>minor ui fixes</li>
+          <li>fixed appimage shortcuts pointing at temp mounts</li>
+          <li>fixed appimage platformtheme handling</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.7" date="2026-11-03">
+      <description>
+        <ul>
+          <li>reducded motion toggle</li>
+          <li>more icons</li>
+          <li>system info, downloads and stoe logins for session logs</li>
+          <li>fix flatpak games not launching from the flatpak build</li>
+          <li>download state verification</li>
+          <li>minor ui changes and fixes</li>
+          <li>new app icon</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.6" date="2026-10-15">
+      <description>
+        <ul>
+          <li>minor ui fixes</li>
+          <li>clamped accent colors' lightness</li>
+          <li>re-install companions on gachas import</li>
+          <li>arknigths: endfield's companion (stepministrator)</li>
+          <li>${game_args} template variable</li>
+          <li>'instead of the game' (wrap) companion mode</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.5" date="2026-10-04">
+      <description>
+        <ul>
+          <li>Custom color picker dialog (theme and log highlight colors)</li>
+          <li>'Install folder' default (Defaults tab) for installation dialogs</li>
+          <li>Automatic desktop/menu/steam shortcuts creation on game entry creation toggles</li>
+          <li>Arch dropdown for prefix creation dialog</li>
+          <li>'Log files kept per game' spinbox (Settings -> App)</li>
+          <li>Logs submenu for cards' context menu (Show window and Open folder)</li>
+          <li>Runtime versions in system info (Settings -> About)</li>
+          <li>Optional SGDB API key in settings.toml</li>
+          <li>Desktop path in settings.toml</li>
+          <li>Copyable paths in dialogs</li>
+          <li>Restyled Ofuda's prefix management dialog</li>
+          <li>Skull svg for cards' stop button</li>
+          <li>Shortcuts tracked by the game's id (previously by slug-id)</li>
+          <li>NTSync enabled by default (previously disabled)</li>
+          <li>Library cards flow default to left</li>
+          <li>Removing or unintalling a game removes its shortcuts, icons, cached art and logs</li>
+          <li>English plural strings</li>
+          <li>Ofuda's prefix creation runner dropdown getting stuck on selection</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.4" date="2026-10-03">
+      <description>
+        <ul>
+          <li>'Muted text for output logs' toggle and 'Dimmed text opacity' spinbox settings</li>
+          <li>'Card background' color token </li>
+          <li>Added info headers to game logs</li>
+          <li>prettier api errors :3</li>
+          <li>Bigger toasts (+ backtick formatting)</li>
+          <li>slug-id for game logs files (previously just id)</li>
+          <li> Logs window 'Follow' checkbox not stopping auto-scroll</li>
+          <li>removed old runtime components stuff from downloads page</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.3" date="2026-10-02">
+      <description>
+        <ul>
+          <li>'copy in steam's format' button for env and dll tables</li>
+          <li>'add' button for env, dll and category settings</li>
+          <li>Renamed 'Alongside' executable to 'Companion'</li>
+          <li>Changed Gachas manifest format from json to toml</li>
+          <li> One progress item for WuWa downloads (common + pack)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.2" date="2026-09-30">
+      <description>
+        <ul>
+          <li>Gacha settings tab (HoYo Games and WuWa): packs + launch toggles</li>
+          <li>wuwa texture packs + new index</li>
+          <li>timeout fix toggle for hoyo games</li>
+          <li>gacha manifests refresh on app boot if any present in library</li>
+          <li>reworkd hoyo voice packs</li>
+          <li>fixed wuwa china edition installing global (ok lol)</li>
+          <li>better file errors</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.1" date="2026-09-30">
+      <description>
+        <ul>
+          <li>Pause/resume on patch (Kuro, HoYo, Endfield)</li>
+          <li>Patching progress for Kuro</li>
+          <li>Faster Kuro patching and verification</li>
+          <li>Faster GOG library loading and refreshing</li>
+          <li>Game settings (merge rather than replace draft) + dimmed save buttons on unchanged draft</li>
+          <li>Proper url handling for components (Github, Forgejo, etc.) </li>
+          <li>Gachas implict args on donwload (allows WuWa to get '-krqlv=hd' in order to run launcherless)</li>
+          <li>Epic DLCs removal cockblocking the GUI thread</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.20.0" date="2026-09-28">
+      <description>
+        <ul>
+          <li>App tour (tutorial)</li>
+          <li>updates gated behind exe resolve</li>
+          <li>bunbled umu now wins over system umu</li>
+          <li>secondary color token</li>
+          <li>add dialog over popup in library (Add game)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.19.0" date="2026-09-25">
+      <description>
+        <ul>
+          <li>Prefix prep for 'run exe in prefix...' winetool</li>
+          <li>recover discord RPC after Discord restart</li>
+          <li>minor ui fixes</li>
+          <li>rework layers versions injecting (monkey patch) </li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.18.2" date="2026-09-22">
+      <description>
+        <ul>
+          <li>minor ui tweaks</li>
+          <li>fixed lagging store pages loadings</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.18.1" date="2026-09-22">
+      <description>
+        <ul>
+          <li>minor ui tweaks</li>
+          <li>template literals seeding expanded paths for prefixes on games/scripts installation (now keeps the var)</li>
+          <li>installation dialogs not expanding template literals used in the installation path field for disk's space check</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.18.0" date="2026-09-21">
+      <description>
+        <ul>
+          <li>hidden cateogry + empty category spirit</li>
+          <li>fix amazon games updates</li>
+          <li>action bar styling</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.17.0" date="2026-09-20">
+      <description>
+        <ul>
+          <li>Controller and keyboard navigation</li>
+          <li>poster card style</li>
+          <li>gachas manifest's installation options</li>
+          <li>launcher session logs files</li>
+          <li>vignette card style as default</li>
+          <li>reworked gachas manifests and tree</li>
+          <li>dynamic proton_verb</li>
+          <li>minor ui tweaks</li>
+          <li>appimage portal platform theme env</li>
+          <li>socket=x11 for flatpak (rather than fallback-x11)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.16.2" date="2026-09-15">
+      <description>
+        <ul>
+          <li>minor ui tweaks</li>
+          <li>drop qt5-compat dependency</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.16.1" date="2026-09-14">
+      <description>
+        <ul>
+          <li>completed and failed downloads will be stored (+ clear button)</li>
+          <li>Arknights: Endfield (CN) download failure fix (#82)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.16.0" date="2026-09-14">
+      <description>
+        <ul>
+          <li>progress bar styles</li>
+          <li>proper prefix layers checks</li>
+          <li>'apply defaults to existing games' rework</li>
+          <li>downloads resumes jitter fix</li>
+          <li>nile stale progress on resume fix</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.15.0" date="2026-09-13">
+      <description>
+        <ul>
+          <li>Pick random game button</li>
+          <li>Changed layers toggles behaviour</li>
+          <li>minor ui tweaks</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.14.2" date="2026-09-12">
+      <description>
+        <ul>
+          <li>repair button for kuro's games</li>
+          <li>base set for prefix creation (ofuda)</li>
+          <li>mono and logs font dropdown in settings</li>
+          <li>minor ui tweaks</li>
+          <li>filter out dlcs in gog's store view</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.14.1" date="2026-09-05">
+      <description>
+        <ul>
+          <li>Vignette card style</li>
+          <li>play button on card toggle</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.14.0" date="2026-09-04">
+      <description>
+        <ul>
+          <li>Amazon Games support (Nile)</li>
+          <li>SGDB picker</li>
+          <li>game_slug template variable</li>
+          <li>configurable steam path dirs</li>
+          <li>a dino for when the library is empty, eheh</li>
+          <li>minor ui tweaks</li>
+          <li>wired prevent sleep and ACs toggles</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.13.1" date="2026-09-02">
+      <description>
+        <ul>
+          <li>Fix Arknights Endfield updates</li>
+          <li>SGDB 512x512 icon art priority + fallback and temp refetch</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.13.0" date="2026-09-01">
+      <description>
+        <ul>
+          <li>'-Latest' runner builds system</li>
+          <li>Release filter and build priority for runner sources</li>
+          <li>'Run alongside' field for games</li>
+          <li>'Check for updates on app launch' now for gacha games</li>
+          <li>Art preview button in game settings</li>
+          <li>ProtonDB lookup button for Epic and GOG games</li>
+          <li>New Documentation site with a full usage guide</li>
+          <li>Fixed the zoom shortcuts</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.12.0" date="2026-08-30">
+      <description>
+        <ul>
+          <li>proper fade and chevrons on scrollable items</li>
+          <li>error chip with scroll grab</li>
+          <li>system notification on completed download toggle</li>
+          <li>url regex and registry exe lookup for community scripts</li>
+          <li>ofuda's page restyle</li>
+          <li>proper m3 style checkboxes</li>
+          <li>epic and gog dlc installation flow</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.11.0" date="2026-08-26">
+      <description>
+        <ul>
+          <li>run --notify-gui cli flag or cross-process run state (updates, errors, etc.)</li>
+          <li>settings migrations and layout adjustements (from ui.toml -> app.toml)</li>
+          <li>settings page UI adjustement</li>
+          <li>downloads bandwidth limit and various params</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.10.0" date="2026-08-22">
+      <description>
+        <ul>
+          <li>Yostar gacha integration (Arknights (Global, KR, JP))</li>
+          <li>Library categories' context menu and drag function</li>
+          <li>Console mode pause shader when not focused</li>
+          <li>Keep missing runner label in game settings</li>
+          <li>Also layer</li>
+          <li>Runtime components page 'check updates' button</li>
+          <li>Don't fetch umu-run automatically</li>
+          <li>Delete button for runtime components</li>
+          <li>Welcome dialog</li>
+          <li>States ui.toml migration</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.9.1" date="2026-08-16">
+      <description>
+        <ul>
+          <li>stupid ass flatpak image limit sizes</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.9.0" date="2026-08-16">
+      <description>
+        <ul>
+          <li>Changed app icon</li>
+          <li>Added guard for duplicate game launches and wine tools spawns</li>
+          <li>Wrapped default library categories with qsTr for translation</li>
+          <li>Base proton_verb on wheter the game is running</li>
+          <li>Per-game layers (dxvk, vkd3d, etc.) versions</li>
+          <li>Add spritz-wine as a default runner seed</li>
+          <li>Add 'when' field for community scripts</li>
+          <li>starting play button state for gog, epic and gachas updates check</li>
+          <li>better import system for gog, epic and gachas</li>
+          <li>changelogs dialog</li>
+          <li>added --talk-name=org.kde.StatusNotifierWatcher for flatpak build</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.8.3" date="2026-08-06">
+      <description>
+        <ul>
+          <li>Discord RPC toggle off by default</li>
+          <li>UI refinements</li>
+          <li>Gacha manifests envs and runner overhaul</li>
+          <li>Removed Jadeite component </li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.8.2" date="2026-07-27">
+      <description>
+        <ul>
+          <li>Added resize animation for dialogs</li>
+          <li>Added on demand dialog automatic resize</li>
+          <li>Added dlls_override for run_exe step in community scripts</li>
+          <li>Added corner radius option in settings > theme</li>
+          <li>Restyled a bit Ofuda's page</li>
+          <li>Fixed community scripts template literals</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.8.1" date="2026-07-19">
+      <description>
+        <ul>
+          <li>Fix GOG and Epic Games imports</li>
+          <li>Refractor runners and components fetcher</li>
+          <li>Refractor proton/wine kinds detection</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.8.0" date="2026-07-17">
+      <description>
+        <ul>
+          <li>Added community scripts</li>
+          <li>Fixed super blurry zoom</li>
+          <li>Added Env-marker to properly track multiple running games</li>
+          <li>Added Wine command prompt along the other winetools</li>
+          <li>Added run wine commands dialog along other winetools</li>
+          <li>Added custom template literals for input fields</li>
+          <li>Added icons-only collapsable navbar</li>
+          <li>Added 3-mode (Normal, Fit, Frameless) game cards style</li>
+          <li>Added esizable modals and dialogs</li>
+          <li>Added maximizable modals/dialogs size on near-full window size</li>
+          <li>Added customizable font sizes with its modal</li>
+          <li>Added move envs/dlls sets to "Presets" tab in settings</li>
+          <li>Added Epic and GOG games installations dialogs expandable details (plot and system requiremenst)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.7.0" date="2026-07-13">
+      <description>
+        <ul>
+          <li>Kuro games now use krpdiff to update.</li>
+          <li>Fix winetricks not opening by not inheriting blank DISPLAY env (#51)</li>
+          <li>Fix modals blur on fractional coords + dropdown scroll wheel leakthrough</li>
+          <li>downloads page items overhaul + shm leak on cancel (GOGDL/Legendary)</li>
+          <li>Move value on top of the sliders</li>
+          <li>Move to the left the theme colors value</li>
+          <li>Refine spinboxes </li>
+          <li>add filled svgs with filled toggle and rework ofudas, steam and gog svgs</li>
+          <li>Refine toasts</li>
+          <li>Add hide functionality for main library cards</li>
+          <li>Port settingd and downloads bridges onto kushi codegen</li>
+          <li>Add kushi crate dep</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.6.0" date="2026-07-09">
+      <description>
+        <ul>
+          <li>Data structure migration + migration modal </li>
+          <li>UI polish (smaller buttons, headers action buttons, log windows refinement, logs custom colors regex)</li>
+          <li>nvapi injection following source kind</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.3" date="2026-07-08">
+      <description>
+        <ul>
+          <li>Main library cards drag and drop with custom order.</li>
+          <li>Pre-launch scripts now executing before resolving the executable.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.2" date="2026-07-03">
+      <description>
+        <ul>
+          <li>Main library cards A-Z/Z-A sorting</li>
+          <li>M3Dropdown widget polish</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.1" date="2026-07-02">
+      <description>
+        <ul>
+          <li>Env sets for flatpak/native/steam games.</li>
+          <li>GOG uninstall button</li>
+          <li>Various minor fixes</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.5.0" date="2026-06-27">
+      <description>
+        <ul>
+          <li>Ofuda system (prefix manager)</li>
+          <li>Prefix prep modal</li>
+          <li>Shared scroll between fixed in modals</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.4.4" date="2026-06-25">
+      <description>
+        <ul>
+          <li>Lazy runtime tools fetch (Only umu will be fetched on boot)</li>
+          <li>Added env/dll sets.</li>
+          <li>VKD3D toggle now overrides d3d12core too.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.4.3" date="2026-06-25">
+      <description>
+        <ul>
+          <li>Fix GOG and Epic Games login page (+ DRY)</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.4.2" date="2026-06-23">
+      <description>
+        <ul>
+          <li>"Open with Omikuji" picker for .exe files.</li>
+          <li>Theme falls back to its own palette when the system color scheme is unknown.</li>
+          <li>RPM packaging CI.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.4.1" date="2026-06-22">
+      <description>
+        <p>Minor UI fixes.</p>
+      </description>
+    </release>
+    <release version="0.4.0" date="2026-06-22">
+      <description>
+        <ul>
+          <li>Added a System Info section in About with a one-click copyable hardware/OS dump for bug reports.</li>
+          <li>The per-game GPU selector is now op.</li>
+          <li>Reworked the Components settings tab and version manager onto the new UI.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.3.0" date="2026-06-21">
+      <description>
+        <p>Major UI overhaul.</p>
+      </description>
+    </release>
+    <release version="0.2.3" date="2026-06-17">
+      <description>
+        <ul>
+          <li>Now games symlink on run their icon in ~/.local/share/icons/hicolor/256x256/apps/</li>
+          <li>Added a create steam shortcut button.</li>
+          <li>Fixed cli target resolution.</li>
+          <li>Flatpak build now doesn't hide various options from permissions lock, just warn about it.</li>
+          <li>Discord's RPC now shows the game name as the activity title.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.2.2" date="2026-06-05">
+      <description>
+        <ul>
+          <li>HoYoverse updates no longer fail when a patch's source file is missing (e.g. game-managed cutscenes); the file is skipped instead.</li>
+          <li>Added a Repair action (right-click) for HoYoverse games to refetch missing or incomplete files.</li>
+          <li>Parallelized the update patch phase for noticeably faster updates.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.2.1" date="2026-05-17">
+      <description>
+        <ul>
+          <li>Version metadata sync across Cargo and About tab.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-05-17">
+      <description>
+        <ul>
+          <li>AppImage and Flatpak release pipelines.</li>
+          <li>Discord Rich Presence integration.</li>
+          <li>System tray icon.</li>
+          <li>Font family picker and per-token theme color customization.</li>
+          <li>Epic and GOG update detection with manual and automatic checks.</li>
+          <li>HoYo downloads with Sophon (fixes Genshin stuck at 5.5.0 and other various problems).</li>
+          <li>Gacha import flow with on-disk version detection across all supported titles.</li>
+          <li>PGR now uses the new proper CDN.</li>
+          <li>Runner picker grouped by Proton and Wine families.</li>
+          <li>Double-click to launch games (toggleable).</li>
+          <li>Default prefix path option in global defaults.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+  <launchable type="desktop-id">io.github.reakjra.mitsuki.desktop</launchable>
+  <branding>
+    <color type="primary" scheme_preference="light">#e1cc4c</color>
+    <color type="primary" scheme_preference="dark">#c41818</color>
+  </branding>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/main_library.png</image>
+      <caption>Library</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/showcase_docked.png</image>
+      <caption>Showcase Mode (Docked)</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/site/src/user/ss/showcase.png</image>
+      <caption>Showcase Mode (Floating)</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/edit_page.png</image>
+      <caption>Edit Game</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/epic_games_store.png</image>
+      <caption>Epic Games Store</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/epic_games_store_download.png</image>
+      <caption>Epic Install Dialog</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/gacha_store.png</image>
+      <caption>Gacha Store</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/gacha_store_download.png</image>
+      <caption>Gacha Install Dialog</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/settings_page_interface.png</image>
+      <caption>Interface Settings</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/settings_page_components.png</image>
+      <caption>Components Settings</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/console_mode_1.png</image>
+      <caption>Console Mode (Carousel)</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/mitsuki-launcher/mitsuki/d7685255a741c6a67b681d04de4f25cdb25fa7d5/docs/screenshots/console_mode_2.png</image>
+      <caption>Console Mode (Store)</caption>
+    </screenshot>
+  </screenshots>
+
+</component>

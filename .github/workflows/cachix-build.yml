@@ -11,17 +11,17 @@ on:
   workflow_dispatch:
 
 jobs:
-  omikuji-unwrapped:
+  mitsuki-unwrapped:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - uses: cachix/install-nix-action@v31
       - uses: cachix/cachix-action@v17
         with:
-          name: omikuji
+          name: mitsuki
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
 
-      - name: Build omikuji-unwrapped
-        run: nix build .#omikuji-unwrapped
+      - name: Build mitsuki-unwrapped
+        run: nix build .#mitsuki-unwrapped
         
-      - run: nix run .#omikuji-unwrapped -- --version
+      - run: nix run .#mitsuki-unwrapped -- --version

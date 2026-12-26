@@ -1,6 +1,6 @@
 # Summary
 
-[Omikuji](introduction.md)
+[Mitsuki](introduction.md)
 
 # User Guide
 

@@ -12,7 +12,7 @@
 }:
 
 let
-  cargoToml = fromTOML (builtins.readFile "${flakeRoot}/crates/omikuji/Cargo.toml");
+  cargoToml = fromTOML (builtins.readFile "${flakeRoot}/crates/mitsuki/Cargo.toml");
   qtDeps = with qt6; [
     qtbase
     qtdeclarative
@@ -26,7 +26,7 @@ let
   qtEnv = with qt6; env "qt-custom-${qtbase.version}" qtDeps;
 in 
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "omikuji-unwrapped";
+  pname = "mitsuki-unwrapped";
   version = cargoToml.package.version;
   src = flakeRoot;
   cargoLock.lockFile = "${flakeRoot}/Cargo.lock";
@@ -49,13 +49,13 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   doCheck = false;
 
-  # Needed for omikuji to be able to run appimages
+  # Needed for mitsuki to be able to run appimages
   qtWrapperArgs = [
     "--prefix APPIMAGE_EXTRACT_AND_RUN : 1"
   ];  
   
   prePatch = ''
-    substituteInPlace ./crates/omikuji/build.rs \
+    substituteInPlace ./crates/mitsuki/build.rs \
       --replace-fail '"/usr/lib/qt6/bin"' '"${qtEnv}/bin"'
   '';
 
@@ -71,29 +71,29 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   postInstall = ''
-    install -Dm444 $src/packaging/io.github.reakjra.omikuji.desktop.in \
-      $out/share/applications/io.github.reakjra.omikuji.desktop
+    install -Dm444 $src/packaging/io.github.reakjra.mitsuki.desktop.in \
+      $out/share/applications/io.github.reakjra.mitsuki.desktop
 
 
     install -Dm444 \
-      $src/crates/omikuji/qml/icons/app.png \
-      $out/share/icons/hicolor/512x512/apps/io.github.reakjra.omikuji.png
+      $src/crates/mitsuki/qml/icons/app.png \
+      $out/share/icons/hicolor/512x512/apps/io.github.reakjra.mitsuki.png
 
     for size in 16 24 32 48 64 128 256; do
       mkdir -p $out/share/icons/hicolor/"$size"x"$size"/apps
       ${lib.getExe imagemagick} \
-        $src/crates/omikuji/qml/icons/app.png \
+        $src/crates/mitsuki/qml/icons/app.png \
         -resize "$size"x"$size" \
-        $out/share/icons/hicolor/"$size"x"$size"/apps/io.github.reakjra.omikuji.png
+        $out/share/icons/hicolor/"$size"x"$size"/apps/io.github.reakjra.mitsuki.png
     done
   '';
 
   meta = {
     description = "Qt/QML based game launcher for Linux";
-    homepage = "https://github.com/reakjra/omikuji";
+    homepage = "https://github.com/mitsuki-launcher/mitsuki";
     license = lib.licenses.gpl3Only;
     maintainers = with lib.maintainers; [ claymorwan ];
     platforms = lib.platforms.linux;
-    mainProgram = "omikuji";
+    mainProgram = "mitsuki";
   };
 })

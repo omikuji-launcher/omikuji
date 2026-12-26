@@ -22,7 +22,7 @@ qrc_*.cpp
 ui_*.h
 qmlcache_generated/
 qmlcache_loader.cpp
-crates/omikuji/i18n/*.qm
+crates/mitsuki/i18n/*.qm
 .qt/
 /.qmake.stash
 
@@ -53,9 +53,9 @@ Thumbs.db
 repo/
 
 tools/
-omikuji-appdir
+mitsuki-appdir
 AppDir/
-packaging/io.github.reakjra.omikuji-256.png
+packaging/io.github.reakjra.mitsuki-256.png
 linuxdeploy*
 *.AppImage
 

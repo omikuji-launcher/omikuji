@@ -1,8 +1,8 @@
 # Translations
 
-omikuji's UI strings are wrapped in Qt's `qsTr()`. A `QTranslator` loads a compiled `.qm` at startup and resolves them; an unwrapped or untranslated string falls back to its English source. Translations live in `crates/omikuji/i18n/`, one `.ts` per language. `build.rs` compiles each `.ts` to a `.qm` and embeds it, so only the `.ts` is committed. Languages under 70% translated are skipped. The scope is the QML UI: the CLI and the Rust backend stay in English (aint doing allat).
+mitsuki's UI strings are wrapped in Qt's `qsTr()`. A `QTranslator` loads a compiled `.qm` at startup and resolves them; an unwrapped or untranslated string falls back to its English source. Translations live in `crates/mitsuki/i18n/`, one `.ts` per language. `build.rs` compiles each `.ts` to a `.qm` and embeds it, so only the `.ts` is committed. Languages under 70% translated are skipped. The scope is the QML UI: the CLI and the Rust backend stay in English (aint doing allat).
 
-`omikuji_en.ts` is the English source catalog. It is the template new languages are created from, and it is not compiled or shipped.
+`mitsuki_en.ts` is the English source catalog. It is the template new languages are created from, and it is not compiled or shipped.
 
 ## Weblate
 
@@ -16,13 +16,13 @@ For working on the catalogs locally: the Qt Linguist tools, `lupdate` and `lrele
 
 As an example, for Italian (`it`):
 
-1. `./scripts/update-translations.sh it` harvests every `qsTr`/`tr` string into `crates/omikuji/i18n/omikuji_it.ts`. The file name carries the locale code Qt expects (`omikuji_it.ts`, `omikuji_pt_BR.ts`, `omikuji_ja.ts`).
+1. `./scripts/update-translations.sh it` harvests every `qsTr`/`tr` string into `crates/mitsuki/i18n/mitsuki_it.ts`. The file name carries the locale code Qt expects (`mitsuki_it.ts`, `mitsuki_pt_BR.ts`, `mitsuki_ja.ts`).
 
-2. Translate `omikuji_it.ts`, in either any text editor, by filling the `<translation>` elements, or `QtLinguistic` if you're sane.
+2. Translate `mitsuki_it.ts`, in either any text editor, by filling the `<translation>` elements, or `QtLinguistic` if you're sane.
 
 3. Build. The language appears in the picker at Settings > Interface under its own native name.
 
-4. Commit `omikuji_it.ts`.
+4. Commit `mitsuki_it.ts`.
 
 ## Updating a language
 
@@ -49,4 +49,4 @@ text: qsTr("%n game(s)", "", count)
 
 `%n` picks the plural form for the count.
 
-Left unwrapped: icon names (`name:`, `icon:`), color tokens, runner and kind values (`"wine"`, `"native"`, `"steam"`), any literal used in a comparison, config keys, paths, and bare brand names (Steam, Epic Games, GOG, Proton, DXVK). A brand inside a sentence stays literal while the sentence is wrapped, as in `qsTr("Run with Omikuji")`.
+Left unwrapped: icon names (`name:`, `icon:`), color tokens, runner and kind values (`"wine"`, `"native"`, `"steam"`), any literal used in a comparison, config keys, paths, and bare brand names (Steam, Epic Games, GOG, Proton, DXVK). A brand inside a sentence stays literal while the sentence is wrapped, as in `qsTr("Run with Mitsuki")`.

@@ -3,7 +3,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CRATE="$ROOT/crates/omikuji"
+CRATE="$ROOT/crates/mitsuki"
 COMPONENTS="$CRATE/qml/components"
 
 failures=0
