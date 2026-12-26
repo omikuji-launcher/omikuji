@@ -2,6 +2,11 @@
 
 A QtQuick based games/apps launcher for Linux. Built 'cause I couldn't bear having 3 different launchers for just games.
 
+> [!CAUTION]
+> Omikuji is becoming Mitsuki! the repo already moved here. (˶>⩊<˶)
+>
+> The first release with the new name isn't out yet, so everything below still says omikuji and still works. Your games and settings will move over by themselves when it's out. Hopefully bro
+
 ## Read the docs! 
 
 > [!IMPORTANT]
