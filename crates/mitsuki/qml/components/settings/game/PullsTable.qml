@@ -9,6 +9,7 @@ FieldSurface {
     property var rows: []
     property int topRarity: 0
     property var rarityColors: ({})
+    property var rarityLabels: ({})
     property var pityLabel: pity => pity ? String(pity.pulls) : "-"
     property string emptyText: ""
     property int visibleRows: 10
@@ -20,7 +21,7 @@ FieldSurface {
     readonly property var columns: [
         { title: "#", text: row => String(row.number), key: row => row.number },
         { title: qsTr("Pity"), text: row => pityLabel(row.pity), key: row => row.pity ? row.pity.pulls : -1 },
-        { title: qsTr("Rarity"), text: row => row.rarity + "★", key: row => row.rarity },
+        { title: qsTr("Rarity"), text: row => rarityLabels[row.rarity] || row.rarity + "★", key: row => row.rarity },
         { title: qsTr("Name"), text: row => row.name, key: row => row.name },
         { title: qsTr("Date"), text: row => localTime(row.time), key: row => row.time }
     ]
@@ -184,7 +185,7 @@ FieldSurface {
                 required property var modelData
                 required property int index
 
-                readonly property bool resetsPity: modelData.rarity === root.topRarity && modelData.pity !== null
+                readonly property bool resetsPity: modelData.rarity >= root.topRarity && modelData.pity !== null
 
                 width: list.width
                 height: root.rowHeight

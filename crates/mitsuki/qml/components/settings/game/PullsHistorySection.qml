@@ -118,6 +118,7 @@ SettingsSection {
         rows: root.banner ? root.banner.rows : []
         topRarity: root.banner ? root.banner.top_rarity : 0
         rarityColors: root.history ? root.history.rarity_colors : ({})
+        rarityLabels: root.history ? root.history.rarity_labels : ({})
         pityLabel: root.pityLabel
         emptyText: qsTr("No pulls saved yet")
     }

@@ -72,6 +72,7 @@ pub struct HistoryView {
     pub accounts: Vec<String>,
     pub banners: Vec<BannerTable>,
     pub rarity_colors: BTreeMap<u8, String>,
+    pub rarity_labels: BTreeMap<u8, String>,
     pub error: String,
 }
 
@@ -81,6 +82,7 @@ pub fn view(game: &Game, account: &str) -> Option<HistoryView> {
     let Abilities {
         pulls_history: true,
         rarity_colors,
+        rarity_labels,
         ..
     } = strategies::abilities(target)
     else {
@@ -105,6 +107,7 @@ pub fn view(game: &Game, account: &str) -> Option<HistoryView> {
         accounts,
         banners,
         rarity_colors,
+        rarity_labels,
         error,
     })
 }
@@ -298,7 +301,7 @@ impl SavedBanner {
             });
             if let Some(pity) = pity {
                 bundle += 1;
-                top_in_bundle |= pull.rarity == self.banner.top_rarity;
+                top_in_bundle |= pull.rarity >= self.banner.top_rarity;
                 if bundle >= self.banner.pulls_per_pity {
                     since_top = if top_in_bundle {
                         Pity::zero(true)

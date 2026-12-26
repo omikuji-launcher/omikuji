@@ -151,6 +151,10 @@ pub struct Abilities {
     /// Rarities without a color stay gray.
     #[serde(default)]
     pub rarity_colors: BTreeMap<u8, String>,
+    /// What the game calls each rarity in the pull history, like `S`.
+    /// Rarities without a label show their number and a star.
+    #[serde(default)]
+    pub rarity_labels: BTreeMap<u8, String>,
 }
 
 /// The game a question is about.

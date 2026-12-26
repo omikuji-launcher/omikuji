@@ -29,7 +29,7 @@ pub struct Banner {
     /// Stays the same between answers.
     pub id: String,
     pub name: String,
-    /// The rarity that resets the pity.
+    /// This rarity and any higher one reset the pity.
     pub top_rarity: u8,
     /// The pity that always gives the top rarity.
     pub hard_pity: u32,
