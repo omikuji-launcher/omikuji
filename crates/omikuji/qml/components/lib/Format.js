@@ -33,6 +33,13 @@ function formatPlaytime(hours) {
     return minutes >= 60 ? Math.floor(minutes / 60) + "h " + (minutes % 60) + "m" : minutes + "m"
 }
 
+function escapeHtml(raw) {
+    return String(raw)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+}
+
 function backticksToRichText(raw, color, family) {
     if (!raw) return ""
     let hex = Qt.colorEqual(color, "transparent")
@@ -40,11 +47,7 @@ function backticksToRichText(raw, color, family) {
         : "#" + Math.round(color.r * 255).toString(16).padStart(2, "0")
               + Math.round(color.g * 255).toString(16).padStart(2, "0")
               + Math.round(color.b * 255).toString(16).padStart(2, "0")
-    let escaped = String(raw)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-    return escaped.replace(/`([^`]+)`/g, function(_m, p1) {
+    return escapeHtml(raw).replace(/`([^`]+)`/g, function(_m, p1) {
         return '<span style="color:' + hex + '; font-family:' + family + '">' + p1 + '</span>'
     })
 }

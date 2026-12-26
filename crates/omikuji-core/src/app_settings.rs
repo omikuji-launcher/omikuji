@@ -318,6 +318,7 @@ pub struct DisplaySettings {
     pub floating_bar_opaque: bool,
     pub highlight_logs: bool,
     pub muted_logs: bool,
+    pub inline_literals: bool,
     pub log_rules: Vec<LogRule>,
 }
 
@@ -343,6 +344,7 @@ impl Default for DisplaySettings {
             floating_bar_opaque: false,
             highlight_logs: true,
             muted_logs: false,
+            inline_literals: true,
             log_rules: Vec::new(),
         }
     }

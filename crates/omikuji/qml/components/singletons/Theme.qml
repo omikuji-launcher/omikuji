@@ -69,6 +69,7 @@ QtObject {
     property bool mutedIcons: false
     property bool filledIcons: false
     property bool reducedMotion: false
+    property bool inlineLiterals: true
     property string progressStyle: "rope"
     property real uiScale: 1.0
     property color icon: Qt.rgba(text.r, text.g, text.b, mutedIcons ? 0.55 : 0.92)
@@ -215,6 +216,7 @@ QtObject {
         dimmedTextOpacity = Qt.binding(() => s.dimmedTextOpacity)
         filledIcons = Qt.binding(() => s.filledIcons)
         reducedMotion = Qt.binding(() => s.reducedMotion)
+        inlineLiterals = Qt.binding(() => s.inlineLiterals)
         progressStyle = Qt.binding(() => s.progressStyle)
         followSystemColors = Qt.binding(() => s.followSystemColors)
         followSystemFont = Qt.binding(() => s.followSystemFont)

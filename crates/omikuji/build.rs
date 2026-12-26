@@ -285,6 +285,7 @@ fn main() {
         .prop_at("show_steam_prefixes", kushi::Kind::Bool, "display.show_steam_prefixes")
         .prop_at("highlight_logs", kushi::Kind::Bool, "display.highlight_logs")
         .prop_at("muted_logs", kushi::Kind::Bool, "display.muted_logs")
+        .prop_at("inline_literals", kushi::Kind::Bool, "display.inline_literals")
         .prop_custom_apply("card_flow", kushi::Kind::QString, "display.card_flow")
         .prop_custom_apply("card_sort", kushi::Kind::QString, "display.card_sort")
         .prop_at("card_style", kushi::Kind::QString, "display.card_style")

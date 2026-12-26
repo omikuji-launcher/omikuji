@@ -54,7 +54,7 @@ Item {
             readonly property bool navigable: !root.readOnly
             readonly property Item navFocusTarget: inputArea
 
-            TextInput {
+            LiteralInput {
                 id: inputArea
                 anchors.left: parent.left
                 anchors.top: parent.top
@@ -62,14 +62,11 @@ Item {
                 anchors.leftMargin: 12
                 anchors.right: parent.right
                 anchors.rightMargin: 12
-                verticalAlignment: TextInput.AlignVCenter
-                color: root.readOnly ? Theme.textMuted : Theme.text
-                font.pixelSize: Theme.type.body.size
-                clip: true
+                textColor: root.readOnly ? Theme.textMuted : Theme.text
+                resolver: root.expandWith
+                revision: expansion.revision
                 readOnly: root.readOnly
                 selectByMouse: !root.readOnly
-                selectionColor: Theme.accent
-                selectedTextColor: Theme.accentText
 
                 onTextEdited: root.textEdited(text)
                 onAccepted: root.accepted(text)

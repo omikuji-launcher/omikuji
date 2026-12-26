@@ -597,6 +597,18 @@ Item {
             }
 
             SettingsRow {
+                settingId: "inline_literals"
+                label: qsTr("Inline template literals")
+                description: qsTr("Color them in the field and show their value on hover")
+                labelWidth: root.rowLabelWidth
+                width: parent.width
+                M3Switch {
+                    checked: appSettings ? appSettings.inlineLiterals : true
+                    onToggled: (val) => appSettings.applyInlineLiterals(val)
+                }
+            }
+
+            SettingsRow {
                 settingId: "muted_logs"
                 label: qsTr("Muted text for output logs")
                 labelWidth: root.rowLabelWidth

@@ -8,7 +8,7 @@ Text {
     property var resolver: null
     property int revision: 0
 
-    readonly property bool active: resolver !== null && source.indexOf("${") !== -1
+    readonly property bool active: !Theme.inlineLiterals && resolver !== null && source.indexOf("${") !== -1
 
     visible: active
     text: active ? resolver(source, revision) : ""

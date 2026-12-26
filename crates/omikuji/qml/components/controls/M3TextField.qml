@@ -44,19 +44,15 @@ Item {
         height: Theme.scaled(root.fieldHeight)
         focused: input.activeFocus
 
-        TextInput {
+        LiteralInput {
             id: input
             anchors.fill: parent
             anchors.leftMargin: 12
             anchors.rightMargin: 12
-            verticalAlignment: TextInput.AlignVCenter
-            color: Theme.text
-            font.pixelSize: Theme.type.body.size
-            clip: true
+            resolver: root.expandWith
+            revision: hint.revision
             readOnly: root.readOnly
             echoMode: root.secret ? TextInput.Password : TextInput.Normal
-            selectionColor: Theme.accent
-            selectedTextColor: Theme.accentText
             selectByMouse: true
 
             onTextEdited: root.textEdited(input.text)

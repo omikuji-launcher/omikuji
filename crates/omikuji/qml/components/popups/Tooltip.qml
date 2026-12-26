@@ -8,6 +8,7 @@ Popup {
     property string text: ""
     property bool tipVisible: false
     property int showDelay: 180
+    property int hideDelay: 150
 
     readonly property int padH: 9
     readonly property int padTop: 3
@@ -33,7 +34,7 @@ Popup {
     }
     Timer {
         id: hideTimer
-        interval: 150
+        interval: root.hideDelay
         onTriggered: root.visible = false
     }
     onTipVisibleChanged: {
