@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import mitsuki 1.0
 
+import "../../lib/Format.js" as Format
 import "../../lib/RunnerGrouping.js" as RG
 
 Item {
@@ -29,6 +30,14 @@ Item {
 
     function asItem(pack, downloadBytes) {
         return { id: pack.id, title: pack.label, short: pack.short, downloadBytes: downloadBytes }
+    }
+
+    function installedSubtitle(item) {
+        const pack = packs.find(p => p.id === item.id)
+        return [
+            item.downloadBytes > 0 ? Format.formatBytesShort(item.downloadBytes) : "",
+            pack && pack.downloaded_by_game ? qsTr("Downloaded by the game") : ""
+        ].filter(part => part !== "")
     }
 
     function refresh() {
@@ -193,6 +202,7 @@ Item {
                         readOnly: true
                         removable: !group.modelData.exclusive
                         items: group.installed
+                        subtitleFor: root.installedSubtitle
                         onRemoveRequested: (id) => root.requestRemove(id)
                     }
 

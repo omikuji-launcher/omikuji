@@ -441,13 +441,17 @@ impl Settle {
         for path in &self.delete {
             let _ = remove_all(&root.join(sanitize_rel(path)));
         }
-        for write in &self.writes {
-            let path = root.join(sanitize_rel(&write.path));
-            create_parent(&path)?;
-            fs_err::write(&path, &write.text)?;
-        }
-        Ok(())
+        write_texts(root, &self.writes)
     }
+}
+
+pub(super) fn write_texts(root: &Path, texts: &[TextFile]) -> Result<()> {
+    for TextFile { path, text } in texts {
+        let path = root.join(sanitize_rel(path));
+        create_parent(&path)?;
+        fs_err::write(&path, text)?;
+    }
+    Ok(())
 }
 
 fn archive_stage(

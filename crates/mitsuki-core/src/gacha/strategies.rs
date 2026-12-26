@@ -21,6 +21,7 @@ pub struct PackInfo {
     #[serde(flatten)]
     pub pack: Pack,
     pub installed: bool,
+    pub downloaded_by_game: bool,
     pub downloading: bool,
     pub disk_bytes: u64,
 }
@@ -109,7 +110,7 @@ pub fn delete_pack(target: Target, pack: &str, root: &Path) -> Result<()> {
     for path in &files.paths {
         fs_util::remove_all(&root.join(sanitize_rel(path)))?;
     }
-    Ok(())
+    plan::write_texts(root, &files.writes_on_removal)
 }
 
 fn disk_bytes(root: &Path, paths: &[String]) -> u64 {
@@ -276,13 +277,14 @@ pub fn packs(game: &Game) -> Vec<PackGroup<PackInfo>> {
     let files = pack_files(target, &root);
     let inspect = |pack: Pack| {
         let downloading = in_queue.contains(&pack.id);
-        let installed = files
-            .iter()
-            .find(|files| files.id == pack.id && files.installed && !downloading);
+        let on_disk = files.iter().find(|files| {
+            files.id == pack.id && (files.installed || files.downloaded_by_game) && !downloading
+        });
         PackInfo {
-            installed: installed.is_some(),
+            installed: on_disk.is_some(),
+            downloaded_by_game: on_disk.is_some_and(|files| files.downloaded_by_game),
             downloading,
-            disk_bytes: installed.map_or(0, |files| disk_bytes(&root, &files.paths)),
+            disk_bytes: on_disk.map_or(0, |files| disk_bytes(&root, &files.paths)),
             pack,
         }
     };
