@@ -50,6 +50,23 @@ jobs:
             --install-deps-from=flathub
             --skip-if-unchanged
 
+      # flatpak offers installs of the old id to switch over and moves their data
+      - name: Mark the old app as renamed
+        if: github.event_name != 'pull_request'
+        env:
+          FINGERPRINT: ${{ steps.gpg.outputs.fingerprint }}
+          OLD_ID: io.github.reakjra.omikuji
+          NEW_ID: io.github.reakjra.mitsuki
+          OLD_REPO: https://omikuji-launcher.github.io/omikuji/flatpak
+        run: |
+          ref="app/$OLD_ID/x86_64/master"
+          ostree --repo=repo remote add --if-not-exists --no-gpg-verify old "$OLD_REPO"
+          ostree --repo=repo pull --mirror --depth=0 old "$ref"
+          ostree --repo=repo remote delete old
+          flatpak build-commit-from --src-ref="$ref" --end-of-life-rebase="$OLD_ID=$NEW_ID" \
+            --force --no-update-summary --gpg-sign="$FINGERPRINT" repo "$ref"
+          flatpak build-update-repo --gpg-sign="$FINGERPRINT" repo
+
       - name: Write repository description
         if: github.event_name != 'pull_request'
         env:

@@ -15,26 +15,26 @@ pub fn desktop_dir() -> PathBuf {
     settings::expand(&settings::get().paths.desktop_dir)
 }
 
-pub fn applications_dir() -> PathBuf {
+// flatpak points the xdg folders into its sandbox where the desktop never looks
+fn host_dir(in_home: &str, xdg: Option<PathBuf>) -> PathBuf {
     if in_flatpak() {
-        return dirs::home_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join(".local/share/applications");
+        dirs::home_dir().map(|home| home.join(in_home))
+    } else {
+        xdg
     }
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("applications")
+    .unwrap_or_else(|| PathBuf::from("."))
+}
+
+pub fn applications_dir() -> PathBuf {
+    host_dir(".local/share", dirs::data_dir()).join("applications")
 }
 
 pub fn icons_dir() -> PathBuf {
-    if in_flatpak() {
-        return dirs::home_dir()
-            .unwrap_or_else(|| PathBuf::from("."))
-            .join(".local/share/icons/hicolor/256x256/apps");
-    }
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("icons/hicolor/256x256/apps")
+    host_dir(".local/share", dirs::data_dir()).join("icons/hicolor/256x256/apps")
+}
+
+pub(crate) fn host_config_dir() -> PathBuf {
+    host_dir(".config", dirs::config_dir())
 }
 
 // im doing this just for a stupid icon on a stupid dock. hmph.

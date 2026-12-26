@@ -22,6 +22,7 @@ let
 in
 {
   imports = [
+    (lib.mkRenamedOptionModule [ "programs" "omikuji" ] [ "programs" "mitsuki" ])
     (lib.mkRenamedOptionModule
       [ "programs" "mitsuki" "settings" "ui" ]
       [ "programs" "mitsuki" "settings" "apps" ]

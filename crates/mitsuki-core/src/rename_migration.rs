@@ -1,6 +1,6 @@
 use crate::config_root;
 use crate::fs_util::{self, walk};
-use crate::packaging::Packaging;
+use crate::packaging::{Packaging, in_flatpak};
 use crate::process::procfs;
 use crate::store::steam::{local as steam_local, shortcuts};
 use fs_err as fs;
@@ -11,6 +11,7 @@ use std::fs::FileType;
 use std::io;
 use std::os::unix::fs::symlink;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 const OLD: &str = "omikuji";
 const NEW: &str = "mitsuki";
@@ -37,6 +38,7 @@ const LIBRARY_COMMENT: (&str, &str) = (
     "# this section is used by omikuji to",
     "# this section is used by Mitsuki to",
 );
+const NIX_STORE: &str = "/nix/store";
 const REMOVABLE_MOUNTS: [&str; 3] = ["/run/media", "/media", "/mnt"];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,6 +108,15 @@ fn is_link_to(path: &Path, target: &Path) -> bool {
     fs::read_link(path).is_ok_and(|to| to == target)
 }
 
+fn is_nix_link(path: &Path) -> bool {
+    fs::read_link(path).is_ok_and(|to| to.starts_with(NIX_STORE))
+}
+
+// home manager links its files into the new folder before the first launch
+fn holds_only_nix_links(dir: &Path) -> bool {
+    walk(dir).all(|entry| is_real_dir(&entry.path()) || is_nix_link(&entry.path()))
+}
+
 fn data_root() -> Option<Root> {
     Root::in_dir(dirs::data_dir())
 }
@@ -157,7 +168,9 @@ pub fn read_old_config() {
 pub fn blockers() -> Vec<Blocker> {
     let mut out: Vec<Blocker> = data_root()
         .into_iter()
-        .filter(|root| is_real_dir(&root.old) && root.new.exists())
+        .filter(|root| {
+            is_real_dir(&root.old) && root.new.exists() && !holds_only_nix_links(&root.new)
+        })
         .map(|root| Blocker::TargetExists(root.new))
         .collect();
 
@@ -174,13 +187,24 @@ pub fn blockers() -> Vec<Blocker> {
         .filter_map(procfs::comm)
         .collect();
     out.extend(users.into_iter().map(Blocker::InUse));
+    if in_flatpak() && runs_on_host(OLD) {
+        out.push(Blocker::InUse(OLD.into()));
+    }
 
-    if steam_needs_closing()
-        && procfs::proc_pids().any(|pid| procfs::comm(pid).as_deref() == Some("steam"))
-    {
+    if steam_needs_closing() && runs_on_host("steam") {
         out.push(Blocker::SteamRunning);
     }
     out
+}
+
+fn runs_on_host(name: &str) -> bool {
+    if in_flatpak() {
+        return Command::new("flatpak-spawn")
+            .args(["--host", "pgrep", "-x", name])
+            .output()
+            .is_ok_and(|out| out.status.success());
+    }
+    procfs::proc_pids().any(|pid| procfs::comm(pid).as_deref() == Some(name))
 }
 
 fn steam_needs_closing() -> bool {
@@ -210,7 +234,12 @@ impl PathRewriter {
     fn new(roots: &[Root]) -> Self {
         let home = dirs::home_dir().unwrap_or_default();
         let mut pairs = Vec::new();
-        for root in roots {
+        // flatpak already moved its folder but the paths saved in there still have the old id
+        let flatpak = in_flatpak().then(|| home.join(".var/app")).map(|apps| Root {
+            old: apps.join(OLD_APP_ID),
+            new: apps.join(NEW_APP_ID),
+        });
+        for root in flatpak.iter().chain(roots) {
             let (old, new) = (root.old.to_string_lossy(), root.new.to_string_lossy());
             pairs.push((old.clone().into_owned(), new.clone().into_owned()));
             // wine maps the home folder to more than one drive letter
@@ -327,19 +356,36 @@ fn move_root(root: &Root) -> io::Result<()> {
     if !is_real_dir(&root.old) {
         return Ok(());
     }
-    if !root.new.exists() {
-        fs::rename(&root.old, &root.new)?;
+    // our own window keeps writing to the new cache folder while this runs
+    if root.new.exists() && dirs::cache_dir().is_some_and(|dir| root.new.starts_with(dir)) {
+        fs::remove_dir_all(&root.old)?;
         return symlink(&root.new, &root.old);
     }
-    // our own window already made the new cache folder by the time this runs
-    for entry in fs::read_dir(&root.old)?.flatten() {
-        let target = root.new.join(entry.file_name());
-        if !target.exists() {
-            fs::rename(entry.path(), target)?;
+    if root.new.exists() {
+        move_into(&root.new, &root.old)?;
+    }
+    fs::rename(&root.old, &root.new)?;
+    symlink(&root.new, &root.old)
+}
+
+// filling the old folder first keeps the real move a single rename that can't stop halfway
+fn move_into(from: &Path, to: &Path) -> io::Result<()> {
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let (path, target) = (entry.path(), to.join(entry.file_name()));
+        if target.symlink_metadata().is_err() {
+            fs::rename(&path, &target)?;
+        } else if is_real_dir(&path) && is_real_dir(&target) {
+            move_into(&path, &target)?;
+        } else if is_nix_link(&path) && is_nix_link(&target) {
+            fs::rename(&path, &target)?;
+        } else {
+            let mut backup = target.into_os_string();
+            backup.push(".bak");
+            fs::rename(&path, backup)?;
         }
     }
-    fs::remove_dir_all(&root.old)?;
-    symlink(&root.new, &root.old)
+    fs::remove_dir(from)
 }
 
 pub fn run(on_step: impl Fn(Step)) -> Report {
@@ -608,6 +654,11 @@ fn fix_prefix(prefix: &Path, rewriter: &PathRewriter, report: &mut Report) {
     for link in links {
         report.note(&link, rewriter.link(&link));
     }
+    for shortcut in walk(&wine.join("drive_c/proton_shortcuts")).map(|entry| entry.path()) {
+        if shortcut.extension() == Some(OsStr::new("desktop")) {
+            report.note(&shortcut, rewriter.file(&shortcut));
+        }
+    }
 
     for dir in BTreeSet::from([prefix, wine]) {
         for name in ["config_info", "system.reg", "user.reg", "userdef.reg"] {
@@ -667,7 +718,7 @@ fn relink_app_entry(path: &Path) -> io::Result<()> {
 
 fn fix_desktop(rewriter: &PathRewriter, report: &mut Report) {
     let applications = crate::desktop::applications_dir();
-    let config = dirs::config_dir().unwrap_or_default();
+    let config = crate::desktop::host_config_dir();
     let folders = [
         Some(applications.clone()),
         Some(crate::desktop::desktop_dir()),
