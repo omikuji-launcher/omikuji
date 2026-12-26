@@ -1,5 +1,6 @@
 use anyhow::Result;
 use std::collections::HashMap;
+use std::mem;
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 
@@ -57,6 +58,7 @@ fn server_lock_paths(prefix: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+// this is all because a proton verb btw gg
 pub fn wineserver_alive(prefix: &Path) -> bool {
     use std::os::unix::io::AsRawFd;
 
@@ -64,11 +66,10 @@ pub fn wineserver_alive(prefix: &Path) -> bool {
         let Ok(file) = fs_err::File::open(lock) else {
             return false;
         };
-        let taken = unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0;
-        if taken {
-            unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_UN) };
-        }
-        !taken
+        let mut lock: libc::flock = unsafe { mem::zeroed() };
+        lock.l_type = libc::F_WRLCK as libc::c_short;
+        let asked = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_GETLK, &mut lock) } == 0;
+        asked && lock.l_type != libc::F_UNLCK as libc::c_short
     })
 }
 
