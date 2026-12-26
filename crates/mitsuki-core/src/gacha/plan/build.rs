@@ -1,9 +1,12 @@
+use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::mpsc::{SyncSender, sync_channel};
+use std::thread::{self, JoinHandle};
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use fs_err::File;
 use futures_util::{StreamExt, stream};
 use mitsuki_module::files::{FileRef, Files};
@@ -17,9 +20,12 @@ use super::journal::Journal;
 use super::patch::{CancelFn, ProgressFn, ProgressReport, Stage};
 use crate::downloads::limits::cpu_threads;
 use crate::fs_util::{move_dir_all, move_file, sanitize_rel};
-use crate::gacha::checksum;
+use crate::gacha::checksum::Hasher;
 
 const JOURNAL: &str = "done";
+const UNHASHED_WRITES: usize = 8;
+
+type Write = (usize, Vec<u8>);
 
 fn pending(builds: Vec<Build>, journal: &Journal) -> Vec<Build> {
     let done: HashSet<String> = journal.entries();
@@ -69,7 +75,8 @@ pub async fn run(
     fs_err::create_dir_all(&made)?;
 
     let journal = Journal::at(staging.join(JOURNAL));
-    let builds = pending(builds, &journal);
+    let mut builds = pending(builds, &journal);
+    builds.sort_by_key(|b| Reverse(b.makes.iter().map(|f| f.size).sum::<u64>()));
     fetch(
         &builds,
         sources,
@@ -147,12 +154,14 @@ struct Progress {
 }
 
 impl Progress {
-    fn on_write(&self) -> OnWrite {
+    fn on_write(&self, hashing: SyncSender<Write>) -> OnWrite {
         let progress = self.clone();
-        Box::new(move |bytes| {
+        Box::new(move |output, data| {
             if (progress.is_cancelled)() {
                 bail!("interrupted");
             }
+            hashing.send((output, data.to_vec()))?;
+            let bytes = data.len() as u64;
             let done = progress.done.fetch_add(bytes, Ordering::Relaxed) + bytes;
             (progress.on_progress)(ProgressReport {
                 stage: Stage::Patching,
@@ -203,19 +212,34 @@ fn run_one(
         .map(|f| Ok((create_output(made, f)?, f.size)))
         .collect::<Result<_>>()?;
 
-    worker.build(
+    let (written, hashers) = hash_writes(&build.makes);
+    let built = worker.build(
         &build.id,
         files,
-        Workshop::new(inputs, outputs, progress.on_write()),
-    )?;
-    for file in &build.makes {
+        Workshop::new(inputs, outputs, progress.on_write(written)),
+    );
+    let hashers = hashers.join().map_err(|_| anyhow!("hashing panicked"))?;
+    built?;
+    for (file, hasher) in build.makes.iter().zip(hashers) {
         let path = made.join(sanitize_rel(&file.path));
         let whole = fs_err::metadata(&path).is_ok_and(|meta| meta.len() == file.size);
-        if !whole || !checksum::matches(&path, &file.hash)? {
+        if !whole || !hasher.finish_matches(&file.hash) {
             bail!("{} came out wrong", file.path);
         }
     }
     Ok(())
+}
+
+fn hash_writes(makes: &[PlannedFile]) -> (SyncSender<Write>, JoinHandle<Vec<Hasher>>) {
+    let mut hashers: Vec<Hasher> = makes.iter().map(|f| Hasher::like(&f.hash)).collect();
+    let (written, writes) = sync_channel::<Write>(UNHASHED_WRITES);
+    let hashing = thread::spawn(move || {
+        for (output, data) in writes {
+            hashers[output].update(&data);
+        }
+        hashers
+    });
+    (written, hashing)
 }
 
 fn open_input(dir: &Path, file: &FileRef) -> Result<File> {

@@ -7,7 +7,7 @@ use zstd::zstd_safe::DParameter;
 
 const MAX_WINDOW_LOG: u32 = 31;
 
-pub type OnWrite = Box<dyn FnMut(u64) -> Result<()> + Send>;
+pub type OnWrite = Box<dyn FnMut(usize, &[u8]) -> Result<()> + Send>;
 
 pub struct Workshop {
     pub inputs: Vec<File>,
@@ -63,6 +63,6 @@ impl Workshop {
         };
         file.write_all(data)?;
         *left = rest;
-        (self.on_write)(data.len() as u64)
+        (self.on_write)(output as usize, data)
     }
 }
