@@ -47,6 +47,7 @@ pub struct AppSettings {
 pub struct AppState {
     pub last_seen_changelog: String,
     pub welcome_seen: bool,
+    pub rename_notice_seen: bool,
     pub tours_done: Vec<String>,
     pub last_category: String,
 }

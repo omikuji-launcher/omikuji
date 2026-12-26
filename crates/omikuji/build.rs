@@ -321,6 +321,7 @@ fn main() {
         )
         .prop_at("language", kushi::Kind::QString, "language")
         .prop_at("welcome_seen", kushi::Kind::Bool, "state.welcome_seen")
+        .prop_at("rename_notice_seen", kushi::Kind::Bool, "state.rename_notice_seen")
         .prop_at("last_category", kushi::Kind::QString, "state.last_category")
         .qsignal("theme_changed")
         .json_accessor("categories", "Vec<CategoryEntry>", "categories", "categories_changed")

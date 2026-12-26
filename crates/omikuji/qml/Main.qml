@@ -415,6 +415,11 @@ ApplicationWindow {
     }
 
     function continueStartup() {
+        if (appSettings.renameNoticeSeen) greet()
+        else renameNotice.open()
+    }
+
+    function greet() {
         let raw = gameModel.changelog_pending()
         let payload = null
         if (raw && raw.length > 0) {
@@ -1179,6 +1184,15 @@ property real cardZoom: appSettings.cardZoom
         onUnderstood: {
             pathsBridge.adoptRoot()
             root.rootReady()
+        }
+    }
+
+    RenameNoticeDialog {
+        id: renameNotice
+        anchors.fill: parent
+        onUnderstood: {
+            appSettings.applyRenameNoticeSeen(true)
+            root.greet()
         }
     }
 

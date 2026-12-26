@@ -7,7 +7,6 @@ DialogCard {
     id: root
 
     property var bridge: null
-    property int countdown: 5
 
     signal understood()
 
@@ -16,22 +15,8 @@ DialogCard {
     title: qsTr("Settings folder moved")
     titleType: Theme.type.headline
 
-    Timer {
-        interval: 1000
-        repeat: true
-        running: root.shown && root.countdown > 0
-        onTriggered: root.countdown--
-    }
-
     readonly property string rootDir: bridge ? bridge.rootDir() : ""
     readonly property string oldDir: bridge ? bridge.dataDir() : ""
-
-    component Paragraph: Text {
-        width: parent.width
-        color: Theme.text
-        font.pixelSize: Theme.type.body.size
-        wrapMode: Text.Wrap
-    }
 
     body: Column {
         width: parent.width
@@ -60,10 +45,9 @@ DialogCard {
         onClicked: Qt.quit()
     }
 
-    actions: M3Button {
-        text: root.countdown > 0 ? qsTr("I understood (%1)").arg(root.countdown) : qsTr("I understood")
-        variant: "filled"
-        enabled: root.countdown === 0
+    actions: CountdownButton {
+        label: qsTr("I understood")
+        counting: root.shown
         onClicked: {
             root.close()
             root.understood()
